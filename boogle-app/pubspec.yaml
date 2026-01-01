@@ -1,0 +1,69 @@
+name: letrixa
+description: LETRIXA - Juego multijugador de palabras en español
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # UI
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.1.0
+  lottie: ^3.0.0
+  
+  # Backend
+  supabase_flutter: ^2.5.0
+  
+  # QR Scanner
+  mobile_scanner: ^5.2.3
+  qr_flutter: ^4.1.0
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # Utils
+  shared_preferences: ^2.2.2
+  uuid: ^4.3.3
+  path_provider: ^2.1.1
+  audioplayers_android: 5.0.0 
+  audioplayers: 6.1.0
+  confetti: ^0.7.0
+  share_plus: ^7.2.1
+  path: ^1.8.3
+  intl: ^0.20.0
+  #Gráficos profesionales
+  fl_chart: ^0.69.0
+
+  flutter_local_notifications: ^17.2.3  # Notificaciones
+  timezone: ^0.9.4   
+  permission_handler: ^11.3.1          # Para notificaciones programadas
+   
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/dictionary/
+    - assets/images/
+    - assets/images/avatars/
+    - assets/sounds/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/icono_launch.png"
+  adaptive_icon_background: "#6B21A8"  # Color morado oscuro del logo
+  adaptive_icon_foreground: "assets/images/icono_launch.png"
+
