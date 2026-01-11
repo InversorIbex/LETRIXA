@@ -4,6 +4,8 @@ import '../providers/auth_provider.dart';
 import '../services/tutorial_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
+import '../utils/app_localizations.dart';
+import 'main_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,131 +15,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String _motivationalPhrase = '';
-
-  // 🎯 Banco de 100 frases motivacionales
-  final List<String> _phrases = [
-    'Ejercita tu mente mientras te diviertes',
-    'Cada palabra encontrada es un logro',
-    'Mejora tu vocabulario jugando',
-    'Desafía tu cerebro con nuevas palabras',
-    'La práctica hace al maestro',
-    'Entrena tu agilidad mental',
-    'Descubre palabras ocultas en cada partida',
-    'Mantén tu mente activa y saludable',
-    'El juego perfecto para estimular tu cerebro',
-    'Amplía tu vocabulario diariamente',
-    'Diversión que ejercita tu mente',
-    'Cada juego es una nueva aventura',
-    'Palabras que desafían tu intelecto',
-    'Fortalece tus habilidades lingüísticas',
-    'El poder de las palabras en tus manos',
-    'Conecta letras, conecta neuronas',
-    'Tu cerebro te lo agradecerá',
-    'Aprende jugando cada día',
-    'La mejor gimnasia para tu cerebro',
-    'Palabras que te hacen pensar',
-    'Estimula tu creatividad verbal',
-    'El reto perfecto para tu mente',
-    'Cada partida te hace más inteligente',
-    'Descubre el poder de tu vocabulario',
-    'Entrena como un campeón de palabras',
-    'La diversión nunca había sido tan inteligente',
-    'Desarrolla tu agilidad mental',
-    'Palabras que transforman tu cerebro',
-    'El juego que te hace más listo',
-    'Vocabulario ilimitado, diversión infinita',
-    'Cada letra cuenta, cada palabra importa',
-    'Desafía tus límites lingüísticos',
-    'La mejor manera de ejercitar tu mente',
-    'Palabras ocultas, beneficios visibles',
-    'Tu entrenamiento cerebral diario',
-    'Conecta con el poder de las palabras',
-    'Mejora tu concentración jugando',
-    'El cerebro es como un músculo, entrénalo',
-    'Palabras que dan vida a tu mente',
-    'Cada juego te hace más sabio',
-    'La aventura lingüística comienza aquí',
-    'Fortalece tu memoria con cada palabra',
-    'El juego inteligente para gente inteligente',
-    'Descubre tesoros escondidos en las letras',
-    'Tu mente merece este entrenamiento',
-    'Palabras que expanden tu horizonte',
-    'El reto diario de tu cerebro',
-    'Estimula tu materia gris',
-    'Cada palabra es una victoria',
-    'La gimnasia mental más divertida',
-    'Vocabulario rico, mente rica',
-    'Entrena, juega, aprende, repite',
-    'El poder del lenguaje a tu alcance',
-    'Desafía tu cerebro, supera tus límites',
-    'Palabras que alimentan tu intelecto',
-    'La mejor inversión es en tu mente',
-    'Cada letra es una oportunidad',
-    'Desarrolla tu potencial lingüístico',
-    'El juego que nunca deja de enseñar',
-    'Palabras escondidas, habilidades reveladas',
-    'Tu cerebro te pide más palabras',
-    'La diversión inteligente está aquí',
-    'Entrena tu mente, encuentra palabras',
-    'Cada partida es un paso adelante',
-    'El vocabulario es poder',
-    'Desafía tu mente cada día',
-    'Palabras que construyen tu futuro',
-    'La agilidad mental empieza aquí',
-    'Cada juego fortalece tu cerebro',
-    'Descubre el placer de pensar',
-    'Tu mente es un tesoro, cuídala',
-    'Palabras ocultas, mente brillante',
-    'El entrenamiento perfecto para tu cerebro',
-    'Cada palabra cuenta una historia',
-    'Estimula tu inteligencia verbal',
-    'El reto que te hace crecer',
-    'Palabras que despiertan tu mente',
-    'Tu gimnasio mental favorito',
-    'Cada letra es una nueva posibilidad',
-    'Desarrolla tu creatividad lingüística',
-    'El juego que ejercita tu cerebro',
-    'Palabras que te hacen pensar diferente',
-    'La mejor manera de mantener tu mente activa',
-    'Cada partida es un entrenamiento',
-    'Descubre palabras, descubre tu potencial',
-    'Tu cerebro merece este desafío',
-    'Palabras que expanden tu mente',
-    'El juego inteligente por excelencia',
-    'Entrena tu cerebro mientras juegas',
-    'Cada palabra es un logro personal',
-    'La diversión que te hace más inteligente',
-    'Estimula tus neuronas cada día',
-    'Palabras ocultas, beneficios comprobados',
-    'Tu entrenador cerebral de bolsillo',
-    'Cada juego es una oportunidad de aprender',
-    'Descubre el poder de tu mente',
-    'Palabras que transforman tu día',
-    'El cerebro necesita ejercicio, ¡aquí está!',
-    'Cada letra es un paso hacia la victoria',
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _setDailyPhrase();
-  }
-
-  void _setDailyPhrase() {
-    // Usar el día del año para seleccionar una frase
-    final now = DateTime.now();
-    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
-    final index = dayOfYear % _phrases.length;
-    setState(() {
-      _motivationalPhrase = _phrases[index];
-    });
-  }
-
   Future<void> _showTutorial() async {
     await TutorialService.resetTutorial();
     if (mounted) {
-      // Reiniciar la app para mostrar el tutorial
       Navigator.of(context).pushNamedAndRemoveUntil(
         '/tutorial',
         (route) => false,
@@ -148,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final l10n = AppLocalizations.of(context);  // 🔧 CORREGIDO: Sin !
 
     return Scaffold(
       body: Container(
@@ -177,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '¡Hola, ${authProvider.playerName ?? "Jugador"}!',
+                            '${l10n.hello}, ${authProvider.playerName ?? l10n.player}!',
                             style: const TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -187,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Selecciona un modo de juego',
+                            l10n.selectGameMode,
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.white.withValues(alpha: 0.9),
@@ -229,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           child: AvatarWidget(
-                            avatar: authProvider.avatar ?? 'avatar1',
+                            avatar: authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png',
                             size: 50,
                             showBorder: false,
                           ),
@@ -254,9 +135,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Text(
-                        'LETRIXA',
-                        style: TextStyle(
+                      Text(
+                        l10n.appTitle,
+                        style: const TextStyle(
                           fontSize: 48,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
@@ -265,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _motivationalPhrase,
+                        l10n.motivationalPhrase,
                         style: const TextStyle(
                           fontSize: 16,
                           color: Colors.white,
@@ -287,10 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Modo Práctica
                       _buildGameModeButton(
                         context: context,
-                        title: 'Modo Práctica',
-                        subtitle: 'Juega solo y mejora tus habilidades',
+                        title: l10n.practiceMode,
+                        subtitle: l10n.practiceModeDesc,
                         icon: Icons.sports_esports,
-                        gradient: LinearGradient(
+                        gradient: const LinearGradient(
                           colors: [
                             AppColors.primary,
                             AppColors.accent,
@@ -304,8 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Multijugador
                       _buildGameModeButton(
                         context: context,
-                        title: 'Multijugador',
-                        subtitle: 'Compite con otros jugadores',
+                        title: l10n.multiplayerButton,
+                        subtitle: l10n.multiplayerDesc,
                         icon: Icons.people,
                         gradient: LinearGradient(
                           colors: [
@@ -313,16 +194,16 @@ class _HomeScreenState extends State<HomeScreen> {
                             Colors.teal.shade500,
                           ],
                         ),
-                        onTap: () => Navigator.pushNamed(context, '/create'),
+                        onTap: () => Navigator.pushNamed(context, '/multiplayer-menu'),
                       ),
 
                       const SizedBox(height: 16),
 
-                      // Reto Diario (CAMBIO AQUÍ)
+                      // Reto Diario
                       _buildGameModeButton(
                         context: context,
-                        title: 'Reto Diario',
-                        subtitle: 'Desafío nuevo cada día',
+                        title: l10n.dailyChallengeButton,
+                        subtitle: l10n.dailyChallengeDesc,
                         icon: Icons.emoji_events,
                         gradient: LinearGradient(
                           colors: [
@@ -331,12 +212,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                         onTap: () {
-                          // Cambiar a la pestaña del reto diario
-                          final mainScreen = context.findAncestorStateOfType<State>();
-                          if (mainScreen != null) {
-                            // Usar callback para cambiar de pestaña
-                            Navigator.of(context).popUntil((route) => route.isFirst);
-                            Navigator.of(context).pushReplacementNamed('/daily-challenge');
+                          final mainScreenState = context.findAncestorStateOfType<MainScreenState>();
+                          if (mainScreenState != null) {
+                            mainScreenState.onItemTapped(4);
                           }
                         },
                       ),

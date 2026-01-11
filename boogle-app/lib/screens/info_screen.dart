@@ -9,7 +9,7 @@ class InfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
+ 
     // Debug: verificar que las traducciones se carguen
     if (kDebugMode) {
       debugPrint('Objective: ${l10n.objective}');

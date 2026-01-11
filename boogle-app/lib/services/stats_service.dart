@@ -1,162 +1,689 @@
+// services/stats_service.dart - ARCHIVO COMPLETO
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class GameStats {
-  final bool won;
-  final List<String> words;
-  final DateTime date;
-  final int totalScore;
-
-  GameStats({
-    required this.won,
-    required this.words,
-    required this.date,
-    required this.totalScore,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'won': won,
-        'words': words,
-        'date': date.toIso8601String(),
-        'totalScore': totalScore,
-      };
-
-  factory GameStats.fromJson(Map<String, dynamic> json) => GameStats(
-        won: json['won'] as bool,
-        words: List<String>.from(json['words'] as List),
-        date: DateTime.parse(json['date'] as String),
-        totalScore: json['totalScore'] as int,
-      );
-}
-
 class StatsService {
-  static const String _gamesKey = 'player_games';
-  static const String _wordsKey = 'player_words_count';
-  static const String _statsKey = 'game_stats';
+  // Claves de almacenamiento
+  static const String _prefsKey = 'user_stats';
+  static const String _wordsHistoryKey = 'words_history';
+  
+  // ============================================================================
+  // MÉTODOS DE ACTUALIZACIÓN DE ESTADÍSTICAS
+  // ============================================================================
+  
+  /// Actualizar estadísticas de partida de práctica
+  static Future<void> updatePracticeStats({
+    required int wordsFound,
+    required int totalScore,
+    required int boardSize,
+    required int timeSpent,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final statsJson = prefs.getString(_prefsKey);
+      
+      Map<String, dynamic> stats;
+      if (statsJson != null) {
+        stats = jsonDecode(statsJson);
+      } else {
+        stats = _getDefaultStats();
+      }
+      
+      // Actualizar estadísticas generales
+      stats['total_games'] = (stats['total_games'] ?? 0) + 1;
+      stats['total_words_found'] = (stats['total_words_found'] ?? 0) + wordsFound;
+      stats['total_score'] = (stats['total_score'] ?? 0) + totalScore;
+      
+      // Actualizar estadísticas de práctica
+      stats['practice_games'] = (stats['practice_games'] ?? 0) + 1;
+      stats['practice_words'] = (stats['practice_words'] ?? 0) + wordsFound;
+      stats['practice_score'] = (stats['practice_score'] ?? 0) + totalScore;
+      
+      // Actualizar mejor puntuación
+      if (totalScore > (stats['best_score'] ?? 0)) {
+        stats['best_score'] = totalScore;
+      }
+      
+      // Actualizar mejor racha de palabras
+      if (wordsFound > (stats['best_word_streak'] ?? 0)) {
+        stats['best_word_streak'] = wordsFound;
+      }
+      
+      // Actualizar por tamaño de tablero
+      final boardKey = 'board_${boardSize}x$boardSize';
+      stats[boardKey] = (stats[boardKey] ?? 0) + 1;
+      
+      // Actualizar tiempo total jugado (en segundos)
+      stats['total_time_played'] = (stats['total_time_played'] ?? 0) + timeSpent;
+      
+      // Actualizar última partida
+      stats['last_game_date'] = DateTime.now().toIso8601String();
+      stats['last_game_type'] = 'practice';
+      
+      // Guardar
+      await prefs.setString(_prefsKey, jsonEncode(stats));
+      
+      debugPrint('✅ Practice stats updated');
+    } catch (e) {
+      debugPrint('❌ Error updating practice stats: $e');
+    }
+  }
 
-  /// Guarda una partida completada
+  /// Actualizar estadísticas de partida multijugador
+  static Future<void> updateMultiplayerStats({
+    required int wordsFound,
+    required int totalScore,
+    required bool won,
+    required int boardSize,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final statsJson = prefs.getString(_prefsKey);
+      
+      Map<String, dynamic> stats;
+      if (statsJson != null) {
+        stats = jsonDecode(statsJson);
+      } else {
+        stats = _getDefaultStats();
+      }
+      
+      // Actualizar estadísticas generales
+      stats['total_games'] = (stats['total_games'] ?? 0) + 1;
+      stats['total_words_found'] = (stats['total_words_found'] ?? 0) + wordsFound;
+      stats['total_score'] = (stats['total_score'] ?? 0) + totalScore;
+      
+      // Actualizar estadísticas de multijugador
+      stats['multiplayer_games'] = (stats['multiplayer_games'] ?? 0) + 1;
+      stats['multiplayer_words'] = (stats['multiplayer_words'] ?? 0) + wordsFound;
+      stats['multiplayer_score'] = (stats['multiplayer_score'] ?? 0) + totalScore;
+      
+      if (won) {
+        stats['multiplayer_wins'] = (stats['multiplayer_wins'] ?? 0) + 1;
+      }
+      
+      // Actualizar mejor puntuación
+      if (totalScore > (stats['best_score'] ?? 0)) {
+        stats['best_score'] = totalScore;
+      }
+      
+      // Actualizar mejor racha de palabras
+      if (wordsFound > (stats['best_word_streak'] ?? 0)) {
+        stats['best_word_streak'] = wordsFound;
+      }
+      
+      // Actualizar por tamaño de tablero
+      final boardKey = 'board_${boardSize}x$boardSize';
+      stats[boardKey] = (stats[boardKey] ?? 0) + 1;
+      
+      // Actualizar última partida
+      stats['last_game_date'] = DateTime.now().toIso8601String();
+      stats['last_game_type'] = 'multiplayer';
+      
+      // Guardar
+      await prefs.setString(_prefsKey, jsonEncode(stats));
+      
+      debugPrint('✅ Multiplayer stats updated');
+    } catch (e) {
+      debugPrint('❌ Error updating multiplayer stats: $e');
+    }
+  }
+
+  /// Actualizar estadísticas del reto diario
+  static Future<void> updateDailyChallengeStats({
+    required bool completed,
+    required int attempts,
+    required int wordsFound,
+    required int totalScore,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final statsJson = prefs.getString(_prefsKey);
+      
+      Map<String, dynamic> stats;
+      if (statsJson != null) {
+        stats = jsonDecode(statsJson);
+      } else {
+        stats = _getDefaultStats();
+      }
+      
+      // Actualizar estadísticas generales
+      stats['total_games'] = (stats['total_games'] ?? 0) + 1;
+      stats['total_words_found'] = (stats['total_words_found'] ?? 0) + wordsFound;
+      stats['total_score'] = (stats['total_score'] ?? 0) + totalScore;
+      
+      // Actualizar estadísticas del reto diario
+      stats['daily_challenge_attempts'] = (stats['daily_challenge_attempts'] ?? 0) + 1;
+      
+      if (completed) {
+        stats['daily_challenge_completed'] = (stats['daily_challenge_completed'] ?? 0) + 1;
+        
+        // Actualizar racha
+        final lastCompletedDate = stats['last_daily_completed'];
+        if (lastCompletedDate != null) {
+          final lastDate = DateTime.parse(lastCompletedDate);
+          final today = DateTime.now();
+          final difference = today.difference(lastDate).inDays;
+          
+          if (difference == 1) {
+            // Racha continúa
+            stats['daily_challenge_streak'] = (stats['daily_challenge_streak'] ?? 0) + 1;
+          } else if (difference > 1) {
+            // Racha rota
+            stats['daily_challenge_streak'] = 1;
+          }
+        } else {
+          stats['daily_challenge_streak'] = 1;
+        }
+        
+        stats['last_daily_completed'] = DateTime.now().toIso8601String();
+        
+        // Actualizar mejor racha
+        if ((stats['daily_challenge_streak'] ?? 0) > (stats['best_daily_streak'] ?? 0)) {
+          stats['best_daily_streak'] = stats['daily_challenge_streak'];
+        }
+      }
+      
+      // Actualizar última partida
+      stats['last_game_date'] = DateTime.now().toIso8601String();
+      stats['last_game_type'] = 'daily_challenge';
+      
+      // Guardar
+      await prefs.setString(_prefsKey, jsonEncode(stats));
+      
+      debugPrint('✅ Daily challenge stats updated');
+    } catch (e) {
+      debugPrint('❌ Error updating daily challenge stats: $e');
+    }
+  }
+
+  // ============================================================================
+  // MÉTODOS DE OBTENCIÓN DE ESTADÍSTICAS
+  // ============================================================================
+  
+  /// Obtener todas las estadísticas
+  static Future<Map<String, dynamic>> getStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final statsJson = prefs.getString(_prefsKey);
+      
+      if (statsJson != null) {
+        return jsonDecode(statsJson);
+      }
+      
+      return _getDefaultStats();
+    } catch (e) {
+      debugPrint('❌ Error getting stats: $e');
+      return _getDefaultStats();
+    }
+  }
+
+  /// Obtener estadísticas de multijugador
+  static Future<Map<String, dynamic>> getMultiplayerStats() async {
+    try {
+      final stats = await getStats();
+      
+      return {
+        'total_games': stats['multiplayer_games'] ?? 0,
+        'total_wins': stats['multiplayer_wins'] ?? 0,
+        'total_words': stats['multiplayer_words'] ?? 0,
+        'total_score': stats['multiplayer_score'] ?? 0,
+        'win_rate': _calculateWinRate(
+          stats['multiplayer_wins'] ?? 0,
+          stats['multiplayer_games'] ?? 0,
+        ),
+      };
+    } catch (e) {
+      debugPrint('❌ Error getting multiplayer stats: $e');
+      return {
+        'total_games': 0,
+        'total_wins': 0,
+        'total_words': 0,
+        'total_score': 0,
+        'win_rate': 0.0,
+      };
+    }
+  }
+
+  /// Obtener estadísticas de práctica
+  static Future<Map<String, dynamic>> getPracticeStats() async {
+    try {
+      final stats = await getStats();
+      
+      return {
+        'total_games': stats['practice_games'] ?? 0,
+        'total_words': stats['practice_words'] ?? 0,
+        'total_score': stats['practice_score'] ?? 0,
+      };
+    } catch (e) {
+      debugPrint('❌ Error getting practice stats: $e');
+      return {
+        'total_games': 0,
+        'total_words': 0,
+        'total_score': 0,
+      };
+    }
+  }
+
+  /// Obtener estadísticas del reto diario
+  static Future<Map<String, dynamic>> getDailyChallengeStats() async {
+    try {
+      final stats = await getStats();
+      
+      return {
+        'total_attempts': stats['daily_challenge_attempts'] ?? 0,
+        'total_completed': stats['daily_challenge_completed'] ?? 0,
+        'current_streak': stats['daily_challenge_streak'] ?? 0,
+        'best_streak': stats['best_daily_streak'] ?? 0,
+        'completion_rate': _calculateCompletionRate(
+          stats['daily_challenge_completed'] ?? 0,
+          stats['daily_challenge_attempts'] ?? 0,
+        ),
+      };
+    } catch (e) {
+      debugPrint('❌ Error getting daily challenge stats: $e');
+      return {
+        'total_attempts': 0,
+        'total_completed': 0,
+        'current_streak': 0,
+        'best_streak': 0,
+        'completion_rate': 0.0,
+      };
+    }
+  }
+
+  /// Obtener porcentaje de victorias
+  static Future<double> getWinPercentage() async {
+    try {
+      final stats = await getStats();
+      
+      final totalGames = (stats['practice_games'] ?? 0) as int;
+      if (totalGames == 0) return 0.0;
+      
+      // Calcular basado en promedio de palabras por juego
+      final practiceWords = stats['practice_words'] ?? 0;
+      final avgWordsPerGame = totalGames > 0 ? practiceWords / totalGames : 0;
+      
+      // Estimación: si promedio >= 10 palabras por juego, es victoria
+      final estimatedWins = avgWordsPerGame >= 10 ? totalGames : (totalGames * 0.5).round();
+      
+      return (estimatedWins / totalGames * 100).clamp(0.0, 100.0);
+    } catch (e) {
+      debugPrint('❌ Error getting win percentage: $e');
+      return 0.0;
+    }
+  }
+
+  /// Obtener distribución de palabras por longitud
+  static Future<Map<int, double>> getWordsPercentageByLength() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final historyJson = prefs.getString(_wordsHistoryKey);
+      
+      if (historyJson == null) {
+        return {};
+      }
+      
+      final List<dynamic> wordsList = jsonDecode(historyJson);
+      
+      // Contar palabras por longitud
+      Map<int, int> lengthCounts = {};
+      int totalWords = wordsList.length;
+      
+      if (totalWords == 0) return {};
+      
+      for (var word in wordsList) {
+        final wordStr = word.toString();
+        final length = wordStr.length;
+        lengthCounts[length] = (lengthCounts[length] ?? 0) + 1;
+      }
+      
+      // Convertir a porcentajes
+      Map<int, double> percentages = {};
+      lengthCounts.forEach((length, count) {
+        percentages[length] = (count / totalWords * 100);
+      });
+      
+      return percentages;
+    } catch (e) {
+      debugPrint('❌ Error getting words by length: $e');
+      return {};
+    }
+  }
+
+  /// Obtener total de palabras encontradas
+  static Future<int> getTotalWordsFound() async {
+    try {
+      final stats = await getStats();
+      return (stats['total_words_found'] ?? 0) as int;
+    } catch (e) {
+      debugPrint('❌ Error getting total words: $e');
+      return 0;
+    }
+  }
+
+  ///  Obtener total de partidas jugadas (todos los modos)
+  static Future<int> getTotalGamesPlayed() async {
+    try {
+      final stats = await getStats();
+      return (stats['total_games'] ?? 0) as int;
+    } catch (e) {
+      debugPrint('❌ Error getting total games played: $e');
+      return 0;
+    }
+  }
+
+  /// Obtener total de partidas ganadas
+  static Future<int> getTotalGamesWon() async {
+    try {
+      final stats = await getStats();
+      
+      // Sumar victorias de multijugador
+      final multiplayerWins = (stats['multiplayer_wins'] ?? 0) as int;
+      
+      // Para práctica, estimamos basado en palabras encontradas
+      final practiceGames = (stats['practice_games'] ?? 0) as int;
+      final practiceWords = (stats['practice_words'] ?? 0) as int;
+      
+      int practiceWins = 0;
+      if (practiceGames > 0) {
+        final avgWordsPerGame = practiceWords / practiceGames;
+        // Consideramos victoria si encontró 10+ palabras en promedio
+        practiceWins = avgWordsPerGame >= 10 ? practiceGames : (practiceGames * 0.5).round();
+      }
+      
+      // Reto diario completados
+      final dailyChallengeWins = (stats['daily_challenge_completed'] ?? 0) as int;
+      
+      return multiplayerWins + practiceWins + dailyChallengeWins;
+    } catch (e) {
+      debugPrint('❌ Error getting total games won: $e');
+      return 0;
+    }
+  }
+
+  /// Obtener las palabras más usadas (top 10)
+  static Future<List<MapEntry<String, int>>> getTopWords() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final historyJson = prefs.getString(_wordsHistoryKey);
+      
+      if (historyJson == null) {
+        return [];
+      }
+      
+      final List<dynamic> wordsList = jsonDecode(historyJson);
+      
+      // Contar frecuencia de cada palabra
+      Map<String, int> wordFrequency = {};
+      for (var word in wordsList) {
+        final wordStr = word.toString().toLowerCase();
+        wordFrequency[wordStr] = (wordFrequency[wordStr] ?? 0) + 1;
+      }
+      
+      // Ordenar por frecuencia y tomar top 10
+      var sortedWords = wordFrequency.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      
+      return sortedWords.take(10).toList();
+    } catch (e) {
+      debugPrint('❌ Error getting top words: $e');
+      return [];
+    }
+  }
+
+  // ============================================================================
+  // MÉTODOS DE GUARDADO
+  // ============================================================================
+  
+  /// Guardar palabra en historial
+  static Future<void> saveWordToHistory(String word) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final historyJson = prefs.getString(_wordsHistoryKey);
+      
+      List<dynamic> wordsList = [];
+      if (historyJson != null) {
+        wordsList = jsonDecode(historyJson);
+      }
+      
+      wordsList.add(word.toLowerCase());
+      
+      // Limitar a las últimas 500 palabras para no ocupar mucho espacio
+      if (wordsList.length > 500) {
+        wordsList = wordsList.sublist(wordsList.length - 500);
+      }
+      
+      await prefs.setString(_wordsHistoryKey, jsonEncode(wordsList));
+    } catch (e) {
+      debugPrint('❌ Error saving word to history: $e');
+    }
+  }
+
+  /// Guardar resultado de partida
   static Future<void> saveGame({
     required bool won,
     required List<String> words,
     required int totalScore,
+    int? boardSize,
+    int? timeSpent,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final gamesJson = prefs.getStringList(_gamesKey) ?? [];
-    
-    final game = GameStats(
-      won: won,
-      words: words,
-      date: DateTime.now(),
-      totalScore: totalScore,
-    );
-    
-    gamesJson.add(jsonEncode(game.toJson()));
-    await prefs.setStringList(_gamesKey, gamesJson);
-    
-    // Guardar conteo de palabras
-    final wordsCountJson = prefs.getString(_wordsKey) ?? '{}';
-    final wordsCount = Map<String, int>.from(jsonDecode(wordsCountJson) as Map);
-    
-    for (final word in words) {
-      wordsCount[word.toUpperCase()] = (wordsCount[word.toUpperCase()] ?? 0) + 1;
-    }
-    
-    await prefs.setString(_wordsKey, jsonEncode(wordsCount));
-  }
-
-  /// Obtiene todas las partidas guardadas
-  static Future<List<GameStats>> getGames() async {
-    final prefs = await SharedPreferences.getInstance();
-    final gamesJson = prefs.getStringList(_gamesKey) ?? [];
-    
-    return gamesJson.map((json) {
-      return GameStats.fromJson(jsonDecode(json) as Map<String, dynamic>);
-    }).toList();
-  }
-
-  /// Calcula el porcentaje de partidas ganadas
-  static Future<double> getWinPercentage() async {
-    final games = await getGames();
-    if (games.isEmpty) return 0.0;
-    
-    final wins = games.where((g) => g.won).length;
-    return (wins / games.length) * 100;
-  }
-
-  /// Calcula el porcentaje de palabras encontradas por longitud
-  static Future<Map<int, double>> getWordsPercentageByLength() async {
-    final games = await getGames();
-    if (games.isEmpty) {
-      return {3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0};
-    }
-    
-    final wordsByLength = <int, int>{3: 0, 4: 0, 5: 0, 6: 0};
-    int totalWords = 0;
-    
-    for (final game in games) {
-      for (final word in game.words) {
-        final length = word.length;
-        if (length >= 3 && length <= 5) {
-          wordsByLength[length] = (wordsByLength[length] ?? 0) + 1;
-        } else if (length >= 6) {
-          wordsByLength[6] = (wordsByLength[6] ?? 0) + 1;
-        }
-        totalWords++;
+    try {
+      // Guardar estadísticas
+      await updatePracticeStats(
+        wordsFound: words.length,
+        totalScore: totalScore,
+        boardSize: boardSize ?? 4,
+        timeSpent: timeSpent ?? 0,
+      );
+      
+      // Guardar palabras en historial
+      for (var word in words) {
+        await saveWordToHistory(word);
       }
+      
+      debugPrint('✅ Game saved - Words: ${words.length}, Score: $totalScore');
+    } catch (e) {
+      debugPrint('❌ Error saving game: $e');
     }
-    
-    if (totalWords == 0) {
-      return {3: 0.0, 4: 0.0, 5: 0.0, 6: 0.0};
-    }
-    
+  }
+
+  // ============================================================================
+  // MÉTODOS AUXILIARES
+  // ============================================================================
+  
+  /// Obtener estadísticas por defecto
+  static Map<String, dynamic> _getDefaultStats() {
     return {
-      3: (wordsByLength[3]! / totalWords) * 100,
-      4: (wordsByLength[4]! / totalWords) * 100,
-      5: (wordsByLength[5]! / totalWords) * 100,
-      6: (wordsByLength[6]! / totalWords) * 100,
+      // Generales
+      'total_games': 0,
+      'total_words_found': 0,
+      'total_score': 0,
+      'total_time_played': 0,
+      'best_score': 0,
+      'best_word_streak': 0,
+      
+      // Práctica
+      'practice_games': 0,
+      'practice_words': 0,
+      'practice_score': 0,
+      
+      // Multijugador
+      'multiplayer_games': 0,
+      'multiplayer_wins': 0,
+      'multiplayer_words': 0,
+      'multiplayer_score': 0,
+      
+      // Reto diario
+      'daily_challenge_attempts': 0,
+      'daily_challenge_completed': 0,
+      'daily_challenge_streak': 0,
+      'best_daily_streak': 0,
+      
+      // Por tamaño de tablero
+      'board_4x4': 0,
+      'board_5x5': 0,
+      'board_6x6': 0,
     };
   }
 
-  /// Obtiene el total de palabras encontradas
-  static Future<int> getTotalWordsFound() async {
-    final games = await getGames();
-    return games.fold<int>(0, (sum, game) => sum + game.words.length);
+  /// Calcular porcentaje de victorias
+  static double _calculateWinRate(int wins, int totalGames) {
+    if (totalGames == 0) return 0.0;
+    return (wins / totalGames) * 100;
   }
 
-  /// Obtiene las 10 palabras más encontradas
-  static Future<List<MapEntry<String, int>>> getTopWords({int limit = 10}) async {
-    final prefs = await SharedPreferences.getInstance();
-    final wordsCountJson = prefs.getString(_wordsKey) ?? '{}';
-    final wordsCount = Map<String, int>.from(jsonDecode(wordsCountJson) as Map);
-    
-    final sorted = wordsCount.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    
-    return sorted.take(limit).toList();
+  /// Calcular porcentaje de completado
+  static double _calculateCompletionRate(int completed, int total) {
+    if (total == 0) return 0.0;
+    return (completed / total) * 100;
   }
 
-  /// Obtener total de partidas jugadas
-static Future<int> getTotalGamesPlayed() async {
-  final prefs = await SharedPreferences.getInstance();
-  final stats = prefs.getString(_statsKey);
-  if (stats == null) return 0;
+  // ============================================================================
+  // MÉTODOS DE UTILIDAD
+  // ============================================================================
   
-  final data = json.decode(stats);
-  return (data['gamesPlayed'] as int?) ?? 0;
+  /// Resetear todas las estadísticas
+  static Future<void> resetStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_prefsKey);
+      await prefs.remove(_wordsHistoryKey);
+      debugPrint('✅ Stats reset');
+    } catch (e) {
+      debugPrint('❌ Error resetting stats: $e');
+    }
+  }
+
+  /// Exportar estadísticas como JSON string
+  static Future<String> exportStats() async {
+    try {
+      final stats = await getStats();
+      return jsonEncode(stats);
+    } catch (e) {
+      debugPrint('❌ Error exporting stats: $e');
+      return '{}';
+    }
+  }
+
+  /// Importar estadísticas desde JSON string
+  static Future<void> importStats(String jsonString) async {
+    try {
+      final stats = jsonDecode(jsonString);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefsKey, jsonEncode(stats));
+      debugPrint('✅ Stats imported');
+    } catch (e) {
+      debugPrint('❌ Error importing stats: $e');
+    }
+  }
+
+  /// Obtener resumen de estadísticas para mostrar
+  static Future<Map<String, dynamic>> getSummary() async {
+    try {
+      final stats = await getStats();
+      
+      return {
+        'total_games': stats['total_games'] ?? 0,
+        'total_words': stats['total_words_found'] ?? 0,
+        'total_score': stats['total_score'] ?? 0,
+        'best_score': stats['best_score'] ?? 0,
+        'best_streak': stats['best_word_streak'] ?? 0,
+        'practice_games': stats['practice_games'] ?? 0,
+        'multiplayer_games': stats['multiplayer_games'] ?? 0,
+        'multiplayer_wins': stats['multiplayer_wins'] ?? 0,
+        'daily_streak': stats['daily_challenge_streak'] ?? 0,
+      };
+    } catch (e) {
+      debugPrint('❌ Error getting summary: $e');
+      return {};
+    }
+  }
+
+  /// Verificar si es un nuevo récord
+  static Future<bool> isNewRecord(int score) async {
+    try {
+      final stats = await getStats();
+      final bestScore = stats['best_score'] ?? 0;
+      return score > bestScore;
+    } catch (e) {
+      debugPrint('❌ Error checking record: $e');
+      return false;
+    }
+  }
+
+  /// Obtener nivel del jugador basado en palabras encontradas
+  static Future<String> getPlayerLevel() async {
+    try {
+      final totalWords = await getTotalWordsFound();
+      
+      if (totalWords < 50) return 'Principiante';
+      if (totalWords < 150) return 'Aficionado';
+      if (totalWords < 300) return 'Experto';
+      if (totalWords < 500) return 'Maestro';
+      return 'Leyenda';
+    } catch (e) {
+      debugPrint('❌ Error getting player level: $e');
+      return 'Principiante';
+    }
+  }
+
+  /// Obtener progreso hacia el siguiente nivel
+  static Future<Map<String, dynamic>> getLevelProgress() async {
+    try {
+      final totalWords = await getTotalWordsFound();
+      
+      int currentThreshold = 0;
+      int nextThreshold = 50;
+      String currentLevel = 'Principiante';
+      String nextLevel = 'Aficionado';
+      
+      if (totalWords >= 500) {
+        currentThreshold = 500;
+        nextThreshold = 500;
+        currentLevel = 'Leyenda';
+        nextLevel = 'Leyenda';
+      } else if (totalWords >= 300) {
+        currentThreshold = 300;
+        nextThreshold = 500;
+        currentLevel = 'Maestro';
+        nextLevel = 'Leyenda';
+      } else if (totalWords >= 150) {
+        currentThreshold = 150;
+        nextThreshold = 300;
+        currentLevel = 'Experto';
+        nextLevel = 'Maestro';
+      } else if (totalWords >= 50) {
+        currentThreshold = 50;
+        nextThreshold = 150;
+        currentLevel = 'Aficionado';
+        nextLevel = 'Experto';
+      }
+      
+      final progress = totalWords >= nextThreshold
+          ? 100.0
+          : ((totalWords - currentThreshold) / (nextThreshold - currentThreshold) * 100);
+      
+      return {
+        'current_level': currentLevel,
+        'next_level': nextLevel,
+        'total_words': totalWords,
+        'current_threshold': currentThreshold,
+        'next_threshold': nextThreshold,
+        'progress': progress.clamp(0.0, 100.0),
+        'words_to_next_level': (nextThreshold - totalWords).clamp(0, nextThreshold),
+      };
+    } catch (e) {
+      debugPrint('❌ Error getting level progress: $e');
+      return {
+        'current_level': 'Principiante',
+        'next_level': 'Aficionado',
+        'total_words': 0,
+        'current_threshold': 0,
+        'next_threshold': 50,
+        'progress': 0.0,
+        'words_to_next_level': 50,
+      };
+    }
+  }
 }
-
-/// Obtener total de partidas ganadas
-static Future<int> getTotalGamesWon() async {
-  final prefs = await SharedPreferences.getInstance();
-  final stats = prefs.getString(_statsKey);
-  if (stats == null) return 0;
-  
-  final data = json.decode(stats);
-  return (data['gamesWon'] as int?) ?? 0;
-}
-}
-
-
-
-
-

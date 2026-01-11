@@ -1,3 +1,4 @@
+// screens/daily_challenge_screen.dart - VERSIÓN CORREGIDA
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -6,13 +7,13 @@ import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../models/game_room.dart';
 import '../services/daily_challenge_service.dart';
-import '../services/dictionary_service.dart';
 import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
-import '../services/achievement_service.dart';  // 🏆 NUEVO
+import '../services/achievement_service.dart';
 import '../widgets/confetti_animation.dart';
 import '../utils/constants.dart';
-
+import '../utils/app_localizations.dart';
+import 'main_screen.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
   const DailyChallengeScreen({super.key});
@@ -34,7 +35,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   bool _isWon = false;
   bool _isLoading = true;
   int _challengeNumber = 0;
-  GameLanguage _language = GameLanguage.es;
+  GameLanguage _language = GameLanguage.enGB; // 🔧 Default no-nullable
   bool _showConfetti = false;
   
   List<Map<String, int>> _currentPath = [];
@@ -55,11 +56,18 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
 
   Future<void> _initializeChallenge() async {
     final authProvider = context.read<AuthProvider>();
-    _language = authProvider.language;
     
-    // Obtener palabra del día y número del reto
+    // 🔧 Obtener idioma del usuario o detectar del dispositivo
+    final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
+    _language = userLanguage;
+    
+    debugPrint('🎯 Inicializando desafío diario para idioma: ${_language.displayName}');
+    
+    // 🔧 Obtener palabra del día ESPECÍFICA para este idioma
     final word = await DailyChallengeService.getDailyWord(_language);
     _challengeNumber = DailyChallengeService.getChallengeNumber();
+    
+    debugPrint('🎯 Palabra del día: $word (Desafío #$_challengeNumber)');
     
     // Generar tablero SIEMPRE (incluso si ya está completado)
     _board = await _generateBoardWithWord(word);
@@ -72,8 +80,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       _dailyWord = word.toUpperCase();
     });
     
-    // Verificar si ya se completó hoy
+    // 🔧 Verificar si ya se completó hoy EN ESTE IDIOMA
     final isCompleted = await DailyChallengeService.isTodayCompleted(_language);
+    debugPrint('🔍 ¿Ya completado hoy en ${_language.displayName}? $isCompleted');
+    
     if (isCompleted) {
       final result = await DailyChallengeService.getTodayResult(_language);
       if (result != null) {
@@ -104,11 +114,26 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     });
   }
 
+  // Método auxiliar para volver al Home
+  void _returnToHome() {
+    if (!mounted) return;
+    
+    // Buscar el MainScreen en el árbol de widgets
+    final mainScreenState = context.findAncestorStateOfType<MainScreenState>();
+    if (mainScreenState != null) {
+      // Cambiar a la pestaña Home (índice 0)
+      mainScreenState.onItemTapped(0);
+    }
+  }
+
+  // Diálogo de ya completado
   void _showAlreadyCompletedDialog() {
+    final localizations = AppLocalizations.of(context);
+    
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (context) => AlertDialog(
+      builder: (BuildContext dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -120,10 +145,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
               size: 32,
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Reto completado',
-                style: TextStyle(
+                localizations.translate('challengeCompleted'),
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
                 ),
@@ -131,86 +156,131 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: _isWon
-                      ? [Colors.green.shade400, Colors.green.shade600]
-                      : [Colors.blue.shade400, Colors.blue.shade600],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: _isWon
+                        ? [Colors.green.shade400, Colors.green.shade600]
+                        : [Colors.blue.shade400, Colors.blue.shade600],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (_isWon ? Colors.green : Colors.blue)
+                          .withValues(alpha: 0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: (_isWon ? Colors.green : Colors.blue)
-                        .withValues(alpha: 0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Icon(
-                    _isWon ? Icons.check_circle : Icons.cancel,
-                    color: Colors.white,
-                    size: 48,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _isWon
-                        ? '¡Acertaste al intento $_currentAttempt!'
-                        : 'No acertaste (5/5 intentos)',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                child: Column(
+                  children: [
+                    Icon(
+                      _isWon ? Icons.check_circle : Icons.cancel,
                       color: Colors.white,
+                      size: 48,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _dailyWord!,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 4,
-                      color: Colors.white,
+                    const SizedBox(height: 12),
+                    Text(
+                      _isWon
+                          ? '${localizations.translate('correctIn')} $_currentAttempt ${_currentAttempt == 1 ? localizations.translate('attempt') : localizations.translate('attempts')}'
+                          : localizations.translate('notCorrect'),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      _dailyWord!,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 4,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '¡Vuelve mañana para un nuevo reto!',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-                fontStyle: FontStyle.italic,
+              const SizedBox(height: 16),
+              
+              // 🆕 Mostrar idioma del desafío completado
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.blue.shade200),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _language.flag,
+                      style: const TextStyle(fontSize: 24),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${localizations.translate('completedIn')} ${_language.displayName}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.blue.shade700,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+              
+              const SizedBox(height: 16),
+              
+              Text(
+                localizations.translate('comeTomorrow'),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey.shade600,
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              
+              // 🆕 Mensaje sobre cambiar idioma
+              const SizedBox(height: 8),
+              Text(
+                localizations.translate('tryOtherLanguage'),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade500,
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context); // Cierra el diálogo
-              Navigator.pop(context); // Vuelve a home
+              Navigator.of(dialogContext).pop();
+              _returnToHome();
             },
-            child: const Text('Cerrar'),
+            child: Text(localizations.translate('close')),
           ),
           ElevatedButton.icon(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.of(dialogContext).pop();
               _shareResult();
             },
             icon: const Icon(Icons.share),
-            label: const Text('Compartir'),
+            label: Text(localizations.translate('share')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -225,8 +295,13 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     final letters = word.toUpperCase().split('');
     final board = List.generate(6, (_) => List.generate(6, (_) => ''));
     
+    // 🔧 Seed único por DÍA + IDIOMA para que cada idioma tenga tablero diferente
     final now = DateTime.now();
-    final seed = now.year * 10000 + now.month * 100 + now.day + _language.index * 1000;
+    final seed = now.year * 10000 + 
+                 now.month * 100 + 
+                 now.day + 
+                 _language.index * 1000; // Diferente seed por idioma
+    
     final random = Random(seed);
     
     List<Map<String, int>> wordPath = [];
@@ -281,8 +356,8 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     
     if (!placed || wordPath.length != letters.length) {
       wordPath = [];
-      final startRow = 2;
-      final startCol = 0;
+      const startRow = 2;
+      const startCol = 0;
       for (int i = 0; i < letters.length; i++) {
         if (startCol + i < 6) {
           wordPath.add({'row': startRow, 'col': startCol + i});
@@ -385,12 +460,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   Future<void> _submitAttempt() async {
+    final localizations = AppLocalizations.of(context);
+    
     if (_currentPath.length != 7 || _currentWord == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Debes formar una palabra de 7 letras'),
+        SnackBar(
+          content: Text(localizations.translate('must7Letters')),
           backgroundColor: AppColors.error,
-          duration: Duration(seconds: 1),
+          duration: const Duration(seconds: 1),
         ),
       );
       return;
@@ -424,15 +501,12 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       });
       await _saveResult(true, _currentAttempt);
       
-      // 🏆 NUEVO: Actualizar logros al ganar
       await AchievementService.updateProgress('daily_first', 1);
       
-      // 🏆 NUEVO: Si fue primer intento
       if (_currentAttempt == 1) {
         await AchievementService.updateProgress('daily_first_try', 1);
       }
       
-      // 🏆 NUEVO: Verificar todos los logros
       await AchievementService.checkAchievements();
       
       _celebrateWin();
@@ -442,7 +516,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       });
       await _saveResult(false, 5);
       
-      // 🏆 NUEVO: Verificar logros incluso si no se ganó
       await AchievementService.checkAchievements();
       
       await Future.delayed(const Duration(milliseconds: 500));
@@ -469,99 +542,105 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   void _showSuccessDialog() {
+    final localizations = AppLocalizations.of(context);
+    
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (BuildContext dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
         title: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.emoji_events, color: Colors.amber.shade600, size: 32),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                '¡Felicidades!',
-                style: TextStyle(
+                localizations.translate('congratulations'),
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 22,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.green.shade400, Colors.green.shade600],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.green.shade400, Colors.green.shade600],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.green.withValues(alpha: 0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.green.withValues(alpha: 0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  const Icon(Icons.check_circle, color: Colors.white, size: 48),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Acertado en $_currentAttempt ${_currentAttempt == 1 ? "intento" : "intentos"}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                child: Column(
+                  children: [
+                    const Icon(Icons.check_circle, color: Colors.white, size: 48),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${localizations.translate('correctIn')} $_currentAttempt ${_currentAttempt == 1 ? localizations.translate('attempt') : localizations.translate('attempts')}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _dailyWord!,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 4,
-                      color: Colors.white,
+                    const SizedBox(height: 8),
+                    Text(
+                      _dailyWord!,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 4,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '¡Vuelve mañana para un nuevo reto!',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-                fontStyle: FontStyle.italic,
+              const SizedBox(height: 16),
+              Text(
+                localizations.translate('comeTomorrow'),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey.shade600,
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.of(dialogContext).pop();
+              _returnToHome();
             },
-            child: const Text('Cerrar'),
+            child: Text(localizations.translate('close')),
           ),
           ElevatedButton.icon(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.of(dialogContext).pop();
               _shareResult();
             },
             icon: const Icon(Icons.share),
-            label: const Text('Compartir'),
+            label: Text(localizations.translate('share')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -573,94 +652,96 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   void _showFailureDialog() {
+    final localizations = AppLocalizations.of(context);
+    
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
+      builder: (BuildContext dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
         title: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cancel, color: Colors.red.shade600, size: 32),
+            Icon(Icons.sentiment_dissatisfied, color: Colors.orange.shade600, size: 32),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Intentos agotados',
-                style: TextStyle(
+                localizations.translate('gameOver'),
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 22,
+                  fontSize: 20,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'La palabra correcta era:',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.textSecondary,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                localizations.translate('didntFind'),
+                style: const TextStyle(fontSize: 16),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.primary, AppColors.accent],
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Text(
-                _dailyWord!,
+              const SizedBox(height: 16),
+              Text(
+                localizations.translate('wordWas'),
                 style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 4,
-                  color: Colors.white,
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.orange.shade200,
+                      width: 2,
+                    ),
+                  ),
+                  child: Text(
+                    _dailyWord!,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.orange.shade700,
+                      letterSpacing: 2,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '¡Vuelve mañana para un nuevo reto!',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-                fontStyle: FontStyle.italic,
+              const SizedBox(height: 16),
+              Text(
+                localizations.translate('keepTrying'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.of(dialogContext).pop();
+              _returnToHome();
             },
-            child: const Text('Cerrar'),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              _shareResult();
-            },
-            icon: const Icon(Icons.share),
-            label: const Text('Compartir'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+            child: Text(
+              localizations.translate('close'),
+              style: const TextStyle(fontSize: 16),
             ),
           ),
         ],
@@ -700,22 +781,27 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   Future<void> _saveResult(bool won, int attempts) async {
+    // 🔧 Guardar resultado con idioma específico
     await DailyChallengeService.saveChallengeResult(
       challengeNumber: _challengeNumber,
       won: won,
       attempts: attempts,
-      language: _language,
+      language: _language, // Guarda por idioma
       word: _dailyWord!,
     );
+    
+    debugPrint('💾 Resultado guardado para ${_language.displayName}: ${won ? "GANADO" : "PERDIDO"} en $attempts intentos');
   }
 
   Future<void> _shareResult() async {
+    final localizations = AppLocalizations.of(context);
+    
     try {
       String attemptText;
       if (_isWon) {
-        attemptText = 'Acertado en $_currentAttempt ${_currentAttempt == 1 ? "intento" : "intentos"}';
+        attemptText = '${localizations.translate('correctIn')} $_currentAttempt ${_currentAttempt == 1 ? localizations.translate('attempt') : localizations.translate('attempts')}';
       } else {
-        attemptText = 'No acertado (5/5 intentos)';
+        attemptText = localizations.translate('notCorrect');
       }
       
       String emojiGrid = '';
@@ -742,23 +828,24 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       }
       
       final resultText = '''
-🎯 LETRIXA - Reto Diario #$_challengeNumber
+🎯 LETRIXA - ${localizations.translate('dailyChallenge')} #$_challengeNumber
+${_language.flag} ${_language.displayName}
 
 ${_isWon ? '✅' : '❌'} $attemptText
 
 $emojiGrid
-¿Puedes hacerlo mejor? ¡Descarga LETRIXA!
+${localizations.translate('canYouDoBetter')}
 ''';
       
       await Share.share(
         resultText,
-        subject: 'Mi resultado en LETRIXA - Reto Diario #$_challengeNumber',
+        subject: 'LETRIXA - ${localizations.translate('dailyChallenge')} #$_challengeNumber',
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al compartir: $e'),
+            content: Text('${localizations.translate('errorSharing')}: $e'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -781,10 +868,13 @@ $emojiGrid
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Reto Diario'),
+          automaticallyImplyLeading: false,
+          title: Text(localizations.translate('dailyChallenge')),
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
         ),
@@ -798,8 +888,18 @@ $emojiGrid
         key: _screenshotKey,
         child: Scaffold(
           appBar: AppBar(
-            
-            title: const Text('Reto Diario'),
+            automaticallyImplyLeading: false,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(localizations.translate('dailyChallenge')),
+                const SizedBox(width: 8),
+                Text(
+                  _language.flag,
+                  style: const TextStyle(fontSize: 20),
+                ),
+              ],
+            ),
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             actions: _isCompleted
@@ -840,15 +940,15 @@ $emojiGrid
                           ),
                           child: Column(
                             children: [
-                              const Row(
+                              Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.emoji_events, color: Colors.white, size: 28),
-                                  SizedBox(width: 12),
+                                  const Icon(Icons.emoji_events, color: Colors.white, size: 28),
+                                  const SizedBox(width: 12),
                                   Flexible(
                                     child: Text(
-                                      'RETO DIARIO',
-                                      style: TextStyle(
+                                      localizations.translate('dailyChallenge').toUpperCase(),
+                                      style: const TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.white,
@@ -861,7 +961,7 @@ $emojiGrid
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'Reto #$_challengeNumber',
+                                '${localizations.translate('challenge')} #$_challengeNumber',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -872,9 +972,9 @@ $emojiGrid
                               Text(
                                 _isCompleted
                                     ? (_isWon
-                                        ? '✅ ¡Acertado al intento nº $_currentAttempt!'
-                                        : '❌ No acertado - Era: $_dailyWord')
-                                    : 'Encuentra la palabra de 7 letras',
+                                        ? '✅ ${localizations.translate('correctIn')} $_currentAttempt!'
+                                        : '❌ ${localizations.translate('notCorrect')} - ${localizations.translate('wordWas')}: $_dailyWord')
+                                    : localizations.translate('find7Letters'),
                                 style: const TextStyle(
                                   fontSize: 14,
                                   color: Colors.white,
@@ -903,9 +1003,9 @@ $emojiGrid
                             ),
                             child: Column(
                               children: [
-                                const Text(
-                                  'Toca las letras para formar una palabra de 7 letras',
-                                  style: TextStyle(
+                                Text(
+                                  localizations.translate('tapLetters'),
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
                                   ),
@@ -1012,9 +1112,9 @@ $emojiGrid
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                     ),
-                                    child: const Text(
-                                      'ENVIAR',
-                                      style: TextStyle(
+                                    child: Text(
+                                      localizations.translate('submit').toUpperCase(),
+                                      style: const TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -1042,7 +1142,7 @@ $emojiGrid
                           child: Column(
                             children: [
                               Text(
-                                'Intentos ($_currentAttempt/5)',
+                                '${localizations.translate('attempts')} ($_currentAttempt/5)',
                                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                     ),

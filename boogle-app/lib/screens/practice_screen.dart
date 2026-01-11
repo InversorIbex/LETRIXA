@@ -1,3 +1,4 @@
+// screens/practice_screen.dart - VERSIÓN CORREGIDA
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -66,6 +67,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Future<void> _loadSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
     final modeIndex = prefs.getInt('selection_mode') ?? 1; // Default: drag
+    
+    if (!mounted) return; // 🔧 VERIFICAR MOUNTED
+    
     setState(() {
       _selectionMode = SelectionMode.values[modeIndex];
     });
@@ -91,19 +95,19 @@ class _PracticeScreenState extends State<PracticeScreen> {
     
     await HapticService.light();
     
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _selectionMode == SelectionMode.tap 
-                ? 'Modo: Toca letra por letra (auto-valida)'
-                : 'Modo: Arrastra sobre las letras',
-          ),
-          duration: const Duration(seconds: 2),
-          backgroundColor: AppColors.primary,
+    if (!mounted) return; // 🔧 VERIFICAR MOUNTED
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _selectionMode == SelectionMode.tap 
+              ? 'Modo: Toca letra por letra (auto-valida)'
+              : 'Modo: Arrastra sobre las letras',
         ),
-      );
-    }
+        duration: const Duration(seconds: 2),
+        backgroundColor: AppColors.primary,
+      ),
+    );
   }
 
   void _showBoardSizeDialog() {
@@ -218,13 +222,16 @@ class _PracticeScreenState extends State<PracticeScreen> {
     _autoValidationTimer?.cancel();
     setState(() => _isGameOver = true);
 
+    // 🔧 CORREGIDO: Guardar estadísticas
     await StatsService.saveGame(
       won: _foundWords.length >= 10,
       words: _foundWords,
       totalScore: _totalScore,
+      boardSize: _boardSize,
+      timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
     );
 
-    // 🏆 NUEVO: Verificar logros al finalizar el juego
+    // 🏆 Verificar logros al finalizar el juego
     await AchievementService.checkAchievements();
 
     if (_foundWords.length >= 15) {
@@ -232,24 +239,32 @@ class _PracticeScreenState extends State<PracticeScreen> {
       await HapticService.success();
     }
 
-    if (mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Row(
-            children: [
-              Icon(
-                _foundWords.length >= 10 ? Icons.emoji_events : Icons.check_circle,
-                color: _foundWords.length >= 10 ? Colors.amber : AppColors.success,
-                size: 32,
+    if (!mounted) return; // 🔧 VERIFICAR MOUNTED
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _foundWords.length >= 10 ? Icons.emoji_events : Icons.check_circle,
+              color: _foundWords.length >= 10 ? Colors.amber : AppColors.success,
+              size: 28,
+            ),
+            const SizedBox(width: 8),
+            const Flexible(
+              child: Text(
+                '¡Juego Terminado!',
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(width: 12),
-              const Text('¡Juego Terminado!'),
-            ],
-          ),
-          content: Column(
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
@@ -260,29 +275,29 @@ class _PracticeScreenState extends State<PracticeScreen> {
               Text('Palabras encontradas: ${_foundWords.length}'),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
-              },
-              child: const Text('Salir'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _resetGame();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Jugar de nuevo'),
-            ),
-          ],
         ),
-      );
-    }
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text('Salir'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _resetGame();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Jugar de nuevo'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _resetGame() {
@@ -308,7 +323,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _currentWord = _board[row][col];
       });
       
-      // Iniciar timer de auto-validación solo en modo TAP
       if (_selectionMode == SelectionMode.tap) {
         _startAutoValidationTimer();
       }
@@ -318,7 +332,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
       final lastCol = lastCell['col']!;
 
       if (row == lastRow && col == lastCol) {
-        // Doble tap en la misma celda: limpiar
         await HapticService.light();
         _autoValidationTimer?.cancel();
         
@@ -348,12 +361,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 .toUpperCase();
           });
           
-          // Reiniciar timer de auto-validación en modo TAP
           if (_selectionMode == SelectionMode.tap) {
             _startAutoValidationTimer();
           }
         } else {
-          // Retroceder: tap en celda penúltima
           final index = _currentPath.indexWhere(
             (p) => p['row'] == row && p['col'] == col,
           );
@@ -394,6 +405,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
+  // 🔧 MÉTODO CORREGIDO - Sin errores de BuildContext
   Future<void> _validateWord(String word) async {
     _autoValidationTimer?.cancel();
     
@@ -406,8 +418,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
     await Future.delayed(const Duration(milliseconds: 100));
 
+    // 🔧 CORRECCIÓN: Capturar authProvider ANTES de más operaciones async
+    if (!mounted) return;
     final authProvider = context.read<AuthProvider>();
-    final isValid = DictionaryService.isValidWord(word, authProvider.language);
+    final userLanguage = authProvider.language;
+    
+    // Ahora podemos hacer validaciones sin problemas
+    final isValid = DictionaryService.isValidWord(word, userLanguage);
     final alreadyFound = _foundWords.contains(word.toLowerCase()) || 
                          _foundWords.contains(word.toUpperCase());
 
@@ -422,10 +439,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _totalScore += points;
       });
 
-      // 🏆 NUEVO: Verificar logros después de encontrar una palabra válida
+      // 🏆 Verificar logros después de encontrar una palabra válida
       await AchievementService.checkAchievements();
       
-      // 🏆 NUEVO: Verificar logro de palabra larga (7+ letras)
+      // 🏆 Verificar logro de palabra larga (7+ letras)
       if (word.length >= 7) {
         await AchievementService.updateProgress('long_word', 1);
       }
@@ -441,24 +458,25 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
       await Future.delayed(const Duration(milliseconds: 500));
 
-      if (mounted) {
-        String message;
-        if (alreadyFound) {
-          message = 'Palabra ya encontrada';
-        } else if (!isValid) {
-          message = 'Palabra no válida';
-        } else {
-          message = 'Palabra muy corta (mínimo 3 letras)';
-        }
+      // 🔧 VERIFICAR MOUNTED antes de usar context
+      if (!mounted) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            duration: const Duration(seconds: 1),
-            backgroundColor: AppColors.error,
-          ),
-        );
+      String message;
+      if (alreadyFound) {
+        message = 'Palabra ya encontrada';
+      } else if (!isValid) {
+        message = 'Palabra no válida';
+      } else {
+        message = 'Palabra muy corta (mínimo 3 letras)';
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 1),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
 
     setState(() {
@@ -521,7 +539,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
               icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause),
               onPressed: _togglePause,
             ),
-          // Botón selector de modo
           IconButton(
             icon: Icon(
               _selectionMode == SelectionMode.tap 
@@ -545,7 +562,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
           child: SafeArea(
             child: Column(
               children: [
-                // Temporizador y puntuación
                 Container(
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(16),
@@ -595,10 +611,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ),
                 ),
 
-                // Tablero
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Center(
                       child: AspectRatio(
                         aspectRatio: 1,
@@ -608,62 +623,75 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ),
                 ),
 
-                // Palabra actual
-                if (_currentWord != null)
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.primary,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.2),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          _currentWord!,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                            color: AppColors.primary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        if (_selectionMode == SelectionMode.tap && 
-                            _currentWord!.length >= GameConfig.minWordLength)
-                          const SizedBox(height: 4),
-                        if (_selectionMode == SelectionMode.tap && 
-                            _currentWord!.length >= GameConfig.minWordLength)
-                          const Text(
-                            'Validando automáticamente...',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                              fontStyle: FontStyle.italic,
+                Container(
+                  height: 80,
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: _currentWord != null
+                        ? Container(
+                            key: const ValueKey('word'),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.95),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.primary,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withValues(alpha: 0.2),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                          ),
-                      ],
-                    ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    _currentWord!,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 2,
+                                      color: AppColors.primary,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (_selectionMode == SelectionMode.tap && 
+                                    _currentWord!.length >= GameConfig.minWordLength) ...[
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Validando automáticamente...',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondary,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          )
+                        : const SizedBox.shrink(key: ValueKey('empty')),
                   ),
+                ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
 
-                // Pausa overlay
                 if (_isPaused)
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(16),
@@ -671,19 +699,21 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.pause_circle, color: Colors.white, size: 32),
+                        Icon(Icons.pause_circle, color: Colors.white, size: 28),
                         SizedBox(width: 12),
                         Text(
                           'JUEGO EN PAUSA',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 20,
+                            fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  )
+                else
+                  const SizedBox(height: 60),
 
                 const SizedBox(height: 16),
               ],
@@ -696,7 +726,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   Widget _buildBoard() {
     if (_selectionMode == SelectionMode.tap) {
-      // Modo TAP
       return GridView.builder(
         key: _boardKey,
         physics: const NeverScrollableScrollPhysics(),
@@ -713,7 +742,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
         },
       );
     } else {
-      // Modo DRAG
       return Listener(
         key: _boardKey,
         behavior: HitTestBehavior.opaque,
@@ -750,7 +778,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
           
           final cellKey = '${cell['row']},${cell['col']}';
           
-          // Solo agregar si NO está visitada Y es adyacente
           if (!_visitedCells.contains(cellKey) && _currentPath.isNotEmpty) {
             final lastCell = _currentPath.last;
             final rowDiff = (cell['row']! - lastCell['row']!).abs();
@@ -820,11 +847,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (renderBox == null) return null;
     
     final size = renderBox.size;
-    final spacing = 4.0;
+    const spacing = 4.0;
     final totalSpacing = spacing * (boardSize - 1);
     final cellSize = (size.width - totalSpacing) / boardSize;
     
-    // Calcular fila y columna directamente
     int row = -1;
     int col = -1;
     

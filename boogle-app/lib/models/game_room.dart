@@ -1,6 +1,142 @@
+// models/game_room.dart - VERSIÓN COMPLETA CORREGIDA
+import 'package:flutter/material.dart';
+
 enum RoomStatus { waiting, playing, finished }
 
-enum GameLanguage { es, en, fr }
+enum GameLanguage {
+  es,      // Español
+  enUS,    // English (US)
+  enGB,    // English (UK)
+  fr,      // Français
+  de,      // Deutsch
+  ptBR,    // Português (Brasil)
+  ptPT;    // Português (Portugal)
+  
+  // Nombre para mostrar en UI
+  String get displayName {
+    switch (this) {
+      case GameLanguage.es:
+        return 'Español';
+      case GameLanguage.enUS:
+        return 'English (US)';
+      case GameLanguage.enGB:
+        return 'English (UK)';
+      case GameLanguage.fr:
+        return 'Français';
+      case GameLanguage.de:
+        return 'Deutsch';
+      case GameLanguage.ptBR:
+        return 'Português (BR)';
+      case GameLanguage.ptPT:
+        return 'Português (PT)';
+    }
+  }
+  
+  // Emoji de bandera
+  String get flag {
+    switch (this) {
+      case GameLanguage.es:
+        return '🇪🇸';
+      case GameLanguage.enUS:
+        return '🇺🇸';
+      case GameLanguage.enGB:
+        return '🇬🇧';
+      case GameLanguage.fr:
+        return '🇫🇷';
+      case GameLanguage.de:
+        return '🇩🇪';
+      case GameLanguage.ptBR:
+        return '🇧🇷';
+      case GameLanguage.ptPT:
+        return '🇵🇹';
+    }
+  }
+  
+  // Código de locale para Flutter
+  String get localeCode {
+    switch (this) {
+      case GameLanguage.es:
+        return 'es';
+      case GameLanguage.enUS:
+        return 'en_US';
+      case GameLanguage.enGB:
+        return 'en_GB';
+      case GameLanguage.fr:
+        return 'fr';
+      case GameLanguage.de:
+        return 'de';
+      case GameLanguage.ptBR:
+        return 'pt_BR';
+      case GameLanguage.ptPT:
+        return 'pt_PT';
+    }
+  }
+  
+  // Para diccionario de palabras del juego
+  String get dictionaryName {
+    switch (this) {
+      case GameLanguage.es:
+        return 'spanish';
+      case GameLanguage.enUS:
+      case GameLanguage.enGB:
+        return 'english';
+      case GameLanguage.fr:
+        return 'french';
+      case GameLanguage.de:
+        return 'deutsch';
+      case GameLanguage.ptBR:
+      case GameLanguage.ptPT:
+        return 'portuguese';
+    }
+  }
+  
+  // Convertir desde Locale
+  static GameLanguage fromLocale(Locale locale) {
+    final languageCode = locale.languageCode.toLowerCase();
+    final countryCode = locale.countryCode?.toUpperCase();
+    
+    switch (languageCode) {
+      case 'es':
+        return GameLanguage.es;
+      case 'en':
+        if (countryCode == 'US') {
+          return GameLanguage.enUS;
+        }
+        return GameLanguage.enGB; // Default inglés británico
+      case 'fr':
+        return GameLanguage.fr;
+      case 'de':
+        return GameLanguage.de;
+      case 'pt':
+        if (countryCode == 'BR') {
+          return GameLanguage.ptBR;
+        }
+        return GameLanguage.ptPT;
+      default:
+        return GameLanguage.enGB; // Fallback a inglés británico
+    }
+  }
+  
+  // Convertir a Locale
+  Locale toLocale() {
+    switch (this) {
+      case GameLanguage.es:
+        return const Locale('es');
+      case GameLanguage.enUS:
+        return const Locale('en', 'US');
+      case GameLanguage.enGB:
+        return const Locale('en', 'GB');
+      case GameLanguage.fr:
+        return const Locale('fr');
+      case GameLanguage.de:
+        return const Locale('de');
+      case GameLanguage.ptBR:
+        return const Locale('pt', 'BR');
+      case GameLanguage.ptPT:
+        return const Locale('pt', 'PT');
+    }
+  }
+}
 
 class GameRoom {
   final String code;
@@ -24,7 +160,7 @@ class GameRoom {
       code: json['code'] as String,
       hostId: json['host_id'] as String,
       boardSize: json['board_size'] as int,
-      language: _languageFromString(json['language'] as String? ?? 'es'),
+      language: _languageFromString(json['language'] as String? ?? 'en_GB'),
       status: _statusFromString(json['status'] as String),
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
@@ -43,26 +179,47 @@ class GameRoom {
     };
   }
 
+  // 🔧 CORREGIDO - Maneja todos los idiomas
   static GameLanguage _languageFromString(String language) {
     switch (language) {
-      case 'en':
-        return GameLanguage.en;
+      case 'es':
+        return GameLanguage.es;
+      case 'en_US':
+        return GameLanguage.enUS;
+      case 'en_GB':
+      case 'en': // Retrocompatibilidad
+        return GameLanguage.enGB;
       case 'fr':
         return GameLanguage.fr;
-      case 'es':
+      case 'de':
+        return GameLanguage.de;
+      case 'pt_BR':
+        return GameLanguage.ptBR;
+      case 'pt_PT':
+      case 'pt': // Retrocompatibilidad
+        return GameLanguage.ptPT;
       default:
-        return GameLanguage.es;
+        return GameLanguage.enGB; // Fallback a inglés británico
     }
   }
 
+  // 🔧 CORREGIDO - Convierte todos los idiomas
   static String _languageToString(GameLanguage language) {
     switch (language) {
-      case GameLanguage.en:
-        return 'en';
-      case GameLanguage.fr:
-        return 'fr';
       case GameLanguage.es:
         return 'es';
+      case GameLanguage.enUS:
+        return 'en_US';
+      case GameLanguage.enGB:
+        return 'en_GB';
+      case GameLanguage.fr:
+        return 'fr';
+      case GameLanguage.de:
+        return 'de';
+      case GameLanguage.ptBR:
+        return 'pt_BR';
+      case GameLanguage.ptPT:
+        return 'pt_PT';
     }
   }
 
@@ -90,5 +247,3 @@ class GameRoom {
     }
   }
 }
-
-

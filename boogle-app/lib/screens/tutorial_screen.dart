@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/tutorial_step.dart';
 import '../services/tutorial_service.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 
 class TutorialScreen extends StatefulWidget {
   const TutorialScreen({super.key});
@@ -14,37 +15,6 @@ class _TutorialScreenState extends State<TutorialScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<TutorialStep> _steps = [
-    TutorialStep(
-      title: '¡Bienvenido a LETRIXA!',
-      description: 'Encuentra palabras conectando letras adyacentes en el tablero. ¡Cuantas más palabras encuentres, más puntos ganas!',
-      icon: Icons.emoji_events,
-      color: Colors.amber,
-      customWidget: _buildWelcomeAnimation(),
-    ),
-    TutorialStep(
-      title: 'Selecciona letras',
-      description: 'Toca o arrastra el dedo sobre las letras para formar palabras. Las letras deben estar una al lado de la otra (horizontal, vertical o diagonal).',
-      icon: Icons.touch_app,
-      color: AppColors.primary,
-      customWidget: _buildDragAnimation(),
-    ),
-    TutorialStep(
-      title: 'Valida tus palabras',
-      description: 'Las palabras válidas se iluminan en verde. Las inválidas en rojo. ¡Recuerda que las palabras deben tener al menos 3 letras!',
-      icon: Icons.check_circle,
-      color: AppColors.success,
-      customWidget: _buildValidationAnimation(),
-    ),
-    TutorialStep(
-      title: 'Modos de juego',
-      description: 'Juega en modo multijugador con amigos, practica en solitario o prueba el Reto Diario: ¡una palabra de 7 letras cada día!',
-      icon: Icons.gamepad,
-      color: Colors.orange,
-      customWidget: _buildModesAnimation(),
-    ),
-  ];
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -52,7 +22,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage < _steps.length - 1) {
+    if (_currentPage < _getSteps(AppLocalizations.of(context)).length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -73,8 +43,44 @@ class _TutorialScreenState extends State<TutorialScreen> {
     }
   }
 
+  List<TutorialStep> _getSteps(AppLocalizations l10n) {
+    return [
+      TutorialStep(
+        title: l10n.tutorialStep1Title,
+        description: l10n.tutorialStep1Desc,
+        icon: Icons.emoji_events,
+        color: Colors.amber,
+        customWidget: _buildWelcomeAnimation(),
+      ),
+      TutorialStep(
+        title: l10n.tutorialStep2Title,
+        description: l10n.tutorialStep2Desc,
+        icon: Icons.touch_app,
+        color: AppColors.primary,
+        customWidget: _buildDragAnimation(),
+      ),
+      TutorialStep(
+        title: l10n.tutorialStep3Title,
+        description: l10n.tutorialStep3Desc,
+        icon: Icons.check_circle,
+        color: AppColors.success,
+        customWidget: _buildValidationAnimation(l10n),
+      ),
+      TutorialStep(
+        title: l10n.tutorialStep4Title,
+        description: l10n.tutorialStep4Desc,
+        icon: Icons.gamepad,
+        color: Colors.orange,
+        customWidget: _buildModesAnimation(l10n),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final steps = _getSteps(l10n);
+    
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -97,9 +103,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 child: TextButton(
                   onPressed: _skipTutorial,
                   child: Text(
-                    'Omitir',
+                    l10n.tutorialSkip,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -114,9 +120,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   onPageChanged: (index) {
                     setState(() => _currentPage = index);
                   },
-                  itemCount: _steps.length,
+                  itemCount: steps.length,
                   itemBuilder: (context, index) {
-                    return _buildTutorialPage(_steps[index]);
+                    return _buildTutorialPage(steps[index]);
                   },
                 ),
               ),
@@ -127,7 +133,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
-                    _steps.length,
+                    steps.length,
                     (index) => _buildPageIndicator(index),
                   ),
                 ),
@@ -150,9 +156,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
                       elevation: 8,
                     ),
                     child: Text(
-                      _currentPage == _steps.length - 1
-                          ? '¡Comenzar!'
-                          : 'Siguiente',
+                      _currentPage == steps.length - 1
+                          ? l10n.tutorialStart
+                          : l10n.tutorialNext,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -182,7 +188,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -212,7 +218,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
             step.description,
             style: TextStyle(
               fontSize: 16,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               height: 1.5,
             ),
             textAlign: TextAlign.center,
@@ -231,7 +237,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       decoration: BoxDecoration(
         color: _currentPage == index
             ? Colors.white
-            : Colors.white.withOpacity(0.4),
+            : Colors.white.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(4),
       ),
     );
@@ -251,11 +257,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
               width: 140,
               height: 140,
               decoration: BoxDecoration(
-                color: Colors.amber.withOpacity(0.3),
+                color: Colors.amber.withValues(alpha: 0.3),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.amber.withOpacity(0.5 * value),
+                    color: Colors.amber.withValues(alpha: 0.5 * value),
                     blurRadius: 30,
                     spreadRadius: 10,
                   ),
@@ -297,7 +303,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 decoration: BoxDecoration(
                   color: isHighlighted
                       ? AppColors.primary
-                      : Colors.white.withOpacity(0.2),
+                      : Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: Colors.white,
@@ -331,7 +337,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   child: Icon(
                     Icons.touch_app,
                     size: 40,
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                   ),
                 );
               },
@@ -342,15 +348,15 @@ class _TutorialScreenState extends State<TutorialScreen> {
     );
   }
 
-  static Widget _buildValidationAnimation() {
+  static Widget _buildValidationAnimation(AppLocalizations l10n) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _buildColorBox(AppColors.success, '✓', 'Correcta'),
+        _buildColorBox(AppColors.success, '✓', l10n.tutorialValidCorrect),
         const SizedBox(width: 20),
-        _buildColorBox(Colors.orange, '!', 'Repetida'),
+        _buildColorBox(Colors.orange, '!', l10n.tutorialValidRepeated),
         const SizedBox(width: 20),
-        _buildColorBox(AppColors.error, '✗', 'Inválida'),
+        _buildColorBox(AppColors.error, '✗', l10n.tutorialValidInvalid),
       ],
     );
   }
@@ -366,7 +372,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.5),
+                color: color.withValues(alpha: 0.5),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -396,14 +402,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
     );
   }
 
-  static Widget _buildModesAnimation() {
+  static Widget _buildModesAnimation(AppLocalizations l10n) {
     return Column(
       children: [
-        _buildModeCard(Icons.people, 'Multijugador', AppColors.primary),
+        _buildModeCard(Icons.people, l10n.tutorialModeMultiplayer, AppColors.primary),
         const SizedBox(height: 12),
-        _buildModeCard(Icons.school, 'Práctica', AppColors.success),
+        _buildModeCard(Icons.school, l10n.tutorialModePractice, AppColors.success),
         const SizedBox(height: 12),
-        _buildModeCard(Icons.emoji_events, 'Reto Diario', Colors.orange),
+        _buildModeCard(Icons.emoji_events, l10n.tutorialModeDailyChallenge, Colors.orange),
       ],
     );
   }
@@ -412,9 +418,9 @@ class _TutorialScreenState extends State<TutorialScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

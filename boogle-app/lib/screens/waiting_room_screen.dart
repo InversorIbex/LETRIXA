@@ -1,13 +1,13 @@
-import 'dart:async';
+// screens/waiting_room_screen.dart - VERSIÓN CORREGIDA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
-import '../l10n/app_localizations.dart';
+import '../services/reconnection_service.dart';
+import '../services/room_cleanup_service.dart';
+import '../widgets/animated_player_card.dart';
 import '../utils/constants.dart';
-import '../utils/error_messages.dart';
-import '../widgets/avatar_widget.dart';
 
 class WaitingRoomScreen extends StatefulWidget {
   const WaitingRoomScreen({super.key});
@@ -17,469 +17,607 @@ class WaitingRoomScreen extends StatefulWidget {
 }
 
 class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
-  GameProvider? _gameProvider;
+  bool _isReconnecting = false;
+  RealtimeChannel? _roomChannel;
+  RealtimeChannel? _roundChannel;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _subscribeToGameStart();
-      }
+      _initializeRoom();
     });
   }
 
-  Timer? _pollingTimer;
-
-  void _subscribeToGameStart() {
+  Future<void> _initializeRoom() async {
     if (!mounted) return;
     
-    _gameProvider = context.read<GameProvider>();
-    
-    // Escuchar cambios en el estado del juego
-    _gameProvider?.addListener(_onGameStateChanged);
-    
-    // Verificar estado inicial
-    _checkGameStatus();
-    
-    // Polling extremadamente agresivo para detectar inicio del juego (cada 100ms)
-    _pollingTimer?.cancel();
-    _pollingTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
-      if (!mounted || _gameProvider == null) {
-        timer.cancel();
-        return;
-      }
-      _checkGameStatus();
-    });
+    final gameProvider = context.read<GameProvider>();
+    final roomCode = gameProvider.currentRoom?.code;
+
+    if (roomCode == null) {
+      _showError('No hay sala activa');
+      Navigator.pop(context);
+      return;
+    }
+
+    // Validar que la sala no haya expirado
+    await _validateRoom(roomCode);
+
+    // Configurar reconexión
+    ReconnectionService.addReconnectionCallback(_reconnectToRoom);
+
+    // Verificar si ya hay una ronda activa
+    await _checkForActiveRound();
+
+    // Configurar canales Realtime
+    _setupRealtimeChannels();
   }
 
-  void _checkGameStatus() async {
-    if (!mounted || _gameProvider == null) return;
-    
-    // Verificar directamente en la base de datos si hay una ronda activa
+  Future<void> _validateRoom(String roomCode) async {
     try {
-      final roomCode = _gameProvider!.currentRoom?.code;
-      if (roomCode != null) {
-        // Verificar estado de la sala
-        final roomResponse = await Supabase.instance.client
-            .from('game_rooms')
-            .select('status')
-            .eq('code', roomCode)
-            .maybeSingle();
-        
-        if (roomResponse != null && roomResponse['status'] == 'playing') {
-          // Verificar si hay una ronda activa (con retry rápido)
-          Map<String, dynamic>? roundResponse;
-          for (int i = 0; i < 3; i++) {
-            try {
-              final response = await Supabase.instance.client
-                  .from('game_rounds')
-                  .select()
-                  .eq('room_code', roomCode)
-                  .order('round_number', ascending: false)
-                  .limit(1)
-                  .maybeSingle();
-              
-              if (response != null && response['board'] != null) {
-                roundResponse = response;
-                break;
-              }
-            } catch (e) {
-              debugPrint('Error cargando ronda en intento ${i + 1}: $e');
-            }
+      await RoomCleanupService.validateRoom(roomCode);
+    } catch (e) {
+      if (!mounted) return;
+      
+      if (e.toString().contains('expirado')) {
+        _showExpiredDialog();
+      } else {
+        _showError('Error al validar sala: $e');
+        Navigator.pop(context);
+      }
+    }
+  }
+
+  void _setupRealtimeChannels() {
+    if (!mounted) return;
+    
+    final gameProvider = context.read<GameProvider>();
+    final roomCode = gameProvider.currentRoom?.code;
+
+    if (roomCode == null) return;
+
+    final supabase = Supabase.instance.client;
+
+    // Canal para cambios en la sala (status='playing')
+    _roomChannel = supabase
+        .channel('room:$roomCode')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'game_rooms',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'code',
+            value: roomCode,
+          ),
+          callback: (payload) {
+            if (!mounted) return;
             
-            if (roundResponse == null && i < 2) {
-              await Future.delayed(const Duration(milliseconds: 100));
+            final status = payload.newRecord['status'] as String?;
+            if (status == 'playing') {
+              debugPrint('🎮 Partida iniciada - navegando al juego');
+              _navigateToGame();
             }
-          }
-          
-          if (roundResponse != null && roundResponse['board'] != null) {
-            // Hay una ronda activa con tablero, navegar inmediatamente
-            _pollingTimer?.cancel();
+          },
+        )
+        .subscribe();
+
+    // Canal para detección de nueva ronda
+    _roundChannel = supabase
+        .channel('round:$roomCode')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'game_rounds',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_code',
+            value: roomCode,
+          ),
+          callback: (payload) {
+            if (!mounted) return;
             
-            // Forzar que el GameProvider cargue la ronda inmediatamente si no está cargada
-            final roomCode = _gameProvider!.currentRoom?.code;
-            if (roomCode != null && 
-                (_gameProvider!.currentBoard == null || _gameProvider!.currentBoard!.isEmpty)) {
-              // Cargar la ronda directamente usando el método público
-              _gameProvider!.loadCurrentRoundForClient(roomCode);
-            }
-            
-            // Navegar inmediatamente (la ronda se cargará en background)
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                Navigator.pushReplacementNamed(context, '/game');
-              }
-            });
-            return;
-          }
-        }
+            debugPrint('🎯 Nueva ronda detectada');
+            _navigateToGame();
+          },
+        )
+        .subscribe();
+
+    debugPrint('✅ Canales Realtime configurados para sala $roomCode');
+  }
+
+  Future<void> _checkForActiveRound() async {
+    if (!mounted) return;
+    
+    final gameProvider = context.read<GameProvider>();
+    final roomCode = gameProvider.currentRoom?.code;
+
+    if (roomCode == null) return;
+
+    try {
+      final supabase = Supabase.instance.client;
+      final response = await supabase
+          .from('game_rounds')
+          .select('id, board, status')
+          .eq('room_code', roomCode)
+          .eq('status', 'active')
+          .maybeSingle();
+
+      if (response != null && mounted) {
+        debugPrint('🎮 Ronda activa encontrada - navegando al juego');
+        _navigateToGame();
       }
     } catch (e) {
-      debugPrint('Error verificando estado del juego: $e');
-    }
-    
-    // Si el juego ya está activo, navegar inmediatamente
-    if (_gameProvider!.isGameActive && 
-        _gameProvider!.currentBoard != null &&
-        _gameProvider!.currentBoard!.isNotEmpty) {
-      _pollingTimer?.cancel();
-      Navigator.pushReplacementNamed(context, '/game');
+      debugPrint('❌ Error verificando ronda activa: $e');
     }
   }
 
-  void _onGameStateChanged() {
-    if (!mounted || _gameProvider == null) return;
-    
-    // Si el juego ha comenzado y hay tablero, navegar a la pantalla de juego
-    if (_gameProvider!.isGameActive && 
-        _gameProvider!.currentBoard != null && 
-        _gameProvider!.currentBoard!.isNotEmpty) {
-      _pollingTimer?.cancel();
-      // Usar addPostFrameCallback para asegurar que el estado esté actualizado
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && 
-            _gameProvider != null &&
-            _gameProvider!.isGameActive && 
-            _gameProvider!.currentBoard != null &&
-            _gameProvider!.currentBoard!.isNotEmpty) {
-          Navigator.pushReplacementNamed(context, '/game');
-        }
-      });
+  Future<void> _navigateToGame() async {
+    if (!mounted) return;
+
+    final gameProvider = context.read<GameProvider>();
+    final roomCode = gameProvider.currentRoom?.code;
+
+    if (roomCode == null) return;
+
+    try {
+      // Navegar a la pantalla de juego
+      // El tablero se cargará en la pantalla de juego
+      Navigator.pushReplacementNamed(
+        context,
+        '/game',
+        arguments: roomCode,
+      );
+    } catch (e) {
+      debugPrint('❌ Error navegando al juego: $e');
+      if (mounted) {
+        _showError('Error al cargar la partida');
+      }
     }
+  }
+
+  Future<void> _reconnectToRoom() async {
+    if (!mounted) return;
+
+    setState(() => _isReconnecting = true);
+
+    try {
+      // Reiniciar canales Realtime
+      await _roomChannel?.unsubscribe();
+      await _roundChannel?.unsubscribe();
+
+      _setupRealtimeChannels();
+
+      // Verificar si hay ronda activa
+      await _checkForActiveRound();
+
+      if (mounted) {
+        setState(() => _isReconnecting = false);
+      }
+    } catch (e) {
+      debugPrint('❌ Error en reconexión: $e');
+      if (mounted) {
+        setState(() => _isReconnecting = false);
+      }
+    }
+  }
+
+  Future<void> _startGame() async {
+    if (!mounted) return;
+    
+    final gameProvider = context.read<GameProvider>();
+    final authProvider = context.read<AuthProvider>();
+
+    // Verificar que es el host
+    if (gameProvider.currentRoom?.hostId != authProvider.playerId) {
+      _showError('Solo el anfitrión puede iniciar la partida');
+      return;
+    }
+
+    // Verificar que hay al menos 2 jugadores
+    if (gameProvider.players.length < 2) {
+      _showError('Se necesitan al menos 2 jugadores');
+      return;
+    }
+
+    try {
+      await gameProvider.startMultiplayerGame();
+      // La navegación se maneja automáticamente por Realtime
+    } catch (e) {
+      if (mounted) {
+        _showError('Error al iniciar partida: $e');
+      }
+    }
+  }
+
+  void _showExpiredDialog() {
+    if (!mounted) return;
+    
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
+            SizedBox(width: 12),
+            Text('Sala Expirada'),
+          ],
+        ),
+        content: const Text(
+          'Esta sala ha expirado por inactividad (más de 24 horas). Por favor, crea una nueva sala.',
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context); // Cerrar diálogo
+              Navigator.pop(context); // Volver al menú
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: AppColors.error,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  Future<bool> _showExitDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('¿Salir de la sala?'),
+        content: const Text(
+          'Si sales ahora, serás eliminado de la partida.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Salir'),
+          ),
+        ],
+      ),
+    );
+
+    return result ?? false;
   }
 
   @override
   void dispose() {
-    _pollingTimer?.cancel();
-    _gameProvider?.removeListener(_onGameStateChanged);
+    _roomChannel?.unsubscribe();
+    _roundChannel?.unsubscribe();
+    ReconnectionService.removeReconnectionCallback(_reconnectToRoom);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final gameProvider = context.watch<GameProvider>();
-    final authProvider = context.watch<AuthProvider>();
-    
-    final isHost = gameProvider.currentRoom?.hostId == authProvider.playerId;
-    
-    debugPrint('WaitingRoom - isHost: $isHost, hostId: ${gameProvider.currentRoom?.hostId}, playerId: ${authProvider.playerId}');
-    debugPrint('WaitingRoom - players: ${gameProvider.players.length}');
-
-    final l10n = AppLocalizations.of(context)!;
-    
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.waitingRoomTitle),
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) async {
+        if (didPop) return;
+        
+        final shouldExit = await _showExitDialog();
+        if (shouldExit && mounted) {
+          Navigator.pop(context);
+        }
+      },
+      child: Scaffold(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.primary,
-              AppColors.secondary,
-            ],
+        appBar: AppBar(
+          title: const Text('Sala de Espera'),
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () async {
+              final shouldExit = await _showExitDialog();
+              if (shouldExit && mounted) {
+                Navigator.pop(context);
+              }
+            },
           ),
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              children: [
-                // Código de sala
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'Código de Sala',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: Colors.white70,
-                            ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        gameProvider.currentRoom?.code ?? '',
-                        style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 4,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                
-                // Lista de jugadores
-                Text(
-                  'Jugadores (${gameProvider.players.length})',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                      ),
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: gameProvider.players.length,
-                    itemBuilder: (context, index) {
-                      final player = gameProvider.players[index];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(12),
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: AppColors.primaryGradient,
+          ),
+          child: Consumer<GameProvider>(
+            builder: (context, gameProvider, _) {
+              final room = gameProvider.currentRoom;
+              final players = gameProvider.players;
+              final authProvider = context.read<AuthProvider>();
+              final isHost = room?.hostId == authProvider.playerId;
+
+              if (room == null) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                );
+              }
+
+              return SafeArea(
+                child: Column(
+                  children: [
+                    // Header con código de sala
+                    Container(
+                      margin: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.3),
+                          width: 1,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AvatarWidget(
-                              avatar: player.avatar,
-                              size: 50,
-                              showBorder: true,
-                              borderColor: Colors.white,
-                              borderWidth: 2,
+                      ),
+                      child: Column(
+                        children: [
+                          const Text(
+                            'Código de Sala',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                player.name,
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            room.code,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 36,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 8,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Tablero: ${room.boardSize}x${room.boardSize}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Indicador de reconexión
+                    if (_isReconnecting)
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.orange.withValues(alpha: 0.5),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                color: Colors.orange,
+                                strokeWidth: 2,
                               ),
                             ),
-                            if (player.isHost)
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
+                            SizedBox(width: 12),
+                            Text(
+                              'Reconectando...',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    const SizedBox(height: 16),
+
+                    // Título jugadores
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Jugadores',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.blue.shade400,
+                                  Colors.purple.shade500,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.blue.withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              '${players.length}/4',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Lista de jugadores
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: players.length,
+                        itemBuilder: (context, index) {
+                          final player = players[index];
+                          return AnimatedPlayerCard(
+                            player: player,
+                            isCurrentPlayer: player.id == authProvider.playerId,
+                          );
+                        },
+                      ),
+                    ),
+
+                    // Botones de acción
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        border: Border(
+                          top: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          if (isHost)
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: players.length >= 2
+                                    ? _startGame
+                                    : null,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: AppColors.primary,
+                                  disabledBackgroundColor:
+                                      Colors.white.withValues(alpha: 0.3),
+                                  disabledForegroundColor:
+                                      Colors.white.withValues(alpha: 0.5),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.accent,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    'HOST',
-                                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                  elevation: 8,
+                                ),
+                                child: const Text(
+                                  'Iniciar Partida',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                
-                // Botón de iniciar (solo para host)
-                if (isHost)
-                  Column(
-                    children: [
-                      if (gameProvider.players.length < 2)
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.3),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.orange, width: 2),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.info_outline, color: Colors.orange),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Esperando más jugadores... (mínimo 2)',
-                                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                textAlign: TextAlign.center,
+                            )
+                          else
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.3),
+                                  width: 1,
+                                ),
                               ),
-                            ],
-                          ),
-                        )
-                      else
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppColors.success.withOpacity(0.3),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.success, width: 2),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.check_circle, color: AppColors.success),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      '${gameProvider.players.length} jugadores listos',
-                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                      overflow: TextOverflow.ellipsis,
+                                  SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white.withValues(alpha: 0.7),
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    'Esperando al anfitrión...',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Puedes iniciar ahora o esperar más jugadores',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Colors.white70,
-                                    ),
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2,
+                            ),
+
+                          if (players.length < 2) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              'Se necesitan al menos 2 jugadores',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 13,
                               ),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      if (gameProvider.players.length >= 2)
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () async {
-                        if (!mounted) return;
-                        
-                        try {
-                          // Mostrar indicador de carga
-                          if (!mounted) return;
-                          showDialog(
-                            context: context,
-                            barrierDismissible: false,
-                            builder: (context) => const Center(
-                              child: CircularProgressIndicator(),
+                              textAlign: TextAlign.center,
                             ),
-                          );
-                          
-                          await gameProvider.startGame();
-                          
-                          // Verificar que el tablero esté listo antes de navegar
-                          int attempts = 0;
-                          while (attempts < 10 && 
-                                 (gameProvider.currentBoard == null || 
-                                  gameProvider.currentBoard!.isEmpty)) {
-                            await Future.delayed(const Duration(milliseconds: 200));
-                            attempts++;
-                          }
-                          
-                          if (mounted) {
-                            // Cerrar diálogo de carga usando rootNavigator
-                            Navigator.of(context, rootNavigator: true).pop();
-                            
-                            // Verificar una vez más que todo esté listo
-                            if (mounted && 
-                                gameProvider.isGameActive && 
-                                gameProvider.currentBoard != null &&
-                                gameProvider.currentBoard!.isNotEmpty) {
-                              Navigator.pushReplacementNamed(context, '/game');
-                            } else if (mounted) {
-                              // Si aún no está listo, mostrar error
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(ErrorMessages.boardNotReady),
-                                  backgroundColor: AppColors.error,
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            }
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            // Cerrar diálogo si hay error
-                            Navigator.of(context, rootNavigator: true).pop();
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(ErrorMessages.getFriendlyMessage(e)),
-                                  backgroundColor: AppColors.error,
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 4),
-                                ),
-                              );
-                            }
-                          }
-                        }
-                      },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.success,
-                            padding: const EdgeInsets.symmetric(vertical: 20),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: const Text(
-                            'Iniciar Partida',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                        ),
+                          ],
+                        ],
                       ),
-                    ],
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Flexible(
-                          child: Text(
-                            'Esperando a que el host inicie...',
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                  color: Colors.white,
-                                ),
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
 }
-

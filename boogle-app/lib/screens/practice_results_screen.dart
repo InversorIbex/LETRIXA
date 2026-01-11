@@ -1,8 +1,9 @@
+// screens/practice_results_screen.dart - VERSIÓN CORREGIDA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/game_room.dart';
-import '../l10n/app_localizations.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../services/game_service.dart';
 import '../services/dictionary_service.dart';
@@ -47,9 +48,9 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
     
     if (!mounted) return;
     
-    // Obtener el idioma del usuario antes de Future.microtask
+    // 🔧 Obtener el idioma del usuario con fallback
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final language = authProvider.language;
+    final language = authProvider.language ?? authProvider.getLanguageOrDetect();
     
     setState(() {
       _isLoadingWords = true;
@@ -153,7 +154,6 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
     return found.toList()..sort((a, b) => b.length.compareTo(a.length));
   }
 
-
   Color _getWordColor(int length) {
     if (length == 3) return AppColors.warning;
     if (length == 4) return AppColors.primary;
@@ -163,7 +163,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context); // 🔧 CORREGIDO: sin !
     
     // Filtrar palabras encontradas que no son de pista
     final validFoundWords = widget.foundWords
@@ -175,7 +175,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.practiceResults),
+        title: Text(l10n.translate('practiceResults')),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -201,7 +201,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                     child: Column(
                       children: [
                         Text(
-                          '🎉 ¡Tiempo Terminado! 🎉',
+                          l10n.translate('timeUp'),
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
@@ -222,7 +222,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                                       ),
                                 ),
                                 Text(
-                                  'Palabras',
+                                  l10n.translate('words'),
                                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                         color: AppColors.textSecondary,
                                       ),
@@ -239,7 +239,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                                       ),
                                 ),
                                 Text(
-                                  'Puntos',
+                                  l10n.translate('points'),
                                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                         color: AppColors.textSecondary,
                                       ),
@@ -255,10 +255,10 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _buildCountChip('3', foundWordsCount['3'] ?? 0, AppColors.warning),
-                            _buildCountChip('4', foundWordsCount['4'] ?? 0, AppColors.primary),
-                            _buildCountChip('5', foundWordsCount['5'] ?? 0, AppColors.secondary),
-                            _buildCountChip('6+', foundWordsCount['6+'] ?? 0, AppColors.accent),
+                            _buildCountChip('3', foundWordsCount['3'] ?? 0, AppColors.warning, l10n),
+                            _buildCountChip('4', foundWordsCount['4'] ?? 0, AppColors.primary, l10n),
+                            _buildCountChip('5', foundWordsCount['5'] ?? 0, AppColors.secondary, l10n),
+                            _buildCountChip('6+', foundWordsCount['6+'] ?? 0, AppColors.accent, l10n),
                           ],
                         ),
                       ],
@@ -278,7 +278,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                     child: Column(
                       children: [
                         Text(
-                          'Tablero',
+                          l10n.translate('board'),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
@@ -340,7 +340,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tus Palabras Encontradas (${validFoundWords.length})',
+                          '${l10n.translate('yourFoundWords')} (${validFoundWords.length})',
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
@@ -349,7 +349,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                         const SizedBox(height: 12),
                         if (validFoundWords.isEmpty)
                           Text(
-                            'No encontraste palabras',
+                            l10n.translate('noWordsFound'),
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -418,7 +418,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                'Palabras Posibles en el Tablero',
+                                l10n.translate('possibleWords'),
                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.bold,
@@ -448,7 +448,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                           )
                         else if (_allPossibleWords == null || _allPossibleWords!.isEmpty)
                           Text(
-                            'No se encontraron palabras',
+                            l10n.translate('noWordsFound'),
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -465,7 +465,9 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                               color: AppColors.primary,
                             ),
                             label: Text(
-                              _showAllWords ? 'Ocultar palabras' : 'Mostrar todas las palabras',
+                              _showAllWords 
+                                  ? l10n.translate('hideWords') 
+                                  : l10n.translate('showAllWords'),
                               style: const TextStyle(color: AppColors.primary),
                             ),
                           ),
@@ -539,9 +541,9 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                             );
                           },
                           icon: const Icon(Icons.home, color: Colors.white),
-                          label: const Text(
-                            'Inicio',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          label: Text(
+                            l10n.translate('home'),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                           ),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Colors.white, width: 2),
@@ -561,9 +563,9 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                             Navigator.pushReplacementNamed(context, '/practice');
                           },
                           icon: const Icon(Icons.refresh, color: Colors.white),
-                          label: const Text(
-                            'Jugar de Nuevo',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          label: Text(
+                            l10n.translate('playAgain'),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
@@ -589,7 +591,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
     );
   }
 
-  Widget _buildCountChip(String label, int count, Color color) {
+  Widget _buildCountChip(String label, int count, Color color, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -609,7 +611,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
             ),
           ),
           Text(
-            '$label letras',
+            '$label ${l10n.translate('letters')}',
             style: const TextStyle(
               fontSize: 10,
               color: AppColors.textSecondary,
@@ -620,4 +622,3 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
     );
   }
 }
-

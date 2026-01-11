@@ -1,3 +1,4 @@
+// services/dictionary_service.dart - VERSIÓN CORREGIDA
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,14 +11,12 @@ class DictionaryService {
   static GameLanguage? _currentLanguage;
   
   // Versión del diccionario - incrementar cuando se actualice
-  static const String _dictionaryVersion = '3.0'; // Versión 3.0 = Multi-idioma
+  static const String _dictionaryVersion = '4.0'; // Versión 4.0 = 7 idiomas
 
   static Future<void> initialize() async {
-    // Inicializar todos los idiomas
-    await initializeLanguage(GameLanguage.es);
+    // Inicializar idioma por defecto
+    await initializeLanguage(GameLanguage.enGB);
   }
-
-  
 
   static Future<void> initializeLanguage(GameLanguage language) async {
     if (_initialized[language] == true) return;
@@ -36,17 +35,25 @@ class DictionaryService {
         return;
       }
       
-      // Si la versión no coincide o no hay caché, cargar desde assets
+      // 🔧 Si la versión no coincide o no hay caché, cargar desde assets
       String assetPath;
       switch (language) {
         case GameLanguage.es:
           assetPath = 'assets/dictionary/spanish_words.json';
           break;
-        case GameLanguage.en:
+        case GameLanguage.enUS:
+        case GameLanguage.enGB:
           assetPath = 'assets/dictionary/english_words.json';
           break;
         case GameLanguage.fr:
           assetPath = 'assets/dictionary/french_words.json';
+          break;
+        case GameLanguage.de:
+          assetPath = 'assets/dictionary/deutsch_words.json';
+          break;
+        case GameLanguage.ptBR:
+        case GameLanguage.ptPT:
+          assetPath = 'assets/dictionary/portuguese_words.json';
           break;
       }
 
@@ -77,7 +84,7 @@ class DictionaryService {
   }
 
   static bool isValidWord(String word, [GameLanguage? language]) {
-    final lang = language ?? _currentLanguage ?? GameLanguage.es;
+    final lang = language ?? _currentLanguage ?? GameLanguage.enGB;
     
     // Asegurar que el diccionario esté inicializado
     if (_initialized[lang] != true) {
@@ -95,27 +102,37 @@ class DictionaryService {
 
   /// Obtiene todas las palabras del diccionario para un idioma
   static List<String> getAllWords(GameLanguage language) {
-  if (!_dictionaries.containsKey(language)) {
-    initializeLanguage(language);
+    if (!_dictionaries.containsKey(language)) {
+      initializeLanguage(language);
+    }
+    
+    final dictionary = _dictionaries[language];
+    if (dictionary == null) return [];
+    
+    return dictionary.toList();
   }
-  
-  final dictionary = _dictionaries[language];
-  if (dictionary == null) return [];
-  
-  return dictionary.toList();
-}
 
+  // 🔧 ACTUALIZADO: 7 idiomas
   static String _languageToString(GameLanguage language) {
     switch (language) {
       case GameLanguage.es:
         return 'es';
-      case GameLanguage.en:
-        return 'en';
+      case GameLanguage.enUS:
+        return 'en_US';
+      case GameLanguage.enGB:
+        return 'en_GB';
       case GameLanguage.fr:
         return 'fr';
+      case GameLanguage.de:
+        return 'de';
+      case GameLanguage.ptBR:
+        return 'pt_BR';
+      case GameLanguage.ptPT:
+        return 'pt_PT';
     }
   }
 
+  // 🔧 ACTUALIZADO: 7 idiomas con diccionarios mínimos
   static Set<String> _getMinimalDictionary(GameLanguage language) {
     switch (language) {
       case GameLanguage.es:
@@ -138,7 +155,9 @@ class DictionaryService {
           'NUMERO', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE',
           'OCHO', 'NUEVE', 'DIEZ', 'CIEN', 'MIL', 'MILLON',
         };
-      case GameLanguage.en:
+        
+      case GameLanguage.enUS:
+      case GameLanguage.enGB:
         // Minimal dictionary with common English words
         return {
           'HOUSE', 'TABLE', 'CHAIR', 'DOG', 'CAT', 'WATER', 'FIRE', 'EARTH',
@@ -158,6 +177,7 @@ class DictionaryService {
           'NUMBER', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN',
           'EIGHT', 'NINE', 'TEN', 'HUNDRED', 'THOUSAND', 'MILLION',
         };
+        
       case GameLanguage.fr:
         // Dictionnaire minimal avec mots français communs
         return {
@@ -178,7 +198,49 @@ class DictionaryService {
           'NOMBRE', 'UN', 'DEUX', 'TROIS', 'QUATRE', 'CINQ', 'SIX', 'SEPT',
           'HUIT', 'NEUF', 'DIX', 'CENT', 'MILLE', 'MILLION',
         };
+        
+      case GameLanguage.de:
+        // Minimales Wörterbuch mit häufigen deutschen Wörtern
+        return {
+          'HAUS', 'TISCH', 'STUHL', 'HUND', 'KATZE', 'WASSER', 'FEUER', 'ERDE',
+          'LUFT', 'SONNE', 'MOND', 'STERN', 'BAUM', 'BLUME', 'BLATT', 'WURZEL',
+          'WORT', 'BRIEF', 'TEXT', 'BUCH', 'PAPIER', 'BLEISTIFT', 'STIFT',
+          'AUTO', 'WAGEN', 'STRASSE', 'STADT', 'LAND', 'WELT',
+          'LIEBE', 'LEBEN', 'ZEIT', 'STUNDE', 'TAG', 'NACHT', 'MORGEN', 'NACHMITTAG',
+          'ESSEN', 'BROT', 'MILCH', 'FLEISCH', 'FISCH', 'OBST',
+          'APFEL', 'ORANGE', 'BANANE', 'TRAUBE', 'ERDBEERE', 'KIRSCHE',
+          'FAMILIE', 'VATER', 'MUTTER', 'BRUDER', 'SCHWESTER', 'SOHN', 'TOCHTER',
+          'FREUND', 'FREUNDIN', 'PERSON', 'LEUTE', 'MANN', 'FRAU', 'KIND',
+          'SCHULE', 'KLASSE', 'LEHRER', 'SCHULER', 'STUDIEREN', 'LERNEN',
+          'ARBEIT', 'BURO', 'GELD', 'KAUFEN', 'VERKAUFEN',
+          'MUSIK', 'LIED', 'TANZEN', 'SINGEN', 'SPIELEN', 'INSTRUMENT',
+          'SPORT', 'FUSSBALL', 'BASKETBALL', 'TENNIS', 'SCHWIMMEN', 'LAUFEN',
+          'FARBE', 'ROT', 'BLAU', 'GRUN', 'GELB', 'SCHWARZ', 'WEISS',
+          'ZAHL', 'EINS', 'ZWEI', 'DREI', 'VIER', 'FUNF', 'SECHS', 'SIEBEN',
+          'ACHT', 'NEUN', 'ZEHN', 'HUNDERT', 'TAUSEND', 'MILLION',
+        };
+        
+      case GameLanguage.ptBR:
+      case GameLanguage.ptPT:
+        // Dicionário mínimo com palavras portuguesas comuns
+        return {
+          'CASA', 'MESA', 'CADEIRA', 'CACHORRO', 'GATO', 'AGUA', 'FOGO', 'TERRA',
+          'AR', 'SOL', 'LUA', 'ESTRELA', 'ARVORE', 'FLOR', 'FOLHA', 'RAIZ',
+          'PALAVRA', 'LETRA', 'TEXTO', 'LIVRO', 'PAPEL', 'LAPIS', 'CANETA',
+          'CARRO', 'AUTO', 'ESTRADA', 'RUA', 'CIDADE', 'PAIS', 'MUNDO',
+          'AMOR', 'VIDA', 'TEMPO', 'HORA', 'DIA', 'NOITE', 'MANHA', 'TARDE',
+          'COMIDA', 'PAO', 'LEITE', 'OVO', 'CARNE', 'PEIXE', 'FRUTA',
+          'MACA', 'LARANJA', 'BANANA', 'UVA', 'MORANGO', 'CEREJA',
+          'FAMILIA', 'PAI', 'MAE', 'IRMAO', 'IRMA', 'FILHO', 'FILHA',
+          'AMIGO', 'AMIGA', 'PESSOA', 'GENTE', 'HOMEM', 'MULHER', 'CRIANCA',
+          'ESCOLA', 'CLASSE', 'PROFESSOR', 'ALUNO', 'ESTUDAR', 'APRENDER',
+          'TRABALHO', 'ESCRITORIO', 'EMPREGO', 'DINHEIRO', 'COMPRAR', 'VENDER',
+          'MUSICA', 'CANCAO', 'DANCAR', 'CANTAR', 'TOCAR', 'INSTRUMENTO',
+          'ESPORTE', 'FUTEBOL', 'BASQUETE', 'TENIS', 'NATACAO', 'CORRER',
+          'COR', 'VERMELHO', 'AZUL', 'VERDE', 'AMARELO', 'PRETO', 'BRANCO',
+          'NUMERO', 'UM', 'DOIS', 'TRES', 'QUATRO', 'CINCO', 'SEIS', 'SETE',
+          'OITO', 'NOVE', 'DEZ', 'CEM', 'MIL', 'MILHAO',
+        };
     }
   }
 }
-

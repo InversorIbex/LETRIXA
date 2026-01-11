@@ -1,566 +1,816 @@
+// screens/results_screen.dart - VERSIÓN COMPLETA MEJORADA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
-import '../models/game_room.dart';
-import '../l10n/app_localizations.dart';
+import '../models/player.dart';
+import '../services/audio_service.dart';
+import '../services/haptic_service.dart';
+import '../services/achievement_service.dart';
+import '../services/stats_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
-import '../services/game_service.dart';
+import '../widgets/confetti_animation.dart';
 
-class ResultsScreen extends StatelessWidget {
+class ResultsScreen extends StatefulWidget {
   const ResultsScreen({super.key});
 
-  String _getRankEmoji(int position) {
-    switch (position) {
-      case 1:
-        return '🥇';
-      case 2:
-        return '🥈';
-      case 3:
-        return '🥉';
-      default:
-        return '$positionº';
+  @override
+  State<ResultsScreen> createState() => _ResultsScreenState();
+}
+
+class _ResultsScreenState extends State<ResultsScreen> 
+    with TickerProviderStateMixin {
+  late AnimationController _scaleController;
+  late AnimationController _slideController;
+  late Animation<double> _scaleAnimation;
+  late Animation<Offset> _slideAnimation;
+  
+  bool _showConfetti = false;
+  bool _statsUpdated = false;
+  
+  List<Player> _sortedPlayers = [];
+  String? _currentPlayerId;
+
+  @override
+  void initState() {
+    super.initState();
+    
+    _scaleController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    
+    _slideController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    
+    _scaleAnimation = CurvedAnimation(
+      parent: _scaleController,
+      curve: Curves.elasticOut,
+    );
+    
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _slideController,
+      curve: Curves.easeOutCubic,
+    ));
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeResults();
+    });
+  }
+
+  Future<void> _initializeResults() async {
+    if (!mounted) return;
+    
+    final gameProvider = context.read<GameProvider>();
+    final authProvider = context.read<AuthProvider>();
+    
+    _currentPlayerId = authProvider.playerId;
+    
+    // Ordenar jugadores por puntuación
+    _sortedPlayers = List.from(gameProvider.players)
+      ..sort((a, b) => b.score.compareTo(a.score));
+    
+    setState(() {});
+    
+    // Determinar si el jugador actual ganó
+    final currentPlayer = _sortedPlayers.firstWhere(
+      (p) => p.id == _currentPlayerId,
+      orElse: () => _sortedPlayers.first,
+    );
+    
+    final isWinner = currentPlayer.id == _sortedPlayers.first.id;
+    
+    if (isWinner) {
+      setState(() => _showConfetti = true);
+      await AudioService.playBackground('victory');
+      await HapticService.success();
+    } else {
+      await AudioService.play('game_over');
+    }
+    
+    // Animaciones
+    _scaleController.forward();
+    await Future.delayed(const Duration(milliseconds: 300));
+    _slideController.forward();
+    
+    // Actualizar estadísticas y logros
+    if (!_statsUpdated) {
+      await _updateStatsAndAchievements();
+      setState(() => _statsUpdated = true);
     }
   }
 
-  Future<void> _shareResults(BuildContext context, GameProvider gameProvider) async {
-    final sortedPlayers = _getSortedPlayers(gameProvider);
-    final winner = sortedPlayers.isNotEmpty ? sortedPlayers.first : null;
-    
-    if (winner == null) return;
-    
-    final winnerScore = gameProvider.playerScores[winner.id] ?? 0;
-    final totalWords = gameProvider.playerWords[winner.id]?.length ?? 0;
-    
-    final text = '''
-🏆 ¡He ganado en LETRIXA! 🏆
-
-Puntuación: $winnerScore puntos
-Palabras encontradas: $totalWords
-
-¿Quieres jugar? Descarga LETRIXA y desafíame!
-''';
-    
-    await Share.share(text);
+  Future<void> _updateStatsAndAchievements() async {
+    try {
+      final gameProvider = context.read<GameProvider>();
+      final authProvider = context.read<AuthProvider>();
+      
+      // Encontrar jugador actual
+      final currentPlayer = gameProvider.players.firstWhere(
+        (p) => p.id == authProvider.playerId,
+        orElse: () => gameProvider.players.first,
+      );
+      
+      // Actualizar estadísticas
+      await StatsService.updateMultiplayerStats(
+        wordsFound: currentPlayer.wordsFound.length,
+        totalScore: currentPlayer.score,
+        won: currentPlayer.id == _sortedPlayers.first.id,
+        boardSize: gameProvider.currentRoom?.boardSize ?? 4,
+      );
+      
+      // Actualizar logros
+      await AchievementService.updateProgress(
+        'multiplayer_first',
+        1,
+      );
+      
+      if (currentPlayer.id == _sortedPlayers.first.id) {
+        await AchievementService.updateProgress(
+          'multiplayer_winner',
+          1,
+        );
+      }
+      
+      // Verificar logros especiales
+      if (currentPlayer.wordsFound.length >= 15) {
+        await AchievementService.updateProgress(
+          'word_master',
+          1,
+        );
+      }
+      
+      await AchievementService.checkAchievements();
+      
+      debugPrint('✅ Stats and achievements updated');
+    } catch (e) {
+      debugPrint('❌ Error updating stats: $e');
+    }
   }
 
-  List<dynamic> _getSortedPlayers(GameProvider gameProvider) {
-    return List.from(gameProvider.players)
-      ..sort((a, b) {
-        final scoreA = gameProvider.playerScores[a.id] ?? 0;
-        final scoreB = gameProvider.playerScores[b.id] ?? 0;
-        return scoreB.compareTo(scoreA);
-      });
-  }
-  
-  Color _getWordColor(int length) {
-    if (length == 3) return AppColors.warning;
-    if (length == 4) return AppColors.primary;
-    if (length == 5) return AppColors.secondary;
-    return AppColors.accent; // 6+
-  }
-
-  String? _findLongestWord(GameProvider gameProvider) {
-    if (gameProvider.currentBoard == null) return null;
-    
-    final language = gameProvider.currentRoom?.language ?? GameLanguage.es;
-    final allWords = GameService.findAllWords(gameProvider.currentBoard!, language);
-    if (allWords.isEmpty) return null;
-    
-    // Ordenar por longitud descendente
-    allWords.sort((a, b) => b.length.compareTo(a.length));
-    return allWords.first;
+  @override
+  void dispose() {
+    _scaleController.dispose();
+    _slideController.dispose();
+    AudioService.stopAll();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final gameProvider = context.watch<GameProvider>();
-    final authProvider = context.watch<AuthProvider>();
-    final l10n = AppLocalizations.of(context)!;
     
-    // Asegurar que las palabras se carguen si no están cargadas
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final roomCode = gameProvider.currentRoom?.code;
-      final currentRound = gameProvider.currentRound;
-      if (roomCode != null && currentRound > 0) {
-        // Cargar palabras de todas las rondas
-        for (int round = 1; round <= currentRound; round++) {
-          await gameProvider.loadPlayerWords(roomCode, round);
-        }
-        
-        // Las estadísticas ya se guardaron en _endGame() del GameProvider
-        // No es necesario guardarlas aquí de nuevo
-      }
-    });
-    
-    final sortedPlayers = _getSortedPlayers(gameProvider);
-    final winner = sortedPlayers.isNotEmpty ? sortedPlayers.first : null;
-    final longestWord = _findLongestWord(gameProvider);
-
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.primary,
-              AppColors.secondary,
-              AppColors.accent,
-            ],
+    return ConfettiAnimation(
+      shouldPlay: _showConfetti,
+      child: Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: AppColors.primaryGradient,
           ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 20),
-                  
-                  // Título
-                  Text(
-                    '🎉 Partida Finalizada 🎉',
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black.withOpacity(0.3),
-                              blurRadius: 10,
-                            ),
-                          ],
-                        ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  
-                  // Ganador destacado
-                  if (winner != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.accent.withOpacity(0.5),
-                            blurRadius: 20,
-                            spreadRadius: 5,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            '🏆 GANADOR 🏆',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  color: AppColors.accent,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          const SizedBox(height: 16),
-                          AvatarWidget(
-                            avatar: winner.avatar,
-                            size: 100,
-                            showBorder: true,
-                            borderColor: AppColors.accent,
-                            borderWidth: 4,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            winner.name,
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.star, color: AppColors.warning, size: 24),
-                              const SizedBox(width: 8),
-                              Text(
-                                '${gameProvider.playerScores[winner.id] ?? 0} puntos',
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${gameProvider.playerWords[winner.id]?.length ?? 0} palabras encontradas',
-                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                  ],
-                  
-                  // Palabra más larga del tablero
-                  if (longestWord != null && gameProvider.currentBoard != null)
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 24),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.95),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            'Palabra más larga del tablero:',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                ),
-                          ),
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppColors.accent.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.accent,
-                                width: 2,
-                              ),
-                            ),
-                            child: Text(
-                              longestWord.toUpperCase(),
-                              style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.accent,
-                                    letterSpacing: 2,
-                                  ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  
-                  // Tabla de resultados
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.95),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Clasificación Final',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
-                              ),
-                        ),
-                        const SizedBox(height: 16),
-                        ...sortedPlayers.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final player = entry.value;
-                          final score = gameProvider.playerScores[player.id] ?? 0;
-                          final words = gameProvider.playerWords[player.id] ?? [];
-                          final isWinner = player.id == winner?.id;
-                          final isCurrentPlayer = player.id == authProvider.playerId;
-
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isWinner
-                                  ? AppColors.accent.withOpacity(0.1)
-                                  : isCurrentPlayer
-                                      ? AppColors.primary.withOpacity(0.1)
-                                      : Colors.grey.shade50,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isWinner
-                                    ? AppColors.accent
-                                    : isCurrentPlayer
-                                        ? AppColors.primary
-                                        : Colors.grey.shade300,
-                                width: isWinner || isCurrentPlayer ? 2 : 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                // Posición
-                                Container(
-                                  width: 50,
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    _getRankEmoji(index + 1),
-                                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: isWinner
-                                              ? AppColors.accent
-                                              : AppColors.textPrimary,
-                                        ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                // Avatar
-                                AvatarWidget(
-                                  avatar: player.avatar,
-                                  size: 50,
-                                  showBorder: true,
-                                  borderColor: isWinner
-                                      ? AppColors.accent
-                                      : AppColors.primary,
-                                  borderWidth: isWinner ? 3 : 2,
-                                ),
-                                const SizedBox(width: 12),
-                                // Nombre y estadísticas
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              player.name,
-                                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColors.textPrimary,
-                                                  ),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          if (isCurrentPlayer)
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 4,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.primary,
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              child: Text(
-                                                'TÚ',
-                                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${words.length} palabras • $score pts',
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                              color: AppColors.textSecondary,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Puntuación
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isWinner
-                                        ? AppColors.accent
-                                        : AppColors.primary,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    '$score',
-                                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
+                        _buildPodium(),
+                        const SizedBox(height: 32),
+                        _buildPlayersList(),
+                        const SizedBox(height: 32),
+                        _buildGameStats(gameProvider),
+                        const SizedBox(height: 24),
+                        _buildActions(),
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Listado de palabras encontradas por jugador
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.95),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Palabras Encontradas',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
-                              ),
-                        ),
-                        const SizedBox(height: 16),
-                        ...sortedPlayers.map((player) {
-                          final words = gameProvider.playerWords[player.id] ?? [];
-                          final isCurrentPlayer = player.id == authProvider.playerId;
-                          
-                          // Mostrar siempre, incluso si está vacío (puede estar cargando)
-                          // if (words.isEmpty) return const SizedBox.shrink();
-                          
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    AvatarWidget(
-                                      avatar: player.avatar,
-                                      size: 30,
-                                      showBorder: true,
-                                      borderColor: isCurrentPlayer ? AppColors.primary : AppColors.accent,
-                                      borderWidth: 2,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        player.name,
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                      ),
-                                    ),
-                                    Text(
-                                      '${words.length} palabras',
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                            color: AppColors.textSecondary,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: words.map((word) {
-                                    final wordScore = GameService.calculateScore(word);
-                                    return Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: _getWordColor(word.length).withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: _getWordColor(word.length),
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            word.toUpperCase(),
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: _getWordColor(word.length),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            '+$wordScore',
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              color: _getWordColor(word.length).withOpacity(0.8),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  // Botones de acción
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () {
-                            _shareResults(context, gameProvider);
-                          },
-                          icon: const Icon(Icons.share),
-                          label: const Text('Compartir'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white, width: 2),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        flex: 2,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            gameProvider.reset();
-                            Navigator.pushNamedAndRemoveUntil(
-                              context,
-                              '/',
-                              (route) => false,
-                            );
-                          },
-                          icon: const Icon(Icons.refresh),
-                          label: Text(l10n.backToHome),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    if (_sortedPlayers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    
+    final winner = _sortedPlayers.first;
+    final isCurrentPlayerWinner = winner.id == _currentPlayerId;
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isCurrentPlayerWinner
+              ? [Colors.amber.shade400, Colors.orange.shade600]
+              : [Colors.blue.shade400, Colors.blue.shade700],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Column(
+          children: [
+            Icon(
+              isCurrentPlayerWinner ? Icons.emoji_events : Icons.flag,
+              size: 64,
+              color: Colors.white,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isCurrentPlayerWinner ? '¡VICTORIA!' : 'PARTIDA FINALIZADA',
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isCurrentPlayerWinner
+                  ? '¡Felicidades, has ganado!'
+                  : 'Ganador: ${winner.name}',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white.withOpacity(0.9),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPodium() {
+    if (_sortedPlayers.length < 3) {
+      return const SizedBox.shrink();
+    }
+    
+    final first = _sortedPlayers[0];
+    final second = _sortedPlayers[1];
+    final third = _sortedPlayers.length > 2 ? _sortedPlayers[2] : null;
+    
+    return SlideTransition(
+      position: _slideAnimation,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.3),
+            width: 2,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // Segundo lugar
+            _buildPodiumPlace(
+              player: second,
+              place: 2,
+              height: 100,
+              color: Colors.grey.shade400,
+            ),
+            
+            // Primer lugar
+            _buildPodiumPlace(
+              player: first,
+              place: 1,
+              height: 140,
+              color: Colors.amber,
+            ),
+            
+            // Tercer lugar
+            if (third != null)
+              _buildPodiumPlace(
+                player: third,
+                place: 3,
+                height: 80,
+                color: Colors.brown.shade400,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPodiumPlace({
+    required Player player,
+    required int place,
+    required double height,
+    required Color color,
+  }) {
+    final isCurrentPlayer = player.id == _currentPlayerId;
+    
+    return Column(
+      children: [
+        // Avatar con medalla
+        Stack(
+          children: [
+            AvatarWidget(
+              avatar: player.avatar,
+              size: place == 1 ? 70 : 60,
+              showBorder: true,
+              borderColor: color,
+              borderWidth: 3,
+            ),
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2,
+                  ),
+                ),
+                child: Text(
+                  place.toString(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        
+        const SizedBox(height: 8),
+        
+        // Nombre
+        SizedBox(
+          width: 80,
+          child: Text(
+            player.name,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: isCurrentPlayer ? 14 : 12,
+              fontWeight: isCurrentPlayer ? FontWeight.bold : FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        
+        const SizedBox(height: 4),
+        
+        // Puntuación
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            '${player.score}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
+        ),
+        
+        const SizedBox(height: 8),
+        
+        // Podio
+        Container(
+          width: 80,
+          height: height,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                color,
+                color.withOpacity(0.6),
+              ],
+            ),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(8),
+            ),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.3),
+              width: 2,
+            ),
+          ),
+          child: Center(
+            child: Text(
+              place == 1 ? '1°' : place == 2 ? '2°' : '3°',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlayersList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 8, bottom: 16),
+          child: Text(
+            'Clasificación Completa',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        
+        ...List.generate(_sortedPlayers.length, (index) {
+          final player = _sortedPlayers[index];
+          final isCurrentPlayer = player.id == _currentPlayerId;
+          
+          return TweenAnimationBuilder<double>(
+            duration: Duration(milliseconds: 400 + (index * 100)),
+            tween: Tween(begin: 0.0, end: 1.0),
+            builder: (context, value, child) {
+              return Opacity(
+                opacity: value,
+                child: Transform.translate(
+                  offset: Offset(0, 20 * (1 - value)),
+                  child: child,
+                ),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: isCurrentPlayer
+                      ? [
+                          AppColors.primary.withOpacity(0.4),
+                          AppColors.primary.withOpacity(0.2),
+                        ]
+                      : [
+                          Colors.white.withOpacity(0.15),
+                          Colors.white.withOpacity(0.05),
+                        ],
+                ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isCurrentPlayer
+                      ? AppColors.primary
+                      : Colors.white.withOpacity(0.2),
+                  width: isCurrentPlayer ? 2 : 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  // Posición
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: _getPlaceColor(index + 1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        '${index + 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(width: 12),
+                  
+                  // Avatar
+                  AvatarWidget(
+                    avatar: player.avatar,
+                    size: 50,
+                    showBorder: true,
+                    borderColor: Colors.white,
+                    borderWidth: 2,
+                  ),
+                  
+                  const SizedBox(width: 12),
+                  
+                  // Info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                player.name,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (isCurrentPlayer) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Text(
+                                  'TÚ',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${player.wordsFound.length} palabras',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.white.withOpacity(0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Puntuación
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _getPlaceColor(index + 1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${player.score}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Color _getPlaceColor(int place) {
+    switch (place) {
+      case 1:
+        return Colors.amber;
+      case 2:
+        return Colors.grey.shade400;
+      case 3:
+        return Colors.brown.shade400;
+      default:
+        return Colors.blue.shade600;
+    }
+  }
+
+  Widget _buildGameStats(GameProvider gameProvider) {
+    final currentPlayer = _sortedPlayers.firstWhere(
+      (p) => p.id == _currentPlayerId,
+      orElse: () => _sortedPlayers.first,
+    );
+    
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.analytics, color: Colors.white, size: 24),
+              SizedBox(width: 12),
+              Text(
+                'Tus Estadísticas',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.emoji_events,
+                  label: 'Puntos',
+                  value: '${currentPlayer.score}',
+                  color: Colors.amber,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.article,
+                  label: 'Palabras',
+                  value: '${currentPlayer.wordsFound.length}',
+                  color: Colors.blue,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 12),
+          
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.trending_up,
+                  label: 'Mejor palabra',
+                  value: _getBestWord(currentPlayer),
+                  color: Colors.green,
+                  isText: true,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.grid_4x4,
+                  label: 'Tablero',
+                  value: '${gameProvider.currentRoom?.boardSize ?? 4}x${gameProvider.currentRoom?.boardSize ?? 4}',
+                  color: Colors.purple,
+                  isText: true,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCard({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+    bool isText = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: color.withOpacity(0.5),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withOpacity(0.8),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: isText ? 14 : 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getBestWord(Player player) {
+    if (player.wordsFound.isEmpty) return '-';
+    
+    // Palabra más larga
+    final longestWord = player.wordsFound.reduce(
+      (curr, next) => curr.length > next.length ? curr : next,
+    );
+    
+    return longestWord.toUpperCase();
+  }
+
+  Widget _buildActions() {
+    return Column(
+      children: [
+        // Botón volver al inicio
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+            icon: const Icon(Icons.home),
+            label: const Text('Volver al Inicio'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+        
+        const SizedBox(height: 12),
+        
+        // Botón nueva partida
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              Navigator.pushNamed(context, '/multiplayer-menu');
+            },
+            icon: const Icon(Icons.refresh),
+            label: const Text('Nueva Partida'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white, width: 2),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

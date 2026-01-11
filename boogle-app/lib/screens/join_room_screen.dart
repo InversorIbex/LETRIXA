@@ -1,9 +1,11 @@
+// screens/join_room_screen.dart - VERSIÓN CORREGIDA
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
-import '../l10n/app_localizations.dart';
+import '../services/room_cleanup_service.dart';
 import '../utils/constants.dart';
 import '../utils/error_messages.dart';
 
@@ -18,15 +20,21 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   final TextEditingController _codeController = TextEditingController();
   MobileScannerController? _scannerController;
   bool _isScanning = false;
+  bool _isJoining = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 🆕 Limpiar salas antiguas al entrar
+    RoomCleanupService.cleanupOldRooms();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: Text(l10n.joinRoomTitle),
+        title: const Text('Unirse a Sala'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -39,107 +47,191 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
     );
   }
 
-  Widget _buildCodeInput() {
-    final l10n = AppLocalizations.of(context)!;
-    
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              l10n.enterRoomCode,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    shadows: AppColors.textNeonShadow,
-                  ),
-              textAlign: TextAlign.center,
+ Widget _buildCodeInput() {
+  return SafeArea(
+    child: SingleChildScrollView( // 🔧 AÑADIDO SingleChildScrollView
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(height: 20), // 🔧 Espaciado superior
+          
+          // 🎨 Icono grande
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: 40),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: AppColors.neonShadow,
-              ),
-              child: TextField(
-                controller: _codeController,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      letterSpacing: 6,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                decoration: InputDecoration(
-                  hintText: 'ABC123',
-                  hintStyle: TextStyle(
-                    color: AppColors.textSecondary.withOpacity(0.5),
-                    letterSpacing: 6,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 20,
-                  ),
+            child: const Icon(
+              Icons.login,
+              size: 64,
+              color: Colors.white,
+            ),
+          ),
+          
+          const SizedBox(height: 32),
+          
+          const Text(
+            'Introduce el código',
+            style: TextStyle(
+              fontSize: 26,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          
+          const SizedBox(height: 8),
+          
+          Text(
+            'Pide el código a quien creó la sala',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.8),
+              fontSize: 14,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          
+          const SizedBox(height: 40),
+          
+          // Campo de código
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.3),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
                 ),
-                maxLength: 6,
-                textCapitalization: TextCapitalization.characters,
-              ),
+              ],
             ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: _joinRoom,
+            child: TextField(
+              controller: _codeController,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 36,
+                letterSpacing: 8,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+              decoration: InputDecoration(
+                hintText: 'ABC123',
+                hintStyle: TextStyle(
+                  color: AppColors.textSecondary.withValues(alpha: 0.3),
+                  letterSpacing: 8,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 20,
+                ),
+                suffixIcon: _codeController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, color: AppColors.textSecondary),
+                        onPressed: () {
+                          _codeController.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
+                counterText: '', // 🔧 OCULTAR contador de caracteres
+              ),
+              maxLength: 6,
+              textCapitalization: TextCapitalization.characters,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[A-Z0-9]')),
+              ],
+              onChanged: (value) => setState(() {}),
+            ),
+          ),
+          
+          const SizedBox(height: 32),
+          
+          // Botón unirse
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _codeController.text.length == 6 && !_isJoining
+                  ? _joinRoom
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 48,
-                  vertical: 18,
-                ),
+                disabledBackgroundColor: Colors.white.withValues(alpha: 0.3),
+                disabledForegroundColor: Colors.white.withValues(alpha: 0.5),
+                padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
                 elevation: 8,
-                shadowColor: AppColors.primary.withOpacity(0.5),
+                shadowColor: AppColors.primary.withValues(alpha: 0.5),
               ),
-              child: Text(
-                l10n.joinButton,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(height: 32),
-            Row(
-              children: [
-                Expanded(child: Divider(color: Colors.white.withOpacity(0.3))),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    'O',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
-                      fontWeight: FontWeight.bold,
+              child: _isJoining
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'Unirse',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
+            ),
+          ),
+          
+          const SizedBox(height: 32),
+          
+          // Divisor
+          Row(
+            children: [
+              Expanded(
+                child: Divider(color: Colors.white.withValues(alpha: 0.3), thickness: 1),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'O',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
                   ),
                 ),
-                Expanded(child: Divider(color: Colors.white.withOpacity(0.3))),
-              ],
-            ),
-            const SizedBox(height: 32),
-            OutlinedButton.icon(
+              ),
+              Expanded(
+                child: Divider(color: Colors.white.withValues(alpha: 0.3), thickness: 1),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 32),
+          
+          // Botón escanear QR
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
               onPressed: () {
-                setState(() {
-                  _isScanning = true;
-                });
+                setState(() => _isScanning = true);
               },
-              icon: const Icon(Icons.qr_code_scanner),
-              label: Text(l10n.scanQRCode),
+              icon: const Icon(Icons.qr_code_scanner, size: 24),
+              label: const Text(
+                'Escanear código QR',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
                 side: const BorderSide(color: Colors.white, width: 2),
@@ -149,91 +241,223 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // 🆕 Información sobre expiración
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.3),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: Colors.white.withValues(alpha: 0.8),
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Los códigos expiran después de 24 horas sin actividad',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 40), //  Espaciado inferior
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildScanner() {
     _scannerController = MobileScannerController();
     
-    return Column(
+    return Stack(
       children: [
-        Expanded(
-          child: MobileScanner(
-            controller: _scannerController,
-            onDetect: (capture) {
-              final List<Barcode> barcodes = capture.barcodes;
-              for (final barcode in barcodes) {
-                if (barcode.rawValue != null) {
-                  _codeController.text = barcode.rawValue!;
-                  setState(() {
-                    _isScanning = false;
-                  });
-                  _scannerController?.dispose();
-                  _joinRoom();
-                  break;
-                }
+        MobileScanner(
+          controller: _scannerController,
+          onDetect: (capture) {
+            final List<Barcode> barcodes = capture.barcodes;
+            for (final barcode in barcodes) {
+              if (barcode.rawValue != null) {
+                final code = barcode.rawValue!.toUpperCase();
+                _codeController.text = code;
+                setState(() => _isScanning = false);
+                _scannerController?.dispose();
+                _scannerController = null;
+                _joinRoom();
+                break;
               }
-            },
-          ),
+            }
+          },
         ),
-        Container(
-          padding: const EdgeInsets.all(16),
-          color: AppColors.primary,
-          child: Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      _isScanning = false;
-                    });
-                    _scannerController?.dispose();
-                  },
-                  child: const Text('Cancelar'),
+        
+        // Overlay con guía
+        Column(
+          children: [
+            Expanded(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.5),
+                child: Center(
+                  child: Container(
+                    width: 280,
+                    height: 280,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 3,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+            
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24),
+              color: AppColors.primary,
+              child: Column(
+                children: [
+                  const Text(
+                    'Centra el código QR en el recuadro',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        setState(() => _isScanning = false);
+                        _scannerController?.dispose();
+                        _scannerController = null;
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancelar',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 
+  // 🔧 MÉTODO CORREGIDO - Sin errores de BuildContext
   Future<void> _joinRoom() async {
     final code = _codeController.text.toUpperCase().trim();
+    
     if (code.isEmpty || code.length != 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Código inválido')),
-      );
+      _showError('El código debe tener 6 caracteres');
       return;
     }
 
+    setState(() => _isJoining = true);
+
     try {
+      // 🆕 Validar sala antes de unirse
+      await RoomCleanupService.validateRoom(code);
+      
+      // 🔧 CORRECCIÓN: Capturar providers ANTES de await
+      if (!mounted) return;
       final gameProvider = context.read<GameProvider>();
       final authProvider = context.read<AuthProvider>();
       
+      // Ahora sí podemos hacer operaciones async
       await gameProvider.joinRoom(
         code,
         authProvider.playerName!,
         authProvider.avatar!,
+        authProvider.playerId!
       );
       
-      if (mounted) {
-        Navigator.pushReplacementNamed(context, '/waiting');
-      }
+      // 🔧 CORRECCIÓN: Verificar mounted antes de usar context
+      if (!mounted) return;
+      
+      Navigator.pushReplacementNamed(context, '/waiting-room');
+      
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(ErrorMessages.getFriendlyMessage(e)),
-            backgroundColor: AppColors.error,
-          ),
-        );
+      // 🔧 CORRECCIÓN: Verificar mounted antes de setState
+      if (!mounted) return;
+      
+      setState(() => _isJoining = false);
+      
+      String errorMessage = ErrorMessages.getFriendlyMessage(e);
+      
+      // Mensajes personalizados para errores específicos
+      if (e.toString().contains('expirado')) {
+        errorMessage = 'Esta sala ha expirado (más de 24h sin actividad). Pide un nuevo código.';
+      } else if (e.toString().contains('no encontrada')) {
+        errorMessage = 'Sala no encontrada. Verifica el código.';
+      } else if (e.toString().contains('en curso')) {
+        errorMessage = 'Esta partida ya comenzó. No puedes unirte.';
       }
+      
+      _showError(errorMessage);
     }
+  }
+
+  void _showError(String message) {
+    // 🔧 CORRECCIÓN: Verificar mounted
+    if (!mounted) return;
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(message),
+            ),
+          ],
+        ),
+        backgroundColor: AppColors.error,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+        action: SnackBarAction(
+          label: 'OK',
+          textColor: Colors.white,
+          onPressed: () {},
+        ),
+      ),
+    );
   }
 
   @override

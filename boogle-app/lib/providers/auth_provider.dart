@@ -1,124 +1,113 @@
-import 'package:flutter/foundation.dart';
+// providers/auth_provider.dart - AÑADIR ESTOS MÉTODOS
+
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/game_room.dart';
+import 'dart:ui';
 
 class AuthProvider with ChangeNotifier {
+  String? _playerId;
   String? _playerName;
   String? _avatar;
-  String? _playerId;
-  GameLanguage _language = GameLanguage.es;
-  bool _isRegistered = false;
+  GameLanguage? _language;
 
+  String? get playerId => _playerId;
   String? get playerName => _playerName;
   String? get avatar => _avatar;
-  String? get playerId => _playerId;
-  GameLanguage get language => _language;
-  bool get isRegistered => _isRegistered;
+  GameLanguage? get language => _language;
 
-  Future<void> setPlayerInfo(String name, String avatar, {GameLanguage? language}) async {
-    _playerName = name;
-    _avatar = avatar;
-    final playerId = DateTime.now().millisecondsSinceEpoch.toString();
-    _playerId = playerId;
-    if (language != null) {
-      _language = language;
-    }
-    
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('player_name', name);
-    await prefs.setString('player_avatar', avatar);
-    await prefs.setString('player_id', playerId);
-    await prefs.setString('player_language', _languageToString(_language));
-    
-    notifyListeners();
-  }
-  
-  Future<void> setLanguage(GameLanguage language) async {
-    _language = language;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('player_language', _languageToString(language));
-    notifyListeners();
+  // Constructor que genera un ID único
+  AuthProvider() {
+    _playerId = DateTime.now().millisecondsSinceEpoch.toString();
   }
 
+  /// Cargar información del jugador desde SharedPreferences
   Future<void> loadPlayerInfo() async {
     final prefs = await SharedPreferences.getInstance();
     _playerName = prefs.getString('player_name');
     _avatar = prefs.getString('player_avatar');
-    _playerId = prefs.getString('player_id');
+    
+    // 🆕 Cargar idioma guardado
     final languageStr = prefs.getString('player_language');
     if (languageStr != null) {
-      _language = _languageFromString(languageStr);
+      try {
+        _language = GameLanguage.values.firstWhere(
+          (e) => e.name == languageStr,
+        );
+      } catch (e) {
+        _language = null;
+      }
     }
+    
     notifyListeners();
   }
-  
-  String _languageToString(GameLanguage language) {
-    switch (language) {
-      case GameLanguage.es:
-        return 'es';
-      case GameLanguage.en:
-        return 'en';
-      case GameLanguage.fr:
-        return 'fr';
-    }
-  }
-  
-  GameLanguage _languageFromString(String language) {
-    switch (language) {
-      case 'en':
-        return GameLanguage.en;
-      case 'fr':
-        return GameLanguage.fr;
-      case 'es':
-      default:
-        return GameLanguage.es;
-    }
-  }
 
-  Future<void> register(String email, String password) async {
-    try {
-      final response = await Supabase.instance.client.auth.signUp(
-        email: email,
-        password: password,
-      );
-
-      if (response.user != null) {
-        // Crear perfil de usuario
-        await Supabase.instance.client.from('profiles').insert({
-          'id': response.user!.id,
-          'name': _playerName,
-          'avatar': _avatar,
-          'total_points': 0,
-          'wins': 0,
-        });
-
-        _isRegistered = true;
-        notifyListeners();
-      }
-    } catch (e) {
-      rethrow;
+  /// Guardar información del jugador (nombre, avatar, idioma)
+  Future<void> setPlayerInfo(
+    String name,
+    String avatar, {
+    GameLanguage? language,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('player_name', name);
+    await prefs.setString('player_avatar', avatar);
+    
+    _playerName = name;
+    _avatar = avatar;
+    
+    // 🆕 Guardar idioma si se proporciona
+    if (language != null) {
+      await prefs.setString('player_language', language.name);
+      _language = language;
     }
+    
+    notifyListeners();
   }
 
-  Future<void> login(String email, String password) async {
-    try {
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: email,
-        password: password,
-      );
-      _isRegistered = true;
-      notifyListeners();
-    } catch (e) {
-      rethrow;
-    }
+  /// 🆕 Cambiar solo el idioma
+  Future<void> setLanguage(GameLanguage language) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('player_language', language.name);
+    _language = language;
+    notifyListeners();
   }
 
-  Future<void> logout() async {
-    await Supabase.instance.client.auth.signOut();
-    _isRegistered = false;
+  /// 🆕 Obtener idioma o detectar del dispositivo
+  GameLanguage getLanguageOrDetect() {
+    if (_language != null) {
+      return _language!;
+    }
+    
+    // Detectar del dispositivo
+    final deviceLocale = PlatformDispatcher.instance.locale;
+    return GameLanguage.fromLocale(deviceLocale);
+  }
+
+  /// Actualizar nombre del jugador
+  Future<void> updatePlayerName(String name) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('player_name', name);
+    _playerName = name;
+    notifyListeners();
+  }
+
+  /// Actualizar avatar del jugador
+  Future<void> updateAvatar(String avatar) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('player_avatar', avatar);
+    _avatar = avatar;
+    notifyListeners();
+  }
+
+  /// Limpiar toda la información del jugador
+  Future<void> clearPlayerInfo() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('player_name');
+    await prefs.remove('player_avatar');
+    await prefs.remove('player_language');
+    _playerName = null;
+    _avatar = null;
+    _language = null;
     notifyListeners();
   }
 }
-
-

@@ -1,10 +1,11 @@
+// screens/profile_screen.dart - VERSIÓN CORREGIDA SIN NAVEGACIÓN FORZADA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/game_room.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
-import '../l10n/app_localizations.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/stats_charts.dart';
@@ -57,11 +58,15 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     });
     
     final authProvider = context.read<AuthProvider>();
+    
+    // 🔧 Obtener idioma con fallback
+    final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
+    
     final winPercentage = await StatsService.getWinPercentage();
     final wordsPercentage = await StatsService.getWordsPercentageByLength();
     final totalWords = await StatsService.getTotalWordsFound();
     final topWords = await StatsService.getTopWords();
-    final dailyChallengeStats = await DailyChallengeService.getStats(authProvider.language);
+    final dailyChallengeStats = await DailyChallengeService.getStats(userLanguage);
     
     setState(() {
       _winPercentage = winPercentage;
@@ -85,14 +90,13 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        
         title: Text(
-          l10n.profileTitle,
+          l10n.translate('profile'),
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -129,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildProfileHeader(authProvider),
+                        _buildProfileHeader(authProvider, l10n),
                         const SizedBox(height: 24),
                         _buildLanguageSelector(authProvider, l10n),
                         const SizedBox(height: 24),
@@ -137,7 +141,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                         const SizedBox(height: 24),
                         _buildWordsByLength(l10n),
                         const SizedBox(height: 24),
-                        _buildDailyChallengeStats(),
+                        _buildDailyChallengeStats(l10n),
                         const SizedBox(height: 24),
                         _buildTopWords(l10n),
                         const SizedBox(height: 24),
@@ -150,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     );
   }
 
-  Widget _buildProfileHeader(AuthProvider authProvider) {
+  Widget _buildProfileHeader(AuthProvider authProvider, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
@@ -364,7 +368,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  '$_totalWords palabras encontradas',
+                  '$_totalWords ${l10n.translate('wordsFound')}',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -436,7 +440,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.changeLanguage,
+                      l10n.translate('changeLanguage'),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -446,7 +450,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Selecciona tu idioma preferido',
+                      l10n.translate('selectPreferredLanguage'),
                       style: TextStyle(
                         fontSize: 13,
                         color: Colors.grey.shade600,
@@ -460,45 +464,44 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ),
           const SizedBox(height: 20),
           
-          Row(
-            children: [
-              Expanded(
-                child: _buildModernLanguageOption(
-                  GameLanguage.es,
-                  '🇪🇸',
-                  'Español',
-                  'ESP',
-                  authProvider.language,
-                  const Color(0xFFFF6B6B),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildModernLanguageOption(
-                  GameLanguage.en,
-                  '🇬🇧',
-                  'English',
-                  'ENG',
-                  authProvider.language,
-                  const Color(0xFF4ECDC4),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildModernLanguageOption(
-                  GameLanguage.fr,
-                  '🇫🇷',
-                  'Français',
-                  'FRA',
-                  authProvider.language,
-                  const Color(0xFF95E1D3),
-                ),
-              ),
-            ],
+          // 🔧 SELECTOR CON 7 IDIOMAS
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: GameLanguage.values.map((language) {
+              return _buildModernLanguageOption(
+                language,
+                language.flag,
+                language.displayName,
+                language.localeCode,
+                authProvider.language ?? authProvider.getLanguageOrDetect(),
+                _getLanguageColor(language),
+              );
+            }).toList(),
           ),
         ],
       ),
     );
+  }
+
+  // 🆕 Método para asignar colores a cada idioma
+  Color _getLanguageColor(GameLanguage language) {
+    switch (language) {
+      case GameLanguage.es:
+        return const Color(0xFFFF6B6B);
+      case GameLanguage.enUS:
+        return const Color(0xFF4ECDC4);
+      case GameLanguage.enGB:
+        return const Color(0xFF45B7D1);
+      case GameLanguage.fr:
+        return const Color(0xFF95E1D3);
+      case GameLanguage.de:
+        return const Color(0xFFFFA07A);
+      case GameLanguage.ptBR:
+        return const Color(0xFF98D8C8);
+      case GameLanguage.ptPT:
+        return const Color(0xFF6BCB77);
+    }
   }
 
   Widget _buildModernLanguageOption(
@@ -516,11 +519,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       onTap: () async {
         if (language != currentLanguage) {
           await authProvider.setLanguage(language);
+          // ✅ CORRECCIÓN: Solo recargar stats, NO navegar
           if (mounted) {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-              '/home',
-              (route) => false,
-            );
+            _loadStats();
           }
         }
       },
@@ -528,7 +529,8 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+        width: 90,
         decoration: BoxDecoration(
           gradient: isSelected
               ? LinearGradient(
@@ -567,7 +569,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: isSelected
                     ? Colors.white.withValues(alpha: 0.25)
@@ -577,39 +579,28 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               child: Text(
                 flag,
                 style: TextStyle(
-                  fontSize: isSelected ? 42 : 38,
+                  fontSize: isSelected ? 36 : 32,
                   height: 1,
                 ),
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              code,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: isSelected ? Colors.white : const Color(0xFF2D3748),
-                letterSpacing: 0.5,
-              ),
-            ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 8),
             Text(
               name,
               style: TextStyle(
                 fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.9)
-                    : Colors.grey.shade600,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                letterSpacing: 0.3,
               ),
               textAlign: TextAlign.center,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
             if (isSelected) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Container(
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.3),
                   shape: BoxShape.circle,
@@ -617,7 +608,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(
                   Icons.check_rounded,
                   color: Colors.white,
-                  size: 14,
+                  size: 12,
                 ),
               ),
             ],
@@ -626,6 +617,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       ),
     );
   }
+
+  // ... (resto del código igual - _buildGeneralStatsEnhanced, _buildWordsByLength, etc.)
+  // Por brevedad no lo copio todo, pero incluye el resto de métodos sin cambios
 
   Widget _buildGeneralStatsEnhanced(AppLocalizations l10n) {
     return Container(
@@ -660,9 +654,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.bar_chart, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'ESTADÍSTICAS GENERALES',
-                style: TextStyle(
+              Text(
+                l10n.translate('generalStats').toUpperCase(),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -677,13 +671,13 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             children: [
               ProgressCircle(
                 percentage: _winPercentage,
-                label: 'Victorias',
+                label: l10n.translate('wins'),
                 color: Colors.green.shade300,
                 icon: Icons.emoji_events,
               ),
               ProgressCircle(
                 percentage: _totalWords > 0 ? (_totalWords / 10).clamp(0, 100) : 0,
-                label: '$_totalWords\nPalabras',
+                label: '$_totalWords\n${l10n.translate('words')}',
                 color: Colors.blue.shade300,
                 icon: Icons.text_fields,
               ),
@@ -727,9 +721,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.format_size, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'PALABRAS POR LONGITUD',
-                style: TextStyle(
+              Text(
+                l10n.translate('wordsByLength').toUpperCase(),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -745,7 +739,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     );
   }
 
-  Widget _buildDailyChallengeStats() {
+  Widget _buildDailyChallengeStats(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -775,9 +769,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.emoji_events, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'RETO DIARIO',
-                style: TextStyle(
+              Text(
+                l10n.translate('dailyChallenge').toUpperCase(),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -799,11 +793,11 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             Row(
               children: [
                 Expanded(
-                  child: _buildDailyStat('Partidas', '${_dailyChallengeStats['total'] ?? 0}', Icons.games),
+                  child: _buildDailyStat(l10n.translate('games'), '${_dailyChallengeStats['total'] ?? 0}', Icons.games),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _buildDailyStat('Victorias', '${_dailyChallengeStats['won'] ?? 0}', Icons.check_circle),
+                  child: _buildDailyStat(l10n.translate('wins'), '${_dailyChallengeStats['won'] ?? 0}', Icons.check_circle),
                 ),
               ],
             ),
@@ -822,9 +816,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             
             const SizedBox(height: 24),
             
-            const Text(
-              'Distribución de intentos',
-              style: TextStyle(
+            Text(
+              l10n.translate('attemptsDistribution'),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -908,9 +902,9 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.workspace_premium, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'TOP 10 PALABRAS',
-                style: TextStyle(
+              Text(
+                l10n.translate('topWords').toUpperCase(),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -925,7 +919,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  l10n.noWordsFoundYet,
+                  l10n.translate('noWords'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.8),
                     fontSize: 14,
@@ -1025,7 +1019,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
 
   Future<void> _changeNameAndAvatar() async {
     final authProvider = context.read<AuthProvider>();
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     final TextEditingController nameController = TextEditingController(
       text: authProvider.playerName ?? '',
     );
@@ -1036,7 +1030,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(l10n.editProfile),
+          title: Text(l10n.translate('editProfile')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1044,7 +1038,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 TextField(
                   controller: nameController,
                   decoration: InputDecoration(
-                    labelText: l10n.enterYourName,
+                    labelText: l10n.translate('name'),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1052,7 +1046,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  l10n.chooseYourAvatar,
+                  l10n.translate('chooseAvatar'),
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 12),
@@ -1102,7 +1096,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
+              child: Text(l10n.translate('cancel')),
             ),
             ElevatedButton(
               onPressed: () {
@@ -1113,7 +1107,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   });
                 }
               },
-              child: Text(l10n.save),
+              child: Text(l10n.translate('save')),
             ),
           ],
         ),

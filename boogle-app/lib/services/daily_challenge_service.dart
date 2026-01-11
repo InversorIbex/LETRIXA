@@ -1,8 +1,8 @@
+// services/daily_challenge_service.dart - VERSIÓN CORREGIDA
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 import '../models/game_room.dart';
 import 'dictionary_service.dart';
-
 
 class DailyChallengeService {
   static const String _completedPrefix = 'daily_challenge_completed_';
@@ -12,19 +12,30 @@ class DailyChallengeService {
   /// Obtiene la palabra del día para un idioma específico
   static Future<String> getDailyWord(GameLanguage language) async {
     final now = DateTime.now();
+    // 🔧 Seed único por día + idioma para palabras diferentes por idioma
     final seed = now.year * 10000 + now.month * 100 + now.day + language.index * 1000;
     final random = Random(seed);
     
     final allWords = DictionaryService.getAllWords(language);
     final sevenLetterWords = allWords.where((word) => word.length == 7).toList();
     
+    // 🔧 Diccionario fallback actualizado para 7 idiomas
     if (sevenLetterWords.isEmpty) {
       final fallbackWords = {
-        GameLanguage.es: ['EJEMPLO', 'PALABRA', 'LETRIXA', 'TABLERO', 'JUEGOS'],
-        GameLanguage.en: ['EXAMPLE', 'LETRIXE', 'LETTERS', 'PLAYERS', 'GAMING'],
-        GameLanguage.fr: ['EXEMPLE', 'LETRIXA', 'JOUEURS', 'TABLEAU', 'PARTIE'],
+        GameLanguage.es: ['EJEMPLO', 'PALABRA', 'LETRIXA', 'TABLERO', 'JUEGOS', 'GANADOR', 'JUGADOR'],
+        GameLanguage.enUS: ['EXAMPLE', 'LETRIXA', 'LETTERS', 'PLAYERS', 'GAMING', 'WINNERS', 'FIGHTER'],
+        GameLanguage.enGB: ['EXAMPLE', 'LETRIXA', 'LETTERS', 'PLAYERS', 'GAMING', 'WINNERS', 'FIGHTER'],
+        GameLanguage.fr: ['EXEMPLE', 'LETRIXA', 'JOUEURS', 'TABLEAU', 'PARTIE', 'GAGNANT', 'COMBATS'],
+        GameLanguage.de: ['BEISPIEL', 'LETRIXA', 'SPIELER', 'GEWINNER', 'KAMPFEN', 'BUCHSTAB', 'TABELLE'],
+        GameLanguage.ptBR: ['EXEMPLO', 'LETRIXA', 'PALAVRA', 'JOGADOR', 'VENCEDOR', 'PARTIDA', 'TABULEIRO'],
+        GameLanguage.ptPT: ['EXEMPLO', 'LETRIXA', 'PALAVRA', 'JOGADOR', 'VENCEDOR', 'PARTIDA', 'TABULEIRO'],
       };
-      final words = fallbackWords[language]!;
+      
+      final words = fallbackWords[language];
+      if (words == null || words.isEmpty) {
+        // Fallback final si no hay palabras para el idioma
+        return 'LETRIXA';
+      }
       return words[random.nextInt(words.length)];
     }
     
@@ -32,7 +43,7 @@ class DailyChallengeService {
     return selectedWord.toUpperCase();
   }
 
-  /// Obtiene el número del reto (días desde el 1 de enero de 2024)
+  /// Obtiene el número del reto (días desde el 1 de enero de 2026)
   static int getChallengeNumber() {
     final now = DateTime.now();
     final startDate = DateTime(2026, 1, 1);
@@ -40,15 +51,16 @@ class DailyChallengeService {
     return difference.inDays + 1;
   }
 
-  /// Verifica si el reto de hoy ya está completado
+  /// Verifica si el reto de hoy ya está completado PARA UN IDIOMA ESPECÍFICO
   static Future<bool> isTodayCompleted(GameLanguage language) async {
     final prefs = await SharedPreferences.getInstance();
     final today = _getTodayKey();
+    // 🔧 Key específica por idioma
     final key = '$_completedPrefix${language.name}_$today';
     return prefs.getBool(key) ?? false;
   }
 
-  /// Guarda el resultado del reto
+  /// Guarda el resultado del reto PARA UN IDIOMA ESPECÍFICO
   static Future<void> saveChallengeResult({
     required int challengeNumber,
     required bool won,
@@ -58,20 +70,22 @@ class DailyChallengeService {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final today = _getTodayKey();
+    // 🔧 Keys específicas por idioma
     final completedKey = '$_completedPrefix${language.name}_$today';
     final resultKey = '$_resultPrefix${language.name}_$today';
     
     await prefs.setBool(completedKey, true);
     await prefs.setString(resultKey, '$challengeNumber|$won|$attempts|$word');
     
-    // Actualizar estadísticas
+    // Actualizar estadísticas POR IDIOMA
     await _updateStats(language, won, attempts);
   }
 
-  /// Obtiene el resultado del reto de hoy si existe
+  /// Obtiene el resultado del reto de hoy si existe PARA UN IDIOMA ESPECÍFICO
   static Future<Map<String, dynamic>?> getTodayResult(GameLanguage language) async {
     final prefs = await SharedPreferences.getInstance();
     final today = _getTodayKey();
+    // 🔧 Key específica por idioma
     final resultKey = '$_resultPrefix${language.name}_$today';
     
     final resultString = prefs.getString(resultKey);
@@ -88,9 +102,10 @@ class DailyChallengeService {
     };
   }
 
-  /// Obtiene las estadísticas del reto diario
+  /// Obtiene las estadísticas del reto diario PARA UN IDIOMA ESPECÍFICO
   static Future<Map<String, dynamic>> getStats(GameLanguage language) async {
     final prefs = await SharedPreferences.getInstance();
+    // 🔧 Key específica por idioma
     final statsKey = '$_statsPrefix${language.name}';
     
     final statsString = prefs.getString(statsKey);
@@ -106,7 +121,7 @@ class DailyChallengeService {
     }
     
     final parts = statsString.split('|');
-    if (parts.length < 8) {
+    if (parts.length < 10) {
       return {
         'total': 0,
         'won': 0,
@@ -133,9 +148,10 @@ class DailyChallengeService {
     };
   }
 
-  /// Actualiza las estadísticas después de completar un reto
+  /// Actualiza las estadísticas después de completar un reto POR IDIOMA
   static Future<void> _updateStats(GameLanguage language, bool won, int attempts) async {
     final prefs = await SharedPreferences.getInstance();
+    // 🔧 Key específica por idioma
     final statsKey = '$_statsPrefix${language.name}';
     
     final currentStats = await getStats(language);
@@ -186,9 +202,10 @@ class DailyChallengeService {
     await _checkAndUpdateStreak(language);
   }
 
-  /// Verifica si la racha debe resetearse (si no jugó ayer)
+  /// Verifica si la racha debe resetearse (si no jugó ayer) POR IDIOMA
   static Future<void> _checkAndUpdateStreak(GameLanguage language) async {
     final prefs = await SharedPreferences.getInstance();
+    // 🔧 Keys específicas por idioma
     final lastPlayedKey = 'daily_challenge_last_played_${language.name}';
     final statsKey = '$_statsPrefix${language.name}';
     
