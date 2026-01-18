@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataOnDeviceDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Your statistics, achievements and preferences are stored only on your phone.'**
+  /// **'Your statistics, achievements, and preferences are stored only on your phone.'**
   String get dataOnDeviceDesc;
 
   /// No description provided for @multiplayerMode.
@@ -167,19 +167,19 @@ abstract class AppLocalizations {
   /// No description provided for @multiplayerModeDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'We only temporarily store game data (deleted after 24h).'**
+  /// **'We only store match data temporarily (deleted after 24h).'**
   String get multiplayerModeDesc;
 
   /// No description provided for @noAds.
   ///
   /// In en_GB, this message translates to:
-  /// **'No advertising'**
+  /// **'No adverts'**
   String get noAds;
 
   /// No description provided for @noAdsDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'We don\'t share, sell or use your data for adverts.'**
+  /// **'We don\'t share, sell, or use your data for advertising.'**
   String get noAdsDesc;
 
   /// No description provided for @customizeExperience.
@@ -335,13 +335,13 @@ abstract class AppLocalizations {
   /// No description provided for @enterCode.
   ///
   /// In en_GB, this message translates to:
-  /// **'Enter the code'**
+  /// **'Enter code'**
   String get enterCode;
 
   /// No description provided for @askCodeFromHost.
   ///
   /// In en_GB, this message translates to:
-  /// **'Ask for the code from whoever created the room'**
+  /// **'Ask for the code from the room creator'**
   String get askCodeFromHost;
 
   /// No description provided for @join.
@@ -419,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @notCorrect.
   ///
   /// In en_GB, this message translates to:
-  /// **'Not correct (5/5 attempts)'**
+  /// **'Incorrect (5/5 attempts)'**
   String get notCorrect;
 
   /// No description provided for @completedIn.
@@ -611,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeUp.
   ///
   /// In en_GB, this message translates to:
-  /// **'🎉 Time\'s Up! 🎉'**
+  /// **'🎉 Time\'s up! 🎉'**
   String get timeUp;
 
   /// No description provided for @points.
@@ -701,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomExpires24h.
   ///
   /// In en_GB, this message translates to:
-  /// **'Room expires in 24h if not used'**
+  /// **'Room expires in 24h if unused'**
   String get roomExpires24h;
 
   /// No description provided for @roomCode.
@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @objectiveDescription.
   ///
   /// In en_GB, this message translates to:
-  /// **'Form words by connecting adjacent letters on the board. The longer the word, the more points you earn!'**
+  /// **'Form words by connecting adjacent letters on the board. The longer the word, the more points you get!'**
   String get objectiveDescription;
 
   /// No description provided for @howToSelect.
@@ -833,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @howToSelectDescription.
   ///
   /// In en_GB, this message translates to:
-  /// **'Tap or drag through adjacent letters (horizontal, vertical, or diagonal). You can\'t use the same letter twice in one word.'**
+  /// **'Tap or drag through adjacent letters (horizontal, vertical, or diagonal). You can\'t use the same letter twice in a word.'**
   String get howToSelectDescription;
 
   /// No description provided for @wordRules.
@@ -845,7 +845,7 @@ abstract class AppLocalizations {
   /// No description provided for @wordRulesDescription.
   ///
   /// In en_GB, this message translates to:
-  /// **'• Minimum 3 letters\n• Must be a valid word in the dictionary\n• Letters must be adjacent\n• Can\'t repeat the same letter in one word'**
+  /// **'• Minimum 3 letters\n• Must be a valid dictionary word\n• Letters must be adjacent\n• Can\'t repeat the same letter in a word'**
   String get wordRulesDescription;
 
   /// No description provided for @scoring.
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @tipsDescription.
   ///
   /// In en_GB, this message translates to:
-  /// **'• Look for common prefixes and suffixes\n• Try starting with vowels\n• Don\'t forget about diagonal connections\n• Longer words score more points'**
+  /// **'• Look for common prefixes and suffixes\n• Try starting with vowels\n• Don\'t forget diagonal connections\n• Longer words give more points'**
   String get tipsDescription;
 
   /// No description provided for @gotIt.
@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialStart.
   ///
   /// In en_GB, this message translates to:
-  /// **'Get started!'**
+  /// **'Start!'**
   String get tutorialStart;
 
   /// No description provided for @tutorialStep1Title.
@@ -977,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialStep2Desc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Tap or drag your finger over letters to form words. Letters must be next to each other (horizontal, vertical or diagonal).'**
+  /// **'Tap or drag your finger over letters to form words. Letters must be next to each other (horizontal, vertical, or diagonal).'**
   String get tutorialStep2Desc;
 
   /// No description provided for @tutorialStep3Title.
@@ -989,7 +989,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialStep3Desc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Valid words light up in green. Invalid ones in red. Remember that words must have at least 3 letters!'**
+  /// **'Valid words light up in green. Invalid ones in red. Remember that words must be at least 3 letters!'**
   String get tutorialStep3Desc;
 
   /// No description provided for @tutorialStep4Title.
@@ -1001,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialStep4Desc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Play in multiplayer mode with friends, practise solo or try the Daily Challenge: a 7-letter word every day!'**
+  /// **'Play in multiplayer mode with friends, practise solo, or try the Daily Challenge: a 7-letter word every day!'**
   String get tutorialStep4Desc;
 
   /// No description provided for @tutorialValidCorrect.
@@ -1039,6 +1039,1014 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Daily Challenge'**
   String get tutorialModeDailyChallenge;
+
+  /// No description provided for @bottomHome.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Home'**
+  String get bottomHome;
+
+  /// No description provided for @bottomAchievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Achievements'**
+  String get bottomAchievements;
+
+  /// No description provided for @bottomProfile.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Profile'**
+  String get bottomProfile;
+
+  /// No description provided for @bottomSettings.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Settings'**
+  String get bottomSettings;
+
+  /// No description provided for @settings.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @sounds.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Sounds'**
+  String get sounds;
+
+  /// No description provided for @masterVolume.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Master Volume'**
+  String get masterVolume;
+
+  /// No description provided for @tapSound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tap sound'**
+  String get tapSound;
+
+  /// No description provided for @successSound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Success sound'**
+  String get successSound;
+
+  /// No description provided for @errorSound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error sound'**
+  String get errorSound;
+
+  /// No description provided for @celebrationMusic.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Celebration music'**
+  String get celebrationMusic;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @dailyReminder.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily reminder'**
+  String get dailyReminder;
+
+  /// No description provided for @dailyReminders.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily reminders'**
+  String get dailyReminders;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reminder time'**
+  String get reminderTime;
+
+  /// No description provided for @tapToChange.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tap to change'**
+  String get tapToChange;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Notifications enabled'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsDisabled.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Notifications disabled'**
+  String get notificationsDisabled;
+
+  /// No description provided for @information.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Information'**
+  String get information;
+
+  /// No description provided for @aboutLetrixa.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'About LETRIXA'**
+  String get aboutLetrixa;
+
+  /// No description provided for @versionLegalInfo.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Version, legal and information'**
+  String get versionLegalInfo;
+
+  /// No description provided for @achievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Achievements'**
+  String get achievements;
+
+  /// No description provided for @unlocked.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Unlocked'**
+  String get unlocked;
+
+  /// No description provided for @totalProgress.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Total Progress'**
+  String get totalProgress;
+
+  /// No description provided for @noAchievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No achievements in this category'**
+  String get noAchievements;
+
+  /// No description provided for @achievementUnlocked.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Achievement Unlocked!'**
+  String get achievementUnlocked;
+
+  /// No description provided for @categoryWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words'**
+  String get categoryWords;
+
+  /// No description provided for @categoryGames.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Games'**
+  String get categoryGames;
+
+  /// No description provided for @categoryStreak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Streaks'**
+  String get categoryStreak;
+
+  /// No description provided for @categoryDailyChallenge.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily Challenge'**
+  String get categoryDailyChallenge;
+
+  /// No description provided for @categorySocial.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Social'**
+  String get categorySocial;
+
+  /// No description provided for @level.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Level'**
+  String get level;
+
+  /// No description provided for @currentLevel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Current Level'**
+  String get currentLevel;
+
+  /// No description provided for @nextLevel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next Level'**
+  String get nextLevel;
+
+  /// No description provided for @levelProgress.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Level Progress'**
+  String get levelProgress;
+
+  /// No description provided for @maxLevelReached.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Max Level Reached!'**
+  String get maxLevelReached;
+
+  /// No description provided for @viewLevels.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'View Levels'**
+  String get viewLevels;
+
+  /// No description provided for @levelApprentice.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Letter Apprentice'**
+  String get levelApprentice;
+
+  /// No description provided for @levelWordHunter.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word Hunter'**
+  String get levelWordHunter;
+
+  /// No description provided for @levelNoviceScribe.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Novice Scribe'**
+  String get levelNoviceScribe;
+
+  /// No description provided for @levelEmergingPoet.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Emerging Poet'**
+  String get levelEmergingPoet;
+
+  /// No description provided for @levelBuddingLiterate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Budding Literate'**
+  String get levelBuddingLiterate;
+
+  /// No description provided for @levelSkilledOrator.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Skilled Orator'**
+  String get levelSkilledOrator;
+
+  /// No description provided for @levelVerboseMaster.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Verbose Master'**
+  String get levelVerboseMaster;
+
+  /// No description provided for @levelLexicalScholar.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Lexical Scholar'**
+  String get levelLexicalScholar;
+
+  /// No description provided for @levelGrammarSage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Grammar Sage'**
+  String get levelGrammarSage;
+
+  /// No description provided for @levelProseVirtuoso.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Prose Virtuoso'**
+  String get levelProseVirtuoso;
+
+  /// No description provided for @levelDictionaryGuardian.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Dictionary Guardian'**
+  String get levelDictionaryGuardian;
+
+  /// No description provided for @levelLinguisticArchitect.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Linguistic Architect'**
+  String get levelLinguisticArchitect;
+
+  /// No description provided for @levelWordMagician.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word Magician'**
+  String get levelWordMagician;
+
+  /// No description provided for @levelSyntaxEmperor.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Syntax Emperor'**
+  String get levelSyntaxEmperor;
+
+  /// No description provided for @levelLexicalLegend.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Lexical Legend'**
+  String get levelLexicalLegend;
+
+  /// No description provided for @achFirstWord.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First Word!'**
+  String get achFirstWord;
+
+  /// No description provided for @achFirstWordDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find your first word'**
+  String get achFirstWordDesc;
+
+  /// No description provided for @achWordCollector10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Collector'**
+  String get achWordCollector10;
+
+  /// No description provided for @achWordCollector10Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 10 words'**
+  String get achWordCollector10Desc;
+
+  /// No description provided for @achWordCollector50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enthusiast'**
+  String get achWordCollector50;
+
+  /// No description provided for @achWordCollector50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 50 words'**
+  String get achWordCollector50Desc;
+
+  /// No description provided for @achWordCollector100.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word Expert'**
+  String get achWordCollector100;
+
+  /// No description provided for @achWordCollector100Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 100 words'**
+  String get achWordCollector100Desc;
+
+  /// No description provided for @achWordCollector250.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Persistent Seeker'**
+  String get achWordCollector250;
+
+  /// No description provided for @achWordCollector250Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 250 words'**
+  String get achWordCollector250Desc;
+
+  /// No description provided for @achWordCollector500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Language Master'**
+  String get achWordCollector500;
+
+  /// No description provided for @achWordCollector500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 500 words'**
+  String get achWordCollector500Desc;
+
+  /// No description provided for @achWordCollector1000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Collector'**
+  String get achWordCollector1000;
+
+  /// No description provided for @achWordCollector1000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 1000 words'**
+  String get achWordCollector1000Desc;
+
+  /// No description provided for @achWordCollector2500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Verbal Legend'**
+  String get achWordCollector2500;
+
+  /// No description provided for @achWordCollector2500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 2500 words'**
+  String get achWordCollector2500Desc;
+
+  /// No description provided for @achWordCollector5000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word Titan'**
+  String get achWordCollector5000;
+
+  /// No description provided for @achWordCollector5000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 5000 words'**
+  String get achWordCollector5000Desc;
+
+  /// No description provided for @achWordCollector7500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Lexical Guru'**
+  String get achWordCollector7500;
+
+  /// No description provided for @achWordCollector7500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 7500 words'**
+  String get achWordCollector7500Desc;
+
+  /// No description provided for @achWordCollector10000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Supreme Master'**
+  String get achWordCollector10000;
+
+  /// No description provided for @achWordCollector10000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 10000 words'**
+  String get achWordCollector10000Desc;
+
+  /// No description provided for @achWordCollector15000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Lexicon Emperor'**
+  String get achWordCollector15000;
+
+  /// No description provided for @achWordCollector15000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 15000 words'**
+  String get achWordCollector15000Desc;
+
+  /// No description provided for @achWordCollector25000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word God'**
+  String get achWordCollector25000;
+
+  /// No description provided for @achWordCollector25000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 25000 words'**
+  String get achWordCollector25000Desc;
+
+  /// No description provided for @achWordCollector50000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Verbal Omniscient'**
+  String get achWordCollector50000;
+
+  /// No description provided for @achWordCollector50000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 50000 words'**
+  String get achWordCollector50000Desc;
+
+  /// No description provided for @achWordCollector100000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Eternal Legend'**
+  String get achWordCollector100000;
+
+  /// No description provided for @achWordCollector100000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 100000 words'**
+  String get achWordCollector100000Desc;
+
+  /// No description provided for @achLongWord6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Long Word'**
+  String get achLongWord6;
+
+  /// No description provided for @achLongWord6Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find a 6+ letter word'**
+  String get achLongWord6Desc;
+
+  /// No description provided for @achLongWords10_6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Long Seeker'**
+  String get achLongWords10_6;
+
+  /// No description provided for @achLongWords10_6Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 10 words with 6+ letters'**
+  String get achLongWords10_6Desc;
+
+  /// No description provided for @achLongWords50_6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Long Expert'**
+  String get achLongWords50_6;
+
+  /// No description provided for @achLongWords50_6Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 50 words with 6+ letters'**
+  String get achLongWords50_6Desc;
+
+  /// No description provided for @achLongWords100_6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Long Master'**
+  String get achLongWords100_6;
+
+  /// No description provided for @achLongWords100_6Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 100 words with 6+ letters'**
+  String get achLongWords100_6Desc;
+
+  /// No description provided for @achLongWords250_6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Long Collector'**
+  String get achLongWords250_6;
+
+  /// No description provided for @achLongWords250_6Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 250 words with 6+ letters'**
+  String get achLongWords250_6Desc;
+
+  /// No description provided for @achLongWord7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Very Long Word'**
+  String get achLongWord7;
+
+  /// No description provided for @achLongWord7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find a 7+ letter word'**
+  String get achLongWord7Desc;
+
+  /// No description provided for @achLongWords10_7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Giant Hunter'**
+  String get achLongWords10_7;
+
+  /// No description provided for @achLongWords10_7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 10 words with 7+ letters'**
+  String get achLongWords10_7Desc;
+
+  /// No description provided for @achLongWords25_7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Giant Expert'**
+  String get achLongWords25_7;
+
+  /// No description provided for @achLongWords25_7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 25 words with 7+ letters'**
+  String get achLongWords25_7Desc;
+
+  /// No description provided for @achLongWords50_7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Giant Master'**
+  String get achLongWords50_7;
+
+  /// No description provided for @achLongWords50_7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 50 words with 7+ letters'**
+  String get achLongWords50_7Desc;
+
+  /// No description provided for @achLongWords100_7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Giant Collector'**
+  String get achLongWords100_7;
+
+  /// No description provided for @achLongWords100_7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 100 words with 7+ letters'**
+  String get achLongWords100_7Desc;
+
+  /// No description provided for @achLongWords250_7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Giant Legend'**
+  String get achLongWords250_7;
+
+  /// No description provided for @achLongWords250_7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 250 words with 7+ letters'**
+  String get achLongWords250_7Desc;
+
+  /// No description provided for @achLongWord8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Word'**
+  String get achLongWord8;
+
+  /// No description provided for @achLongWord8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find an 8+ letter word'**
+  String get achLongWord8Desc;
+
+  /// No description provided for @achLongWords5_8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Seeker'**
+  String get achLongWords5_8;
+
+  /// No description provided for @achLongWords5_8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 5 words with 8+ letters'**
+  String get achLongWords5_8Desc;
+
+  /// No description provided for @achLongWords10_8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Hunter'**
+  String get achLongWords10_8;
+
+  /// No description provided for @achLongWords10_8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 10 words with 8+ letters'**
+  String get achLongWords10_8Desc;
+
+  /// No description provided for @achLongWords25_8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Expert'**
+  String get achLongWords25_8;
+
+  /// No description provided for @achLongWords25_8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 25 words with 8+ letters'**
+  String get achLongWords25_8Desc;
+
+  /// No description provided for @achLongWords50_8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Master'**
+  String get achLongWords50_8;
+
+  /// No description provided for @achLongWords50_8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 50 words with 8+ letters'**
+  String get achLongWords50_8Desc;
+
+  /// No description provided for @achLongWords100_8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Titan'**
+  String get achLongWords100_8;
+
+  /// No description provided for @achLongWords100_8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 100 words with 8+ letters'**
+  String get achLongWords100_8Desc;
+
+  /// No description provided for @achLongWords250_8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Epic Legend'**
+  String get achLongWords250_8;
+
+  /// No description provided for @achLongWords250_8Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 250 words with 8+ letters'**
+  String get achLongWords250_8Desc;
+
+  /// No description provided for @achMultiplayerFirst.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Social'**
+  String get achMultiplayerFirst;
+
+  /// No description provided for @achMultiplayerFirstDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play your first multiplayer game'**
+  String get achMultiplayerFirstDesc;
+
+  /// No description provided for @achMultiplayerWin.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Multiplayer Champion'**
+  String get achMultiplayerWin;
+
+  /// No description provided for @achMultiplayerWinDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win a multiplayer game'**
+  String get achMultiplayerWinDesc;
+
+  /// No description provided for @achMultiplayerWins5.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Active Winner'**
+  String get achMultiplayerWins5;
+
+  /// No description provided for @achMultiplayerWins5Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 5 multiplayer games'**
+  String get achMultiplayerWins5Desc;
+
+  /// No description provided for @achMultiplayerWins10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'MP Veteran'**
+  String get achMultiplayerWins10;
+
+  /// No description provided for @achMultiplayerWins10Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 10 multiplayer games'**
+  String get achMultiplayerWins10Desc;
+
+  /// No description provided for @achMultiplayerWins25.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Consistent Champion'**
+  String get achMultiplayerWins25;
+
+  /// No description provided for @achMultiplayerWins25Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 25 multiplayer games'**
+  String get achMultiplayerWins25Desc;
+
+  /// No description provided for @achMultiplayerWins50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Dominator'**
+  String get achMultiplayerWins50;
+
+  /// No description provided for @achMultiplayerWins50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 50 multiplayer games'**
+  String get achMultiplayerWins50Desc;
+
+  /// No description provided for @achMultiplayerWins100.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invincible'**
+  String get achMultiplayerWins100;
+
+  /// No description provided for @achMultiplayerWins100Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 100 multiplayer games'**
+  String get achMultiplayerWins100Desc;
+
+  /// No description provided for @achMultiplayerWins250.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'MP Legend'**
+  String get achMultiplayerWins250;
+
+  /// No description provided for @achMultiplayerWins250Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 250 multiplayer games'**
+  String get achMultiplayerWins250Desc;
+
+  /// No description provided for @achMultiplayerWins500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'PvP God'**
+  String get achMultiplayerWins500;
+
+  /// No description provided for @achMultiplayerWins500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 500 multiplayer games'**
+  String get achMultiplayerWins500Desc;
+
+  /// No description provided for @achDailyStreak3.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'3-Day Streak'**
+  String get achDailyStreak3;
+
+  /// No description provided for @achDailyStreak3Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 3 days in a row'**
+  String get achDailyStreak3Desc;
+
+  /// No description provided for @achDailyStreak7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Perfect Week'**
+  String get achDailyStreak7;
+
+  /// No description provided for @achDailyStreak7Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 7 days in a row'**
+  String get achDailyStreak7Desc;
+
+  /// No description provided for @achDailyStreak14.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Two Weeks'**
+  String get achDailyStreak14;
+
+  /// No description provided for @achDailyStreak14Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 14 days in a row'**
+  String get achDailyStreak14Desc;
+
+  /// No description provided for @achDailyStreak30.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Legendary Month'**
+  String get achDailyStreak30;
+
+  /// No description provided for @achDailyStreak30Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 30 days in a row'**
+  String get achDailyStreak30Desc;
+
+  /// No description provided for @achDailyStreak60.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Two Epic Months'**
+  String get achDailyStreak60;
+
+  /// No description provided for @achDailyStreak60Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 60 days in a row'**
+  String get achDailyStreak60Desc;
+
+  /// No description provided for @achDailyStreak100.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Hundred Days'**
+  String get achDailyStreak100;
+
+  /// No description provided for @achDailyStreak100Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 100 days in a row'**
+  String get achDailyStreak100Desc;
+
+  /// No description provided for @achDailyStreak365.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Full Year'**
+  String get achDailyStreak365;
+
+  /// No description provided for @achDailyStreak365Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge 365 days in a row'**
+  String get achDailyStreak365Desc;
+
+  /// No description provided for @achDailyFirst.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First Challenge'**
+  String get achDailyFirst;
+
+  /// No description provided for @achDailyFirstDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete your first daily challenge'**
+  String get achDailyFirstDesc;
+
+  /// No description provided for @achDailyTotal10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Dedicated'**
+  String get achDailyTotal10;
+
+  /// No description provided for @achDailyTotal10Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 10 daily challenges'**
+  String get achDailyTotal10Desc;
+
+  /// No description provided for @achDailyTotal25.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Consistent'**
+  String get achDailyTotal25;
+
+  /// No description provided for @achDailyTotal25Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 25 daily challenges'**
+  String get achDailyTotal25Desc;
+
+  /// No description provided for @achDailyTotal50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Disciplined'**
+  String get achDailyTotal50;
+
+  /// No description provided for @achDailyTotal50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 50 daily challenges'**
+  String get achDailyTotal50Desc;
+
+  /// No description provided for @achDailyTotal100.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Centenarian'**
+  String get achDailyTotal100;
+
+  /// No description provided for @achDailyTotal100Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 100 daily challenges'**
+  String get achDailyTotal100Desc;
+
+  /// No description provided for @achDailyTotal250.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily Master'**
+  String get achDailyTotal250;
+
+  /// No description provided for @achDailyTotal250Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 250 daily challenges'**
+  String get achDailyTotal250Desc;
+
+  /// No description provided for @achDailyFirstTry.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First Try'**
+  String get achDailyFirstTry;
+
+  /// No description provided for @achDailyFirstTryDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete the daily challenge on the first try'**
+  String get achDailyFirstTryDesc;
+
+  /// No description provided for @streaks.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Streaks'**
+  String get streaks;
+
+  /// No description provided for @social.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Social'**
+  String get social;
+
+  /// No description provided for @noAchievementsInCategory.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No achievements in this category'**
+  String get noAchievementsInCategory;
+
+  /// No description provided for @unlockedOn.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Unlocked on'**
+  String get unlockedOn;
 }
 
 class _AppLocalizationsDelegate
