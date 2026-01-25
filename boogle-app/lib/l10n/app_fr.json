@@ -365,5 +365,41 @@
   "streaks": "Séries",
   "social": "Social",
   "noAchievementsInCategory": "Aucun succès dans cette catégorie",
-  "unlockedOn": "Débloqué le"
+  "unlockedOn": "Débloqué le",
+
+   "selectBoardSize": "Sélectionnez la taille",
+  "easyOneMinute": "Facile - 1 minute",
+  "mediumOneHalfMinutes": "Moyen - 1,5 minutes",
+  "hardTwoMinutes": "Difficile - 2 minutes",
+  "exitQuestion": "Quitter ?",
+  "exitWarning": "Si vous quittez maintenant, vous perdrez votre progression.",
+  "time": "Temps",
+  "modeTapAutoValidate": "Mode : Touchez lettre par lettre (auto-validation)",
+  "modeDragLetters": "Mode : Glissez sur les lettres",
+  "modeTapTooltip": "Mode : Toucher (auto-validation)",
+  "modeDragTooltip": "Mode : Glisser",
+  "autoValidating": "Validation automatique...",
+  "gamePaused": "JEU EN PAUSE",
+  "wordAlreadyFound": "Mot déjà trouvé",
+  "wordInvalid": "Mot invalide",
+  "wordTooShort": "Mot trop court (minimum 3 lettres)",
+
+  "practice": "Pratique",
+  "streakStats": "Statistiques de séries",
+  "currentStreak": "Série actuelle",
+  "maxStreak": "Meilleure série",
+  "totalDailyChallenges": "Total de défis complétés",
+  "streakAchievements": "Succès de séries",
+  "noAchievementsYet": "Aucun succès débloqué",
+  
+  "gridSize": "Grille {size}",
+  "gamesPlayed": "Parties",
+  "gamesWon": "Gagnées",
+  "winRate": "% Victoires",
+  "totalWords": "Mots",
+  "bestTime": "Meilleur temps",
+  "averageTime": "Temps moyen",
+
+  "streak": "Séries",
+  "avgWords": "Mots moy."
 }

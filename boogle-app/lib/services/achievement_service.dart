@@ -1,4 +1,4 @@
-// services/achievement_service.dart - SISTEMA COMPLETO DE LOGROS Y NIVELES
+// services/achievement_service.dart - VERSIÓN CORREGIDA CON NOTIFICACIONES TRADUCIDAS
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/achievement.dart';
@@ -414,7 +414,7 @@ class AchievementService {
       ),
 
       // ============================================================================
-      // DAILY CHALLENGE - RACHAS (8 logros)
+      // DAILY CHALLENGE - RACHAS (7 logros)
       // ============================================================================
       Achievement(
         id: 'daily_streak_3',
@@ -657,11 +657,22 @@ class AchievementService {
     return achievements;
   }
 
-  /// Notificar logro desbloqueado
+  /// ✅ CORREGIDO: Notificar logro desbloqueado con traducción
   static Future<void> _notifyAchievementUnlocked(Achievement achievement) async {
+    // Obtener idioma actual
+    final prefs = await SharedPreferences.getInstance();
+    final languageStr = prefs.getString('language') ?? 'es';
+    final language = GameLanguage.values.firstWhere(
+      (e) => e.name == languageStr,
+      orElse: () => GameLanguage.es,
+    );
+    
+    // Obtener título traducido
+    final translatedTitle = _getAchievementTitle(achievement.title, language);
+    
     await NotificationService.showAchievementNotification(
-      title: '🏆 ¡Logro Desbloqueado!',
-      message: '${achievement.icon} ${achievement.title} (+${achievement.points} pts)',
+      title: '🏆 ${_getUnlockedText(language)}',
+      message: '${achievement.icon} $translatedTitle (+${achievement.points} pts)',
     );
   }
 
@@ -839,5 +850,185 @@ class AchievementService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_achievementsKey);
     _cachedAchievements = null;
+  }
+
+  // ============================================================================
+  // ✅ MÉTODOS HELPER PARA TRADUCCIONES
+  // ============================================================================
+
+  /// Helper: Texto "¡Logro Desbloqueado!" en cada idioma
+  static String _getUnlockedText(GameLanguage language) {
+    switch (language) {
+      case GameLanguage.es:
+        return '¡Logro Desbloqueado!';
+      case GameLanguage.enUS:
+      case GameLanguage.enGB:
+        return 'Achievement Unlocked!';
+      case GameLanguage.fr:
+        return 'Succès Débloqué!';
+      case GameLanguage.de:
+        return 'Erfolg Freigeschaltet!';
+      case GameLanguage.ptBR:
+      case GameLanguage.ptPT:
+        return 'Conquista Desbloqueada!';
+    }
+  }
+
+  /// Helper: Título del logro traducido
+  static String _getAchievementTitle(String titleKey, GameLanguage language) {
+    // Mapa de traducciones por idioma (solo los más comunes)
+    final translations = {
+      'es': {
+        'achFirstWord': 'Primera Palabra',
+        'achWordCollector10': 'Coleccionista Novato',
+        'achWordCollector50': 'Coleccionista',
+        'achWordCollector100': 'Gran Coleccionista',
+        'achWordCollector250': 'Maestro de Palabras',
+        'achWordCollector500': 'Rey de Palabras',
+        'achWordCollector1000': 'Leyenda de Palabras',
+        'achWordCollector2500': 'Superestrella',
+        'achWordCollector5000': 'Diamante',
+        'achLongWord6': 'Palabra Larga',
+        'achLongWord7': 'Palabrota',
+        'achLongWord8': 'Mega Palabra',
+        'achMultiplayerFirst': 'Primera Batalla',
+        'achMultiplayerWin': 'Primera Victoria',
+        'achMultiplayerWins5': 'Guerrero',
+        'achMultiplayerWins10': 'Campeón',
+        'achDailyStreak3': 'Racha de 3',
+        'achDailyStreak7': 'Semana Perfecta',
+        'achDailyStreak14': 'Dos Semanas',
+        'achDailyStreak30': 'Mes Completo',
+        'achDailyFirst': 'Primer Reto',
+        'achDailyFirstTry': 'Perfecto',
+      },
+      'en': {
+        'achFirstWord': 'First Word',
+        'achWordCollector10': 'Rookie Collector',
+        'achWordCollector50': 'Collector',
+        'achWordCollector100': 'Great Collector',
+        'achWordCollector250': 'Word Master',
+        'achWordCollector500': 'Word King',
+        'achWordCollector1000': 'Word Legend',
+        'achWordCollector2500': 'Superstar',
+        'achWordCollector5000': 'Diamond',
+        'achLongWord6': 'Long Word',
+        'achLongWord7': 'Big Word',
+        'achLongWord8': 'Mega Word',
+        'achMultiplayerFirst': 'First Battle',
+        'achMultiplayerWin': 'First Victory',
+        'achMultiplayerWins5': 'Warrior',
+        'achMultiplayerWins10': 'Champion',
+        'achDailyStreak3': '3-Day Streak',
+        'achDailyStreak7': 'Perfect Week',
+        'achDailyStreak14': 'Two Weeks',
+        'achDailyStreak30': 'Full Month',
+        'achDailyFirst': 'First Challenge',
+        'achDailyFirstTry': 'Perfect',
+      },
+      'fr': {
+        'achFirstWord': 'Premier Mot',
+        'achWordCollector10': 'Collectionneur Débutant',
+        'achWordCollector50': 'Collectionneur',
+        'achWordCollector100': 'Grand Collectionneur',
+        'achWordCollector250': 'Maître des Mots',
+        'achWordCollector500': 'Roi des Mots',
+        'achWordCollector1000': 'Légende des Mots',
+        'achWordCollector2500': 'Superstar',
+        'achWordCollector5000': 'Diamant',
+        'achLongWord6': 'Mot Long',
+        'achLongWord7': 'Grand Mot',
+        'achLongWord8': 'Méga Mot',
+        'achMultiplayerFirst': 'Première Bataille',
+        'achMultiplayerWin': 'Première Victoire',
+        'achMultiplayerWins5': 'Guerrier',
+        'achMultiplayerWins10': 'Champion',
+        'achDailyStreak3': 'Série de 3',
+        'achDailyStreak7': 'Semaine Parfaite',
+        'achDailyStreak14': 'Deux Semaines',
+        'achDailyStreak30': 'Mois Complet',
+        'achDailyFirst': 'Premier Défi',
+        'achDailyFirstTry': 'Parfait',
+      },
+      'de': {
+        'achFirstWord': 'Erstes Wort',
+        'achWordCollector10': 'Anfänger Sammler',
+        'achWordCollector50': 'Sammler',
+        'achWordCollector100': 'Großer Sammler',
+        'achWordCollector250': 'Wort Meister',
+        'achWordCollector500': 'Wort König',
+        'achWordCollector1000': 'Wort Legende',
+        'achWordCollector2500': 'Superstar',
+        'achWordCollector5000': 'Diamant',
+        'achLongWord6': 'Langes Wort',
+        'achLongWord7': 'Großes Wort',
+        'achLongWord8': 'Mega Wort',
+        'achMultiplayerFirst': 'Erste Schlacht',
+        'achMultiplayerWin': 'Erster Sieg',
+        'achMultiplayerWins5': 'Krieger',
+        'achMultiplayerWins10': 'Champion',
+        'achDailyStreak3': '3-Tage-Serie',
+        'achDailyStreak7': 'Perfekte Woche',
+        'achDailyStreak14': 'Zwei Wochen',
+        'achDailyStreak30': 'Voller Monat',
+        'achDailyFirst': 'Erste Herausforderung',
+        'achDailyFirstTry': 'Perfekt',
+      },
+      'pt': {
+        'achFirstWord': 'Primeira Palavra',
+        'achWordCollector10': 'Colecionador Novato',
+        'achWordCollector50': 'Colecionador',
+        'achWordCollector100': 'Grande Colecionador',
+        'achWordCollector250': 'Mestre das Palavras',
+        'achWordCollector500': 'Rei das Palavras',
+        'achWordCollector1000': 'Lenda das Palavras',
+        'achWordCollector2500': 'Superstar',
+        'achWordCollector5000': 'Diamante',
+        'achLongWord6': 'Palavra Longa',
+        'achLongWord7': 'Palavra Grande',
+        'achLongWord8': 'Mega Palavra',
+        'achMultiplayerFirst': 'Primeira Batalha',
+        'achMultiplayerWin': 'Primeira Vitória',
+        'achMultiplayerWins5': 'Guerreiro',
+        'achMultiplayerWins10': 'Campeão',
+        'achDailyStreak3': 'Sequência de 3',
+        'achDailyStreak7': 'Semana Perfeita',
+        'achDailyStreak14': 'Duas Semanas',
+        'achDailyStreak30': 'Mês Completo',
+        'achDailyFirst': 'Primeiro Desafio',
+        'achDailyFirstTry': 'Perfeito',
+      },
+    };
+    
+    // Determinar qué idioma usar
+    String langKey = 'en'; // default
+    switch (language) {
+      case GameLanguage.es:
+        langKey = 'es';
+        break;
+      case GameLanguage.enUS:
+      case GameLanguage.enGB:
+        langKey = 'en';
+        break;
+      case GameLanguage.fr:
+        langKey = 'fr';
+        break;
+      case GameLanguage.de:
+        langKey = 'de';
+        break;
+      case GameLanguage.ptBR:
+      case GameLanguage.ptPT:
+        langKey = 'pt';
+        break;
+    }
+    
+    // Buscar traducción
+    final langTranslations = translations[langKey];
+    if (langTranslations != null && langTranslations.containsKey(titleKey)) {
+      return langTranslations[titleKey]!;
+    }
+    
+    // Fallback: devolver la clave
+    return titleKey;
   }
 }

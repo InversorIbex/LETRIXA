@@ -365,5 +365,41 @@
   "streaks": "Streaks",
   "social": "Social",
   "noAchievementsInCategory": "No achievements in this category",
-  "unlockedOn": "Unlocked on"
+  "unlockedOn": "Unlocked on",
+
+    "selectBoardSize": "Select board size",
+  "easyOneMinute": "Easy - 1 minute",
+  "mediumOneHalfMinutes": "Medium - 1.5 minutes",
+  "hardTwoMinutes": "Hard - 2 minutes",
+  "exitQuestion": "Exit?",
+  "exitWarning": "If you exit now, you will lose your progress.",
+  "time": "Time",
+  "modeTapAutoValidate": "Mode: Tap letter by letter (auto-validates)",
+  "modeDragLetters": "Mode: Drag over letters",
+  "modeTapTooltip": "Mode: Tap (auto-validate)",
+  "modeDragTooltip": "Mode: Drag",
+  "autoValidating": "Auto-validating...",
+  "gamePaused": "GAME PAUSED",
+  "wordAlreadyFound": "Word already found",
+  "wordInvalid": "Invalid word",
+  "wordTooShort": "Word too short (minimum 3 letters)",
+
+  "practice": "Practice",
+  "streakStats": "Streak Statistics",
+  "currentStreak": "Current streak",
+  "maxStreak": "Best streak",
+  "totalDailyChallenges": "Total challenges completed",
+  "streakAchievements": "Streak Achievements",
+  "noAchievementsYet": "No achievements unlocked yet",
+  
+  "gridSize": "{size} Grid",
+  "gamesPlayed": "Games",
+  "gamesWon": "Won",
+  "winRate": "Win Rate",
+  "totalWords": "Words",
+  "bestTime": "Best time",
+  "averageTime": "Avg. time",
+
+  "streak": "Streaks",
+  "avgWords": "Avg words"
 }

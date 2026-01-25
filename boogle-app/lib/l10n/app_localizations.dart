@@ -2047,6 +2047,198 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Unlocked on'**
   String get unlockedOn;
+
+  /// No description provided for @selectBoardSize.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Select board size'**
+  String get selectBoardSize;
+
+  /// No description provided for @easyOneMinute.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Easy - 1 minute'**
+  String get easyOneMinute;
+
+  /// No description provided for @mediumOneHalfMinutes.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Medium - 1.5 minutes'**
+  String get mediumOneHalfMinutes;
+
+  /// No description provided for @hardTwoMinutes.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Hard - 2 minutes'**
+  String get hardTwoMinutes;
+
+  /// No description provided for @exitQuestion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Exit?'**
+  String get exitQuestion;
+
+  /// No description provided for @exitWarning.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'If you exit now, you will lose your progress.'**
+  String get exitWarning;
+
+  /// No description provided for @time.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @modeTapAutoValidate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Mode: Tap letter by letter (auto-validates)'**
+  String get modeTapAutoValidate;
+
+  /// No description provided for @modeDragLetters.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Mode: Drag over letters'**
+  String get modeDragLetters;
+
+  /// No description provided for @modeTapTooltip.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Mode: Tap (auto-validate)'**
+  String get modeTapTooltip;
+
+  /// No description provided for @modeDragTooltip.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Mode: Drag'**
+  String get modeDragTooltip;
+
+  /// No description provided for @autoValidating.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Auto-validating...'**
+  String get autoValidating;
+
+  /// No description provided for @gamePaused.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'GAME PAUSED'**
+  String get gamePaused;
+
+  /// No description provided for @wordAlreadyFound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word already found'**
+  String get wordAlreadyFound;
+
+  /// No description provided for @wordInvalid.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invalid word'**
+  String get wordInvalid;
+
+  /// No description provided for @wordTooShort.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word too short (minimum 3 letters)'**
+  String get wordTooShort;
+
+  /// No description provided for @practice.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Practice'**
+  String get practice;
+
+  /// No description provided for @streakStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Streak Statistics'**
+  String get streakStats;
+
+  /// No description provided for @currentStreak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Current streak'**
+  String get currentStreak;
+
+  /// No description provided for @maxStreak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Best streak'**
+  String get maxStreak;
+
+  /// No description provided for @totalDailyChallenges.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Total challenges completed'**
+  String get totalDailyChallenges;
+
+  /// No description provided for @streakAchievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Streak Achievements'**
+  String get streakAchievements;
+
+  /// No description provided for @noAchievementsYet.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No achievements unlocked yet'**
+  String get noAchievementsYet;
+
+  /// No description provided for @gridSize.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{size} Grid'**
+  String get gridSize;
+
+  /// No description provided for @gamesPlayed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Games'**
+  String get gamesPlayed;
+
+  /// No description provided for @gamesWon.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Won'**
+  String get gamesWon;
+
+  /// No description provided for @winRate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win Rate'**
+  String get winRate;
+
+  /// No description provided for @totalWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words'**
+  String get totalWords;
+
+  /// No description provided for @bestTime.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Best time'**
+  String get bestTime;
+
+  /// No description provided for @averageTime.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Avg. time'**
+  String get averageTime;
+
+  /// No description provided for @streak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Streaks'**
+  String get streak;
+
+  /// No description provided for @avgWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Avg words'**
+  String get avgWords;
 }
 
 class _AppLocalizationsDelegate

@@ -365,5 +365,41 @@
   "streaks": "Serien",
   "social": "Sozial",
   "noAchievementsInCategory": "Keine Erfolge in dieser Kategorie",
-  "unlockedOn": "Freigeschaltet am"
+  "unlockedOn": "Freigeschaltet am",
+
+    "selectBoardSize": "Wählen Sie die Größe",
+  "easyOneMinute": "Einfach - 1 Minute",
+  "mediumOneHalfMinutes": "Mittel - 1,5 Minuten",
+  "hardTwoMinutes": "Schwer - 2 Minuten",
+  "exitQuestion": "Beenden?",
+  "exitWarning": "Wenn Sie jetzt beenden, verlieren Sie Ihren Fortschritt.",
+  "time": "Zeit",
+  "modeTapAutoValidate": "Modus: Buchstabe für Buchstabe (Auto-Validierung)",
+  "modeDragLetters": "Modus: Über Buchstaben ziehen",
+  "modeTapTooltip": "Modus: Tippen (Auto-Validierung)",
+  "modeDragTooltip": "Modus: Ziehen",
+  "autoValidating": "Automatische Validierung...",
+  "gamePaused": "SPIEL PAUSIERT",
+  "wordAlreadyFound": "Wort bereits gefunden",
+  "wordInvalid": "Ungültiges Wort",
+  "wordTooShort": "Wort zu kurz (mindestens 3 Buchstaben)",
+
+  "practice": "Übung",
+  "streakStats": "Serien-Statistiken",
+  "currentStreak": "Aktuelle Serie",
+  "maxStreak": "Beste Serie",
+  "totalDailyChallenges": "Abgeschlossene Herausforderungen",
+  "streakAchievements": "Serien-Erfolge",
+  "noAchievementsYet": "Noch keine Erfolge freigeschaltet",
+  
+  "gridSize": "{size} Raster",
+  "gamesPlayed": "Spiele",
+  "gamesWon": "Gewonnen",
+  "winRate": "Siegrate",
+  "totalWords": "Wörter",
+  "bestTime": "Beste Zeit",
+  "averageTime": "Ø Zeit",
+
+  "streak": "Serien",
+  "avgWords": "Ø Wörter"
 }

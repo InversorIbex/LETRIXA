@@ -1,4 +1,4 @@
-// services/stats_service.dart - ARCHIVO COMPLETO
+// services/stats_service.dart - CON MÉTODO getPracticeStatsBySize AÑADIDO
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,6 +53,23 @@ class StatsService {
       // Actualizar por tamaño de tablero
       final boardKey = 'board_${boardSize}x$boardSize';
       stats[boardKey] = (stats[boardKey] ?? 0) + 1;
+      
+      // ✨ NUEVO: Estadísticas específicas por tamaño
+      final sizeKey = 'practice_${boardSize}x${boardSize}';
+      stats['${sizeKey}_games'] = (stats['${sizeKey}_games'] ?? 0) + 1;
+      stats['${sizeKey}_words'] = (stats['${sizeKey}_words'] ?? 0) + wordsFound;
+      stats['${sizeKey}_total_time'] = (stats['${sizeKey}_total_time'] ?? 0) + timeSpent;
+      
+      // Actualizar mejor tiempo si es el primero o mejor que el anterior
+      final currentBest = stats['${sizeKey}_best_time'] ?? 0;
+      if (currentBest == 0 || (timeSpent > 0 && timeSpent < currentBest)) {
+        stats['${sizeKey}_best_time'] = timeSpent;
+      }
+      
+      // Contar victorias por tamaño (estimación: 10+ palabras = victoria)
+      if (wordsFound >= 10) {
+        stats['${sizeKey}_won'] = (stats['${sizeKey}_won'] ?? 0) + 1;
+      }
       
       // Actualizar tiempo total jugado (en segundos)
       stats['total_time_played'] = (stats['total_time_played'] ?? 0) + timeSpent;
@@ -215,6 +232,40 @@ class StatsService {
     } catch (e) {
       debugPrint('❌ Error getting stats: $e');
       return _getDefaultStats();
+    }
+  }
+
+  /// ✨ NUEVO: Obtener estadísticas de práctica por tamaño de cuadrícula
+  static Future<Map<String, dynamic>> getPracticeStatsBySize(int size) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      
+      final sizeKey = 'practice_${size}x${size}';
+      final gamesPlayed = prefs.getInt('${sizeKey}_games') ?? 0;
+      final gamesWon = prefs.getInt('${sizeKey}_won') ?? 0;
+      final totalWords = prefs.getInt('${sizeKey}_words') ?? 0;
+      final bestTime = prefs.getInt('${sizeKey}_best_time') ?? 0;
+      final totalTime = prefs.getInt('${sizeKey}_total_time') ?? 0;
+      
+      // Calcular tiempo promedio
+      final averageTime = gamesPlayed > 0 ? (totalTime / gamesPlayed).round() : 0;
+      
+      return {
+        'gamesPlayed': gamesPlayed,
+        'gamesWon': gamesWon,
+        'totalWords': totalWords,
+        'bestTime': bestTime,
+        'averageTime': averageTime,
+      };
+    } catch (e) {
+      debugPrint('❌ Error getting practice stats by size: $e');
+      return {
+        'gamesPlayed': 0,
+        'gamesWon': 0,
+        'totalWords': 0,
+        'bestTime': 0,
+        'averageTime': 0,
+      };
     }
   }
 
@@ -524,6 +575,25 @@ class StatsService {
       'board_4x4': 0,
       'board_5x5': 0,
       'board_6x6': 0,
+      
+      // ✨ NUEVO: Estadísticas específicas por tamaño
+      'practice_4x4_games': 0,
+      'practice_4x4_won': 0,
+      'practice_4x4_words': 0,
+      'practice_4x4_best_time': 0,
+      'practice_4x4_total_time': 0,
+      
+      'practice_5x5_games': 0,
+      'practice_5x5_won': 0,
+      'practice_5x5_words': 0,
+      'practice_5x5_best_time': 0,
+      'practice_5x5_total_time': 0,
+      
+      'practice_6x6_games': 0,
+      'practice_6x6_won': 0,
+      'practice_6x6_words': 0,
+      'practice_6x6_best_time': 0,
+      'practice_6x6_total_time': 0,
     };
   }
 

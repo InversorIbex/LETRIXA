@@ -28,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
-    final l10n = AppLocalizations.of(context);  // 🔧 CORREGIDO: Sin !
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: Container(
@@ -285,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                Expanded(
+                Expanded(  // ✅ CORREGIDO: Expanded para evitar overflow
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,6 +297,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
+                        maxLines: 1,  // ✅ AÑADIDO
+                        overflow: TextOverflow.ellipsis,  // ✅ AÑADIDO
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -305,6 +307,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 13,
                           color: Colors.white.withValues(alpha: 0.9),
                         ),
+                        maxLines: 2,  // ✅ CORREGIDO: 2 líneas para textos largos
+                        overflow: TextOverflow.ellipsis,  // ✅ AÑADIDO
                       ),
                     ],
                   ),

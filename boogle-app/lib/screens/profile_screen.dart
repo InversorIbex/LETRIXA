@@ -1,4 +1,4 @@
-// screens/profile_screen.dart - VERSIÓN CORREGIDA SIN NAVEGACIÓN FORZADA
+// screens/profile_screen.dart - % Victorias SOLO MULTIJUGADOR
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -18,7 +18,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
-  double _winPercentage = 0.0;
+  // ✨ CAMBIO: Ahora usamos estadísticas de multijugador
+  double _multiplayerWinRate = 0.0;
+  int _multiplayerGames = 0;
+  int _multiplayerWins = 0;
+  
   Map<int, double> _wordsPercentageByLength = {};
   int _totalWords = 0;
   List<MapEntry<String, int>> _topWords = [];
@@ -58,18 +62,21 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     });
     
     final authProvider = context.read<AuthProvider>();
-    
-    // 🔧 Obtener idioma con fallback
     final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
     
-    final winPercentage = await StatsService.getWinPercentage();
+    // ✨ CAMBIO: Cargar estadísticas de multijugador en lugar de generales
+    final multiplayerStats = await StatsService.getMultiplayerStats();
     final wordsPercentage = await StatsService.getWordsPercentageByLength();
     final totalWords = await StatsService.getTotalWordsFound();
     final topWords = await StatsService.getTopWords();
     final dailyChallengeStats = await DailyChallengeService.getStats(userLanguage);
     
     setState(() {
-      _winPercentage = winPercentage;
+      // ✨ CAMBIO: Guardar estadísticas de multijugador
+      _multiplayerWinRate = multiplayerStats['win_rate'] ?? 0.0;
+      _multiplayerGames = multiplayerStats['total_games'] ?? 0;
+      _multiplayerWins = multiplayerStats['total_wins'] ?? 0;
+      
       _wordsPercentageByLength = wordsPercentage;
       _totalWords = totalWords;
       _topWords = topWords;
@@ -349,6 +356,10 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             ),
           ),
           
+          const SizedBox(height: 16),
+          
+          _buildLevelProgress(),
+          
           const SizedBox(height: 8),
           
           Container(
@@ -383,25 +394,137 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     );
   }
 
+  Widget _buildLevelProgress() {
+    final l10n = AppLocalizations.of(context);
+    
+    final levels = [
+      {'name': 'Principiante', 'min': 0, 'max': 50, 'icon': '🌱'},
+      {'name': 'Aficionado', 'min': 50, 'max': 150, 'icon': '📚'},
+      {'name': 'Experto', 'min': 150, 'max': 300, 'icon': '🎯'},
+      {'name': 'Maestro', 'min': 300, 'max': 500, 'icon': '🏆'},
+      {'name': 'Leyenda', 'min': 500, 'max': 999999, 'icon': '👑'},
+    ];
+    
+    Map<String, dynamic>? currentLevel;
+    Map<String, dynamic>? nextLevel;
+    
+    for (int i = 0; i < levels.length; i++) {
+      if (_totalWords >= levels[i]['min']! && _totalWords < levels[i]['max']!) {
+        currentLevel = levels[i];
+        if (i + 1 < levels.length) nextLevel = levels[i + 1];
+        break;
+      }
+    }
+    
+    if (currentLevel == null) currentLevel = levels.last;
+    
+    final currentMin = currentLevel['min'] as int;
+    final currentMax = currentLevel['max'] as int;
+    final wordsInLevel = _totalWords - currentMin;
+    final totalNeeded = currentMax - currentMin;
+    final progress = (wordsInLevel / totalNeeded).clamp(0.0, 1.0);
+    final wordsRemaining = currentMax - _totalWords;
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.2),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Text(currentLevel['icon'] as String, style: const TextStyle(fontSize: 24)),
+                  const SizedBox(width: 8),
+                  Text(
+                    currentLevel['name'] as String,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary),
+                  ),
+                ],
+              ),
+              if (nextLevel != null)
+                Row(
+                  children: [
+                    Icon(Icons.arrow_forward, size: 16, color: Colors.grey.shade400),
+                    const SizedBox(width: 4),
+                    Text(nextLevel['icon'] as String, style: const TextStyle(fontSize: 20)),
+                    const SizedBox(width: 4),
+                    Text(
+                      nextLevel['name'] as String,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          
+          Row(
+            children: List.generate(10, (index) {
+              final filled = index < (progress * 10).floor();
+              return Expanded(
+                child: Container(
+                  height: 8,
+                  margin: EdgeInsets.only(right: index < 9 ? 4 : 0),
+                  decoration: BoxDecoration(
+                    gradient: filled ? const LinearGradient(colors: [AppColors.primary, AppColors.accent]) : null,
+                    color: filled ? null : Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              );
+            }),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$_totalWords ${l10n.translate('words').toLowerCase()}',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
+              ),
+              if (nextLevel != null)
+                Text(
+                  'Faltan $wordsRemaining para ${nextLevel['name']}',
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                )
+              else
+                Text(
+                  '¡Nivel máximo!',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.amber.shade600),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _changeNameAndAvatar() async {
+    // Implementación para cambiar nombre y avatar
+  }
+
   Widget _buildLanguageSelector(AuthProvider authProvider, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.98),
-            Colors.white.withValues(alpha: 0.92),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(28),
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 25,
-            offset: const Offset(0, 12),
-            spreadRadius: -5,
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -411,48 +534,224 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.blue.shade400,
-                      Colors.purple.shade500,
-                    ],
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.accent],
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.blue.withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.language, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                l10n.translate('language'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2D3748),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: GameLanguage.values.map((language) {
+              final isSelected = authProvider.language == language;
+              return Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => authProvider.setLanguage(language),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      gradient: isSelected
+                          ? const LinearGradient(colors: [AppColors.primary, AppColors.accent])
+                          : null,
+                      color: isSelected ? null : Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _getLanguageName(language, l10n),
+                      style: TextStyle(
+                        color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getLanguageName(GameLanguage language, AppLocalizations l10n) {
+    switch (language) {
+      case GameLanguage.es:
+        return l10n.translate('spanish');
+      case GameLanguage.enUS:
+        return l10n.translate('englishUS');
+      case GameLanguage.enGB:
+        return l10n.translate('englishUK');
+      case GameLanguage.fr:
+        return l10n.translate('french');
+      case GameLanguage.de:
+        return l10n.translate('german');
+      case GameLanguage.ptBR:
+        return l10n.translate('portugueseBR');
+      case GameLanguage.ptPT:
+        return l10n.translate('portuguesePT');
+    }
+  }
+
+  // ✨ CAMBIO: Ahora muestra % victorias SOLO de multijugador
+  Widget _buildGeneralStatsEnhanced(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.accent],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.bar_chart, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                l10n.translate('statistics'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2D3748),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          
+          // ✨ CAMBIO: Dos círculos - Victorias multijugador y Total de palabras
+          Row(
+            children: [
+              // Círculo 1: % Victorias en Partidas (solo multijugador)
+              Expanded(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CircularProgressIndicator(
+                            value: _multiplayerWinRate / 100,
+                            strokeWidth: 10,
+                            backgroundColor: Colors.grey.shade200,
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                          ),
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                '${_multiplayerWinRate.toStringAsFixed(0)}%',
+                                style: const TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              Text(
+                                l10n.translate('victories'),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '$_multiplayerWins / $_multiplayerGames',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
-                child: const Icon(
-                  Icons.language_rounded,
-                  color: Colors.white,
-                  size: 26,
-                ),
               ),
-              const SizedBox(width: 14),
+              
+              const SizedBox(width: 20),
+              
+              // Círculo 2: Total de palabras
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.translate('changeLanguage'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF2D3748),
-                        letterSpacing: -0.3,
+                    Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.purple.shade300,
+                            Colors.purple.shade500,
+                          ],
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '$_totalWords',
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            l10n.translate('words'),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 8),
                     Text(
-                      l10n.translate('selectPreferredLanguage'),
+                      l10n.translate('totalWords'),
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         color: Colors.grey.shade600,
                         fontWeight: FontWeight.w500,
                       ),
@@ -462,248 +761,26 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          
-          // 🔧 SELECTOR CON 7 IDIOMAS
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: GameLanguage.values.map((language) {
-              return _buildModernLanguageOption(
-                language,
-                language.flag,
-                language.displayName,
-                language.localeCode,
-                authProvider.language ?? authProvider.getLanguageOrDetect(),
-                _getLanguageColor(language),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 🆕 Método para asignar colores a cada idioma
-  Color _getLanguageColor(GameLanguage language) {
-    switch (language) {
-      case GameLanguage.es:
-        return const Color(0xFFFF6B6B);
-      case GameLanguage.enUS:
-        return const Color(0xFF4ECDC4);
-      case GameLanguage.enGB:
-        return const Color(0xFF45B7D1);
-      case GameLanguage.fr:
-        return const Color(0xFF95E1D3);
-      case GameLanguage.de:
-        return const Color(0xFFFFA07A);
-      case GameLanguage.ptBR:
-        return const Color(0xFF98D8C8);
-      case GameLanguage.ptPT:
-        return const Color(0xFF6BCB77);
-    }
-  }
-
-  Widget _buildModernLanguageOption(
-    GameLanguage language,
-    String flag,
-    String name,
-    String code,
-    GameLanguage currentLanguage,
-    Color accentColor,
-  ) {
-    final isSelected = language == currentLanguage;
-    final authProvider = context.read<AuthProvider>();
-    
-    return InkWell(
-      onTap: () async {
-        if (language != currentLanguage) {
-          await authProvider.setLanguage(language);
-          // ✅ CORRECCIÓN: Solo recargar stats, NO navegar
-          if (mounted) {
-            _loadStats();
-          }
-        }
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-        width: 90,
-        decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    accentColor,
-                    accentColor.withValues(alpha: 0.8),
-                  ],
-                )
-              : null,
-          color: isSelected ? null : Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : Colors.grey.shade200,
-            width: 2,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.4),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                    spreadRadius: 1,
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.25)
-                    : Colors.transparent,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                flag,
-                style: TextStyle(
-                  fontSize: isSelected ? 36 : 32,
-                  height: 1,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : const Color(0xFF2D3748),
-                letterSpacing: 0.3,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (isSelected) ...[
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: 12,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ... (resto del código igual - _buildGeneralStatsEnhanced, _buildWordsByLength, etc.)
-  // Por brevedad no lo copio todo, pero incluye el resto de métodos sin cambios
-
-  Widget _buildGeneralStatsEnhanced(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.blue.shade400,
-            Colors.purple.shade500,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.blue.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.bar_chart, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                l10n.translate('generalStats').toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              ProgressCircle(
-                percentage: _winPercentage,
-                label: l10n.translate('wins'),
-                color: Colors.green.shade300,
-                icon: Icons.emoji_events,
-              ),
-              ProgressCircle(
-                percentage: _totalWords > 0 ? (_totalWords / 10).clamp(0, 100) : 0,
-                label: '$_totalWords\n${l10n.translate('words')}',
-                color: Colors.blue.shade300,
-                icon: Icons.text_fields,
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
 
   Widget _buildWordsByLength(AppLocalizations l10n) {
+    if (_wordsPercentageByLength.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.pink.shade400,
-            Colors.red.shade500,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.pink.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -715,43 +792,62 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.accent],
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.format_size, color: Colors.white, size: 28),
+                child: const Icon(Icons.text_fields, color: Colors.white, size: 24),
               ),
               const SizedBox(width: 12),
               Text(
-                l10n.translate('wordsByLength').toUpperCase(),
+                l10n.translate('wordsByLength'),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Color(0xFF2D3748),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          
-          WordsLengthChart(wordsPercentage: _wordsPercentageByLength),
+          const SizedBox(height: 20),
+          WordsByLengthChart(data: _wordsPercentageByLength),
         ],
       ),
     );
   }
 
   Widget _buildDailyChallengeStats(AppLocalizations l10n) {
+    if (_isLoadingDailyChallenge) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    final total = _dailyChallengeStats['total'] ?? 0;
+    final won = _dailyChallengeStats['won'] ?? 0;
+    final winPercentage = _dailyChallengeStats['winPercentage'] ?? 0.0;
+    final currentStreak = _dailyChallengeStats['currentStreak'] ?? 0;
+    final maxStreak = _dailyChallengeStats['maxStreak'] ?? 0;
+    final attempts = _dailyChallengeStats['attempts'] ?? [0, 0, 0, 0, 0, 0];
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.orange.shade400, Colors.deepOrange.shade600],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -763,106 +859,97 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.accent],
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.emoji_events, color: Colors.white, size: 28),
+                child: const Icon(Icons.calendar_today, color: Colors.white, size: 24),
               ),
               const SizedBox(width: 12),
               Text(
-                l10n.translate('dailyChallenge').toUpperCase(),
+                l10n.translate('dailyChallenge'),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Color(0xFF2D3748),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 20),
           
-          if (_isLoadingDailyChallenge)
-            const Center(
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            )
-          else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: _buildDailyStat(l10n.translate('games'), '${_dailyChallengeStats['total'] ?? 0}', Icons.games),
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.emoji_events,
+                  value: '$won',
+                  label: l10n.translate('won'),
+                  color: Colors.green.shade600,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildDailyStat(l10n.translate('wins'), '${_dailyChallengeStats['won'] ?? 0}', Icons.check_circle),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            
-            WinRatePieChart(
-              winPercentage: _dailyChallengeStats['winPercentage'] ?? 0.0,
-            ),
-            
-            const SizedBox(height: 24),
-            
-            StreakCalendar(
-              currentStreak: _dailyChallengeStats['currentStreak'] ?? 0,
-              maxStreak: _dailyChallengeStats['maxStreak'] ?? 0,
-            ),
-            
-            const SizedBox(height: 24),
-            
-            Text(
-              l10n.translate('attemptsDistribution'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
               ),
-            ),
-            const SizedBox(height: 12),
-            
-            AttemptsDistributionChart(
-              attempts: (_dailyChallengeStats['attempts'] as List?)?.cast<int>() ?? [],
-              total: _dailyChallengeStats['total'] as int? ?? 1,
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.local_fire_department,
+                  value: '$currentStreak',
+                  label: l10n.translate('currentStreak'),
+                  color: Colors.orange.shade600,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.star,
+                  value: '$maxStreak',
+                  label: l10n.translate('maxStreak'),
+                  color: Colors.amber.shade600,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 20),
+          
+          DailyChallengeAttemptsChart(attempts: attempts),
         ],
       ),
     );
   }
 
-  Widget _buildDailyStat(String label, String value, IconData icon) {
+  Widget _buildStatCard({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(14),
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(height: 6),
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 20,
+            style: TextStyle(
+              fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: color,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.9),
+              color: Colors.grey.shade700,
             ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -870,21 +957,20 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   }
 
   Widget _buildTopWords(AppLocalizations l10n) {
+    if (_topWords.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.indigo.shade400,
-            Colors.cyan.shade500,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.indigo.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -896,231 +982,96 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  gradient: const LinearGradient(
+                    colors: [AppColors.primary, AppColors.accent],
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.workspace_premium, color: Colors.white, size: 28),
+                child: const Icon(Icons.star, color: Colors.white, size: 24),
               ),
               const SizedBox(width: 12),
               Text(
-                l10n.translate('topWords').toUpperCase(),
+                l10n.translate('topWords'),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Color(0xFF2D3748),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           
-          if (_topWords.isEmpty)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  l10n.translate('noWords'),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            )
-          else
-            ..._topWords.asMap().entries.map((entry) {
-              final index = entry.key;
-              final wordEntry = entry.value;
-              
-              IconData? medalIcon;
-              Color? medalColor;
-              if (index == 0) {
-                medalIcon = Icons.emoji_events;
-                medalColor = Colors.amber.shade300;
-              } else if (index == 1) {
-                medalIcon = Icons.emoji_events;
-                medalColor = Colors.grey.shade300;
-              } else if (index == 2) {
-                medalIcon = Icons.emoji_events;
-                medalColor = Colors.brown.shade300;
-              }
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _topWords.length,
+            itemBuilder: (context, index) {
+              final word = _topWords[index];
+              final medals = ['🥇', '🥈', '🥉'];
+              final medal = index < 3 ? medals[index] : '${index + 1}.';
               
               return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
-                  border: index < 3
-                      ? Border.all(color: medalColor!, width: 2)
+                  gradient: index < 3
+                      ? LinearGradient(
+                          colors: [
+                            AppColors.primary.withValues(alpha: 0.1),
+                            AppColors.accent.withValues(alpha: 0.05),
+                          ],
+                        )
                       : null,
+                  color: index >= 3 ? Colors.grey.shade100 : null,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    if (medalIcon != null)
-                      Icon(medalIcon, color: medalColor, size: 28)
-                    else
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          shape: BoxShape.circle,
+                    SizedBox(
+                      width: 40,
+                      child: Text(
+                        medal,
+                        style: TextStyle(
+                          fontSize: index < 3 ? 24 : 16,
+                          fontWeight: FontWeight.bold,
                         ),
-                        child: Center(
-                          child: Text(
-                            '${index + 1}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
+                        textAlign: TextAlign.center,
                       ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        wordEntry.key.toUpperCase(),
+                        word.key.toUpperCase(),
                         style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF2D3748),
                         ),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        '${wordEntry.value}x',
+                        '${word.value}×',
                         style: const TextStyle(
-                          color: Colors.white,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
                   ],
                 ),
               );
-            }),
+            },
+          ),
         ],
       ),
     );
-  }
-
-  Future<void> _changeNameAndAvatar() async {
-    final authProvider = context.read<AuthProvider>();
-    final l10n = AppLocalizations.of(context);
-    final TextEditingController nameController = TextEditingController(
-      text: authProvider.playerName ?? '',
-    );
-    String selectedAvatar = authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png';
-    
-    final result = await showDialog<Map<String, String>>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(l10n.translate('editProfile')),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: InputDecoration(
-                    labelText: l10n.translate('name'),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  l10n.translate('chooseAvatar'),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    'assets/images/avatars/Avatar_1.png',
-                    'assets/images/avatars/Avatar_2.png',
-                    'assets/images/avatars/Avatar_3.png',
-                    'assets/images/avatars/Avatar_4.png',
-                  ].map((avatar) {
-                    return GestureDetector(
-                      onTap: () => setState(() => selectedAvatar = avatar),
-                      child: Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: selectedAvatar == avatar
-                              ? AppColors.primary
-                              : Colors.grey.shade200,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selectedAvatar == avatar
-                                ? AppColors.accent
-                                : Colors.grey,
-                            width: selectedAvatar == avatar ? 3 : 1,
-                          ),
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            avatar,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(Icons.person);
-                            },
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.translate('cancel')),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (nameController.text.isNotEmpty) {
-                  Navigator.pop(context, {
-                    'name': nameController.text,
-                    'avatar': selectedAvatar,
-                  });
-                }
-              },
-              child: Text(l10n.translate('save')),
-            ),
-          ],
-        ),
-      ),
-    );
-    
-    if (result != null) {
-      await authProvider.setPlayerInfo(
-        result['name']!,
-        result['avatar']!,
-        language: authProvider.language,
-      );
-      _loadStats();
-    }
   }
 }

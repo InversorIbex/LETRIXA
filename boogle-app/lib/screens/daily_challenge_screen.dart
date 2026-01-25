@@ -1,4 +1,4 @@
-// screens/daily_challenge_screen.dart - VERSIÓN CORREGIDA
+// screens/daily_challenge_screen.dart - VERSIÓN FINAL CORREGIDA
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -35,7 +35,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   bool _isWon = false;
   bool _isLoading = true;
   int _challengeNumber = 0;
-  GameLanguage _language = GameLanguage.enGB; // 🔧 Default no-nullable
+  GameLanguage _language = GameLanguage.enGB;
   bool _showConfetti = false;
   
   List<Map<String, int>> _currentPath = [];
@@ -54,25 +54,29 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     super.dispose();
   }
 
+  // ✅ NUEVO: Verifica logros en background sin bloquear UI
+  void _checkAchievementsInBackground() async {
+    if (!mounted) return;
+    
+    // Esto se ejecuta en background, NO bloquea la UI
+    await AchievementService.checkAchievements();
+  }
+
   Future<void> _initializeChallenge() async {
     final authProvider = context.read<AuthProvider>();
     
-    // 🔧 Obtener idioma del usuario o detectar del dispositivo
     final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
     _language = userLanguage;
     
     debugPrint('🎯 Inicializando desafío diario para idioma: ${_language.displayName}');
     
-    // 🔧 Obtener palabra del día ESPECÍFICA para este idioma
     final word = await DailyChallengeService.getDailyWord(_language);
     _challengeNumber = DailyChallengeService.getChallengeNumber();
     
     debugPrint('🎯 Palabra del día: $word (Desafío #$_challengeNumber)');
     
-    // Generar tablero SIEMPRE (incluso si ya está completado)
     _board = await _generateBoardWithWord(word);
     
-    // Inicializar intentos vacíos
     _attemptStates = List.generate(5, (_) => List.filled(7, LetterState.empty));
     _attemptWords = List.generate(5, (_) => '');
     
@@ -80,14 +84,12 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       _dailyWord = word.toUpperCase();
     });
     
-    // 🔧 Verificar si ya se completó hoy EN ESTE IDIOMA
     final isCompleted = await DailyChallengeService.isTodayCompleted(_language);
     debugPrint('🔍 ¿Ya completado hoy en ${_language.displayName}? $isCompleted');
     
     if (isCompleted) {
       final result = await DailyChallengeService.getTodayResult(_language);
       if (result != null) {
-        // Reconstruir los intentos desde el resultado guardado
         final attempts = result['attempts'] as int;
         final won = result['won'] as bool;
         
@@ -99,7 +101,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
           _isLoading = false;
         });
         
-        // Mostrar diálogo de ya completado
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             _showAlreadyCompletedDialog();
@@ -114,19 +115,15 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     });
   }
 
-  // Método auxiliar para volver al Home
   void _returnToHome() {
     if (!mounted) return;
     
-    // Buscar el MainScreen en el árbol de widgets
     final mainScreenState = context.findAncestorStateOfType<MainScreenState>();
     if (mainScreenState != null) {
-      // Cambiar a la pestaña Home (índice 0)
       mainScreenState.onItemTapped(0);
     }
   }
 
-  // Diálogo de ya completado
   void _showAlreadyCompletedDialog() {
     final localizations = AppLocalizations.of(context);
     
@@ -212,7 +209,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
               ),
               const SizedBox(height: 16),
               
-              // 🆕 Mostrar idioma del desafío completado
+              // ✅ CORREGIDO: Overflow fix con Flexible
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -221,19 +218,23 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                   border: Border.all(color: Colors.blue.shade200),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       _language.flag,
                       style: const TextStyle(fontSize: 24),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '${localizations.translate('completedIn')} ${_language.displayName}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.blue.shade700,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        '${localizations.translate('completedIn')} ${_language.displayName}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.blue.shade700,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
                       ),
                     ),
                   ],
@@ -252,7 +253,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                 textAlign: TextAlign.center,
               ),
               
-              // 🆕 Mensaje sobre cambiar idioma
               const SizedBox(height: 8),
               Text(
                 localizations.translate('tryOtherLanguage'),
@@ -268,15 +268,21 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
+            onPressed: () async {
+              await AudioService.stopBackground();
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
               _returnToHome();
             },
             child: Text(localizations.translate('close')),
           ),
           ElevatedButton.icon(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
+            onPressed: () async {
+              await AudioService.stopBackground();
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
               _shareResult();
             },
             icon: const Icon(Icons.share),
@@ -295,12 +301,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     final letters = word.toUpperCase().split('');
     final board = List.generate(6, (_) => List.generate(6, (_) => ''));
     
-    // 🔧 Seed único por DÍA + IDIOMA para que cada idioma tenga tablero diferente
     final now = DateTime.now();
     final seed = now.year * 10000 + 
                  now.month * 100 + 
                  now.day + 
-                 _language.index * 1000; // Diferente seed por idioma
+                 _language.index * 1000;
     
     final random = Random(seed);
     
@@ -407,17 +412,24 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       final lastRow = lastCell['row']!;
       final lastCol = lastCell['col']!;
       
+      // ✅ Si tocas la última letra, DESHACER solo esa letra
       if (row == lastRow && col == lastCol) {
         await HapticService.light();
         
         setState(() {
-          _currentPath.clear();
-          _visitedCells.clear();
-          _currentWord = null;
+          _currentPath.removeLast();
+          _visitedCells.remove(cellKey);
+          _currentWord = _currentPath.isEmpty
+              ? null
+              : _currentPath
+                  .map((p) => _board[p['row']!][p['col']!])
+                  .join()
+                  .toUpperCase();
         });
         return;
       }
       
+      // ✅ Permitir deshacer paso por paso (tocar penúltima letra)
       final rowDiff = (row - lastRow).abs();
       final colDiff = (col - lastCol).abs();
       
@@ -499,24 +511,36 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         _isWon = true;
         _isCompleted = true;
       });
-      await _saveResult(true, _currentAttempt);
       
-      await AchievementService.updateProgress('daily_first', 1);
-      
-      if (_currentAttempt == 1) {
-        await AchievementService.updateProgress('daily_first_try', 1);
+      // ✅ MOSTRAR DIÁLOGO INMEDIATAMENTE
+      if (mounted) {
+        _showSuccessDialog();
       }
       
-      await AchievementService.checkAchievements();
+      // ✅ Todo lo demás en background (música, confetti, guardado, logros)
+      _celebrateWinInBackground();
       
-      _celebrateWin();
+      // Guardar resultado en background
+      _saveResult(true, _currentAttempt);
+      
+      // Logros en background (no bloquean)
+      AchievementService.updateProgress('daily_first', 1).then((_) {
+        if (_currentAttempt == 1) {
+          AchievementService.updateProgress('daily_first_try', 1).then((_) {
+            _checkAchievementsInBackground();
+          });
+        } else {
+          _checkAchievementsInBackground();
+        }
+      });
     } else if (_currentAttempt >= 5) {
       setState(() {
         _isCompleted = true;
       });
       await _saveResult(false, 5);
       
-      await AchievementService.checkAchievements();
+      // ✅ Logros en background
+      _checkAchievementsInBackground();
       
       await Future.delayed(const Duration(milliseconds: 500));
       if (mounted) {
@@ -528,16 +552,15 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     }
   }
 
-  Future<void> _celebrateWin() async {
-    await AudioService.playBackground('celebration');
-    await HapticService.success();
+  // ✅ NUEVO: Celebración en background (música, confetti) sin bloquear
+  void _celebrateWinInBackground() async {
+    // Música en loop continuo (no esperamos)
+    AudioService.playBackground('celebration', loop: true);
+    HapticService.success();
     
-    setState(() => _showConfetti = true);
-    
-    await Future.delayed(const Duration(seconds: 2));
-    
+    // Confetti (sin esperar)
     if (mounted) {
-      _showSuccessDialog();
+      setState(() => _showConfetti = true);
     }
   }
 
@@ -628,15 +651,21 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
+            onPressed: () async {
+              await AudioService.stopBackground();
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
               _returnToHome();
             },
             child: Text(localizations.translate('close')),
           ),
           ElevatedButton.icon(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
+            onPressed: () async {
+              await AudioService.stopBackground();
+              if (dialogContext.mounted) {
+                Navigator.of(dialogContext).pop();
+              }
               _shareResult();
             },
             icon: const Icon(Icons.share),
@@ -781,12 +810,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   }
 
   Future<void> _saveResult(bool won, int attempts) async {
-    // 🔧 Guardar resultado con idioma específico
     await DailyChallengeService.saveChallengeResult(
       challengeNumber: _challengeNumber,
       won: won,
       attempts: attempts,
-      language: _language, // Guarda por idioma
+      language: _language,
       word: _dailyWord!,
     );
     

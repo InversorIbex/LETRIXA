@@ -365,5 +365,41 @@
   "streaks": "Sequências",
   "social": "Social",
   "noAchievementsInCategory": "Nenhuma conquista nesta categoria",
-  "unlockedOn": "Desbloqueado em"
+  "unlockedOn": "Desbloqueado em",
+
+   "selectBoardSize": "Selecione o tamanho",
+  "easyOneMinute": "Fácil - 1 minuto",
+  "mediumOneHalfMinutes": "Médio - 1,5 minutos",
+  "hardTwoMinutes": "Difícil - 2 minutos",
+  "exitQuestion": "Sair?",
+  "exitWarning": "Se você sair agora, perderá seu progresso.",
+  "time": "Tempo",
+  "modeTapAutoValidate": "Modo: Toque letra por letra (auto-valida)",
+  "modeDragLetters": "Modo: Arraste sobre as letras",
+  "modeTapTooltip": "Modo: Tocar (auto-valida)",
+  "modeDragTooltip": "Modo: Arrastar",
+  "autoValidating": "Validando automaticamente...",
+  "gamePaused": "JOGO PAUSADO",
+  "wordAlreadyFound": "Palavra já encontrada",
+  "wordInvalid": "Palavra inválida",
+  "wordTooShort": "Palavra muito curta (mínimo 3 letras)",
+
+  "practice": "Prática",
+  "streakStats": "Estatísticas de sequência",
+  "currentStreak": "Sequência atual",
+  "maxStreak": "Melhor sequência",
+  "totalDailyChallenges": "Total de desafios completados",
+  "streakAchievements": "Conquistas de sequência",
+  "noAchievementsYet": "Nenhuma conquista desbloqueada",
+  
+  "gridSize": "Grade {size}",
+  "gamesPlayed": "Partidas",
+  "gamesWon": "Ganhas",
+  "winRate": "Taxa vitória",
+  "totalWords": "Palavras",
+  "bestTime": "Melhor tempo",
+  "averageTime": "Tempo médio",
+
+  "streak": "Sequências",
+  "avgWords": "Média palavras"
 }

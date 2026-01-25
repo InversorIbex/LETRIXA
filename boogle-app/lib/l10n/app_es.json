@@ -362,5 +362,43 @@
   "achDailyTotal250Desc": "Completa 250 retos diarios",
   
   "achDailyFirstTry": "Primer Intento",
-  "achDailyFirstTryDesc": "Completa el reto diario en el primer intento"
+  "achDailyFirstTryDesc": "Completa el reto diario en el primer intento",
+
+  "selectBoardSize": "Selecciona el tamaño",
+  "easyOneMinute": "Fácil - 1 minuto",
+  "mediumOneHalfMinutes": "Medio - 1.5 minutos",
+  "hardTwoMinutes": "Difícil - 2 minutos",
+  "exitQuestion": "¿Salir?",
+  "exitWarning": "Si sales ahora, perderás tu progreso.",
+  "time": "Tiempo",
+  "modeTapAutoValidate": "Modo: Toca letra por letra (auto-valida)",
+  "modeDragLetters": "Modo: Arrastra sobre las letras",
+  "modeTapTooltip": "Modo: Tap (auto-valida)",
+  "modeDragTooltip": "Modo: Arrastrar",
+  "autoValidating": "Validando automáticamente...",
+  "gamePaused": "JUEGO EN PAUSA",
+  "wordAlreadyFound": "Palabra ya encontrada",
+  "wordInvalid": "Palabra no válida",
+  "wordTooShort": "Palabra muy corta (mínimo 3 letras)",
+
+  
+  "practice": "Práctica",
+  "streakStats": "Estadísticas de Rachas",
+  "currentStreak": "Racha actual",
+  "maxStreak": "Mejor racha",
+  "totalDailyChallenges": "Total desafíos completados",
+  "streakAchievements": "Logros de Rachas",
+  "noAchievementsYet": "Aún no has desbloqueado logros",
+  
+  "gridSize": "Cuadrícula {size}",
+  "gamesPlayed": "Partidas",
+  "gamesWon": "Ganadas",
+  "winRate": "% Victorias",
+  "totalWords": "Palabras",
+  "bestTime": "Mejor tiempo",
+  "averageTime": "Tiempo medio",
+
+  "streak": "Rachas",
+  "avgWords": "Media palabras"
+
 }
