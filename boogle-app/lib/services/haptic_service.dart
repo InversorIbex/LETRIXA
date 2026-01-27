@@ -1,4 +1,4 @@
-import 'settings_service.dart';
+
 
 class HapticService {
   /// Vibración ligera (desactivada temporalmente)
