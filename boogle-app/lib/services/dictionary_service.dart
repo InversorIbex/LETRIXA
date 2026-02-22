@@ -1,4 +1,4 @@
-// services/dictionary_service.dart - VERSIÓN CORREGIDA
+// services/dictionary_service.dart - VERSIÓN ACTUALIZADA CON getAllWords ASYNC
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,6 +75,8 @@ class DictionaryService {
     }
   }
 
+  
+
   static void setLanguage(GameLanguage language) {
     _currentLanguage = language;
     // Inicializar el idioma si no está inicializado
@@ -100,14 +102,19 @@ class DictionaryService {
     return dictionary.contains(word.toUpperCase());
   }
 
-  /// Obtiene todas las palabras del diccionario para un idioma
-  static List<String> getAllWords(GameLanguage language) {
-    if (!_dictionaries.containsKey(language)) {
-      initializeLanguage(language);
+  /// 💡 MÉTODO ACTUALIZADO: Obtiene todas las palabras del diccionario para un idioma
+  /// Ahora es async para garantizar que el diccionario esté completamente inicializado
+  static Future<List<String>> getAllWords(GameLanguage language) async {
+    // Si el diccionario no está inicializado, esperar a que se inicialice
+    if (_initialized[language] != true) {
+      await initializeLanguage(language);
     }
     
     final dictionary = _dictionaries[language];
-    if (dictionary == null) return [];
+    if (dictionary == null || dictionary.isEmpty) {
+      // Si aún así está vacío, usar diccionario mínimo
+      return _getMinimalDictionary(language).toList();
+    }
     
     return dictionary.toList();
   }

@@ -661,20 +661,87 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
       );
     }
 
+    // ✅ NUEVO: Filtrar logros relacionados con palabras (aplican a modo individual)
+    final practiceAchievements = _achievements
+        .where((a) => a.category == AchievementCategory.words)
+        .toList()
+      // DESBLOQUEADOS ARRIBA
+      ..sort((a, b) {
+        if (a.isUnlocked && !b.isUnlocked) return -1;
+        if (!a.isUnlocked && b.isUnlocked) return 1;
+        return 0;
+      });
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
+          // ============================================================
+          // ESTADÍSTICAS POR TAMAÑO DE TABLERO
+          // ============================================================
+          Text(
+            l10n.translate('practiceStats'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          
           _buildPracticeModeCardSimple('4x4', _practiceStats['4x4'] ?? {}, l10n, Colors.green),
           const SizedBox(height: 14),
           _buildPracticeModeCardSimple('5x5', _practiceStats['5x5'] ?? {}, l10n, Colors.blue),
           const SizedBox(height: 14),
           _buildPracticeModeCardSimple('6x6', _practiceStats['6x6'] ?? {}, l10n, Colors.purple),
+          
+          const SizedBox(height: 30),
+          
+          // ============================================================
+          // LOGROS DE PALABRAS (aplican a modo individual)
+          // ============================================================
+          Text(
+            l10n.translate('wordAchievements'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          
+          Text(
+            l10n.translate('wordAchievementsDesc'),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.8),
+              fontSize: 13,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Logros de palabras
+          if (practiceAchievements.isNotEmpty)
+            ...practiceAchievements.map((achievement) => _buildAchievementCard(achievement, l10n))
+          else
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(40),
+                child: Text(
+                  l10n.translate('noAchievementsYet'),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
-
+  
   Widget _buildPracticeModeCardSimple(
     String mode,
     Map<String, dynamic> stats,

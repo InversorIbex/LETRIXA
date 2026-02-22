@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/tutorial_step.dart';
 import '../services/tutorial_service.dart';
+import '../widgets/mascot_widget.dart';     // ✅ NUEVO IMPORT
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 
@@ -50,7 +51,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
         description: l10n.tutorialStep1Desc,
         icon: Icons.emoji_events,
         color: Colors.amber,
-        customWidget: _buildWelcomeAnimation(),
+        customWidget: _buildWelcomeAnimation(),  // ✅ Ahora con LETRI_HAPPY
       ),
       TutorialStep(
         title: l10n.tutorialStep2Title,
@@ -243,7 +244,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
     );
   }
 
-  // Widgets animados personalizados
+  // ✅ MODIFICADO: LETRI_HAPPY en lugar de copa
   static Widget _buildWelcomeAnimation() {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
@@ -254,23 +255,25 @@ class _TutorialScreenState extends State<TutorialScreen> {
           child: Opacity(
             opacity: value,
             child: Container(
-              width: 140,
-              height: 140,
+              width: 160,
+              height: 160,
               decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.3),
+                color: Colors.amber.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.amber.withValues(alpha: 0.5 * value),
+                    color: Colors.amber.withValues(alpha: 0.4 * value),
                     blurRadius: 30,
                     spreadRadius: 10,
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.emoji_events,
-                size: 70,
-                color: Colors.white,
+              child: Center(
+                child: AnimatedMascot(
+                  mood: MascotMood.happy,
+                  phrase: '',  // ✅ Frase vacía = no se muestra
+                  size: 120,
+                ),
               ),
             ),
           ),

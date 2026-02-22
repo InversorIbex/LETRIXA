@@ -1,5 +1,6 @@
-// screens/practice_screen.dart - VERSIÓN FINAL CORREGIDA
+// screens/practice_screen.dart - VERSIÓN PERFECTA Y DEFINITIVA
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,10 +13,81 @@ import '../services/haptic_service.dart';
 import '../services/achievement_service.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
+import '../models/game_room.dart';
+import '../widgets/mascot_widget.dart';
+import '../services/mascot_service.dart';
+import '../mixins/achievement_checker_mixin.dart';
 
 enum SelectionMode {
-  tap,  // Seleccionar letra por letra
-  drag, // Arrastrar sobre las letras
+  tap,
+  drag,
+}
+
+enum PracticeMode {
+  classic,
+  infinite,
+  explorer,
+}
+
+class BonusWord {
+  final String word;
+  final List<Map<String, int>> path;
+  final int basePoints;
+  final Set<int> revealedPositions;
+  bool found;
+  
+  BonusWord({
+    required this.word,
+    required this.path,
+    required this.basePoints,
+  }) : revealedPositions = {0, word.length - 1},
+       found = false;
+  
+  String getDisplayWord() {
+    if (found) return word;
+    
+    return List.generate(word.length, (i) {
+      return revealedPositions.contains(i) ? word[i] : '_';
+    }).join(' ');
+  }
+  
+  int getCurrentPoints() {
+    if (found) return 0;
+    
+    final totalRevealed = revealedPositions.length;
+    double multiplier;
+    
+    if (totalRevealed == 2) {
+      multiplier = 1.0;
+    } else if (totalRevealed == 3) {
+      multiplier = 0.7;
+    } else if (totalRevealed == 4) {
+      multiplier = 0.4;
+    } else if (totalRevealed == 5) {
+      multiplier = 0.2;
+    } else {
+      multiplier = 0.02;
+    }
+    
+    return (basePoints * multiplier).round().clamp(1, basePoints);
+  }
+  
+  void revealNextLetter() {
+    if (found || revealedPositions.length >= word.length) return;
+    
+    List<int> available = [];
+    for (int i = 1; i < word.length - 1; i++) {
+      if (!revealedPositions.contains(i)) {
+        available.add(i);
+      }
+    }
+    
+    if (available.isEmpty) return;
+    
+    final random = Random();
+    final newPosition = available[random.nextInt(available.length)];
+    revealedPositions.add(newPosition);
+  }
 }
 
 class PracticeScreen extends StatefulWidget {
@@ -25,8 +97,12 @@ class PracticeScreen extends StatefulWidget {
   State<PracticeScreen> createState() => _PracticeScreenState();
 }
 
-class _PracticeScreenState extends State<PracticeScreen> {
+class _PracticeScreenState extends State<PracticeScreen> 
+    with AchievementCheckerMixin {
+  
   final GlobalKey _boardKey = GlobalKey();
+  
+  PracticeMode _gameMode = PracticeMode.classic;
   
   int _boardSize = 4;
   List<List<String>> _board = [];
@@ -35,11 +111,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
   int _timeRemaining = 0;
   bool _isPaused = false;
   bool _isGameOver = false;
+  bool _isGameFinished = false;  // ✅ NUEVO: Juego finalizado en explorador
   bool _isValidating = false;
   bool _isValidWord = false;
   bool _isDragging = false;
   
-  SelectionMode _selectionMode = SelectionMode.drag;
+  SelectionMode _selectionMode = SelectionMode.tap;
   
   Timer? _timer;
   Timer? _autoValidationTimer;
@@ -47,13 +124,41 @@ class _PracticeScreenState extends State<PracticeScreen> {
   List<Map<String, int>> _currentPath = [];
   Set<String> _visitedCells = {};
   String? _currentWord;
+  
+  // Hint system
+  int _hintsRemaining = 1;
+  List<Map<String, int>>? _hintPath;
+  String? _hintWord;
+  Timer? _hintTimer;
+  bool _isShowingHint = false;
+  String? _hintDisplayWord;
+  
+  // Bonus words (modo clásico)
+  List<BonusWord>? _bonusWords;
+  Timer? _bonusRevealTimer;
+  
+  // ✅ Contador de palabras (modo explorador)
+  Map<int, int> _wordCountsByLength = {};      // Total disponibles por longitud
+  Map<int, int> _wordsFoundByLength = {        // Encontradas por el jugador
+    3: 0,
+    4: 0,
+    5: 0,
+    6: 0,
+    7: 0,
+  };
+  Map<int, List<String>> _allPossibleWords = {};
+  
+  // ✅ Loading para modo explorador
+  bool _isCalculatingWords = false;
+  double _calculationProgress = 0.0;
 
   @override
   void initState() {
     super.initState();
     _loadSelectionMode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showBoardSizeDialog();
+      checkPendingAchievements();
+      _showGameModeDialog();
     });
   }
 
@@ -61,13 +166,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
   void dispose() {
     _timer?.cancel();
     _autoValidationTimer?.cancel();
+    _hintTimer?.cancel();
+    _bonusRevealTimer?.cancel();
     AudioService.stopAll();
     super.dispose();
   }
 
   Future<void> _loadSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
-    final modeIndex = prefs.getInt('selection_mode') ?? 1; // Default: drag
+    final modeIndex = prefs.getInt('selection_mode') ?? 1;
     
     if (!mounted) return;
     
@@ -85,7 +192,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
     });
     await prefs.setInt('selection_mode', _selectionMode.index);
     
-    // Limpiar selección actual al cambiar de modo
     setState(() {
       _currentPath.clear();
       _visitedCells.clear();
@@ -113,27 +219,194 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
-  void _showBoardSizeDialog() {
+  void _showGameModeDialog() {
     final l10n = AppLocalizations.of(context);
     
     showDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          l10n.translate('selectBoardSize'),
-          style: const TextStyle(fontWeight: FontWeight.bold),
+      barrierDismissible: true,
+      builder: (context) => PopScope(
+        canPop: true,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Column(
+            children: [
+              const Icon(
+                Icons.person,
+                size: 48,
+                color: AppColors.primary,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.translate('chooseSinglePlayerMode'),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildModeCard(
+                icon: Icons.timer,
+                iconColor: Colors.orange,
+                title: l10n.translate('classicMode'),
+                description: l10n.translate('classicModeDesc'),
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() => _gameMode = PracticeMode.classic);
+                  _showBoardSizeDialog();
+                },
+              ),
+              
+              const SizedBox(height: 12),
+              
+              _buildModeCard(
+                icon: Icons.all_inclusive,
+                iconColor: Colors.blue,
+                title: l10n.translate('infiniteMode'),
+                description: l10n.translate('infiniteModeDesc'),
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() => _gameMode = PracticeMode.infinite);
+                  _showBoardSizeDialog();
+                },
+              ),
+              
+              const SizedBox(height: 12),
+              
+              _buildModeCard(
+                icon: Icons.search,
+                iconColor: Colors.green,
+                title: l10n.translate('explorerMode'),
+                description: l10n.translate('explorerModeDesc'),
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() => _gameMode = PracticeMode.explorer);
+                  _showBoardSizeDialog();
+                },
+              ),
+            ],
+          ),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
+      ),
+    );
+  }
+
+  Widget _buildModeCard({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String description,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: Colors.grey.shade300,
+            width: 2,
+          ),
+        ),
+        child: Row(
           children: [
-            _buildSizeOption(4, '4x4', l10n.translate('easyOneMinute'), Colors.green),
-            const SizedBox(height: 12),
-            _buildSizeOption(5, '5x5', l10n.translate('mediumOneHalfMinutes'), Colors.orange),
-            const SizedBox(height: 12),
-            _buildSizeOption(6, '6x6', l10n.translate('hardTwoMinutes'), Colors.red),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                size: 32,
+                color: iconColor,
+              ),
+            ),
+            
+            const SizedBox(width: 16),
+            
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey.shade700,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            
+            Icon(
+              Icons.arrow_forward_ios,
+              size: 20,
+              color: Colors.grey.shade400,
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showBoardSizeDialog() {
+    final l10n = AppLocalizations.of(context);
+    
+    String timeDesc(int size) {
+      if (_gameMode == PracticeMode.classic) {
+        return size == 4 ? l10n.translate('easyOneMinute') : 
+               size == 5 ? l10n.translate('mediumOneHalfMinutes') :
+               l10n.translate('hardTwoMinutes');
+      } else {
+        return l10n.translate('noTimeLimit');
+      }
+    }
+    
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => PopScope(
+        canPop: true,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            l10n.translate('selectBoardSize'),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildSizeOption(4, '4x4', timeDesc(4), Colors.green),
+              const SizedBox(height: 12),
+              _buildSizeOption(5, '5x5', timeDesc(5), Colors.orange),
+              const SizedBox(height: 12),
+              _buildSizeOption(6, '6x6', timeDesc(6), Colors.red),
+            ],
+          ),
         ),
       ),
     );
@@ -141,9 +414,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   Widget _buildSizeOption(int size, String label, String time, Color color) {
     return InkWell(
-      onTap: () {
-        Navigator.pop(context);
-        _startGame(size);
+      onTap: () async {
+        // ✅ CRÍTICO: Cerrar diálogo primero
+        Navigator.pop(context, true);
+        
+        // ✅ Esperar a que el diálogo se cierre completamente
+        await Future.delayed(const Duration(milliseconds: 200));
+        
+        // ✅ AHORA SÍ iniciar juego (con mounted check)
+        if (mounted) {
+          _startGame(size);
+        }
       },
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -198,109 +479,630 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
-  void _startGame(int size) {
+  void _startGame(int size) async {
+    final authProvider = context.read<AuthProvider>();
+    final userLanguage = authProvider.language ?? GameLanguage.enGB;
+    
+    // ✅ MODO EXPLORADOR: Mostrar overlay PRIMERO, generar tablero DESPUÉS
+    if (_gameMode == PracticeMode.explorer) {
+      // Activar overlay
+      setState(() {
+        _boardSize = size;
+        _board = List.generate(size, (_) => List.generate(size, (_) => '')); // Tablero vacío temporal
+        _isCalculatingWords = true;
+        _calculationProgress = 0.0;
+        _foundWords.clear();
+        _totalScore = 0;
+        _timeRemaining = 999999;
+        _isPaused = false;
+        _isGameOver = false;
+        _isGameFinished = false;  // ✅ Resetear estado finalizado
+        _currentPath.clear();
+        _visitedCells.clear();
+        _currentWord = null;
+        _hintsRemaining = 0;
+        _bonusWords = null;
+        _allPossibleWords = {};
+        _wordCountsByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
+        _wordsFoundByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
+      });
+      
+      // ✅ Esperar un frame para que el overlay se renderice
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      // ✅ PASO 1: Generar tablero (progreso 0% → 30%)
+      setState(() => _calculationProgress = 0.1);
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      final boardData = await _generateBoardWithHint(size, userLanguage);
+      
+      setState(() {
+        _board = boardData['board'];
+        _hintPath = boardData['hintPath'];
+        _hintWord = boardData['hintWord'];
+        _calculationProgress = 0.3;
+      });
+      
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      // ✅ PASO 2: Calcular palabras con TIMEOUT de 7 segundos
+      try {
+        setState(() => _calculationProgress = 0.4);
+        
+        // ✅ Timeout de 7 segundos
+        final results = await Future.any([
+          GameService.findAllPossibleWords(_board, userLanguage),
+          Future.delayed(const Duration(seconds: 7)).then((_) => <int, List<String>>{
+            3: [], 4: [], 5: [], 6: [], 7: [],
+          }),
+        ]);
+        
+        setState(() => _calculationProgress = 0.9);
+        await Future.delayed(const Duration(milliseconds: 200));
+        
+        setState(() {
+          _allPossibleWords = results;
+          _wordCountsByLength = {
+            3: results[3]?.length ?? 0,
+            4: results[4]?.length ?? 0,
+            5: results[5]?.length ?? 0,
+            6: results[6]?.length ?? 0,
+            7: results[7]?.length ?? 0,
+          };
+          _calculationProgress = 1.0;
+        });
+        
+        await Future.delayed(const Duration(milliseconds: 300));
+        
+        if (mounted) {
+          setState(() {
+            _isCalculatingWords = false;
+          });
+        }
+      } catch (e) {
+        debugPrint('Error calculating words: $e');
+        
+        if (mounted) {
+          setState(() {
+            _isCalculatingWords = false;
+            _wordCountsByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
+          });
+        }
+      }
+      
+      return; // ✅ Salir aquí para explorador
+    }
+    
+    // ✅ MODOS CLÁSICO E INFINITO (sin overlay)
+    Map<String, dynamic> boardData;
+    
+    if (_gameMode == PracticeMode.classic) {
+      boardData = await GameService.generateBoardWithBonus(size, userLanguage);
+    } else {
+      boardData = await _generateBoardWithHint(size, userLanguage);
+    }
+    
     setState(() {
       _boardSize = size;
-      _board = GameService.generateBoard(size);
+      _board = boardData['board'];
       _foundWords.clear();
-      _totalScore = 0;
-      _timeRemaining = GameConfig.boardSizes[size] ?? 60;
+      
+      if (_gameMode != PracticeMode.infinite) {
+        _totalScore = 0;
+      }
+      
+      if (_gameMode == PracticeMode.classic) {
+        _timeRemaining = GameConfig.boardSizes[size] ?? 60;
+      } else {
+        _timeRemaining = 999999;
+      }
+      
       _isPaused = false;
       _isGameOver = false;
       _currentPath.clear();
       _visitedCells.clear();
       _currentWord = null;
+      
+      // Hints (clásico e infinito)
+      _hintPath = boardData['hintPath'];
+      _hintWord = boardData['hintWord'];
+      _isShowingHint = false;
+      _hintDisplayWord = null;
+      
+      if (_gameMode != PracticeMode.explorer && _hintWord != null) {
+        _hintsRemaining = 1;
+      } else {
+        _hintsRemaining = 0;
+      }
+      
+      // Bonus words (solo clásico)
+      final bonusData = boardData['bonus'] as List?;
+      if (bonusData != null) {
+        _bonusWords = bonusData.map((data) {
+          final map = data as Map<String, dynamic>;
+          return BonusWord(
+            word: map['word'] as String,
+            path: (map['path'] as List).cast<Map<String, int>>(),
+            basePoints: map['basePoints'] as int,
+          );
+        }).toList();
+      } else {
+        _bonusWords = null;
+      }
     });
 
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!_isPaused && _timeRemaining > 0) {
-        setState(() => _timeRemaining--);
-      } else if (_timeRemaining == 0) {
-        _endGame();
+    if (_gameMode == PracticeMode.classic) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (!_isPaused && _timeRemaining > 0) {
+          setState(() => _timeRemaining--);
+        } else if (_timeRemaining == 0) {
+          _endGame();
+        }
+      });
+    }
+    
+    _bonusRevealTimer?.cancel();
+    if (_gameMode == PracticeMode.classic && _bonusWords != null) {
+      _bonusRevealTimer = Timer.periodic(
+        const Duration(seconds: 20),
+        (_) => _revealBonusLetters(),
+      );
+    }
+  }
+  
+  /// ❌ ELIMINADO: Ya no se necesita con el nuevo approach
+  // static Future<Map<int, List<String>>> _calculateWordsInIsolate(...) async { ... }
+
+  void _revealBonusLetters() {
+    if (_bonusWords == null) return;
+    
+    setState(() {
+      for (var bonus in _bonusWords!) {
+        if (!bonus.found) {
+          bonus.revealNextLetter();
+        }
       }
     });
+    
+    HapticService.light();
   }
 
-  // ✅ NUEVO MÉTODO: Verifica logros en background sin bloquear UI
-  void _checkAchievementsInBackground() async {
-    if (!mounted) return;
+  Future<void> _generateNewBoard() async {
+    if (_gameMode == PracticeMode.classic) return;
     
-    // Esto se ejecuta en background, NO bloquea la UI
-    await AchievementService.checkAchievements();
+    await HapticService.medium();
+    await AudioService.play('success');
+    
+    // ✅ Resetear estado de juego finalizado
+    setState(() {
+      _isGameFinished = false;
+    });
+    
+    _startGame(_boardSize);
+  }
+
+  Future<Map<String, dynamic>> _generateBoardWithHint(int size, GameLanguage language) async {
+    List<List<String>> board = GameService.generateBoard(size);
+    
+    final allWords = await DictionaryService.getAllWords(language);
+    final validWords = allWords.where((word) => 
+      word.length >= 5 && word.length <= 6
+    ).toList();
+    
+    if (validWords.isEmpty) {
+      return {
+        'board': board,
+        'hintPath': null,
+        'hintWord': null,
+        'bonus': null,
+      };
+    }
+    
+    final random = Random();
+    int attempts = 0;
+    const maxAttempts = 100;
+    
+    while (attempts < maxAttempts) {
+      attempts++;
+      
+      final word = validWords[random.nextInt(validWords.length)].toUpperCase();
+      
+      final result = GameService.tryPlaceWord(board, word, size);
+      
+      if (result != null) {
+        return {
+          'board': result['board'],
+          'hintPath': result['path'],
+          'hintWord': word,
+          'bonus': null,
+        };
+      }
+    }
+    
+    return {
+      'board': board,
+      'hintPath': null,
+      'hintWord': null,
+      'bonus': null,
+    };
+  }
+
+  Future<void> _showHint() async {
+    if (_hintsRemaining <= 0 || _isPaused || _isGameOver) return;
+    
+    if (_hintWord == null || _hintPath == null) {
+      final l10n = AppLocalizations.of(context);
+      await AudioService.play('error');
+      
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.translate('noHintsAvailable')),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+    
+    await HapticService.light();
+    await AudioService.play('success');
+    
+    final l10n = AppLocalizations.of(context);
+    
+    setState(() {
+      _hintsRemaining--;
+      _isShowingHint = true;
+      _hintDisplayWord = _hintWord;
+    });
+    
+    _hintTimer?.cancel();
+    _hintTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _isShowingHint = false;
+          _hintDisplayWord = null;
+        });
+      }
+    });
+    
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${l10n.translate('hint')}: $_hintWord'),
+        duration: const Duration(seconds: 3),
+        backgroundColor: Colors.purple,
+      ),
+    );
   }
 
   void _endGame() async {
     _timer?.cancel();
     _autoValidationTimer?.cancel();
-    setState(() => _isGameOver = true);
+    _hintTimer?.cancel();
+    _bonusRevealTimer?.cancel();
+    
+    setState(() {
+      _isGameOver = true;
+      _isShowingHint = false;
+      _hintDisplayWord = null;
+    });
 
-    // 🔧 Guardar estadísticas (rápido, < 100ms)
-    await StatsService.saveGame(
-      won: _foundWords.length >= 10,
-      words: _foundWords,
-      totalScore: _totalScore,
-      boardSize: _boardSize,
-      timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
-    );
+    if (_gameMode == PracticeMode.classic) {
+      await StatsService.saveGame(
+        won: _foundWords.length >= 10,
+        words: _foundWords,
+        totalScore: _totalScore,
+        boardSize: _boardSize,
+        timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
+      );
+    }
 
-    // ✅ Efectos de audio/haptic ANTES del diálogo
     if (_foundWords.length >= 15) {
       await AudioService.playBackground('celebration');
       await HapticService.success();
     }
 
-    // 🔧 MOSTRAR DIÁLOGO INMEDIATAMENTE (sin esperar logros)
     if (!mounted) return;
     
+    _checkAchievementsInBackground();
+    
     final l10n = AppLocalizations.of(context);
+    final authProvider = context.read<AuthProvider>();
+    
+    final mascotData = MascotService.getPracticeData(
+      context: context,
+      wordsFound: _foundWords.length,
+      totalScore: _totalScore,
+      boardSize: _boardSize,
+      language: authProvider.language,
+    );
 
+    // ✅ MODO EXPLORADOR: Preguntar si quiere ver palabras faltantes
+    if (_gameMode == PracticeMode.explorer) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          contentPadding: const EdgeInsets.all(20),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedMascot(
+                  mood: mascotData.mood,
+                  phrase: mascotData.phrase,
+                  size: 120,
+                ),
+                
+                const SizedBox(height: 20),
+                
+                Text(
+                  l10n.translate('gameOver'),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                
+                const SizedBox(height: 16),
+                
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.blue.shade200, width: 2),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildStatRow(
+                        icon: Icons.emoji_events,
+                        label: l10n.translate('points'),
+                        value: '$_totalScore',
+                        color: Colors.orange,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildStatRow(
+                        icon: Icons.abc,
+                        label: l10n.translate('wordsFound'),
+                        value: '${_foundWords.length}',
+                        color: Colors.blue,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildStatRow(
+                        icon: Icons.grid_4x4,
+                        label: l10n.translate('boardSize'),
+                        value: '${_boardSize}×$_boardSize',
+                        color: Colors.green,
+                      ),
+                    ],
+                  ),
+                ),
+                
+                const SizedBox(height: 16),
+                
+                if (_foundWords.isNotEmpty)
+                  ExpansionTile(
+                    title: Text(
+                      l10n.translate('yourFoundWords'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    children: [
+                      Container(
+                        constraints: const BoxConstraints(maxHeight: 150),
+                        child: SingleChildScrollView(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: _foundWords.map((word) {
+                              return Chip(
+                                label: Text(
+                                  word,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                backgroundColor: Colors.green.shade100,
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await AudioService.stopBackground();
+                if (!mounted) return;
+                Navigator.pop(context);
+                
+                await Future.delayed(const Duration(milliseconds: 300));
+                if (mounted) {
+                  await checkPendingAchievements();
+                }
+                
+                if (mounted) {
+                  Navigator.pop(context);
+                }
+              },
+              child: Text(l10n.translate('exit')),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                await AudioService.stopBackground();
+                if (!mounted) return;
+                Navigator.pop(context);
+                
+                await Future.delayed(const Duration(milliseconds: 300));
+                if (mounted) {
+                  await checkPendingAchievements();
+                }
+                
+                _resetGame();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(l10n.translate('playAgain')),
+            ),
+            // ✅ NUEVO: Botón para ver palabras faltantes
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _showMissingWordsDialog();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purple,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Ver Palabras'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // ✅ MODOS CLÁSICO E INFINITO (dialog original)
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _foundWords.length >= 10 ? Icons.emoji_events : Icons.check_circle,
-              color: _foundWords.length >= 10 ? Colors.amber : AppColors.success,
-              size: 28,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                l10n.translate('gameOver'),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
+        contentPadding: const EdgeInsets.all(20),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '${l10n.translate('points')}: $_totalScore',
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              AnimatedMascot(
+                mood: mascotData.mood,
+                phrase: mascotData.phrase,
+                size: 120,
               ),
-              const SizedBox(height: 8),
-              Text('${l10n.translate('wordsFound')}: ${_foundWords.length}'),
+              
+              const SizedBox(height: 20),
+              
+              Text(
+                l10n.translate('gameOver'),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              
+              const SizedBox(height: 16),
+              
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.blue.shade200, width: 2),
+                ),
+                child: Column(
+                  children: [
+                    _buildStatRow(
+                      icon: Icons.emoji_events,
+                      label: l10n.translate('points'),
+                      value: '$_totalScore',
+                      color: Colors.orange,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildStatRow(
+                      icon: Icons.abc,
+                      label: l10n.translate('wordsFound'),
+                      value: '${_foundWords.length}',
+                      color: Colors.blue,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildStatRow(
+                      icon: Icons.grid_4x4,
+                      label: l10n.translate('boardSize'),
+                      value: '${_boardSize}×$_boardSize',
+                      color: Colors.green,
+                    ),
+                  ],
+                ),
+              ),
+              
+              const SizedBox(height: 16),
+              
+              if (_foundWords.isNotEmpty)
+                ExpansionTile(
+                  title: Text(
+                    l10n.translate('yourFoundWords'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  children: [
+                    Container(
+                      constraints: const BoxConstraints(maxHeight: 150),
+                      child: SingleChildScrollView(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: _foundWords.map((word) {
+                            return Chip(
+                              label: Text(
+                                word,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              backgroundColor: Colors.green.shade100,
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () {
+            onPressed: () async {
+              await AudioService.stopBackground();
+              if (!mounted) return;
               Navigator.pop(context);
-              Navigator.pop(context);
+              
+              await Future.delayed(const Duration(milliseconds: 300));
+              if (mounted) {
+                await checkPendingAchievements();
+              }
+              
+              if (mounted) {
+                Navigator.pop(context);
+              }
             },
             child: Text(l10n.translate('exit')),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
+              await AudioService.stopBackground();
+              if (!mounted) return;
               Navigator.pop(context);
+              
+              await Future.delayed(const Duration(milliseconds: 300));
+              if (mounted) {
+                await checkPendingAchievements();
+              }
+              
               _resetGame();
             },
             style: ElevatedButton.styleFrom(
@@ -312,13 +1114,295 @@ class _PracticeScreenState extends State<PracticeScreen> {
         ],
       ),
     );
+  }
+  
+  /// ✅ NUEVO: Dialog para mostrar palabras faltantes (solo modo explorador)
+  void _showMissingWordsDialog() {
+    final l10n = AppLocalizations.of(context);
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            const Icon(Icons.list_alt, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.translate('availableWords'),
+                style: const TextStyle(fontSize: 18),
+              ),
+            ),
+          ],
+        ),
+        content: Container(
+          width: double.maxFinite,
+          constraints: const BoxConstraints(maxHeight: 400),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _buildAvailableWordsByCategory(),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.translate('close') ?? 'Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
 
-    // ✅ VERIFICAR LOGROS EN BACKGROUND (NO bloquea UI)
+  void _checkAchievementsInBackground() async {
+    try {
+      await AchievementService.checkAchievements();
+    } catch (e) {
+      debugPrint('Error checking achievements in background: $e');
+    }
+  }
+
+  /// ✅ NUEVO: Finalizar juego en modo explorador
+  Future<void> _finishExplorerGame() async {
+    if (_gameMode != PracticeMode.explorer) return;
+    
+    await HapticService.medium();
+    await AudioService.play('success');
+    
+    // Guardar estadísticas
+    await StatsService.saveGame(
+      won: _foundWords.length >= 10,
+      words: _foundWords,
+      totalScore: _totalScore,
+      boardSize: _boardSize,
+      timeSpent: 0,
+    );
+    
+    // Marcar juego como finalizado
+    setState(() {
+      _isGameFinished = true;
+    });
+    
     _checkAchievementsInBackground();
+  }
+  
+  /// ✅ NUEVO: Construir lista de palabras encontradas y faltantes
+  List<Widget> _buildFinishedWordsList() {
+    final l10n = AppLocalizations.of(context);
+    List<Widget> widgets = [];
+    
+    // Título
+    widgets.add(
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradient,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.list_alt, color: Colors.white, size: 24),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.translate('wordsFound') + ' / ' + (l10n.translate('availableWords') ?? 'Disponibles'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    
+    widgets.add(const SizedBox(height: 12));
+    
+    // Por cada categoría
+    for (int length in [3, 4, 5, 6, 7]) {
+      final allWords = _allPossibleWords[length] ?? [];
+      final total = _wordCountsByLength[length] ?? 0;
+      final found = _wordsFoundByLength[length] ?? 0;
+      
+      if (total == 0) continue;
+      
+      // Palabras encontradas
+      final foundWords = allWords.where((w) => 
+        _foundWords.contains(w.toLowerCase())
+      ).toList();
+      
+      // Palabras faltantes
+      final missingWords = allWords.where((w) => 
+        !_foundWords.contains(w.toLowerCase())
+      ).toList();
+      
+      final categoryName = length == 7 ? '7+' : '$length';
+      final isComplete = found == total;
+      
+      widgets.add(
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isComplete ? Colors.green.shade50 : Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isComplete ? Colors.green.shade300 : Colors.blue.shade200,
+              width: 2,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isComplete ? Colors.green : AppColors.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '$categoryName letras',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '$found/$total',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: isComplete ? Colors.green.shade700 : AppColors.primary,
+                    ),
+                  ),
+                  if (isComplete) ...[
+                    const SizedBox(width: 6),
+                    const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                  ],
+                ],
+              ),
+              
+              if (foundWords.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  '✓ ${l10n.translate('foundWords') ?? 'Encontradas'}:',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: foundWords.map((word) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade100,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: Colors.green.shade300),
+                      ),
+                      child: Text(
+                        word.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green.shade700,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+              
+              if (missingWords.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  '✗ ${l10n.translate('missingWords') ?? 'Faltantes'}:',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.orange,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: missingWords.map((word) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: Colors.grey.shade400),
+                      ),
+                      child: Text(
+                        word.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    
+    return widgets;
+  }
+
+
+  Widget _buildStatRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color color,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: color, size: 24),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+      ],
+    );
   }
 
   void _resetGame() {
-    _showBoardSizeDialog();
+    _showGameModeDialog();
   }
 
   void _togglePause() {
@@ -326,7 +1410,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _onCellTap(int row, int col) async {
-    if (_isPaused || _timeRemaining == 0 || _isValidating || _isGameOver) return;
+    if (_isPaused || _timeRemaining == 0 || _isValidating || _isGameOver || _isGameFinished) return;
 
     final cellKey = '$row,$col';
 
@@ -427,46 +1511,108 @@ class _PracticeScreenState extends State<PracticeScreen> {
     
     await HapticService.medium();
 
-    // 🔧 Capturar authProvider y l10n ANTES de más operaciones async
     if (!mounted) return;
     final authProvider = context.read<AuthProvider>();
     final l10n = AppLocalizations.of(context);
     final userLanguage = authProvider.language;
     
-    // ✅ VALIDAR PRIMERO (antes de setState)
+    final isHintWord = (_gameMode != PracticeMode.explorer) &&
+                       _hintWord != null && 
+                       word.toLowerCase() == _hintWord!.toLowerCase();
+    
     final isValid = DictionaryService.isValidWord(word, userLanguage);
     final alreadyFound = _foundWords.contains(word.toLowerCase()) || 
                          _foundWords.contains(word.toUpperCase());
     final isCorrect = isValid && !alreadyFound && word.length >= GameConfig.minWordLength;
     
-    // ✅ AHORA establecer estado de validación CON el resultado correcto
+    // Verificar bonus (solo clásico)
+    bool isBonusWord = false;
+    int bonusPoints = 0;
+    
+    if (_gameMode == PracticeMode.classic && _bonusWords != null && isCorrect) {
+      for (var bonus in _bonusWords!) {
+        if (!bonus.found && word.toUpperCase() == bonus.word.toUpperCase()) {
+          bonusPoints = bonus.getCurrentPoints();
+          bonus.found = true;
+          isBonusWord = true;
+          break;
+        }
+      }
+    }
+    
     setState(() {
       _isValidating = true;
-      _isValidWord = isCorrect;  // Ya sabemos si es válida o no
+      _isValidWord = isCorrect && !isHintWord;
     });
 
     await Future.delayed(const Duration(milliseconds: 100));
 
-    if (isCorrect) {
+    if (isHintWord) {
+      await AudioService.play('error');
+      await HapticService.light();
+
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.translate('hintWordNoPoints')),
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.purple,
+        ),
+      );
+    } else if (isCorrect) {
       await AudioService.play('success');
       await HapticService.success();
       
       final points = word.length - 2;
+      final totalPoints = points + bonusPoints;
+      
       setState(() {
         _foundWords.add(word.toLowerCase());
-        _totalScore += points;
+        _totalScore += totalPoints;
+        
+        // ✅ Incrementar contador por longitud (modo explorador)
+        if (_gameMode == PracticeMode.explorer) {
+          final wordLength = word.length >= 7 ? 7 : word.length;
+          _wordsFoundByLength[wordLength] = (_wordsFoundByLength[wordLength] ?? 0) + 1;
+          
+          // Verificar si completó categoría
+          final total = _wordCountsByLength[wordLength] ?? 0;
+          final found = _wordsFoundByLength[wordLength] ?? 0;
+          
+          if (total > 0 && found == total) {
+            HapticService.success();
+            
+            if (!mounted) return;
+            
+            final categoryName = wordLength == 7 ? '7+' : '$wordLength';
+            
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('🎉 ${l10n.translate('categoryComplete')}: $categoryName!'),
+                duration: const Duration(seconds: 2),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        }
       });
 
-      // 🏆 Verificar logro de palabra larga (INMEDIATO, sin await que bloquee)
       if (word.length >= 7) {
-        // Actualizar progreso sin esperar (no bloquea)
-        AchievementService.updateProgress('long_word', 1).then((_) {
-          // Verificar logros en background
-          _checkAchievementsInBackground();
-        });
-      } else {
-        // Si no es palabra larga, verificar logros de todas formas
-        _checkAchievementsInBackground();
+        AchievementService.updateProgress('long_word', 1);
+      }
+      
+      if (isBonusWord) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('🎁 ${l10n.translate('bonusWords')}! +$bonusPoints pts'),
+            duration: const Duration(seconds: 2),
+            backgroundColor: Colors.purple,
+          ),
+        );
       }
 
       await Future.delayed(const Duration(milliseconds: 500));
@@ -476,7 +1622,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
       await Future.delayed(const Duration(milliseconds: 500));
 
-      // 🔧 VERIFICAR MOUNTED antes de usar context
       if (!mounted) return;
 
       String message;
@@ -509,6 +1654,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     
+    // ✅ CRÍTICO: Si está calculando, mostrar SOLO overlay (pantalla completa)
+    if (_isCalculatingWords) {
+      return Scaffold(
+        body: _buildLoadingOverlay(),
+      );
+    }
+    
     if (_board.isEmpty) {
       return Scaffold(
         body: Center(
@@ -532,20 +1684,39 @@ class _PracticeScreenState extends State<PracticeScreen> {
             if (_isGameOver) {
               Navigator.pop(context);
             } else {
+              String exitMessage;
+              if (_gameMode == PracticeMode.classic) {
+                exitMessage = l10n.translate('exitWarning');
+              } else {
+                exitMessage = l10n.translate('exitWarningWithSave');
+              }
+              
               showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
                   title: Text(l10n.translate('exitQuestion')),
-                  content: Text(l10n.translate('exitWarning')),
+                  content: Text(exitMessage),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: Text(l10n.translate('cancel')),
                     ),
                     ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pop(context);
+                      onPressed: () async {
+                        final navigator = Navigator.of(context);
+                        
+                        if (_gameMode != PracticeMode.classic) {
+                          await StatsService.saveGame(
+                            won: _foundWords.length >= 10,
+                            words: _foundWords,
+                            totalScore: _totalScore,
+                            boardSize: _boardSize,
+                            timeSpent: 0,
+                          );
+                        }
+                        
+                        navigator.pop();
+                        navigator.pop();
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.error,
@@ -559,11 +1730,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
             }
           },
         ),
-        title: Text(l10n.translate('practiceMode')),
+        title: Text(l10n.translate('singlePlayerMode')),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
-          if (!_isGameOver)
+          if (!_isGameOver && _gameMode == PracticeMode.classic)
             IconButton(
               icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause),
               onPressed: _togglePause,
@@ -591,9 +1762,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
           child: SafeArea(
             child: Column(
               children: [
+                // Stats panel
                 Container(
-                  margin: const EdgeInsets.all(16),
-                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(16),
@@ -608,17 +1780,19 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildStatItem(
-                        icon: Icons.timer,
-                        label: l10n.translate('time'),
-                        value: '${_timeRemaining ~/ 60}:${(_timeRemaining % 60).toString().padLeft(2, '0')}',
-                        color: _timeRemaining <= 10 ? AppColors.error : AppColors.primary,
-                      ),
-                      Container(
-                        width: 2,
-                        height: 40,
-                        color: Colors.grey.shade300,
-                      ),
+                      if (_gameMode == PracticeMode.classic) ...[
+                        _buildStatItem(
+                          icon: Icons.timer,
+                          label: l10n.translate('time'),
+                          value: '${_timeRemaining ~/ 60}:${(_timeRemaining % 60).toString().padLeft(2, '0')}',
+                          color: _timeRemaining <= 10 ? AppColors.error : AppColors.primary,
+                        ),
+                        Container(
+                          width: 2,
+                          height: 35,
+                          color: Colors.grey.shade300,
+                        ),
+                      ],
                       _buildStatItem(
                         icon: Icons.emoji_events,
                         label: l10n.translate('points'),
@@ -627,7 +1801,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       ),
                       Container(
                         width: 2,
-                        height: 40,
+                        height: 35,
                         color: Colors.grey.shade300,
                       ),
                       _buildStatItem(
@@ -640,37 +1814,178 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ),
                 ),
 
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: _buildBoard(),
+                // Bonus panel (clásico)
+                if (_gameMode == PracticeMode.classic && _bonusWords != null && !_isGameOver)
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.purple.shade100, Colors.blue.shade100],
                       ),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.purple, width: 2),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.card_giftcard, color: Colors.purple, size: 20),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.translate('bonusWords'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        ..._bonusWords!.map((bonus) => _buildBonusRow(bonus)),
+                      ],
+                    ),
+                  ),
+
+                // ✅ Contador de palabras (explorador)
+                if (_gameMode == PracticeMode.explorer && !_isGameOver)
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.green, width: 2),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          l10n.translate('wordsAvailable'),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildWordCounter(3, _wordCountsByLength[3] ?? 0),
+                            _buildWordCounter(4, _wordCountsByLength[4] ?? 0),
+                            _buildWordCounter(5, _wordCountsByLength[5] ?? 0),
+                            _buildWordCounter(6, _wordCountsByLength[6] ?? 0),
+                            _buildWordCounter('7+', _wordCountsByLength[7] ?? 0),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Botones de acción
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Hint button (clásico e infinito)
+                      if (_gameMode != PracticeMode.explorer && !_isGameOver)
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _hintsRemaining > 0 && !_isPaused ? _showHint : null,
+                            icon: const Icon(Icons.lightbulb, size: 18),
+                            label: Text(
+                              '${l10n.translate('hints')}: $_hintsRemaining',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _hintsRemaining > 0 ? Colors.purple : Colors.grey,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      
+                      // Nuevo tablero (infinito/explorador)
+                      if ((_gameMode == PracticeMode.infinite || _gameMode == PracticeMode.explorer) && !_isGameOver && !_isGameFinished)
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _generateNewBoard,
+                            icon: const Icon(Icons.refresh, size: 18),
+                            label: Text(
+                              l10n.translate('newBoard'),
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      
+                      // ✅ NUEVO: Botón Finalizar (solo explorador)
+                      if (_gameMode == PracticeMode.explorer && !_isGameOver && !_isGameFinished)
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _finishExplorerGame,
+                            icon: const Icon(Icons.flag, size: 18),
+                            label: Text(
+                              l10n.translate('finish') ?? 'Finalizar',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Board - ✅ MAXIMIZADO (sin padding excesivo)
+                Expanded(
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: _buildBoard(),
                     ),
                   ),
                 ),
 
+                // ❌ ELIMINADO: Palabras disponibles durante el juego
+                // Solo se mostrarán al finalizar si el usuario acepta
+
+                // Current word display
                 Container(
-                  height: 80,
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  height: 70,
+                  margin: const EdgeInsets.symmetric(horizontal: 12),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    child: _currentWord != null
+                    child: (_hintDisplayWord != null || _currentWord != null)
                         ? Container(
-                            key: const ValueKey('word'),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            key: ValueKey(_hintDisplayWord ?? _currentWord),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.95),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.primary,
+                                color: _hintDisplayWord != null ? Colors.purple : AppColors.primary,
                                 width: 2,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.2),
+                                  color: (_hintDisplayWord != null ? Colors.purple : AppColors.primary).withValues(alpha: 0.2),
                                   blurRadius: 8,
                                   offset: const Offset(0, 4),
                                 ),
@@ -682,25 +1997,49 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    _currentWord!,
-                                    style: const TextStyle(
-                                      fontSize: 22,
+                                    _hintDisplayWord ?? _currentWord!,
+                                    style: TextStyle(
+                                      fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 2,
-                                      color: AppColors.primary,
+                                      color: _hintDisplayWord != null ? Colors.purple : AppColors.primary,
                                     ),
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                if (_selectionMode == SelectionMode.tap && 
+                                if (_hintDisplayWord != null) ...[
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.lightbulb,
+                                        size: 12,
+                                        color: Colors.purple,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        l10n.translate('hint'),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.purple,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ] else if (_selectionMode == SelectionMode.tap && 
+                                    _currentWord != null &&
                                     _currentWord!.length >= GameConfig.minWordLength) ...[
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 2),
                                   Text(
                                     l10n.translate('autoValidating'),
                                     style: const TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 10,
                                       color: AppColors.textSecondary,
                                       fontStyle: FontStyle.italic,
                                     ),
@@ -717,10 +2056,25 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
                 const SizedBox(height: 8),
 
-                if (_isPaused)
+                // ✅ NUEVO: Palabras encontradas y faltantes (solo cuando juego finalizado)
+                if (_gameMode == PracticeMode.explorer && _isGameFinished)
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 12),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: _buildFinishedWordsList(),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Pause overlay
+                if (_isPaused && _gameMode == PracticeMode.classic)
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.all(16),
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(16),
@@ -728,13 +2082,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.pause_circle, color: Colors.white, size: 28),
-                        const SizedBox(width: 12),
+                        const Icon(Icons.pause_circle, color: Colors.white, size: 24),
+                        const SizedBox(width: 10),
                         Text(
                           l10n.translate('gamePaused'),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -742,15 +2096,204 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     ),
                   )
                 else
-                  const SizedBox(height: 60),
+                  const SizedBox(height: 50),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildBonusRow(BonusWord bonus) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(
+                bonus.found ? Icons.check_circle : Icons.radio_button_unchecked,
+                size: 18,
+                color: bonus.found ? Colors.green : Colors.grey,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                bonus.getDisplayWord(),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                  decoration: bonus.found 
+                    ? TextDecoration.lineThrough 
+                    : null,
+                ),
+              ),
+            ],
+          ),
+          if (!bonus.found)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.orange,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '+${bonus.getCurrentPoints()}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ✅ Contador "14/15"
+  Widget _buildWordCounter(dynamic length, int total) {
+    final lengthKey = length is int ? length : 7;
+    final found = _wordsFoundByLength[lengthKey] ?? 0;
+    
+    final isComplete = total > 0 && found >= total;
+    final hasFound = found > 0;
+    
+    return Column(
+      children: [
+        Text(
+          '$length',
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          '$found/$total',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: isComplete ? Colors.green : (hasFound ? Colors.orange : Colors.grey),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ✅ Palabras disponibles por categoría - Mejorado para dialog
+  List<Widget> _buildAvailableWordsByCategory() {
+    List<Widget> widgets = [];
+    
+    for (int length in [3, 4, 5, 6, 7]) {
+      final allWords = _allPossibleWords[length] ?? [];
+      if (allWords.isEmpty) continue;
+      
+      // Palabras no encontradas aún
+      final missing = allWords.where((w) => 
+        !_foundWords.contains(w.toLowerCase())
+      ).toList();
+      
+      if (missing.isEmpty) continue;
+      
+      final categoryName = length == 7 ? '7+' : '$length';
+      
+      widgets.add(
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.blue.shade200, width: 2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '$categoryName letras',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${missing.length} ${missing.length == 1 ? 'palabra' : 'palabras'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade600,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: missing.map((word) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.blue.shade300),
+                    ),
+                    child: Text(
+                      word.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    
+    if (widgets.isEmpty) {
+      widgets.add(
+        Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const Icon(Icons.check_circle, size: 64, color: Colors.green),
+              const SizedBox(height: 16),
+              const Text(
+                '¡Encontraste todas las palabras!',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.green,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    
+    return widgets;
   }
 
   Widget _buildBoard() {
@@ -775,7 +2318,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         key: _boardKey,
         behavior: HitTestBehavior.opaque,
         onPointerDown: (event) {
-          if (_isPaused || _timeRemaining == 0 || _isGameOver) return;
+          if (_isPaused || _timeRemaining == 0 || _isGameOver || _isGameFinished) return;
           
           final RenderBox? renderBox = _boardKey.currentContext?.findRenderObject() as RenderBox?;
           if (renderBox == null) return;
@@ -795,7 +2338,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           }
         },
         onPointerMove: (event) {
-          if (!_isDragging || _isPaused || _timeRemaining == 0 || _isGameOver) return;
+          if (!_isDragging || _isPaused || _timeRemaining == 0 || _isGameOver || _isGameFinished) return;
           
           final RenderBox? renderBox = _boardKey.currentContext?.findRenderObject() as RenderBox?;
           if (renderBox == null) return;
@@ -913,6 +2456,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final isInPath = _currentPath.any(
       (p) => p['row'] == row && p['col'] == col,
     );
+    
+    final isInHint = _isShowingHint && (_hintPath?.any(
+      (p) => p['row'] == row && p['col'] == col,
+    ) ?? false);
 
     Color cellColor;
     Color borderColor;
@@ -925,14 +2472,24 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final isAlreadyFound = _foundWords.contains(currentWord) || 
                           _foundWords.contains(currentWord.toLowerCase());
     
-    if (_isValidating) {
-      if (_isValidWord && isInPath) {
-        // ✅ Palabra CORRECTA - Verde
+    final isSelectingHintWord = (_gameMode != PracticeMode.explorer) &&
+                                _hintWord != null && 
+                                currentWord == _hintWord!.toUpperCase();
+    
+    if (isInHint) {
+      cellColor = Colors.purple.shade400;
+      borderColor = Colors.purple.shade700;
+      textColor = Colors.white;
+    } else if (_isValidating) {
+      if (isSelectingHintWord && isInPath) {
+        cellColor = Colors.amber.shade300;
+        borderColor = Colors.amber.shade600;
+        textColor = Colors.white;
+      } else if (_isValidWord && isInPath) {
         cellColor = AppColors.success;
         borderColor = AppColors.success;
         textColor = Colors.white;
       } else if (!_isValidWord && isInPath) {
-        // ✅ Si es porque ya está encontrada, amarillo; si no, rojo
         if (isAlreadyFound) {
           cellColor = Colors.orange.shade400;
           borderColor = Colors.orange.shade600;
@@ -944,11 +2501,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
         }
       } else {
         cellColor = AppColors.surface;
-        borderColor = Colors.grey.shade300;
-        textColor = AppColors.textPrimary;
+        borderColor = Colors.grey.shade700;
+        textColor = Colors.white;
       }
+    } else if (isSelectingHintWord && isInPath) {
+      cellColor = Colors.amber.shade200;
+      borderColor = Colors.amber.shade500;
+      textColor = Colors.white;
     } else if (isAlreadyFound && isInPath) {
-      // Mientras se está seleccionando, si ya está encontrada, naranja claro
       cellColor = Colors.orange.shade300;
       borderColor = Colors.orange.shade600;
       textColor = Colors.white;
@@ -958,9 +2518,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
       textColor = Colors.white;
     } else {
       cellColor = AppColors.surface;
-      borderColor = Colors.grey.shade300;
-      textColor = AppColors.textPrimary;
+      borderColor = Colors.grey.shade700;
+      textColor = Colors.white;
     }
+
+    final fontSize = _board.length == 4 ? 34.0 : 
+                     _board.length == 5 ? 28.0 : 
+                     24.0;
 
     final cellWidget = Container(
       decoration: BoxDecoration(
@@ -968,9 +2532,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: borderColor,
-          width: isInPath ? 3 : 2,
+          width: (isInPath || isInHint) ? 3 : 2,
         ),
-        boxShadow: isInPath ? [
+        boxShadow: (isInPath || isInHint) ? [
           BoxShadow(
             color: borderColor.withValues(alpha: 0.5),
             blurRadius: 8,
@@ -982,7 +2546,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         child: Text(
           letter,
           style: TextStyle(
-            fontSize: _board.length == 4 ? 24 : _board.length == 5 ? 20 : 16,
+            fontSize: fontSize,
             fontWeight: FontWeight.bold,
             color: textColor,
           ),
@@ -1008,12 +2572,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }) {
     return Column(
       children: [
-        Icon(icon, color: color, size: 28),
-        const SizedBox(height: 4),
+        Icon(icon, color: color, size: 24),
+        const SizedBox(height: 2),
         Text(
           value,
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: FontWeight.bold,
             color: color,
           ),
@@ -1021,11 +2585,199 @@ class _PracticeScreenState extends State<PracticeScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: 11,
             color: AppColors.textSecondary,
           ),
         ),
       ],
+    );
+  }
+  
+  /// ✅ Overlay de loading con diseño mejorado y buen contraste
+  Widget _buildLoadingOverlay() {
+    final l10n = AppLocalizations.of(context);
+    final percentage = (_calculationProgress * 100).toInt();
+    
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            AppColors.primary.withValues(alpha: 0.8),
+            AppColors.accent,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white,  // ✅ Fondo blanco sólido para buen contraste
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.3),
+                blurRadius: 30,
+                offset: const Offset(0, 15),
+                spreadRadius: 5,
+              ),
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              width: 2,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // ✅ Icono de búsqueda animado
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.primary,
+                      AppColors.accent,
+                    ],
+                  ),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.search,
+                  size: 40,
+                  color: Colors.white,
+                ),
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // ✅ LETRI con mensaje
+              AnimatedMascot(
+                mood: MascotMood.thinking,
+                phrase: l10n.translate('preparingBoard'),
+                size: 100,
+              ),
+              
+              const SizedBox(height: 20),
+              
+              Text(
+                l10n.translate('analyzingWords'),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,  // ✅ Texto oscuro sobre blanco
+                  letterSpacing: 0.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              
+              const SizedBox(height: 8),
+              
+              Text(
+                'Buscando todas las palabras posibles...',
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,  // ✅ Gris oscuro sobre blanco
+                  fontStyle: FontStyle.italic,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // ✅ Barra de progreso con gradiente
+              Stack(
+                children: [
+                  Container(
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: LinearProgressIndicator(
+                      value: _calculationProgress,
+                      minHeight: 16,
+                      backgroundColor: Colors.transparent,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        _calculationProgress < 1.0 ? AppColors.primary : Colors.green,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // ✅ Porcentaje con emoji
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    percentage < 100 ? Icons.hourglass_empty : Icons.check_circle,
+                    color: percentage < 100 ? AppColors.primary : Colors.green,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '$percentage%',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: percentage < 100 ? AppColors.primary : Colors.green,
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 8),
+              
+              // ✅ Mensaje de estado
+              Text(
+                percentage < 30 ? '🎲 Generando tablero...' :
+                percentage < 90 ? '🔍 Analizando palabras...' :
+                percentage < 100 ? '✨ Casi listo...' :
+                '🎉 ¡Completado!',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey.shade700,  // ✅ Gris oscuro sobre blanco
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

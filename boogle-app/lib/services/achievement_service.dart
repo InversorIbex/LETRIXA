@@ -1,16 +1,19 @@
-// services/achievement_service.dart - VERSIÓN CORREGIDA CON NOTIFICACIONES TRADUCIDAS
+// services/achievement_service.dart - VERSIÓN CON DIALOGS Y LETRI
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/achievement.dart';
 import '../models/player_level.dart';
-import '../services/notification_service.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
 import '../models/game_room.dart';
 
 class AchievementService {
   static const String _achievementsKey = 'achievements';
+  static const String _pendingAchievementsKey = 'pending_achievements';
   static List<Achievement>? _cachedAchievements;
+
+  /// ✅ NUEVO: Lista temporal de logros pendientes de mostrar
+  static final List<Achievement> _pendingToShow = [];
 
   /// Obtener todos los logros definidos (80+ logros)
   static List<Achievement> getAllAchievements() {
@@ -560,7 +563,6 @@ class AchievementService {
     final prefs = await SharedPreferences.getInstance();
     final allAchievements = getAllAchievements();
     
-    // Cargar progreso guardado
     final savedData = prefs.getString(_achievementsKey);
     if (savedData == null) {
       _cachedAchievements = allAchievements;
@@ -569,7 +571,6 @@ class AchievementService {
     
     final Map<String, dynamic> savedProgress = json.decode(savedData);
     
-    // Combinar con progreso guardado
     _cachedAchievements = allAchievements.map((achievement) {
       if (savedProgress.containsKey(achievement.id)) {
         final saved = Achievement.fromJson(savedProgress[achievement.id]);
@@ -613,15 +614,15 @@ class AchievementService {
     
     achievements[index] = updated;
     
-    // Verificar si se desbloqueó
     if (updated.isCompleted && !updated.isUnlocked) {
       achievements[index] = updated.copyWith(
         isUnlocked: true,
         unlockedAt: DateTime.now(),
       );
       
-      // Mostrar notificación
-      await _notifyAchievementUnlocked(achievements[index]);
+      // ✅ NUEVO: Añadir a lista de pendientes
+      _pendingToShow.add(achievements[index]);
+      await _savePendingAchievement(achievements[index]);
     }
     
     await _saveAchievements(achievements);
@@ -643,42 +644,71 @@ class AchievementService {
     
     achievements[index] = updated;
     
-    // Verificar si se desbloqueó
     if (updated.isCompleted && !updated.isUnlocked) {
       achievements[index] = updated.copyWith(
         isUnlocked: true,
         unlockedAt: DateTime.now(),
       );
       
-      await _notifyAchievementUnlocked(achievements[index]);
+      // ✅ NUEVO: Añadir a lista de pendientes
+      _pendingToShow.add(achievements[index]);
+      await _savePendingAchievement(achievements[index]);
     }
     
     await _saveAchievements(achievements);
     return achievements;
   }
 
-  /// ✅ CORREGIDO: Notificar logro desbloqueado con traducción
-  static Future<void> _notifyAchievementUnlocked(Achievement achievement) async {
-    // Obtener idioma actual
+  // ============================================================================
+  // ✅ NUEVO: SISTEMA DE LOGROS PENDIENTES
+  // ============================================================================
+
+  /// Guardar logro pendiente en SharedPreferences (por si cierran la app)
+  static Future<void> _savePendingAchievement(Achievement achievement) async {
     final prefs = await SharedPreferences.getInstance();
-    final languageStr = prefs.getString('language') ?? 'es';
-    final language = GameLanguage.values.firstWhere(
-      (e) => e.name == languageStr,
-      orElse: () => GameLanguage.es,
-    );
+    final existing = prefs.getStringList(_pendingAchievementsKey) ?? [];
+    existing.add(json.encode(achievement.toJson()));
+    await prefs.setStringList(_pendingAchievementsKey, existing);
+  }
+
+  /// Obtener logros pendientes de mostrar y limpiar la lista
+  static Future<List<Achievement>> getPendingAchievements() async {
+    // Cargar de SharedPreferences por si hay pendientes de sesión anterior
+    final prefs = await SharedPreferences.getInstance();
+    final pending = prefs.getStringList(_pendingAchievementsKey) ?? [];
     
-    // Obtener título traducido
-    final translatedTitle = _getAchievementTitle(achievement.title, language);
+    final List<Achievement> achievements = [];
     
-    await NotificationService.showAchievementNotification(
-      title: '🏆 ${_getUnlockedText(language)}',
-      message: '${achievement.icon} $translatedTitle (+${achievement.points} pts)',
-    );
+    // Añadir de SharedPreferences
+    for (var json in pending) {
+      try {
+        achievements.add(Achievement.fromJson(jsonDecode(json)));
+      } catch (e) {
+        print('Error parsing pending achievement: $e');
+      }
+    }
+    
+    // Añadir de lista temporal
+    achievements.addAll(_pendingToShow);
+    
+    // Limpiar
+    _pendingToShow.clear();
+    await prefs.remove(_pendingAchievementsKey);
+    
+    return achievements;
+  }
+
+  /// Verificar si hay logros pendientes sin obtenerlos
+  static Future<bool> hasPendingAchievements() async {
+    if (_pendingToShow.isNotEmpty) return true;
+    
+    final prefs = await SharedPreferences.getInstance();
+    final pending = prefs.getStringList(_pendingAchievementsKey) ?? [];
+    return pending.isNotEmpty;
   }
 
   /// Verificar todos los logros automáticamente
   static Future<void> checkAchievements() async {
-    // Obtener estadísticas
     final totalWords = await StatsService.getTotalWordsFound();
     final multiplayerWins = await _getMultiplayerWins();
     
@@ -693,14 +723,11 @@ class AchievementService {
     final currentStreak = dailyStats['currentStreak'] as int? ?? 0;
     final dailyTotal = dailyStats['total'] as int? ?? 0;
     
-    // Obtener conteo de palabras largas
     final longWords6 = await _countLongWords(6);
     final longWords7 = await _countLongWords(7);
     final longWords8 = await _countLongWords(8);
     
-    // ============================================================================
-    // PALABRAS ENCONTRADAS (progresivo)
-    // ============================================================================
+    // Palabras encontradas
     await setProgress('first_word', totalWords >= 1 ? 1 : 0);
     await setProgress('word_collector_10', totalWords.clamp(0, 10));
     await setProgress('word_collector_50', totalWords.clamp(0, 50));
@@ -717,18 +744,14 @@ class AchievementService {
     await setProgress('word_collector_50000', totalWords.clamp(0, 50000));
     await setProgress('word_collector_100000', totalWords.clamp(0, 100000));
     
-    // ============================================================================
-    // PALABRAS LARGAS 6+
-    // ============================================================================
+    // Palabras largas 6+
     await setProgress('long_word_6', longWords6 >= 1 ? 1 : 0);
     await setProgress('long_words_10_6', longWords6.clamp(0, 10));
     await setProgress('long_words_50_6', longWords6.clamp(0, 50));
     await setProgress('long_words_100_6', longWords6.clamp(0, 100));
     await setProgress('long_words_250_6', longWords6.clamp(0, 250));
     
-    // ============================================================================
-    // PALABRAS LARGAS 7+
-    // ============================================================================
+    // Palabras largas 7+
     await setProgress('long_word_7', longWords7 >= 1 ? 1 : 0);
     await setProgress('long_words_10_7', longWords7.clamp(0, 10));
     await setProgress('long_words_25_7', longWords7.clamp(0, 25));
@@ -736,9 +759,7 @@ class AchievementService {
     await setProgress('long_words_100_7', longWords7.clamp(0, 100));
     await setProgress('long_words_250_7', longWords7.clamp(0, 250));
     
-    // ============================================================================
-    // PALABRAS LARGAS 8+
-    // ============================================================================
+    // Palabras largas 8+
     await setProgress('long_word_8', longWords8 >= 1 ? 1 : 0);
     await setProgress('long_words_5_8', longWords8.clamp(0, 5));
     await setProgress('long_words_10_8', longWords8.clamp(0, 10));
@@ -747,9 +768,7 @@ class AchievementService {
     await setProgress('long_words_100_8', longWords8.clamp(0, 100));
     await setProgress('long_words_250_8', longWords8.clamp(0, 250));
     
-    // ============================================================================
-    // MULTIJUGADOR (solo victorias)
-    // ============================================================================
+    // Multijugador
     await setProgress('multiplayer_first', multiplayerWins >= 1 ? 1 : 0);
     await setProgress('multiplayer_win', multiplayerWins >= 1 ? 1 : 0);
     await setProgress('multiplayer_wins_5', multiplayerWins.clamp(0, 5));
@@ -760,9 +779,7 @@ class AchievementService {
     await setProgress('multiplayer_wins_250', multiplayerWins.clamp(0, 250));
     await setProgress('multiplayer_wins_500', multiplayerWins.clamp(0, 500));
     
-    // ============================================================================
-    // DAILY CHALLENGE - Rachas
-    // ============================================================================
+    // Daily Challenge - Rachas
     await setProgress('daily_streak_3', currentStreak.clamp(0, 3));
     await setProgress('daily_streak_7', currentStreak.clamp(0, 7));
     await setProgress('daily_streak_14', currentStreak.clamp(0, 14));
@@ -771,9 +788,7 @@ class AchievementService {
     await setProgress('daily_streak_100', currentStreak.clamp(0, 100));
     await setProgress('daily_streak_365', currentStreak.clamp(0, 365));
     
-    // ============================================================================
-    // DAILY CHALLENGE - Total completados
-    // ============================================================================
+    // Daily Challenge - Total
     await setProgress('daily_first', dailyTotal >= 1 ? 1 : 0);
     await setProgress('daily_total_10', dailyTotal.clamp(0, 10));
     await setProgress('daily_total_25', dailyTotal.clamp(0, 25));
@@ -782,13 +797,13 @@ class AchievementService {
     await setProgress('daily_total_250', dailyTotal.clamp(0, 250));
   }
 
-  /// Obtener victorias multijugador (SOLO)
+  /// Obtener victorias multijugador
   static Future<int> _getMultiplayerWins() async {
     final stats = await StatsService.getStats();
     return (stats['multiplayer_wins'] ?? 0) as int;
   }
 
-  /// Contar palabras largas por longitud mínima
+  /// Contar palabras largas
   static Future<int> _countLongWords(int minLength) async {
     final prefs = await SharedPreferences.getInstance();
     final historyJson = prefs.getString('words_history');
@@ -849,186 +864,8 @@ class AchievementService {
   static Future<void> resetAllAchievements() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_achievementsKey);
+    await prefs.remove(_pendingAchievementsKey);
     _cachedAchievements = null;
-  }
-
-  // ============================================================================
-  // ✅ MÉTODOS HELPER PARA TRADUCCIONES
-  // ============================================================================
-
-  /// Helper: Texto "¡Logro Desbloqueado!" en cada idioma
-  static String _getUnlockedText(GameLanguage language) {
-    switch (language) {
-      case GameLanguage.es:
-        return '¡Logro Desbloqueado!';
-      case GameLanguage.enUS:
-      case GameLanguage.enGB:
-        return 'Achievement Unlocked!';
-      case GameLanguage.fr:
-        return 'Succès Débloqué!';
-      case GameLanguage.de:
-        return 'Erfolg Freigeschaltet!';
-      case GameLanguage.ptBR:
-      case GameLanguage.ptPT:
-        return 'Conquista Desbloqueada!';
-    }
-  }
-
-  /// Helper: Título del logro traducido
-  static String _getAchievementTitle(String titleKey, GameLanguage language) {
-    // Mapa de traducciones por idioma (solo los más comunes)
-    final translations = {
-      'es': {
-        'achFirstWord': 'Primera Palabra',
-        'achWordCollector10': 'Coleccionista Novato',
-        'achWordCollector50': 'Coleccionista',
-        'achWordCollector100': 'Gran Coleccionista',
-        'achWordCollector250': 'Maestro de Palabras',
-        'achWordCollector500': 'Rey de Palabras',
-        'achWordCollector1000': 'Leyenda de Palabras',
-        'achWordCollector2500': 'Superestrella',
-        'achWordCollector5000': 'Diamante',
-        'achLongWord6': 'Palabra Larga',
-        'achLongWord7': 'Palabrota',
-        'achLongWord8': 'Mega Palabra',
-        'achMultiplayerFirst': 'Primera Batalla',
-        'achMultiplayerWin': 'Primera Victoria',
-        'achMultiplayerWins5': 'Guerrero',
-        'achMultiplayerWins10': 'Campeón',
-        'achDailyStreak3': 'Racha de 3',
-        'achDailyStreak7': 'Semana Perfecta',
-        'achDailyStreak14': 'Dos Semanas',
-        'achDailyStreak30': 'Mes Completo',
-        'achDailyFirst': 'Primer Reto',
-        'achDailyFirstTry': 'Perfecto',
-      },
-      'en': {
-        'achFirstWord': 'First Word',
-        'achWordCollector10': 'Rookie Collector',
-        'achWordCollector50': 'Collector',
-        'achWordCollector100': 'Great Collector',
-        'achWordCollector250': 'Word Master',
-        'achWordCollector500': 'Word King',
-        'achWordCollector1000': 'Word Legend',
-        'achWordCollector2500': 'Superstar',
-        'achWordCollector5000': 'Diamond',
-        'achLongWord6': 'Long Word',
-        'achLongWord7': 'Big Word',
-        'achLongWord8': 'Mega Word',
-        'achMultiplayerFirst': 'First Battle',
-        'achMultiplayerWin': 'First Victory',
-        'achMultiplayerWins5': 'Warrior',
-        'achMultiplayerWins10': 'Champion',
-        'achDailyStreak3': '3-Day Streak',
-        'achDailyStreak7': 'Perfect Week',
-        'achDailyStreak14': 'Two Weeks',
-        'achDailyStreak30': 'Full Month',
-        'achDailyFirst': 'First Challenge',
-        'achDailyFirstTry': 'Perfect',
-      },
-      'fr': {
-        'achFirstWord': 'Premier Mot',
-        'achWordCollector10': 'Collectionneur Débutant',
-        'achWordCollector50': 'Collectionneur',
-        'achWordCollector100': 'Grand Collectionneur',
-        'achWordCollector250': 'Maître des Mots',
-        'achWordCollector500': 'Roi des Mots',
-        'achWordCollector1000': 'Légende des Mots',
-        'achWordCollector2500': 'Superstar',
-        'achWordCollector5000': 'Diamant',
-        'achLongWord6': 'Mot Long',
-        'achLongWord7': 'Grand Mot',
-        'achLongWord8': 'Méga Mot',
-        'achMultiplayerFirst': 'Première Bataille',
-        'achMultiplayerWin': 'Première Victoire',
-        'achMultiplayerWins5': 'Guerrier',
-        'achMultiplayerWins10': 'Champion',
-        'achDailyStreak3': 'Série de 3',
-        'achDailyStreak7': 'Semaine Parfaite',
-        'achDailyStreak14': 'Deux Semaines',
-        'achDailyStreak30': 'Mois Complet',
-        'achDailyFirst': 'Premier Défi',
-        'achDailyFirstTry': 'Parfait',
-      },
-      'de': {
-        'achFirstWord': 'Erstes Wort',
-        'achWordCollector10': 'Anfänger Sammler',
-        'achWordCollector50': 'Sammler',
-        'achWordCollector100': 'Großer Sammler',
-        'achWordCollector250': 'Wort Meister',
-        'achWordCollector500': 'Wort König',
-        'achWordCollector1000': 'Wort Legende',
-        'achWordCollector2500': 'Superstar',
-        'achWordCollector5000': 'Diamant',
-        'achLongWord6': 'Langes Wort',
-        'achLongWord7': 'Großes Wort',
-        'achLongWord8': 'Mega Wort',
-        'achMultiplayerFirst': 'Erste Schlacht',
-        'achMultiplayerWin': 'Erster Sieg',
-        'achMultiplayerWins5': 'Krieger',
-        'achMultiplayerWins10': 'Champion',
-        'achDailyStreak3': '3-Tage-Serie',
-        'achDailyStreak7': 'Perfekte Woche',
-        'achDailyStreak14': 'Zwei Wochen',
-        'achDailyStreak30': 'Voller Monat',
-        'achDailyFirst': 'Erste Herausforderung',
-        'achDailyFirstTry': 'Perfekt',
-      },
-      'pt': {
-        'achFirstWord': 'Primeira Palavra',
-        'achWordCollector10': 'Colecionador Novato',
-        'achWordCollector50': 'Colecionador',
-        'achWordCollector100': 'Grande Colecionador',
-        'achWordCollector250': 'Mestre das Palavras',
-        'achWordCollector500': 'Rei das Palavras',
-        'achWordCollector1000': 'Lenda das Palavras',
-        'achWordCollector2500': 'Superstar',
-        'achWordCollector5000': 'Diamante',
-        'achLongWord6': 'Palavra Longa',
-        'achLongWord7': 'Palavra Grande',
-        'achLongWord8': 'Mega Palavra',
-        'achMultiplayerFirst': 'Primeira Batalha',
-        'achMultiplayerWin': 'Primeira Vitória',
-        'achMultiplayerWins5': 'Guerreiro',
-        'achMultiplayerWins10': 'Campeão',
-        'achDailyStreak3': 'Sequência de 3',
-        'achDailyStreak7': 'Semana Perfeita',
-        'achDailyStreak14': 'Duas Semanas',
-        'achDailyStreak30': 'Mês Completo',
-        'achDailyFirst': 'Primeiro Desafio',
-        'achDailyFirstTry': 'Perfeito',
-      },
-    };
-    
-    // Determinar qué idioma usar
-    String langKey = 'en'; // default
-    switch (language) {
-      case GameLanguage.es:
-        langKey = 'es';
-        break;
-      case GameLanguage.enUS:
-      case GameLanguage.enGB:
-        langKey = 'en';
-        break;
-      case GameLanguage.fr:
-        langKey = 'fr';
-        break;
-      case GameLanguage.de:
-        langKey = 'de';
-        break;
-      case GameLanguage.ptBR:
-      case GameLanguage.ptPT:
-        langKey = 'pt';
-        break;
-    }
-    
-    // Buscar traducción
-    final langTranslations = translations[langKey];
-    if (langTranslations != null && langTranslations.containsKey(titleKey)) {
-      return langTranslations[titleKey]!;
-    }
-    
-    // Fallback: devolver la clave
-    return titleKey;
+    _pendingToShow.clear();
   }
 }

@@ -16,6 +16,8 @@ dependencies:
   cupertino_icons: ^1.0.6
   google_fonts: ^6.1.0
   lottie: ^3.0.0
+
+  flutter_dotenv: ^5.1.0 
   
   # Backend
   supabase_flutter: ^2.5.0
@@ -44,7 +46,10 @@ dependencies:
 
   flutter_local_notifications: ^17.2.3  # Notificaciones
   timezone: ^0.9.4   
-  permission_handler: ^11.3.1          # Para notificaciones programadas
+  permission_handler: ^11.3.1     
+  
+  #pageTransition
+  page_transition: ^2.1.0     # Para notificaciones programadas
    
 
 dev_dependencies:
@@ -62,8 +67,10 @@ flutter:
     - assets/dictionary/
     - assets/images/
     - assets/images/avatars/
+    - assets/images/letri/
     - assets/sounds/
     - lib/l10n/
+    - .env
 
 flutter_launcher_icons:
   android: true

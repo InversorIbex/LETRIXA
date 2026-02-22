@@ -1,4 +1,4 @@
-// screens/daily_challenge_screen.dart - VERSIÓN FINAL CORREGIDA
+// screens/daily_challenge_screen.dart - VERSIÓN CON LETRI
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -14,6 +14,8 @@ import '../widgets/confetti_animation.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import 'main_screen.dart';
+import '../widgets/mascot_widget.dart';
+import '../services/mascot_service.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
   const DailyChallengeScreen({super.key});
@@ -564,8 +566,16 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     }
   }
 
+  // ✅ DIÁLOGO DE ÉXITO CON LETRI
   void _showSuccessDialog() {
     final localizations = AppLocalizations.of(context);
+    
+    // ✅ OBTENER MASCOTA Y FRASE
+    final mascotData = MascotService.getDailyChallengeData(
+      context: context,
+      isSuccess: true,
+      attempts: _currentAttempt,
+    );
     
     showDialog(
       context: context,
@@ -574,41 +584,40 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.emoji_events, color: Colors.amber.shade600, size: 32),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                localizations.translate('congratulations'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 22,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
+        contentPadding: const EdgeInsets.all(20),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // 🎨 LETRI ANIMADO CON FRASE
+              AnimatedMascot(
+                mood: mascotData.mood,
+                phrase: mascotData.phrase,
+                size: 140,
+              ),
+              
+              const SizedBox(height: 16),
+              
+              // ✅ Título
+              Text(
+                localizations.translate('congratulations'),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // ℹ️ Info
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [Colors.green.shade400, Colors.green.shade600],
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.green.withValues(alpha: 0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
                   children: [
@@ -617,7 +626,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                     Text(
                       '${localizations.translate('correctIn')} $_currentAttempt ${_currentAttempt == 1 ? localizations.translate('attempt') : localizations.translate('attempts')}',
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -636,7 +645,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                   ],
                 ),
               ),
+              
               const SizedBox(height: 16),
+              
               Text(
                 localizations.translate('comeTomorrow'),
                 style: TextStyle(
@@ -680,8 +691,16 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     );
   }
 
+  // ✅ DIÁLOGO DE FALLO CON LETRI
   void _showFailureDialog() {
     final localizations = AppLocalizations.of(context);
+    
+    // ✅ OBTENER MASCOTA Y FRASE
+    final mascotData = MascotService.getDailyChallengeData(
+      context: context,
+      isSuccess: false,
+      attempts: 5,
+    );
     
     showDialog(
       context: context,
@@ -690,66 +709,69 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sentiment_dissatisfied, color: Colors.orange.shade600, size: 32),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                localizations.translate('gameOver'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
+        contentPadding: const EdgeInsets.all(20),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                localizations.translate('didntFind'),
-                style: const TextStyle(fontSize: 16),
-                textAlign: TextAlign.center,
+              // 🎨 LETRI TRISTE CON FRASE MOTIVADORA
+              AnimatedMascot(
+                mood: mascotData.mood,
+                phrase: mascotData.phrase,
+                size: 140,
               ),
+              
               const SizedBox(height: 16),
+              
+              // ✅ Título
               Text(
-                localizations.translate('wordWas'),
+                localizations.translate('gameOver'),
                 style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.orange.shade200,
-                      width: 2,
-                    ),
-                  ),
-                  child: Text(
-                    _dailyWord!,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade700,
-                      letterSpacing: 2,
-                    ),
+              
+              const SizedBox(height: 12),
+              
+              // ℹ️ Mostrar palabra correcta
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.orange.shade300,
+                    width: 2,
                   ),
                 ),
+                child: Column(
+                  children: [
+                    Text(
+                      localizations.translate('wordWas'),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey.shade700,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _dailyWord!,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange.shade700,
+                        letterSpacing: 4,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              
               const SizedBox(height: 16),
+              
               Text(
                 localizations.translate('keepTrying'),
                 style: const TextStyle(
@@ -1069,8 +1091,8 @@ ${localizations.translate('canYouDoBetter')}
                                         textColor = Colors.white;
                                       } else {
                                         cellColor = AppColors.surface;
-                                        borderColor = Colors.grey.shade300;
-                                        textColor = AppColors.textPrimary;
+                                        borderColor = Colors.grey.shade700;
+                                        textColor = Colors.white;
                                       }
                                       
                                       return GestureDetector(

@@ -1,58 +1,95 @@
-# LETRIXA - App Flutter
+# LETRIXA
 
-Aplicación móvil multijugador para jugar LETRIXA.
+Juego de palabras en Flutter con modos de práctica, desafío diario y multijugador en tiempo real sobre Supabase.
 
-## Características
+## Características principales
 
-- 🎮 Partidas multijugador en tiempo real
-- 📱 Interfaz intuitiva y colorida
-- 🔍 Escaneo de códigos QR para unirse a partidas
-- ✅ Validación de palabras con diccionario español
-- 🏆 Sistema de puntuación por longitud de palabra
-- 👤 Perfiles de jugador con avatares
+- Modo individual con 3 variantes: `classic`, `infinite`, `explorer`.
+- Modo multijugador por salas (`create/join`) con sincronización en tiempo real.
+- Desafío diario por idioma con palabra objetivo de 7 letras y sharing de resultado.
+- Sistema de logros y niveles de jugador.
+- Estadísticas locales avanzadas y gráficos de progreso.
+- Soporte multilenguaje: `es`, `en_US`, `en_GB`, `fr`, `de`, `pt_BR`, `pt_PT`.
 
-## Estructura del Proyecto
+## Stack técnico
 
-```
+- Flutter + Dart
+- Provider (`AuthProvider`, `GameProvider`)
+- Supabase (`supabase_flutter`) para backend multijugador y realtime
+- SharedPreferences para persistencia local
+- `audioplayers`, `flutter_local_notifications`, `share_plus`, `fl_chart`
+
+## Estructura del proyecto
+
+```text
 lib/
-├── main.dart                 # Punto de entrada
-├── config.dart              # Configuración de Supabase
-├── models/                  # Modelos de datos
-│   ├── game_room.dart
-│   └── player.dart
-├── providers/               # State management
-│   ├── auth_provider.dart
-│   └── game_provider.dart
-├── screens/                 # Pantallas de la app
-│   ├── home_screen.dart
-│   ├── create_room_screen.dart
-│   ├── join_room_screen.dart
-│   ├── game_screen.dart
-│   └── results_screen.dart
-├── services/                # Servicios
-│   ├── dictionary_service.dart
-│   └── game_service.dart
-└── utils/                   # Utilidades
-    └── constants.dart
+  main.dart
+  models/
+  providers/
+  screens/
+  services/
+  utils/
+  widgets/
+  mixins/
+assets/
+  dictionary/
+  images/
+  sounds/
 ```
 
-## Configuración
+Documentación adicional:
 
-1. Configura tus credenciales de Supabase en `lib/config.dart`
-2. Ejecuta `flutter pub get`
-3. Ejecuta `flutter run`
+- `AUDIT_REPORT.md`
+- `ARCHITECTURE.md`
+- `CODING_GUIDELINES.md`
+- `GAME_DESIGN.md`
+- `API_REFERENCE.md`
+- `DEPLOYMENT_CHECKLIST.md`
 
-## Dependencias Principales
+## Requisitos
 
-- `supabase_flutter`: Backend y tiempo real
-- `qr_code_scanner`: Escaneo de códigos QR
-- `qr_flutter`: Generación de códigos QR
-- `provider`: Gestión de estado
-- `google_fonts`: Tipografías
+- Flutter SDK `>=3.0.0 <4.0.0`
+- Android SDK (actualmente sólo existe carpeta `android/` en el repo)
+- Variables de entorno en `.env`:
+  - `SUPABASE_URL`
+  - `SUPABASE_ANON_KEY`
 
-## Notas
+## Ejecutar en local
 
-- El diccionario se carga desde `assets/dictionary/spanish_words.json`
-- Los jugadores no registrados pueden jugar partidas privadas
-- El registro es opcional para participar en rankings
+1. Instalar dependencias:
 
+```bash
+flutter pub get
+```
+
+2. Verificar entorno:
+
+```bash
+flutter doctor
+```
+
+3. Ejecutar la app:
+
+```bash
+flutter run
+```
+
+## Build de producción
+
+Android APK:
+
+```bash
+flutter build apk --release
+```
+
+Android App Bundle (Play Store):
+
+```bash
+flutter build appbundle --release
+```
+
+## Estado actual importante
+
+- Existe auditoría completa en `AUDIT_REPORT.md` con hallazgos críticos y acciones.
+- Hay incoherencias detectadas antes de release (rutas, i18n, assets de audio, secrets expuestos).
+- Revisar `DEPLOYMENT_CHECKLIST.md` antes de publicar.

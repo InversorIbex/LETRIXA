@@ -8,8 +8,8 @@ class AppColors {
   static const pink = Color(0xFFEC4899);          // Pink neon
   static const background = Color(0xFF0F172A);    // Dark background
   static const surface = Color(0xFF1E293B);
-  static const textPrimary = Color(0xFFFFFFFF);
-  static const textSecondary = Color(0xFF94A3B8);
+  static const textPrimary = Color(0xFF212121);   // ✅ Negro casi (legible)
+  static const textSecondary = Color(0xFF757575); // ✅ Gris medio (legible)
   static const success = Color(0xFF10B981);
   static const error = Color(0xFFEF4444);
   static const warning = Color(0xFFF59E0B);
@@ -27,10 +27,10 @@ class AppColors {
     colors: [success, secondary],
   );
   
-  // Sombras para efectos neon
+  // ✅ Sombras para efectos neon - SIN withOpacity (deprecated)
   static List<BoxShadow> get neonShadow => [
     BoxShadow(
-      color: primary.withOpacity(0.5),
+      color: primary.withValues(alpha: 0.5),
       blurRadius: 20,
       spreadRadius: 2,
     ),
@@ -38,7 +38,7 @@ class AppColors {
   
   static List<BoxShadow> get accentShadow => [
     BoxShadow(
-      color: accent.withOpacity(0.5),
+      color: accent.withValues(alpha: 0.5),
       blurRadius: 20,
       spreadRadius: 2,
     ),
@@ -46,11 +46,11 @@ class AppColors {
   
   static List<Shadow> get textNeonShadow => [
     Shadow(
-      color: primary.withOpacity(0.8),
+      color: primary.withValues(alpha: 0.8),
       blurRadius: 10,
     ),
     Shadow(
-      color: accent.withOpacity(0.8),
+      color: accent.withValues(alpha: 0.8),
       blurRadius: 10,
     ),
   ];

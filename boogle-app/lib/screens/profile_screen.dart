@@ -1180,10 +1180,16 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   runSpacing: 10,
                   alignment: WrapAlignment.center,
                   children: [
-                    'assets/images/avatars/Avatar_1.png',
-                    'assets/images/avatars/Avatar_2.png',
-                    'assets/images/avatars/Avatar_3.png',
-                    'assets/images/avatars/Avatar_4.png',
+                    'assets/images/avatars/Avatar_1.webp',
+                    'assets/images/avatars/Avatar_2.webp',
+                    'assets/images/avatars/Avatar_3.webp',
+                    'assets/images/avatars/Avatar_4.webp',
+                    'assets/images/avatars/Avatar_5.webp',
+                    'assets/images/avatars/Avatar_6.webp',
+                    'assets/images/avatars/Avatar_7.webp',
+                    'assets/images/avatars/Avatar_8.webp',
+                    'assets/images/avatars/Avatar_9.webp',
+                    'assets/images/avatars/Avatar_10.webp',
                   ].map((avatar) {
                     return GestureDetector(
                       onTap: () => setState(() => selectedAvatar = avatar),

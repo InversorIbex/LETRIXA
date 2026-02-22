@@ -1,4 +1,4 @@
-// screens/welcome_screen.dart - SIN SELECTOR DE IDIOMA
+// screens/welcome_screen.dart - VERSIÓN CORREGIDA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -15,13 +15,19 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final TextEditingController _nameController = TextEditingController();
-  String _selectedAvatar = 'assets/images/avatars/Avatar_1.png';
+  String? _selectedAvatar;  // ✅ CAMBIO: Nullable para validar selección
   
   final List<String> _avatars = [
-    'assets/images/avatars/Avatar_1.png',
-    'assets/images/avatars/Avatar_2.png',
-    'assets/images/avatars/Avatar_3.png',
-    'assets/images/avatars/Avatar_4.png',
+    'assets/images/avatars/Avatar_1.webp',
+    'assets/images/avatars/Avatar_2.webp',
+    'assets/images/avatars/Avatar_3.webp',
+    'assets/images/avatars/Avatar_4.webp',
+    'assets/images/avatars/Avatar_5.webp',
+    'assets/images/avatars/Avatar_6.webp',
+    'assets/images/avatars/Avatar_7.webp',
+    'assets/images/avatars/Avatar_8.webp',
+    'assets/images/avatars/Avatar_9.webp',
+    'assets/images/avatars/Avatar_10.webp',
   ];
 
   @override
@@ -34,6 +40,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final localizations = AppLocalizations.of(context);
     final name = _nameController.text.trim();
     
+    // ✅ Validar nombre
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -54,19 +61,28 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       return;
     }
 
+    // ✅ NUEVO: Validar avatar seleccionado
+    if (_selectedAvatar == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(localizations.translate('selectAvatar')),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     if (!mounted) return;
 
     final authProvider = context.read<AuthProvider>();
     
-    // ✅ Ya no se pasa el idioma aquí, se eligió en Language Selection
     await authProvider.setPlayerInfo(
       name,
-      _selectedAvatar,
+      _selectedAvatar!,
     );
 
     if (!mounted) return;
 
-    // Navegar al tutorial
     Navigator.pushReplacementNamed(context, '/tutorial');
   }
 
@@ -76,6 +92,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     
     return Scaffold(
       body: Container(
+        // ✅ CORREGIDO: Container llena toda la pantalla
+        width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(
           gradient: AppColors.primaryGradient,
         ),
@@ -167,7 +186,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 
                 const SizedBox(height: 24),
                 
-                // Avatar
+                // ✅ CORREGIDO: Avatar en GridView 2x5
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -190,15 +209,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: _avatars.map((avatar) {
+                      
+                      // ✅ NUEVO: GridView de 2 filas x 5 columnas
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 5,  // 5 columnas
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1,
+                        ),
+                        itemCount: _avatars.length,
+                        itemBuilder: (context, index) {
+                          final avatar = _avatars[index];
                           final isSelected = _selectedAvatar == avatar;
+                          
                           return GestureDetector(
                             onTap: () => setState(() => _selectedAvatar = avatar),
                             child: Container(
-                              width: 70,
-                              height: 70,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: Border.all(
@@ -220,13 +249,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               child: ClipOval(
                                 child: AvatarWidget(
                                   avatar: avatar,
-                                  size: 66,
+                                  size: 60,
                                   showBorder: false,
                                 ),
                               ),
                             ),
                           );
-                        }).toList(),
+                        },
                       ),
                     ],
                   ),
@@ -255,7 +284,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                 ),
                 
-                const SizedBox(height: 24),
+                const SizedBox(height: 40),  // ✅ Padding final
               ],
             ),
           ),

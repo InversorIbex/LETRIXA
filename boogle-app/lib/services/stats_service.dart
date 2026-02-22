@@ -1,4 +1,4 @@
-// services/stats_service.dart - CON MÉTODO getPracticeStatsBySize AÑADIDO
+// services/stats_service.dart - VERSIÓN CORREGIDA
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -235,17 +235,18 @@ class StatsService {
     }
   }
 
-  /// ✨ NUEVO: Obtener estadísticas de práctica por tamaño de cuadrícula
+  /// ✅ CORREGIDO: Obtener estadísticas de práctica por tamaño de cuadrícula
   static Future<Map<String, dynamic>> getPracticeStatsBySize(int size) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      // ✅ CORREGIDO: Leer del JSON en lugar de claves individuales
+      final stats = await getStats();
       
       final sizeKey = 'practice_${size}x${size}';
-      final gamesPlayed = prefs.getInt('${sizeKey}_games') ?? 0;
-      final gamesWon = prefs.getInt('${sizeKey}_won') ?? 0;
-      final totalWords = prefs.getInt('${sizeKey}_words') ?? 0;
-      final bestTime = prefs.getInt('${sizeKey}_best_time') ?? 0;
-      final totalTime = prefs.getInt('${sizeKey}_total_time') ?? 0;
+      final gamesPlayed = stats['${sizeKey}_games'] ?? 0;
+      final gamesWon = stats['${sizeKey}_won'] ?? 0;
+      final totalWords = stats['${sizeKey}_words'] ?? 0;
+      final bestTime = stats['${sizeKey}_best_time'] ?? 0;
+      final totalTime = stats['${sizeKey}_total_time'] ?? 0;
       
       // Calcular tiempo promedio
       final averageTime = gamesPlayed > 0 ? (totalTime / gamesPlayed).round() : 0;

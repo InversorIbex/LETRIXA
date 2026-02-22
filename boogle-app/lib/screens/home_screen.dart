@@ -5,7 +5,7 @@ import '../services/tutorial_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../utils/app_localizations.dart';
-import 'main_screen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           child: AvatarWidget(
-                            avatar: authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png',
+                            avatar: authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp',
                             size: 50,
                             showBorder: false,
                           ),
@@ -165,12 +165,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Modo Práctica
+                      // ✅ CAMBIO: Modo Individual (antes Práctica)
                       _buildGameModeButton(
                         context: context,
-                        title: l10n.practiceMode,
-                        subtitle: l10n.practiceModeDesc,
-                        icon: Icons.sports_esports,
+                        title: l10n.translate('singlePlayerMode'),  // ✅ CAMBIO
+                        subtitle: l10n.translate('singlePlayerDesc'),  // ✅ CAMBIO
+                        icon: Icons.person,  // ✅ CAMBIO: person en lugar de sports_esports
                         gradient: const LinearGradient(
                           colors: [
                             AppColors.primary,
@@ -211,12 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Colors.deepOrange.shade600,
                           ],
                         ),
-                        onTap: () {
-                          final mainScreenState = context.findAncestorStateOfType<MainScreenState>();
-                          if (mainScreenState != null) {
-                            mainScreenState.onItemTapped(4);
-                          }
-                        },
+                        onTap: () => Navigator.pushNamed(context, '/daily-challenge'),
                       ),
                     ],
                   ),
@@ -285,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                Expanded(  // ✅ CORREGIDO: Expanded para evitar overflow
+                Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,8 +292,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
-                        maxLines: 1,  // ✅ AÑADIDO
-                        overflow: TextOverflow.ellipsis,  // ✅ AÑADIDO
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -307,8 +302,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 13,
                           color: Colors.white.withValues(alpha: 0.9),
                         ),
-                        maxLines: 2,  // ✅ CORREGIDO: 2 líneas para textos largos
-                        overflow: TextOverflow.ellipsis,  // ✅ AÑADIDO
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

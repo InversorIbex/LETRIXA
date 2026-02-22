@@ -3,6 +3,7 @@ import 'package:share_plus/share_plus.dart';
 import '../utils/constants.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_conditions_screen.dart';
+import '../utils/transitions.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -241,9 +242,7 @@ class AboutScreen extends StatelessWidget {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const PrivacyPolicyScreen(),
-                ),
+                AppTransitions.slide(const PrivacyPolicyScreen()),
               );
             },
           ),
@@ -258,9 +257,7 @@ class AboutScreen extends StatelessWidget {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const TermsConditionsScreen(),
-                ),
+                AppTransitions.slide(const TermsConditionsScreen()), 
               );
             },
           ),

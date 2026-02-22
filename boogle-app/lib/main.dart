@@ -1,9 +1,11 @@
-// main.dart - CON i18n COMPLETO Y GDPR
+// main.dart - CON i18n COMPLETO Y GDPR + TRANSICIONES + .env
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:page_transition/page_transition.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';  // ✅ AÑADIDO
 
 import 'providers/auth_provider.dart';
 import 'providers/game_provider.dart';
@@ -23,7 +25,7 @@ import 'screens/tutorial_screen.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/language_selection_screen.dart';
-import 'screens/gdpr_consent_screen.dart';  // 🔧 AGREGADO
+import 'screens/gdpr_consent_screen.dart';
 import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
 
@@ -31,9 +33,13 @@ import 'utils/app_localizations.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  // ✅ Cargar variables de entorno
+  await dotenv.load(fileName: ".env");
+  
+  // ✅ Inicializar Supabase con variables de entorno
   await Supabase.initialize(
-    url: 'TU_SUPABASE_URL',
-    anonKey: 'TU_SUPABASE_ANON_KEY',
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
   
   runApp(const LetrixaApp());
@@ -48,8 +54,6 @@ class LetrixaApp extends StatefulWidget {
 
 class _LetrixaAppState extends State<LetrixaApp> {
   Locale? _locale;
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -133,49 +137,179 @@ class _LetrixaAppState extends State<LetrixaApp> {
             ),
             
             initialRoute: '/',
-            routes: {
-              '/': (context) => const SplashScreen(),
-              '/language-selection': (context) => const LanguageSelectionScreen(),
-              '/gdpr': (context) => const GdprConsentScreen(),  // 🔧 AGREGADO
-              '/welcome': (context) => const WelcomeScreen(),
-              '/home': (context) => const MainScreen(),
-              '/create': (context) => const CreateRoomScreen(),
-              '/join': (context) => const JoinRoomScreen(),
-              '/waiting_room': (context) => const WaitingRoomScreen(),
-              '/multiplayer-menu': (context) => const MultiplayerMenuScreen(),
-              '/results': (context) => const ResultsScreen(),
-              '/practice': (context) => const PracticeScreen(),
-              '/info': (context) => const InfoScreen(),
-              '/daily-challenge': (context) => const DailyChallengeScreen(),
-              '/settings': (context) => const SettingsScreen(),
-              '/tutorial': (context) => const TutorialScreen(),
-            },
             
+            // ✅ SISTEMA DE RUTAS CON TRANSICIONES
             onGenerateRoute: (settings) {
-              if (settings.name == '/game') {
-                final args = settings.arguments;
-                
-                String? roomId;
-                
-                if (args is Map<String, dynamic>) {
-                  roomId = args['roomId'] as String?;
-                } else if (args is String) {
-                  roomId = args;
-                }
-                
-                if (roomId != null) {
+              switch (settings.name) {
+                // ═══════════════════════════════════════════════
+                // PANTALLAS SIN TRANSICIÓN (Splash, Language)
+                // ═══════════════════════════════════════════════
+                case '/':
                   return MaterialPageRoute(
-                    builder: (context) => GameScreen(roomId: roomId!),
+                    builder: (context) => const SplashScreen(),
                     settings: settings,
                   );
-                }
                 
-                return MaterialPageRoute(
-                  builder: (context) => const HomeScreen(),
-                );
+                case '/language-selection':
+                  return MaterialPageRoute(
+                    builder: (context) => const LanguageSelectionScreen(),
+                    settings: settings,
+                  );
+                
+                // ═══════════════════════════════════════════════
+                // PANTALLAS IMPORTANTES - Scale
+                // ═══════════════════════════════════════════════
+                case '/gdpr':
+                  return PageTransition(
+                    type: PageTransitionType.scale,
+                    alignment: Alignment.center,
+                    duration: const Duration(milliseconds: 300),
+                    child: const GdprConsentScreen(),
+                    settings: settings,
+                  );
+                
+                case '/tutorial':
+                  return PageTransition(
+                    type: PageTransitionType.scale,
+                    alignment: Alignment.center,
+                    duration: const Duration(milliseconds: 400),
+                    child: const TutorialScreen(),
+                    settings: settings,
+                  );
+                
+                // ═══════════════════════════════════════════════
+                // PANTALLAS PRINCIPALES - Fade
+                // ═══════════════════════════════════════════════
+                case '/welcome':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const WelcomeScreen(),
+                    settings: settings,
+                  );
+                
+                case '/home':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const MainScreen(),
+                    settings: settings,
+                  );
+                
+                case '/practice':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const PracticeScreen(),
+                    settings: settings,
+                  );
+                
+                case '/multiplayer-menu':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const MultiplayerMenuScreen(),
+                    settings: settings,
+                  );
+                
+                case '/daily-challenge':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const DailyChallengeScreen(),
+                    settings: settings,
+                  );
+                
+                case '/waiting_room':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const WaitingRoomScreen(),
+                    settings: settings,
+                  );
+                
+                // ═══════════════════════════════════════════════
+                // PANTALLAS SECUNDARIAS - Slide
+                // ═══════════════════════════════════════════════
+                case '/create':
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: const CreateRoomScreen(),
+                    settings: settings,
+                  );
+                
+                case '/join':
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: const JoinRoomScreen(),
+                    settings: settings,
+                  );
+                
+                case '/settings':
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: const SettingsScreen(),
+                    settings: settings,
+                  );
+                
+                case '/info':
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: const InfoScreen(),
+                    settings: settings,
+                  );
+                
+                // ═══════════════════════════════════════════════
+                // PANTALLAS ESPECIALES - Slide desde abajo
+                // ═══════════════════════════════════════════════
+                case '/results':
+                  return PageTransition(
+                    type: PageTransitionType.bottomToTop,
+                    duration: const Duration(milliseconds: 300),
+                    child: const ResultsScreen(),
+                    settings: settings,
+                  );
+                
+                // ═══════════════════════════════════════════════
+                // RUTA ESPECIAL /game (con lógica de argumentos)
+                // ═══════════════════════════════════════════════
+                case '/game':
+                  final args = settings.arguments;
+                  String? roomId;
+                  
+                  if (args is Map<String, dynamic>) {
+                    roomId = args['roomId'] as String?;
+                  } else if (args is String) {
+                    roomId = args;
+                  }
+                  
+                  if (roomId != null) {
+                    return PageTransition(
+                      type: PageTransitionType.fade,
+                      duration: const Duration(milliseconds: 300),
+                      child: GameScreen(roomId: roomId),
+                      settings: settings,
+                    );
+                  }
+                  
+                  // Fallback si no hay roomId
+                  return MaterialPageRoute(
+                    builder: (context) => const HomeScreen(),
+                  );
+                
+                // ═══════════════════════════════════════════════
+                // DEFAULT - Ruta no encontrada
+                // ═══════════════════════════════════════════════
+                default:
+                  return MaterialPageRoute(
+                    builder: (context) => const HomeScreen(),
+                    settings: settings,
+                  );
               }
-              
-              return null;
             },
           );
         },

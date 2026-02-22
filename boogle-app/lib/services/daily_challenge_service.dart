@@ -16,7 +16,7 @@ class DailyChallengeService {
     final seed = now.year * 10000 + now.month * 100 + now.day + language.index * 1000;
     final random = Random(seed);
     
-    final allWords = DictionaryService.getAllWords(language);
+    final allWords = await DictionaryService.getAllWords(language);  // ✅ await añadido
     final sevenLetterWords = allWords.where((word) => word.length == 7).toList();
     
     // Diccionario fallback con SOLO palabras de 7 letras

@@ -1,4 +1,4 @@
-// screens/practice_results_screen.dart - VERSIÓN CORREGIDA
+// screens/practice_results_screen.dart - VERSIÓN CORREGIDA CON withValues()
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -163,7 +163,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context); // 🔧 CORREGIDO: sin !
+    final l10n = AppLocalizations.of(context);
     
     // Filtrar palabras encontradas que no son de pista
     final validFoundWords = widget.foundWords
@@ -366,7 +366,8 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                                   vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: _getWordColor(word.length).withOpacity(0.2),
+                                  // ✅ CORREGIDO: withValues en lugar de withOpacity
+                                  color: _getWordColor(word.length).withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: _getWordColor(word.length),
@@ -389,7 +390,8 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                                       '+$wordScore',
                                       style: TextStyle(
                                         fontSize: 10,
-                                        color: _getWordColor(word.length).withOpacity(0.8),
+                                        // ✅ CORREGIDO: withValues en lugar de withOpacity
+                                        color: _getWordColor(word.length).withValues(alpha: 0.8),
                                       ),
                                     ),
                                   ],
@@ -486,9 +488,10 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
+                                        // ✅ CORREGIDO: withValues en lugar de withOpacity
                                         color: isFound
-                                            ? _getWordColor(word.length).withOpacity(0.3)
-                                            : _getWordColor(word.length).withOpacity(0.1),
+                                            ? _getWordColor(word.length).withValues(alpha: 0.3)
+                                            : _getWordColor(word.length).withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: _getWordColor(word.length),
@@ -574,7 +577,8 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             elevation: 8,
-                            shadowColor: AppColors.primary.withOpacity(0.5),
+                            // ✅ CORREGIDO: withValues en lugar de withOpacity
+                            shadowColor: AppColors.primary.withValues(alpha: 0.5),
                           ),
                         ),
                       ),
@@ -595,7 +599,8 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        // ✅ CORREGIDO: withValues en lugar de withOpacity
+        color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color, width: 2),
       ),

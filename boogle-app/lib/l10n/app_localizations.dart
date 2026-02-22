@@ -2239,6 +2239,822 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Avg words'**
   String get avgWords;
+
+  /// No description provided for @hints.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Hints'**
+  String get hints;
+
+  /// No description provided for @hint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Hint'**
+  String get hint;
+
+  /// No description provided for @noHintsAvailable.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No hints available'**
+  String get noHintsAvailable;
+
+  /// No description provided for @hintWordNoPoints.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This word was the hint and does not count for points'**
+  String get hintWordNoPoints;
+
+  /// No description provided for @searchingHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Searching hint...'**
+  String get searchingHint;
+
+  /// No description provided for @motivationSuccess1.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Incredible! You\'re a word genius! 🎉'**
+  String get motivationSuccess1;
+
+  /// No description provided for @motivationSuccess2.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Fantastic! Keep it up champion! 🏆'**
+  String get motivationSuccess2;
+
+  /// No description provided for @motivationSuccess3.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Brilliant! You\'re on fire! 🔥'**
+  String get motivationSuccess3;
+
+  /// No description provided for @motivationSuccess4.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Spectacular! Nothing stops you! ⚡'**
+  String get motivationSuccess4;
+
+  /// No description provided for @motivationSuccess5.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Masterful! What a level! 🌟'**
+  String get motivationSuccess5;
+
+  /// No description provided for @motivationSuccess6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Amazing! You\'re unstoppable! 💪'**
+  String get motivationSuccess6;
+
+  /// No description provided for @motivationSuccess7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Great! You\'re like a rocket! 🚀'**
+  String get motivationSuccess7;
+
+  /// No description provided for @motivationSuccess8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Excellent! Keep shining! ✨'**
+  String get motivationSuccess8;
+
+  /// No description provided for @motivationSuccess9.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Perfect! You\'re a machine! 🎯'**
+  String get motivationSuccess9;
+
+  /// No description provided for @motivationSuccess10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Wow! What talent! 🌈'**
+  String get motivationSuccess10;
+
+  /// No description provided for @motivationSuccess11.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You\'re ace! Absolutely brilliant! 🎪'**
+  String get motivationSuccess11;
+
+  /// No description provided for @motivationSuccess12.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bravo! Worthy of a master! 📚'**
+  String get motivationSuccess12;
+
+  /// No description provided for @motivationSuccess13.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Outstanding! Such precision! 🎨'**
+  String get motivationSuccess13;
+
+  /// No description provided for @motivationSuccess14.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Magnificent! Pure skill! 💎'**
+  String get motivationSuccess14;
+
+  /// No description provided for @motivationSuccess15.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tremendous! What mastery! 👑'**
+  String get motivationSuccess15;
+
+  /// No description provided for @motivationSuccess16.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Astonishing! You\'re a total pro! 🎮'**
+  String get motivationSuccess16;
+
+  /// No description provided for @motivationSuccess17.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Brilliant! Pure intelligence! 🧠'**
+  String get motivationSuccess17;
+
+  /// No description provided for @motivationSuccess18.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Formidable! Keep improving! 📈'**
+  String get motivationSuccess18;
+
+  /// No description provided for @motivationSuccess19.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Sensational! What a level! 🏅'**
+  String get motivationSuccess19;
+
+  /// No description provided for @motivationSuccess20.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Extraordinary! Carry on! 🌠'**
+  String get motivationSuccess20;
+
+  /// No description provided for @motivationSuccess21.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'That\'s how it\'s done! Closer to glory! 🎖️'**
+  String get motivationSuccess21;
+
+  /// No description provided for @motivationSuccess22.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Keep going! You\'re smashing it! 💥'**
+  String get motivationSuccess22;
+
+  /// No description provided for @motivationSuccess23.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Don\'t stop! You\'re unstoppable! 🦸'**
+  String get motivationSuccess23;
+
+  /// No description provided for @motivationSuccess24.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Continue! You\'re on the right path! 🛤️'**
+  String get motivationSuccess24;
+
+  /// No description provided for @motivationSuccess25.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Forward! Getting better each time! 📊'**
+  String get motivationSuccess25;
+
+  /// No description provided for @motivationSuccess26.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You\'re doing brilliantly! Keep climbing! 🧗'**
+  String get motivationSuccess26;
+
+  /// No description provided for @motivationSuccess27.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Yes! You\'re a legend! 🏰'**
+  String get motivationSuccess27;
+
+  /// No description provided for @motivationSuccess28.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go on! You\'re nailing it! 🎭'**
+  String get motivationSuccess28;
+
+  /// No description provided for @motivationSuccess29.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Let\'s go! More victories ahead! 🏁'**
+  String get motivationSuccess29;
+
+  /// No description provided for @motivationSuccess30.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Come on! You\'re already an expert! 🎓'**
+  String get motivationSuccess30;
+
+  /// No description provided for @motivationSuccess31.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'BOOM! That\'s a golden word! 💰'**
+  String get motivationSuccess31;
+
+  /// No description provided for @motivationSuccess32.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'BRILLIANT! Letters obey you! 🔮'**
+  String get motivationSuccess32;
+
+  /// No description provided for @motivationSuccess33.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'ZAP! Another one in the bag! 🎒'**
+  String get motivationSuccess33;
+
+  /// No description provided for @motivationSuccess34.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'CRACKING! What a word! ⚽'**
+  String get motivationSuccess34;
+
+  /// No description provided for @motivationSuccess35.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'BINGO! You\'re the king of the board! 👑'**
+  String get motivationSuccess35;
+
+  /// No description provided for @motivationSuccess36.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'POW! What a play! 🎲'**
+  String get motivationSuccess36;
+
+  /// No description provided for @motivationSuccess37.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'WOW! That deserves a medal! 🥇'**
+  String get motivationSuccess37;
+
+  /// No description provided for @motivationSuccess38.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'YEAH! You\'re on fire! 🔥'**
+  String get motivationSuccess38;
+
+  /// No description provided for @motivationSuccess39.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'BOOM SHAKALAKA! Unstoppable! 🏀'**
+  String get motivationSuccess39;
+
+  /// No description provided for @motivationSuccess40.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'GOAL! Pure magic! ✨'**
+  String get motivationSuccess40;
+
+  /// No description provided for @motivationSuccess41.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Better every day! Keep growing! 🌱'**
+  String get motivationSuccess41;
+
+  /// No description provided for @motivationSuccess42.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your effort pays off! Well done! 🍎'**
+  String get motivationSuccess42;
+
+  /// No description provided for @motivationSuccess43.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You did it! You can do anything! 🌟'**
+  String get motivationSuccess43;
+
+  /// No description provided for @motivationSuccess44.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'What evolution! Admirable! 🦋'**
+  String get motivationSuccess44;
+
+  /// No description provided for @motivationSuccess45.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Improving day by day! Brilliant! 📅'**
+  String get motivationSuccess45;
+
+  /// No description provided for @motivationSuccess46.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your dedication shows! Pride! 💪'**
+  String get motivationSuccess46;
+
+  /// No description provided for @motivationSuccess47.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You\'re improving! Keep training! 🏋️'**
+  String get motivationSuccess47;
+
+  /// No description provided for @motivationSuccess48.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'What progress! Impressive! 📈'**
+  String get motivationSuccess48;
+
+  /// No description provided for @motivationSuccess49.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Every achievement counts! Congrats! 🎊'**
+  String get motivationSuccess49;
+
+  /// No description provided for @motivationSuccess50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You\'re learning brilliantly! Carry on! 📖'**
+  String get motivationSuccess50;
+
+  /// No description provided for @motivationFailure1.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Easy! Great ones fail too! 💪'**
+  String get motivationFailure1;
+
+  /// No description provided for @motivationFailure2.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No worries! Keep trying! 🌟'**
+  String get motivationFailure2;
+
+  /// No description provided for @motivationFailure3.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Cheer up! Next one will be better! 🌈'**
+  String get motivationFailure3;
+
+  /// No description provided for @motivationFailure4.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Come on! You can do this! 💙'**
+  String get motivationFailure4;
+
+  /// No description provided for @motivationFailure5.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go! You\'re close to success! 🎯'**
+  String get motivationFailure5;
+
+  /// No description provided for @motivationFailure6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Let\'s go! Don\'t give up! 🦁'**
+  String get motivationFailure6;
+
+  /// No description provided for @motivationFailure7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Chin up! You\'re worth it! ⭐'**
+  String get motivationFailure7;
+
+  /// No description provided for @motivationFailure8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Carry on! Mistakes teach! 📚'**
+  String get motivationFailure8;
+
+  /// No description provided for @motivationFailure9.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Forward! Every try counts! ➕'**
+  String get motivationFailure9;
+
+  /// No description provided for @motivationFailure10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Breathe! The next one is yours! 🌬️'**
+  String get motivationFailure10;
+
+  /// No description provided for @motivationFailure11.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You learn from mistakes! Keep going! 🧠'**
+  String get motivationFailure11;
+
+  /// No description provided for @motivationFailure12.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Every failure makes you stronger! 💪'**
+  String get motivationFailure12;
+
+  /// No description provided for @motivationFailure13.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You learnt something new! Brilliant! 📖'**
+  String get motivationFailure13;
+
+  /// No description provided for @motivationFailure14.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This is just practice! You\'re improving! 🎯'**
+  String get motivationFailure14;
+
+  /// No description provided for @motivationFailure15.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No error, just experience! 🌱'**
+  String get motivationFailure15;
+
+  /// No description provided for @motivationFailure16.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Making mistakes is human! Get up! 🦸'**
+  String get motivationFailure16;
+
+  /// No description provided for @motivationFailure17.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Every attempt brings you closer! 🚀'**
+  String get motivationFailure17;
+
+  /// No description provided for @motivationFailure18.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Champions fail too! 🏆'**
+  String get motivationFailure18;
+
+  /// No description provided for @motivationFailure19.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Try another strategy! Trust yourself! 🔄'**
+  String get motivationFailure19;
+
+  /// No description provided for @motivationFailure20.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'It\'s okay to fail! Keep learning! 📚'**
+  String get motivationFailure20;
+
+  /// No description provided for @motivationFailure21.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next time you\'ll nail it! We trust you! 🎪'**
+  String get motivationFailure21;
+
+  /// No description provided for @motivationFailure22.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Almost! You\'re so close! 🎯'**
+  String get motivationFailure22;
+
+  /// No description provided for @motivationFailure23.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Oops! But you were so close! 😅'**
+  String get motivationFailure23;
+
+  /// No description provided for @motivationFailure24.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No problem! Keep playing! 🎮'**
+  String get motivationFailure24;
+
+  /// No description provided for @motivationFailure25.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Think differently! You can do it! 💭'**
+  String get motivationFailure25;
+
+  /// No description provided for @motivationFailure26.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Take a deep breath! On to the next! 🌬️'**
+  String get motivationFailure26;
+
+  /// No description provided for @motivationFailure27.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You have potential! Don\'t stop! 🌟'**
+  String get motivationFailure27;
+
+  /// No description provided for @motivationFailure28.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Keep trying! You\'ll get it! 🔥'**
+  String get motivationFailure28;
+
+  /// No description provided for @motivationFailure29.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Take a break! Come back stronger! ☕'**
+  String get motivationFailure29;
+
+  /// No description provided for @motivationFailure30.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Don\'t stress! Relax and enjoy! 🧘'**
+  String get motivationFailure30;
+
+  /// No description provided for @motivationFailure31.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Oops! The letters rebelled! 😂'**
+  String get motivationFailure31;
+
+  /// No description provided for @motivationFailure32.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Ouch! That word was tough! 😅'**
+  String get motivationFailure32;
+
+  /// No description provided for @motivationFailure33.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Hey! Even I make mistakes! 🤖'**
+  String get motivationFailure33;
+
+  /// No description provided for @motivationFailure34.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Whoops! Nobody\'s perfect! 😊'**
+  String get motivationFailure34;
+
+  /// No description provided for @motivationFailure35.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Blimey! That was complicated! 🤔'**
+  String get motivationFailure35;
+
+  /// No description provided for @motivationFailure36.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Darn! But you were close! 😬'**
+  String get motivationFailure36;
+
+  /// No description provided for @motivationFailure37.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Argh! Words are tricky! 🏴‍☠️'**
+  String get motivationFailure37;
+
+  /// No description provided for @motivationFailure38.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Crikey! The dictionary is cruel! 📕'**
+  String get motivationFailure38;
+
+  /// No description provided for @motivationFailure39.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Ugh! I didn\'t know that one either! 🤷'**
+  String get motivationFailure39;
+
+  /// No description provided for @motivationFailure40.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Blimey! What a difficult word! 😵'**
+  String get motivationFailure40;
+
+  /// No description provided for @motivationFailure41.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Get up! Great ones keep going! 🥊'**
+  String get motivationFailure41;
+
+  /// No description provided for @motivationFailure42.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Shake it off! Let\'s go! 🧹'**
+  String get motivationFailure42;
+
+  /// No description provided for @motivationFailure43.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Persisting is brave! You\'re worth it! 🛡️'**
+  String get motivationFailure43;
+
+  /// No description provided for @motivationFailure44.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Falling is fine! Getting up is better! 🌅'**
+  String get motivationFailure44;
+
+  /// No description provided for @motivationFailure45.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Keep fighting! You\'re a warrior! ⚔️'**
+  String get motivationFailure45;
+
+  /// No description provided for @motivationFailure46.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Don\'t give up! Success is coming! 🏅'**
+  String get motivationFailure46;
+
+  /// No description provided for @motivationFailure47.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start again! With more strength! 🔁'**
+  String get motivationFailure47;
+
+  /// No description provided for @motivationFailure48.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Breathe! Reorganise! Attack! 🎯'**
+  String get motivationFailure48;
+
+  /// No description provided for @motivationFailure49.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This is just a bump! Keep going! 🛣️'**
+  String get motivationFailure49;
+
+  /// No description provided for @motivationFailure50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your moment will come! Have faith! 🙏'**
+  String get motivationFailure50;
+
+  /// No description provided for @selectAvatar.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Please select an avatar'**
+  String get selectAvatar;
+
+  /// No description provided for @singlePlayerMode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Solo Mode'**
+  String get singlePlayerMode;
+
+  /// No description provided for @chooseSinglePlayerMode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Choose Your Solo Mode'**
+  String get chooseSinglePlayerMode;
+
+  /// No description provided for @classicMode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Classic'**
+  String get classicMode;
+
+  /// No description provided for @classicModeDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Timed with bonus words'**
+  String get classicModeDesc;
+
+  /// No description provided for @infiniteMode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Infinite'**
+  String get infiniteMode;
+
+  /// No description provided for @infiniteModeDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No time limit, switch boards freely'**
+  String get infiniteModeDesc;
+
+  /// No description provided for @explorerMode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Explorer'**
+  String get explorerMode;
+
+  /// No description provided for @explorerModeDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find all possible words'**
+  String get explorerModeDesc;
+
+  /// No description provided for @bonusWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bonus Words'**
+  String get bonusWords;
+
+  /// No description provided for @singlePlayerDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play solo with different challenges'**
+  String get singlePlayerDesc;
+
+  /// No description provided for @bonusWordFound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bonus Word!'**
+  String get bonusWordFound;
+
+  /// No description provided for @noTimeLimit.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No time limit'**
+  String get noTimeLimit;
+
+  /// No description provided for @newBoard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'New Board'**
+  String get newBoard;
+
+  /// No description provided for @wordsAvailable.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words available'**
+  String get wordsAvailable;
+
+  /// No description provided for @totalScore.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Total score'**
+  String get totalScore;
+
+  /// No description provided for @exitWarningWithSave.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Exit? Your progress will be saved to statistics.'**
+  String get exitWarningWithSave;
+
+  /// No description provided for @categoryComplete.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Category complete!'**
+  String get categoryComplete;
+
+  /// No description provided for @preparingBoard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Preparing board...'**
+  String get preparingBoard;
+
+  /// No description provided for @analyzingWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Analysing possible words'**
+  String get analyzingWords;
+
+  /// No description provided for @finishGame.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Finish Game'**
+  String get finishGame;
+
+  /// No description provided for @allAvailableWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'All Available Words'**
+  String get allAvailableWords;
+
+  /// No description provided for @awesome.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Awesome!'**
+  String get awesome;
+
+  /// No description provided for @practiceStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Practice Stats'**
+  String get practiceStats;
+
+  /// No description provided for @wordAchievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Word Achievements'**
+  String get wordAchievements;
+
+  /// No description provided for @wordAchievementsDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'These achievements unlock by finding words in practice mode'**
+  String get wordAchievementsDesc;
+
+  /// No description provided for @finish.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @finishGameConfirm.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Do you want to finish the game and see the missing words?'**
+  String get finishGameConfirm;
+
+  /// No description provided for @viewMissingWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'View Missing Words'**
+  String get viewMissingWords;
+
+  /// No description provided for @missingWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Missing Words'**
+  String get missingWords;
+
+  /// No description provided for @wordsOfLength.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words of length'**
+  String get wordsOfLength;
 }
 
 class _AppLocalizationsDelegate
