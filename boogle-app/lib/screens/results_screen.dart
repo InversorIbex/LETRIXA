@@ -133,7 +133,7 @@ class _ResultsScreenState extends State<ResultsScreen>
       
       if (currentPlayer.id == _sortedPlayers.first.id) {
         await AchievementService.updateProgress(
-          'multiplayer_winner',
+          'multiplayer_win',
           1,
         );
       }
@@ -141,7 +141,7 @@ class _ResultsScreenState extends State<ResultsScreen>
       // Verificar logros especiales
       if (currentPlayer.wordsFound.length >= 15) {
         await AchievementService.updateProgress(
-          'word_master',
+          'word_collector_10',
           1,
         );
       }

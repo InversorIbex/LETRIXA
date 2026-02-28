@@ -547,5 +547,9 @@
   "finishGameConfirm": "Do you want to finish the game and see the missing words?",
   "viewMissingWords": "View Missing Words",
   "missingWords": "Missing Words",
-  "wordsOfLength": "Words of length"
+  "wordsOfLength": "Words of length",
+
+  "boardSize": "Board size",
+  "availableWords": "Available words",
+  "foundWords": "Found words"
 }

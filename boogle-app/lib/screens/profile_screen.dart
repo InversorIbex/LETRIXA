@@ -1148,7 +1148,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     final TextEditingController nameController = TextEditingController(
       text: authProvider.playerName ?? '',
     );
-    String selectedAvatar = authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png';
+    String selectedAvatar = authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp';
     
     final result = await showDialog<Map<String, String>>(
       context: context,

@@ -56,7 +56,7 @@ class _GameScreenState extends State<GameScreen> {
       gameProvider.joinRoom(
         widget.roomId,
         authProvider.playerName ?? 'Jugador',
-        authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png',
+        authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp',
          authProvider.playerId ?? '', 
       );
     });

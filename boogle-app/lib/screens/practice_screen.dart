@@ -1601,7 +1601,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       });
 
       if (word.length >= 7) {
-        AchievementService.updateProgress('long_word', 1);
+        AchievementService.updateProgress('long_word_8', 1);
       }
       
       if (isBonusWord) {

@@ -547,6 +547,10 @@
   "finishGameConfirm": "Möchten Sie das Spiel beenden und die fehlenden Wörter sehen?",
   "viewMissingWords": "Fehlende Wörter Anzeigen",
   "missingWords": "Fehlende Wörter",
-  "wordsOfLength": "Wörter der Länge"
+  "wordsOfLength": "Wörter der Länge",
+
+  "boardSize": "Spielfeldgröße",
+  "availableWords": "Verfügbare Wörter",
+  "foundWords": "Gefundene Wörter"
 
 }

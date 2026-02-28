@@ -545,5 +545,13 @@
   "finishGameConfirm": "¿Deseas finalizar el juego y ver las palabras que faltaban?",
   "viewMissingWords": "Ver Palabras Faltantes",
   "missingWords": "Palabras Faltantes",
-  "wordsOfLength": "Palabras de"
+  "wordsOfLength": "Palabras de",
+
+  "boardSize": "Tamaño del tablero",
+  "availableWords": "Palabras disponibles",
+  "foundWords": "Palabras encontradas",
+  "noAchievementsInCategory": "No hay logros en esta categoría",
+  "social": "Social",
+  "streaks": "Rachas",
+  "unlockedOn": "Desbloqueado el"
 }

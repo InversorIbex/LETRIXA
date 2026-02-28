@@ -5,8 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:page_transition/page_transition.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';  // ✅ AÑADIDO
-
 import 'providers/auth_provider.dart';
 import 'providers/game_provider.dart';
 import 'screens/splash_screen.dart';
@@ -28,18 +26,20 @@ import 'screens/language_selection_screen.dart';
 import 'screens/gdpr_consent_screen.dart';
 import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
+import 'app_config.dart';
 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // ✅ Cargar variables de entorno
-  await dotenv.load(fileName: ".env");
+
+  // Validar configuración al inicio
+  AppConfig.validateConfig();
   
   // ✅ Inicializar Supabase con variables de entorno
   await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
+    url: AppConfig.supabaseUrl,
+    anonKey: AppConfig.supabaseAnonKey,
   );
   
   runApp(const LetrixaApp());

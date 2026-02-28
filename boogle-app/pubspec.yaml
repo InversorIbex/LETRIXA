@@ -70,7 +70,6 @@ flutter:
     - assets/images/letri/
     - assets/sounds/
     - lib/l10n/
-    - .env
 
 flutter_launcher_icons:
   android: true

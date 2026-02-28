@@ -1,4 +1,4 @@
-package com.example.letrixa
+package com.letrixa.boogle_app
 
 import io.flutter.embedding.android.FlutterActivity
 

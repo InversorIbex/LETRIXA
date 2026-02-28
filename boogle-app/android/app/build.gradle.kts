@@ -4,38 +4,68 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Importar clases necesarias
+import java.util.Properties
+import java.io.FileInputStream
+
+// Cargar key.properties
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
 android {
-    namespace = "com.example.letrixa"
-    compileSdk = 36  // CAMBIO AQUÍ
+    namespace = "com.letrixa.boogle_app"
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+        // Habilitar desugaring para Java 8+ features
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-
-    sourceSets {
-        getByName("main").java.srcDirs("src/main/kotlin")
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8.toString()
     }
 
     defaultConfig {
-        applicationId = "com.example.letrixa"
+        applicationId = "com.letrixa.app" 
         minSdk = flutter.minSdkVersion
-        targetSdk = 36  // CAMBIO AQUÍ
+        targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        // Multidex si es necesario
         multiDexEnabled = true
     }
 
+    // Configuración de firma
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
-        getByName("release") {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            
+            // Optimizaciones de release
+            isMinifyEnabled = true
+            isShrinkResources = true
+            
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -46,5 +76,6 @@ flutter {
 }
 
 dependencies {
+    // Core library desugaring para Java 8+ API en Android API < 26
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 }

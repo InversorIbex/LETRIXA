@@ -547,5 +547,9 @@
   "finishGameConfirm": "Deseja finalizar o jogo e ver as palavras que faltavam?",
   "viewMissingWords": "Ver Palavras em Falta",
   "missingWords": "Palavras em Falta",
-  "wordsOfLength": "Palavras de comprimento"
+  "wordsOfLength": "Palavras de comprimento",
+
+  "boardSize": "Tamanho do tabuleiro",
+  "availableWords": "Palavras disponíveis",
+  "foundWords": "Palavras encontradas"
 }

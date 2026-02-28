@@ -1,5 +1,8 @@
 # LETRIXA 🎲
 
+
+22/02/2026 - CONTINUAR EN  PROBLEMAS P1 (2 horas) *****
+
 Aplicación multijugador de palabras en español con diseño moderno y neon.
 
 ## Estructura del Proyecto

@@ -3055,6 +3055,24 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Words of length'**
   String get wordsOfLength;
+
+  /// No description provided for @boardSize.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Board size'**
+  String get boardSize;
+
+  /// No description provided for @availableWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Available words'**
+  String get availableWords;
+
+  /// No description provided for @foundWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Found words'**
+  String get foundWords;
 }
 
 class _AppLocalizationsDelegate

@@ -547,5 +547,9 @@
   "finishGameConfirm": "Voulez-vous terminer le jeu et voir les mots manquants ?",
   "viewMissingWords": "Voir les Mots Manquants",
   "missingWords": "Mots Manquants",
-  "wordsOfLength": "Mots de longueur"
+  "wordsOfLength": "Mots de longueur",
+
+  "boardSize": "Taille du plateau",
+  "availableWords": "Mots disponibles",
+  "foundWords": "Mots trouvés"
 }
