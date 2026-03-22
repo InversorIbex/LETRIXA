@@ -91,7 +91,7 @@ class _AvatarSelectionScreenState extends State<AvatarSelectionScreen> {
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
-                                      color: AppColors.accent.withOpacity(0.5),
+                                      color: AppColors.accent.withValues(alpha:0.5),
                                       blurRadius: 20,
                                       spreadRadius: 5,
                                     ),

@@ -10,22 +10,31 @@ class AuthProvider with ChangeNotifier {
   String? _playerName;
   String? _avatar;
   GameLanguage? _language;
+  bool _isPremium = false;
 
-  String? get playerId => _playerId;
-  String? get playerName => _playerName;
-  String? get avatar => _avatar;
+  String? get playerId    => _playerId;
+  String? get playerName  => _playerName;
+  String? get avatar      => _avatar;
   GameLanguage? get language => _language;
-
-  // Constructor que genera un ID único
-  AuthProvider() {
-    _playerId = DateTime.now().millisecondsSinceEpoch.toString();
-  }
+  /// Indica si el usuario tiene premium activo (leído de SharedPreferences)
+  bool get isPremium => _isPremium;
 
   /// Cargar información del jugador desde SharedPreferences
   Future<void> loadPlayerInfo() async {
     final prefs = await SharedPreferences.getInstance();
+
+    // Cargar o generar ID persistente del jugador
+    final savedId = prefs.getString('player_id');
+    if (savedId != null) {
+      _playerId = savedId;
+    } else {
+      _playerId = DateTime.now().millisecondsSinceEpoch.toString();
+      await prefs.setString('player_id', _playerId!);
+    }
+
     _playerName = prefs.getString('player_name');
-    _avatar = prefs.getString('player_avatar');
+    _avatar     = prefs.getString('player_avatar');
+    _isPremium  = prefs.getBool('is_premium') == true;
     
     // 🆕 Cargar idioma guardado
     final languageStr = prefs.getString('player_language');
@@ -99,15 +108,32 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Recarga el estado premium desde SharedPreferences.
+  /// Llamar después de activar premium para actualizar la UI.
+  Future<void> reloadPremiumStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    _isPremium = prefs.getBool('is_premium') == true;
+
+    // Si el player_id cambió (por activación premium con Supabase Auth), recargarlo
+    final savedId = prefs.getString('player_id');
+    if (savedId != null && savedId != _playerId) {
+      _playerId = savedId;
+    }
+
+    notifyListeners();
+  }
+
   /// Limpiar toda la información del jugador
   Future<void> clearPlayerInfo() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('player_name');
     await prefs.remove('player_avatar');
     await prefs.remove('player_language');
+    await prefs.remove('player_id');
     _playerName = null;
     _avatar = null;
     _language = null;
+    _playerId = null;
     notifyListeners();
   }
 }

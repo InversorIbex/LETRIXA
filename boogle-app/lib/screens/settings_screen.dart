@@ -329,14 +329,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         _notificationsEnabled,
                         (value) async {
                           setState(() => _notificationsEnabled = value);
+                          final messenger = ScaffoldMessenger.of(context);
                           await NotificationService.setNotificationsEnabled(value);
-                          
+
                           if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            messenger.showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  value 
-                                      ? 'Notificaciones activadas' 
+                                  value
+                                      ? 'Notificaciones activadas'
                                       : 'Notificaciones desactivadas',
                                 ),
                                 backgroundColor: value ? AppColors.success : AppColors.error,

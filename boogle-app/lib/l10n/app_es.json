@@ -183,7 +183,7 @@
 "tutorialValidRepeated": "Repetida",
 "tutorialValidInvalid": "Inválida",
 "tutorialModeMultiplayer": "Multijugador",
-"tutorialModePractice": "Práctica",
+"tutorialModeIndividual": "Individual",
 "tutorialModeDailyChallenge": "Reto Diario",
 
   "_comment": "AGREGAR ESTAS CLAVES AL FINAL DE TU app_es.json EXISTENTE",
@@ -553,5 +553,14 @@
   "noAchievementsInCategory": "No hay logros en esta categoría",
   "social": "Social",
   "streaks": "Rachas",
-  "unlockedOn": "Desbloqueado el"
+  "unlockedOn": "Desbloqueado el",
+
+  "exitGame": "¿Salir de la partida?",
+  "exitGameWarning": "Si sales ahora, abandonarás la partida.",
+  "allWordsFound": "¡Has encontrado todas las palabras!",
+  "hintNoStats": "(No cuenta para stats)",
+  "roundBreak": "DESCANSO",
+  "nextRoundSoon": "Siguiente ronda en unos segundos...",
+  "roundNumber": "Ronda",
+  "playerIdError": "Error: ID de jugador no válido"
 }

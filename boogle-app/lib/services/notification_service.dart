@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -37,7 +38,7 @@ class NotificationService {
 
   /// Callback cuando se toca una notificación
   static void _onNotificationTap(NotificationResponse response) {
-    print('Notificación tocada: ${response.payload}');
+    debugPrint('Notificación tocada: ${response.payload}');
   }
 
   /// Solicitar permisos (Android 13+)
@@ -48,13 +49,13 @@ class NotificationService {
     final status = await Permission.notification.request();
     
     if (status.isGranted) {
-      print('✅ Permiso de notificaciones concedido');
+      debugPrint('✅ Permiso de notificaciones concedido');
       return true;
     } else if (status.isDenied) {
-      print('❌ Permiso de notificaciones denegado');
+      debugPrint('❌ Permiso de notificaciones denegado');
       return false;
     } else if (status.isPermanentlyDenied) {
-      print('⚠️ Permiso denegado permanentemente - abre ajustes');
+      debugPrint('⚠️ Permiso denegado permanentemente - abre ajustes');
       // Aquí podrías abrir los ajustes del sistema
       await openAppSettings();
       return false;
@@ -124,7 +125,7 @@ class NotificationService {
     // Verificar permisos primero
     final hasPermission = await Permission.notification.isGranted;
     if (!hasPermission) {
-      print('⚠️ No hay permisos de notificación');
+      debugPrint('⚠️ No hay permisos de notificación');
       await requestPermissions();
       return;
     }
@@ -154,7 +155,7 @@ class NotificationService {
 
     try {
       final id = DateTime.now().millisecondsSinceEpoch.remainder(100000);
-      print('📢 Enviando notificación ID: $id');
+      debugPrint('📢 Enviando notificación ID: $id');
       
       await _notifications.show(
         id,
@@ -164,9 +165,9 @@ class NotificationService {
         payload: payload,
       );
       
-      print('✅ Notificación enviada correctamente');
+      debugPrint('✅ Notificación enviada correctamente');
     } catch (e) {
-      print('❌ Error mostrando notificación: $e');
+      debugPrint('❌ Error mostrando notificación: $e');
     }
   }
 
@@ -177,7 +178,7 @@ class NotificationService {
       final hasPermission = await Permission.notification.isGranted;
       
       if (!hasPermission) {
-        print('🔒 Solicitando permisos...');
+        debugPrint('🔒 Solicitando permisos...');
         final granted = await requestPermissions();
         if (!granted) {
           return false;
@@ -192,7 +193,7 @@ class NotificationService {
       
       return true;
     } catch (e) {
-      print('❌ Error en notificación de prueba: $e');
+      debugPrint('❌ Error en notificación de prueba: $e');
       return false;
     }
   }

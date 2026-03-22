@@ -183,7 +183,7 @@
   "tutorialValidRepeated": "Wiederholt",
   "tutorialValidInvalid": "Ungültig",
   "tutorialModeMultiplayer": "Mehrspieler",
-  "tutorialModePractice": "Übung",
+  "tutorialModeIndividual": "Einzelspieler",
   "tutorialModeDailyChallenge": "Tägliche Herausforderung",
 
   "bottomHome": "Startseite",
@@ -551,6 +551,14 @@
 
   "boardSize": "Spielfeldgröße",
   "availableWords": "Verfügbare Wörter",
-  "foundWords": "Gefundene Wörter"
+  "foundWords": "Gefundene Wörter",
 
+  "exitGame": "Spiel verlassen?",
+  "exitGameWarning": "Wenn du jetzt gehst, verlässt du das Spiel.",
+  "allWordsFound": "Du hast alle Wörter gefunden!",
+  "hintNoStats": "(Nicht in der Statistik gezählt)",
+  "roundBreak": "PAUSE",
+  "nextRoundSoon": "Nächste Runde in wenigen Sekunden...",
+  "roundNumber": "Runde",
+  "playerIdError": "Fehler: Ungültige Spieler-ID"
 }

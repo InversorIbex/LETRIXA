@@ -16,6 +16,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
+    // TODO: Alinear namespace con applicationId en próxima versión mayor
     namespace = "com.letrixa.boogle_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion

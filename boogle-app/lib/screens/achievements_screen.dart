@@ -63,7 +63,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
         _isLoading = false;
       });
     } catch (e) {
-      print('Error loading achievements: $e');
+      debugPrint('Error loading achievements: $e');
       setState(() {
         _achievements = [];
         _totalPoints = 0;
@@ -90,7 +90,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
         _isLoadingPractice = false;
       });
     } catch (e) {
-      print('Error loading practice stats: $e');
+      debugPrint('Error loading practice stats: $e');
       setState(() {
         _practiceStats = {
           '4x4': {'gamesPlayed': 0, 'totalWords': 0, 'averageTime': 0},
@@ -119,7 +119,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
         _isLoadingStreak = false;
       });
     } catch (e) {
-      print('Error loading streak stats: $e');
+      debugPrint('Error loading streak stats: $e');
       setState(() {
         _streakStats = {
           'currentStreak': 0,

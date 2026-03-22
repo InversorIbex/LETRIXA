@@ -1,10 +1,13 @@
 // services/achievement_service.dart - VERSIÓN CON DIALOGS Y LETRI
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/achievement.dart';
 import '../models/player_level.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
+import '../services/sync_service.dart';
 import '../models/game_room.dart';
 
 class AchievementService {
@@ -684,7 +687,7 @@ class AchievementService {
       try {
         achievements.add(Achievement.fromJson(jsonDecode(json)));
       } catch (e) {
-        print('Error parsing pending achievement: $e');
+        debugPrint('Error parsing pending achievement: $e');
       }
     }
     
@@ -795,6 +798,14 @@ class AchievementService {
     await setProgress('daily_total_50', dailyTotal.clamp(0, 50));
     await setProgress('daily_total_100', dailyTotal.clamp(0, 100));
     await setProgress('daily_total_250', dailyTotal.clamp(0, 250));
+
+    // Si es premium, sincronizar logros en background (no bloquea el juego)
+    if (prefs.getBool('is_premium') == true) {
+      final playerId = prefs.getString('player_id');
+      if (playerId != null) {
+        unawaited(SyncService.uploadToCloud(playerId));
+      }
+    }
   }
 
   /// Obtener victorias multijugador
@@ -858,6 +869,11 @@ class AchievementService {
         .toList();
     
     return PlayerLevel.getLevelProgress(totalPoints, unlockedIds);
+  }
+
+  /// Invalidar caché en memoria (próxima llamada a loadAchievements releerá SharedPreferences)
+  static void invalidateCache() {
+    _cachedAchievements = null;
   }
 
   /// Resetear todos los logros (para testing)

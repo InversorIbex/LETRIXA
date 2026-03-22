@@ -55,7 +55,7 @@ class StatsService {
       stats[boardKey] = (stats[boardKey] ?? 0) + 1;
       
       // ✨ NUEVO: Estadísticas específicas por tamaño
-      final sizeKey = 'practice_${boardSize}x${boardSize}';
+      final sizeKey = 'practice_${boardSize}x$boardSize';
       stats['${sizeKey}_games'] = (stats['${sizeKey}_games'] ?? 0) + 1;
       stats['${sizeKey}_words'] = (stats['${sizeKey}_words'] ?? 0) + wordsFound;
       stats['${sizeKey}_total_time'] = (stats['${sizeKey}_total_time'] ?? 0) + timeSpent;
@@ -241,7 +241,7 @@ class StatsService {
       // ✅ CORREGIDO: Leer del JSON en lugar de claves individuales
       final stats = await getStats();
       
-      final sizeKey = 'practice_${size}x${size}';
+      final sizeKey = 'practice_${size}x$size';
       final gamesPlayed = stats['${sizeKey}_games'] ?? 0;
       final gamesWon = stats['${sizeKey}_won'] ?? 0;
       final totalWords = stats['${sizeKey}_words'] ?? 0;

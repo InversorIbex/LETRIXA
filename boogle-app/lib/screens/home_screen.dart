@@ -60,11 +60,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             '${l10n.hello}, ${authProvider.playerName ?? l10n.player}!',
                             style: const TextStyle(
-                              fontSize: 28,
+                              fontSize: 20,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
                             overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -79,6 +80,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Row(
                       children: [
+                        // Botón premium
+                        IconButton(
+                          onPressed: () => Navigator.pushNamed(context, '/premium'),
+                          tooltip: 'Premium',
+                          icon: Icon(
+                            Icons.workspace_premium,
+                            color: authProvider.isPremium ? Colors.amber : Colors.white70,
+                            size: 28,
+                          ),
+                        ),
                         // Botón de tutorial
                         IconButton(
                           onPressed: _showTutorial,
@@ -120,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
 
                 // Logo con frase motivacional
                 Container(
@@ -158,62 +169,64 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
 
                 // Botones de juego
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // ✅ CAMBIO: Modo Individual (antes Práctica)
-                      _buildGameModeButton(
-                        context: context,
-                        title: l10n.translate('singlePlayerMode'),  // ✅ CAMBIO
-                        subtitle: l10n.translate('singlePlayerDesc'),  // ✅ CAMBIO
-                        icon: Icons.person,  // ✅ CAMBIO: person en lugar de sports_esports
-                        gradient: const LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.accent,
-                          ],
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // ✅ CAMBIO: Modo Individual (antes Práctica)
+                        _buildGameModeButton(
+                          context: context,
+                          title: l10n.translate('singlePlayerMode'),  // ✅ CAMBIO
+                          subtitle: l10n.translate('singlePlayerDesc'),  // ✅ CAMBIO
+                          icon: Icons.person,  // ✅ CAMBIO: person en lugar de sports_esports
+                          gradient: const LinearGradient(
+                            colors: [
+                              AppColors.primary,
+                              AppColors.accent,
+                            ],
+                          ),
+                          onTap: () => Navigator.pushNamed(context, '/practice'),
                         ),
-                        onTap: () => Navigator.pushNamed(context, '/practice'),
-                      ),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 8),
 
-                      // Multijugador
-                      _buildGameModeButton(
-                        context: context,
-                        title: l10n.multiplayerButton,
-                        subtitle: l10n.multiplayerDesc,
-                        icon: Icons.people,
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.green.shade400,
-                            Colors.teal.shade500,
-                          ],
+                        // Multijugador
+                        _buildGameModeButton(
+                          context: context,
+                          title: l10n.multiplayerButton,
+                          subtitle: l10n.multiplayerDesc,
+                          icon: Icons.people,
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.green.shade400,
+                              Colors.teal.shade500,
+                            ],
+                          ),
+                          onTap: () => Navigator.pushNamed(context, '/multiplayer-menu'),
                         ),
-                        onTap: () => Navigator.pushNamed(context, '/multiplayer-menu'),
-                      ),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 8),
 
-                      // Reto Diario
-                      _buildGameModeButton(
-                        context: context,
-                        title: l10n.dailyChallengeButton,
-                        subtitle: l10n.dailyChallengeDesc,
-                        icon: Icons.emoji_events,
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.orange.shade400,
-                            Colors.deepOrange.shade600,
-                          ],
+                        // Reto Diario
+                        _buildGameModeButton(
+                          context: context,
+                          title: l10n.dailyChallengeButton,
+                          subtitle: l10n.dailyChallengeDesc,
+                          icon: Icons.emoji_events,
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.orange.shade400,
+                              Colors.deepOrange.shade600,
+                            ],
+                          ),
+                          onTap: () => Navigator.pushNamed(context, '/daily-challenge'),
                         ),
-                        onTap: () => Navigator.pushNamed(context, '/daily-challenge'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
 

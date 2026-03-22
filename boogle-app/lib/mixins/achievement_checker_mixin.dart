@@ -42,7 +42,7 @@ mixin AchievementCheckerMixin<T extends StatefulWidget> on State<T> {
         await AchievementUnlockDialog.showMultiple(context, pendingAchievements);
       }
     } catch (e) {
-      print('Error checking pending achievements: $e');
+      debugPrint('Error checking pending achievements: $e');
     } finally {
       _isCheckingAchievements = false;
     }
@@ -62,7 +62,7 @@ mixin AchievementCheckerMixin<T extends StatefulWidget> on State<T> {
       // Mostrar logros pendientes
       await checkPendingAchievements();
     } catch (e) {
-      print('Error checking achievements: $e');
+      debugPrint('Error checking achievements: $e');
     }
   }
 }

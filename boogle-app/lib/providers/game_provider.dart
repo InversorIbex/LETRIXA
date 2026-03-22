@@ -9,6 +9,7 @@ import '../services/game_service.dart';
 import '../services/stats_service.dart';
 import '../services/dictionary_service.dart';
 import '../utils/constants.dart';
+import '../services/game_limit_service.dart';
 
 class GameProvider with ChangeNotifier {
   GameRoom? _currentRoom;
@@ -91,9 +92,18 @@ class GameProvider with ChangeNotifier {
     int boardSize,
     String hostId, {
     GameLanguage language = GameLanguage.enGB,
+    bool isPremium = false,
   }) async {
-    // Limpiar partidas antiguas antes de crear una nueva
-    _cleanupOldRooms();
+    // Verificar límite diario para usuarios FREE
+    if (!isPremium) {
+      final canCreate = await GameLimitService.canCreateGame(hostId, isPremium);
+      if (!canCreate) {
+        throw const GameLimitExceededException();
+      }
+    }
+
+    // Limpiar partidas antiguas antes de crear una nueva (en background, no bloquea)
+    unawaited(_cleanupOldRooms());
     
     _boardSize = boardSize;
     _currentPlayerId = hostId;
@@ -206,6 +216,9 @@ class GameProvider with ChangeNotifier {
 
     // Suscribirse a cambios en tiempo real
     _subscribeToRoomUpdates(roomCode);
+
+    // Registrar la partida en el contador diario (fire-and-forget el remoto)
+    await GameLimitService.incrementCount(hostId, isPremium);
 
     notifyListeners();
     return roomCode;

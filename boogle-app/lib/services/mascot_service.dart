@@ -196,8 +196,6 @@ class MascotService {
         return MascotMood.brazil;
       case GameLanguage.ptPT:
         return MascotMood.portugal;
-      default:
-        return null;
     }
   }
 

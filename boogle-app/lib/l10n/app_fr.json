@@ -183,7 +183,7 @@
   "tutorialValidRepeated": "Répété",
   "tutorialValidInvalid": "Invalide",
   "tutorialModeMultiplayer": "Multijoueur",
-  "tutorialModePractice": "Pratique",
+  "tutorialModeIndividual": "Solo",
   "tutorialModeDailyChallenge": "Défi Quotidien",
 
   "bottomHome": "Accueil",
@@ -551,5 +551,14 @@
 
   "boardSize": "Taille du plateau",
   "availableWords": "Mots disponibles",
-  "foundWords": "Mots trouvés"
+  "foundWords": "Mots trouvés",
+
+  "exitGame": "Quitter la partie ?",
+  "exitGameWarning": "Si vous quittez maintenant, vous abandonnerez la partie.",
+  "allWordsFound": "Vous avez trouvé tous les mots !",
+  "hintNoStats": "(Non comptabilisé dans les stats)",
+  "roundBreak": "PAUSE",
+  "nextRoundSoon": "Prochain tour dans quelques secondes...",
+  "roundNumber": "Tour",
+  "playerIdError": "Erreur : ID du joueur invalide"
 }

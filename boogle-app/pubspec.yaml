@@ -50,6 +50,9 @@ dependencies:
   
   #pageTransition
   page_transition: ^2.1.0     # Para notificaciones programadas
+
+  # Anuncios AdMob (solo para usuarios FREE)
+  google_mobile_ads: ^5.1.0
    
 
 dev_dependencies:

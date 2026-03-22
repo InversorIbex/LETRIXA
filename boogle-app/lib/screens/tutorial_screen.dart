@@ -176,10 +176,10 @@ class _TutorialScreenState extends State<TutorialScreen> {
   }
 
   Widget _buildTutorialPage(TutorialStep step) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Icono o widget personalizado
           if (step.customWidget != null)
@@ -199,7 +199,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
               ),
             ),
 
-          const SizedBox(height: 40),
+          const SizedBox(height: 24),
 
           // Título
           Text(
@@ -212,7 +212,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
             textAlign: TextAlign.center,
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // Descripción
           Text(
@@ -255,8 +255,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
           child: Opacity(
             opacity: value,
             child: Container(
-              width: 160,
-              height: 160,
+              width: 120,
+              height: 120,
               decoration: BoxDecoration(
                 color: Colors.amber.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
@@ -268,11 +268,10 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   ),
                 ],
               ),
-              child: Center(
-                child: AnimatedMascot(
+              child: const Center(
+                child: MascotWidget(
                   mood: MascotMood.happy,
-                  phrase: '',  // ✅ Frase vacía = no se muestra
-                  size: 120,
+                  size: 80,
                 ),
               ),
             ),
@@ -410,7 +409,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       children: [
         _buildModeCard(Icons.people, l10n.tutorialModeMultiplayer, AppColors.primary),
         const SizedBox(height: 12),
-        _buildModeCard(Icons.school, l10n.tutorialModePractice, AppColors.success),
+        _buildModeCard(Icons.school, l10n.translate('tutorialModeIndividual'), AppColors.success),
         const SizedBox(height: 12),
         _buildModeCard(Icons.emoji_events, l10n.tutorialModeDailyChallenge, Colors.orange),
       ],

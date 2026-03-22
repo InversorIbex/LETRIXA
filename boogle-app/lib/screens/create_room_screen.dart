@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/room_cleanup_service.dart';
+import '../services/game_limit_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../utils/error_messages.dart';
@@ -117,7 +118,38 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                 ),
                 
                 const SizedBox(height: 16),
-                
+
+                // Contador de partidas para usuarios FREE
+                Consumer<AuthProvider>(
+                  builder: (context, auth, _) {
+                    if (auth.isPremium || auth.playerId == null) {
+                      return const SizedBox.shrink();
+                    }
+                    return FutureBuilder<Map<String, int>>(
+                      future: GameLimitService.getTodayStatus(
+                          auth.playerId!, false),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) return const SizedBox.shrink();
+                        final used = snapshot.data!['used']!;
+                        final remaining = snapshot.data!['remaining']!;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            'Partidas hoy: $used/${GameLimitService.freeLimit}',
+                            style: TextStyle(
+                              color: remaining <= 2
+                                  ? Colors.orange
+                                  : Colors.white70,
+                              fontSize: 12,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+
                 ElevatedButton(
                   onPressed: _createRoom,
                   style: ElevatedButton.styleFrom(
@@ -492,29 +524,34 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
 
   Future<void> _createRoom() async {
     setState(() => _isLoading = true);
-    
+
     try {
       final gameProvider = context.read<GameProvider>();
       final authProvider = context.read<AuthProvider>();
-      
+
       // 🔧 Obtener idioma con fallback
-      final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
-      
+      final userLanguage =
+          authProvider.language ?? authProvider.getLanguageOrDetect();
+
       final code = await gameProvider.createRoom(
         authProvider.playerName!,
         authProvider.avatar!,
         _selectedBoardSize,
         authProvider.playerId!,
         language: userLanguage,
+        isPremium: authProvider.isPremium,
       );
-      
+
       setState(() {
         _roomCode = code;
         _isLoading = false;
       });
+    } on GameLimitExceededException {
+      setState(() => _isLoading = false);
+      if (mounted) _showLimitDialog();
     } catch (e) {
       setState(() => _isLoading = false);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -525,6 +562,52 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         );
       }
     }
+  }
+
+  void _showLimitDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Límite diario alcanzado'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_clock, size: 64, color: Colors.orange),
+            const SizedBox(height: 16),
+            const Text(
+              'Los usuarios gratuitos pueden crear '
+              '${GameLimitService.freeLimit} partidas multijugador por día.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Mañana se restablece tu límite, o activa PREMIUM para partidas ilimitadas.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Mañana'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushNamed(context, '/premium');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.secondary,
+              foregroundColor: AppColors.background,
+            ),
+            child: const Text('Ver PREMIUM'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _copyCode() {

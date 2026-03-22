@@ -1,6 +1,5 @@
 // screens/splash_screen.dart - VERSIÓN COMPLETA CON SELECCIÓN DE IDIOMA
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import '../utils/constants.dart';
 import '../services/initialization_service.dart';

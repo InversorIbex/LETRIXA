@@ -27,21 +27,27 @@ import 'screens/gdpr_consent_screen.dart';
 import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
 import 'app_config.dart';
+import 'services/ad_service.dart';
+import 'screens/premium_screen.dart';
 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
 
   // Validar configuración al inicio
   AppConfig.validateConfig();
-  
+
   // ✅ Inicializar Supabase con variables de entorno
   await Supabase.initialize(
     url: AppConfig.supabaseUrl,
     anonKey: AppConfig.supabaseAnonKey,
   );
-  
+
+  // Inicializar AdMob (antes de runApp para que el SDK esté listo)
+  await AdService.initialize();
+  // Precargar el primer intersticial en background (no bloquea)
+  AdService.loadInterstitialAd();
+
   runApp(const LetrixaApp());
 }
 
@@ -301,6 +307,14 @@ class _LetrixaAppState extends State<LetrixaApp> {
                     builder: (context) => const HomeScreen(),
                   );
                 
+                case '/premium':
+                  return PageTransition(
+                    type: PageTransitionType.bottomToTop,
+                    duration: const Duration(milliseconds: 350),
+                    child: const PremiumScreen(),
+                    settings: settings,
+                  );
+
                 // ═══════════════════════════════════════════════
                 // DEFAULT - Ruta no encontrada
                 // ═══════════════════════════════════════════════

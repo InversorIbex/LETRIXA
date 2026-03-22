@@ -16,6 +16,7 @@ import '../utils/app_localizations.dart';
 import 'main_screen.dart';
 import '../widgets/mascot_widget.dart';
 import '../services/mascot_service.dart';
+import '../mixins/achievement_checker_mixin.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
   const DailyChallengeScreen({super.key});
@@ -24,7 +25,8 @@ class DailyChallengeScreen extends StatefulWidget {
   State<DailyChallengeScreen> createState() => _DailyChallengeScreenState();
 }
 
-class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
+class _DailyChallengeScreenState extends State<DailyChallengeScreen>
+    with AchievementCheckerMixin {
   final GlobalKey _screenshotKey = GlobalKey();
   final GlobalKey _boardKey = GlobalKey();
   
@@ -56,12 +58,12 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     super.dispose();
   }
 
-  // ✅ NUEVO: Verifica logros en background sin bloquear UI
+  // Verifica logros y muestra los pendientes sin bloquear UI
   void _checkAchievementsInBackground() async {
     if (!mounted) return;
-    
-    // Esto se ejecuta en background, NO bloquea la UI
     await AchievementService.checkAchievements();
+    if (!mounted) return;
+    await checkPendingAchievements();
   }
 
   Future<void> _initializeChallenge() async {

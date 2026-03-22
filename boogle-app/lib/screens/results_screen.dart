@@ -11,6 +11,8 @@ import '../services/stats_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/confetti_animation.dart';
+import '../mixins/achievement_checker_mixin.dart';
+import '../services/ad_service.dart';
 
 class ResultsScreen extends StatefulWidget {
   const ResultsScreen({super.key});
@@ -19,8 +21,8 @@ class ResultsScreen extends StatefulWidget {
   State<ResultsScreen> createState() => _ResultsScreenState();
 }
 
-class _ResultsScreenState extends State<ResultsScreen> 
-    with TickerProviderStateMixin {
+class _ResultsScreenState extends State<ResultsScreen>
+    with TickerProviderStateMixin, AchievementCheckerMixin {
   late AnimationController _scaleController;
   late AnimationController _slideController;
   late Animation<double> _scaleAnimation;
@@ -104,6 +106,12 @@ class _ResultsScreenState extends State<ResultsScreen>
       await _updateStatsAndAchievements();
       setState(() => _statsUpdated = true);
     }
+
+    // Mostrar intersticial para usuarios FREE (entre partidas, nunca durante)
+    if (!authProvider.isPremium && mounted) {
+      await Future.delayed(const Duration(seconds: 2));
+      await AdService.showInterstitialAd();
+    }
   }
 
   Future<void> _updateStatsAndAchievements() async {
@@ -147,7 +155,8 @@ class _ResultsScreenState extends State<ResultsScreen>
       }
       
       await AchievementService.checkAchievements();
-      
+      if (mounted) await checkPendingAchievements();
+
       debugPrint('✅ Stats and achievements updated');
     } catch (e) {
       debugPrint('❌ Error updating stats: $e');
@@ -221,7 +230,7 @@ class _ResultsScreenState extends State<ResultsScreen>
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withValues(alpha:0.2),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -253,7 +262,7 @@ class _ResultsScreenState extends State<ResultsScreen>
                   : 'Ganador: ${winner.name}',
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha:0.9),
               ),
             ),
           ],
@@ -276,10 +285,10 @@ class _ResultsScreenState extends State<ResultsScreen>
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha:0.1),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha:0.3),
             width: 2,
           ),
         ),
@@ -412,14 +421,14 @@ class _ResultsScreenState extends State<ResultsScreen>
               end: Alignment.bottomCenter,
               colors: [
                 color,
-                color.withOpacity(0.6),
+                color.withValues(alpha:0.6),
               ],
             ),
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(8),
             ),
             border: Border.all(
-              color: Colors.white.withOpacity(0.3),
+              color: Colors.white.withValues(alpha:0.3),
               width: 2,
             ),
           ),
@@ -477,19 +486,19 @@ class _ResultsScreenState extends State<ResultsScreen>
                 gradient: LinearGradient(
                   colors: isCurrentPlayer
                       ? [
-                          AppColors.primary.withOpacity(0.4),
-                          AppColors.primary.withOpacity(0.2),
+                          AppColors.primary.withValues(alpha:0.4),
+                          AppColors.primary.withValues(alpha:0.2),
                         ]
                       : [
-                          Colors.white.withOpacity(0.15),
-                          Colors.white.withOpacity(0.05),
+                          Colors.white.withValues(alpha:0.15),
+                          Colors.white.withValues(alpha:0.05),
                         ],
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isCurrentPlayer
                       ? AppColors.primary
-                      : Colors.white.withOpacity(0.2),
+                      : Colors.white.withValues(alpha:0.2),
                   width: isCurrentPlayer ? 2 : 1,
                 ),
               ),
@@ -538,7 +547,7 @@ class _ResultsScreenState extends State<ResultsScreen>
                             Flexible(
                               child: Text(
                                 player.name,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
@@ -574,7 +583,7 @@ class _ResultsScreenState extends State<ResultsScreen>
                           '${player.wordsFound.length} palabras',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.white.withOpacity(0.7),
+                            color: Colors.white.withValues(alpha:0.7),
                           ),
                         ),
                       ],
@@ -631,10 +640,10 @@ class _ResultsScreenState extends State<ResultsScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: Colors.white.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha:0.3),
           width: 1,
         ),
       ),
@@ -720,10 +729,10 @@ class _ResultsScreenState extends State<ResultsScreen>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha:0.2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: color.withOpacity(0.5),
+          color: color.withValues(alpha:0.5),
           width: 1,
         ),
       ),
@@ -735,7 +744,7 @@ class _ResultsScreenState extends State<ResultsScreen>
             label,
             style: TextStyle(
               fontSize: 11,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha:0.8),
             ),
           ),
           const SizedBox(height: 4),
