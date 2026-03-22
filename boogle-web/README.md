@@ -1,58 +1,73 @@
-# LETRIXA - Web Next.js
+# React + TypeScript + Vite
 
-Sitio web oficial de LETRIXA con landing page y rankings.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Características
+Currently, two official plugins are available:
 
-- 🏠 Landing page atractiva
-- 📊 Rankings globales y semanales
-- 📱 Enlaces de descarga de la app
-- 📖 Sección "Cómo Jugar"
-- ⚡ SSR con Next.js 14
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Configuración
+## React Compiler
 
-1. Instala las dependencias:
-```bash
-npm install
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
 
-2. Configura las variables de entorno:
-```bash
-cp .env.example .env.local
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
-
-3. Edita `.env.local` con tus credenciales de Supabase
-
-4. Ejecuta el servidor de desarrollo:
-```bash
-npm run dev
-```
-
-## Estructura
-
-```
-app/
-├── layout.tsx          # Layout principal
-├── page.tsx            # Landing page
-├── rankings/
-│   └── page.tsx        # Página de rankings
-└── globals.css         # Estilos globales
-```
-
-## Tecnologías
-
-- Next.js 14 (App Router)
-- TypeScript
-- Tailwind CSS
-- Supabase Client
-
-## Despliegue
-
-Puedes desplegar en Vercel, Netlify o cualquier plataforma que soporte Next.js.
-
-```bash
-npm run build
-npm start
-```
-
