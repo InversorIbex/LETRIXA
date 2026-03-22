@@ -10,11 +10,7 @@ import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
 import '../widgets/confetti_animation.dart';
 import '../utils/constants.dart';
-
-enum SelectionMode {
-  tap,  // Seleccionar letra por letra
-  drag, // Arrastrar sobre las letras
-}
+import '../utils/app_localizations.dart';
 
 class GameScreen extends StatefulWidget {
   final String roomId;
@@ -34,7 +30,7 @@ class _GameScreenState extends State<GameScreen> {
   List<Map<String, int>> _currentPath = [];
   Set<String> _visitedCells = {};
   String? _currentWord;
-  Set<String> _hintWords = {};
+  final Set<String> _hintWords = {};
   
   bool _isValidating = false;
   bool _isValidWord = false;
@@ -56,7 +52,7 @@ class _GameScreenState extends State<GameScreen> {
       gameProvider.joinRoom(
         widget.roomId,
         authProvider.playerName ?? 'Jugador',
-        authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png',
+        authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp',
          authProvider.playerId ?? '', 
       );
     });
@@ -69,9 +65,39 @@ class _GameScreenState extends State<GameScreen> {
     super.dispose();
   }
 
+  Future<bool> _showExitDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext);
+        return AlertDialog(
+          title: Text(l10n.translate('exitGame')),
+          content: Text(l10n.translate('exitGameWarning')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.translate('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(l10n.translate('exit')),
+            ),
+          ],
+        );
+      },
+    );
+    return result ?? false;
+  }
+
   Future<void> _loadSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
     final modeIndex = prefs.getInt('selection_mode') ?? 1; // Default: drag
+    if (!mounted) return;
     setState(() {
       _selectionMode = SelectionMode.values[modeIndex];
     });
@@ -79,30 +105,32 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _toggleSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _selectionMode = _selectionMode == SelectionMode.tap 
-          ? SelectionMode.drag 
+      _selectionMode = _selectionMode == SelectionMode.tap
+          ? SelectionMode.drag
           : SelectionMode.tap;
     });
     await prefs.setInt('selection_mode', _selectionMode.index);
-    
+    if (!mounted) return;
     setState(() {
       _currentPath.clear();
       _visitedCells.clear();
       _currentWord = null;
     });
-    
+
     _autoValidationTimer?.cancel();
-    
+
     await HapticService.light();
-    
+
     if (mounted) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _selectionMode == SelectionMode.tap 
-                ? 'Modo: Toca letra por letra (auto-valida)'
-                : 'Modo: Arrastra sobre las letras',
+            _selectionMode == SelectionMode.tap
+                ? l10n.translate('modeTapAutoValidate')
+                : l10n.translate('modeDragLetters'),
           ),
           duration: const Duration(seconds: 2),
           backgroundColor: AppColors.primary,
@@ -114,10 +142,12 @@ class _GameScreenState extends State<GameScreen> {
   void _onCellTap(int row, int col) async {
     final gameProvider = context.read<GameProvider>();
     
-    if (!gameProvider.isGameActive || 
-        gameProvider.isRoundBreak || 
-        gameProvider.isGameFinished || 
-        _isValidating) return;
+    if (!gameProvider.isGameActive ||
+        gameProvider.isRoundBreak ||
+        gameProvider.isGameFinished ||
+        _isValidating) {
+      return;
+    }
 
     final cellKey = '$row,$col';
 
@@ -228,7 +258,7 @@ class _GameScreenState extends State<GameScreen> {
     final size = renderBox.size;
     final boardSize = board.length;
     
-    final spacing = 4.0;
+    const spacing = 4.0;
     final totalSpacing = spacing * (boardSize - 1);
     final cellSize = (size.width - totalSpacing) / boardSize;
 
@@ -276,52 +306,58 @@ class _GameScreenState extends State<GameScreen> {
     
     final playerId = authProvider.playerId;
     if (playerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error: ID de jugador no válido'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.translate('playerIdError')),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
       return;
     }
     
     await HapticService.medium();
-    
+    if (!mounted) return;
+
     setState(() {
       _isValidating = true;
       _isValidWord = false;
     });
 
     await Future.delayed(const Duration(milliseconds: 100));
+    if (!mounted) return;
 
     final language = gameProvider.currentRoom?.language ?? GameLanguage.es;
     final isValid = DictionaryService.isValidWord(word, language);
-    
+
     final playerWords = gameProvider.playerWords[playerId] ?? [];
-    final alreadyFound = playerWords.contains(word.toLowerCase()) || 
+    final alreadyFound = playerWords.contains(word.toLowerCase()) ||
                          playerWords.contains(word.toUpperCase());
 
     if (isValid && !alreadyFound && word.length >= GameConfig.minWordLength) {
       await AudioService.play('success');
       await HapticService.success();
-      
+      if (!mounted) return;
+
       setState(() {
         _isValidWord = true;
       });
 
-      
-
       await Future.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return;
 
       if (!_hintWords.contains(word.toLowerCase())) {
         await gameProvider.addPlayerWord(playerId, word.toLowerCase());
       }
 
-      _checkIfRoundWinner(gameProvider, playerId);
+      if (mounted) _checkIfRoundWinner(gameProvider, playerId);
     } else {
       await AudioService.play('error');
       await HapticService.error();
-      
+      if (!mounted) return;
+
       setState(() {
         _isValidWord = false;
       });
@@ -329,13 +365,14 @@ class _GameScreenState extends State<GameScreen> {
       await Future.delayed(const Duration(milliseconds: 500));
 
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         String message;
         if (alreadyFound) {
-          message = 'Palabra ya encontrada';
+          message = l10n.translate('wordAlreadyFound');
         } else if (!isValid) {
-          message = 'Palabra no válida';
+          message = l10n.translate('wordInvalid');
         } else {
-          message = 'Palabra muy corta (mínimo 3 letras)';
+          message = l10n.translate('wordTooShort');
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -348,6 +385,7 @@ class _GameScreenState extends State<GameScreen> {
       }
     }
 
+    if (!mounted) return;
     setState(() {
       _currentPath.clear();
       _visitedCells.clear();
@@ -370,11 +408,13 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _celebrateWin() async {
     await AudioService.playBackground('celebration');
     await HapticService.success();
-    
+
+    if (!mounted) return;
     setState(() => _showConfetti = true);
-    
+
     await Future.delayed(const Duration(seconds: 2));
-    
+
+    if (!mounted) return;
     setState(() => _showConfetti = false);
   }
 
@@ -398,13 +438,16 @@ class _GameScreenState extends State<GameScreen> {
     ).toList();
 
     if (unfoundWords.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('¡Has encontrado todas las palabras!'),
-          backgroundColor: AppColors.success,
-          duration: Duration(seconds: 2),
-        ),
-      );
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.translate('allWordsFound')),
+            backgroundColor: AppColors.success,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
       return;
     }
 
@@ -432,11 +475,13 @@ class _GameScreenState extends State<GameScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                '(No cuenta para stats)',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontStyle: FontStyle.italic,
+              Builder(
+                builder: (ctx) => Text(
+                  AppLocalizations.of(ctx).translate('hintNoStats'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
               ),
             ],
@@ -454,7 +499,7 @@ class _GameScreenState extends State<GameScreen> {
 
     for (int row = 0; row < boardSize; row++) {
       for (int col = 0; col < boardSize; col++) {
-        _dfsSearch(board, row, col, '', Set(), words, language);
+        _dfsSearch(board, row, col, '', <String>{}, words, language);
       }
     }
 
@@ -502,72 +547,94 @@ class _GameScreenState extends State<GameScreen> {
     final gameProvider = context.watch<GameProvider>();
     final authProvider = context.watch<AuthProvider>();
 
+    final l10n = AppLocalizations.of(context);
+
     if (gameProvider.currentBoard == null) {
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Cargando...'),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) async {
+          if (didPop) return;
+          final gp = context.read<GameProvider>();
+          final nav = Navigator.of(context);
+          final shouldExit = await _showExitDialog();
+          if (shouldExit && mounted) {
+            await gp.leaveRoom();
+            nav.pop();
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () async {
+                final gp = context.read<GameProvider>();
+                final nav = Navigator.of(context);
+                final shouldExit = await _showExitDialog();
+                if (shouldExit && mounted) {
+                  await gp.leaveRoom();
+                  nav.pop();
+                }
+              },
+            ),
+            title: Text(l10n.translate('loading')),
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+          ),
+          body: const Center(child: CircularProgressIndicator()),
         ),
-        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
-    return ConfettiAnimation(
-      shouldPlay: _showConfetti,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('¿Salir de la partida?'),
-                  content: const Text('Si sales ahora, abandonarás la partida.'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancelar'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pop(context);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.error,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Salir'),
-                    ),
-                  ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final gp = context.read<GameProvider>();
+        final nav = Navigator.of(context);
+        final shouldExit = await _showExitDialog();
+        if (shouldExit && mounted) {
+          await gp.leaveRoom();
+          nav.pop();
+        }
+      },
+      child: ConfettiAnimation(
+        shouldPlay: _showConfetti,
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () async {
+                final gp = context.read<GameProvider>();
+                final nav = Navigator.of(context);
+                final shouldExit = await _showExitDialog();
+                if (shouldExit && mounted) {
+                  await gp.leaveRoom();
+                  nav.pop();
+                }
+              },
+            ),
+            title: Text('${l10n.translate('roundNumber')} ${gameProvider.currentRound}'),
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            actions: [
+              IconButton(
+                icon: Icon(
+                  _selectionMode == SelectionMode.tap
+                      ? Icons.touch_app
+                      : Icons.swipe,
                 ),
-              );
-            },
-          ),
-          title: Text('Ronda ${gameProvider.currentRound}'),
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          actions: [
-            IconButton(
-              icon: Icon(
-                _selectionMode == SelectionMode.tap 
-                    ? Icons.touch_app 
-                    : Icons.swipe,
+                onPressed: _toggleSelectionMode,
+                tooltip: _selectionMode == SelectionMode.tap
+                    ? l10n.translate('modeTapTooltip')
+                    : l10n.translate('modeDragTooltip'),
               ),
-              onPressed: _toggleSelectionMode,
-              tooltip: _selectionMode == SelectionMode.tap 
-                  ? 'Modo: Tap (auto-valida)' 
-                  : 'Modo: Arrastrar',
-            ),
-            IconButton(
-              icon: const Icon(Icons.lightbulb_outline),
-              onPressed: _showHint,
-              tooltip: 'Pista',
-            ),
-          ],
-        ),
+              IconButton(
+                icon: const Icon(Icons.lightbulb_outline),
+                onPressed: _showHint,
+                tooltip: l10n.translate('hint'),
+              ),
+            ],
+          ),
         body: Container(
           decoration: const BoxDecoration(
             gradient: AppColors.primaryGradient,
@@ -654,14 +721,14 @@ class _GameScreenState extends State<GameScreen> {
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        if (_selectionMode == SelectionMode.tap && 
+                        if (_selectionMode == SelectionMode.tap &&
                             _currentWord!.length >= GameConfig.minWordLength)
                           const SizedBox(height: 4),
-                        if (_selectionMode == SelectionMode.tap && 
+                        if (_selectionMode == SelectionMode.tap &&
                             _currentWord!.length >= GameConfig.minWordLength)
-                          const Text(
-                            'Validando automáticamente...',
-                            style: TextStyle(
+                          Text(
+                            l10n.translate('autoValidating'),
+                            style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                               fontStyle: FontStyle.italic,
@@ -693,7 +760,7 @@ class _GameScreenState extends State<GameScreen> {
                     children: [
                       _buildStatItem(
                         icon: Icons.emoji_events,
-                        label: 'Puntos',
+                        label: l10n.translate('points'),
                         value: '${gameProvider.playerScores[authProvider.playerId ?? ''] ?? 0}',
                         color: AppColors.accent,
                       ),
@@ -704,7 +771,7 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                       _buildStatItem(
                         icon: Icons.check_circle,
-                        label: 'Palabras',
+                        label: l10n.translate('words'),
                         value: '${(gameProvider.playerWords[authProvider.playerId ?? ''] ?? []).length}',
                         color: AppColors.success,
                       ),
@@ -723,22 +790,22 @@ class _GameScreenState extends State<GameScreen> {
                       color: Colors.black.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
-                        Icon(Icons.pause_circle, color: Colors.white, size: 48),
-                        SizedBox(height: 12),
+                        const Icon(Icons.pause_circle, color: Colors.white, size: 48),
+                        const SizedBox(height: 12),
                         Text(
-                          'DESCANSO',
-                          style: TextStyle(
+                          l10n.translate('roundBreak'),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          'Siguiente ronda en unos segundos...',
-                          style: TextStyle(
+                          l10n.translate('nextRoundSoon'),
+                          style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 14,
                           ),
@@ -753,7 +820,8 @@ class _GameScreenState extends State<GameScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildBoard(GameProvider gameProvider) {

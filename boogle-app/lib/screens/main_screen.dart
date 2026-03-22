@@ -1,6 +1,7 @@
 // screens/main_screen.dart - PANTALLA PRINCIPAL CON NAVEGACIÓN
 import 'package:flutter/material.dart';
 import '../widgets/app_bottom_bar.dart';
+import '../widgets/banner_ad_widget.dart';
 import 'home_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'achievements_screen.dart';
@@ -99,9 +100,15 @@ class MainScreenState extends State<MainScreen> {
           DailyChallengeScreen(),    // Índice 4
         ],
       ),
-      bottomNavigationBar: AppBottomBar(
-        currentIndex: _currentIndex,
-        onTap: onItemTapped,
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const BannerAdWidget(),
+          AppBottomBar(
+            currentIndex: _currentIndex,
+            onTap: onItemTapped,
+          ),
+        ],
       ),
     );
   }

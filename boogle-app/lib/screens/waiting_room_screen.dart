@@ -326,12 +326,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        
+        final nav = Navigator.of(context);
         final shouldExit = await _showExitDialog();
         if (shouldExit && mounted) {
-          Navigator.pop(context);
+          nav.pop();
         }
       },
       child: Scaffold(
@@ -343,9 +343,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () async {
+              final nav = Navigator.of(context);
               final shouldExit = await _showExitDialog();
               if (shouldExit && mounted) {
-                Navigator.pop(context);
+                nav.pop();
               }
             },
           ),

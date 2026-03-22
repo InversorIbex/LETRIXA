@@ -183,7 +183,7 @@
   "tutorialValidRepeated": "Repetido",
   "tutorialValidInvalid": "Inválido",
   "tutorialModeMultiplayer": "Multijogador",
-  "tutorialModePractice": "Prática",
+  "tutorialModeIndividual": "Individual",
   "tutorialModeDailyChallenge": "Desafio Diário",
 
   "bottomHome": "Início",
@@ -547,5 +547,18 @@
   "finishGameConfirm": "Deseja finalizar o jogo e ver as palavras que faltavam?",
   "viewMissingWords": "Ver Palavras em Falta",
   "missingWords": "Palavras em Falta",
-  "wordsOfLength": "Palavras de comprimento"
+  "wordsOfLength": "Palavras de comprimento",
+
+  "boardSize": "Tamanho do tabuleiro",
+  "availableWords": "Palavras disponíveis",
+  "foundWords": "Palavras encontradas",
+
+  "exitGame": "Sair do jogo?",
+  "exitGameWarning": "Se sair agora, vais abandonar a partida.",
+  "allWordsFound": "Encontraste todas as palavras!",
+  "hintNoStats": "(Não conta nas estatísticas)",
+  "roundBreak": "PAUSA",
+  "nextRoundSoon": "Próxima ronda em alguns segundos...",
+  "roundNumber": "Ronda",
+  "playerIdError": "Erro: ID de jogador inválido"
 }

@@ -1,0 +1,12 @@
+{
+  "name": "LETRIXA",
+  "short_name": "LETRIXA",
+  "description": "Encuentra palabras conectando letras adyacentes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f1a",
+  "theme_color": "#2ec4b6",
+  "icons": [
+    { "src": "/icono_launch.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

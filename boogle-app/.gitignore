@@ -11,6 +11,14 @@
 migrate_working_dir/
 .env
 *.env
+run.sh
+build.sh
+
+# Android signing
+android/key.properties
+android/*.jks
+android/*.keystore
+
 
 # IntelliJ related
 *.iml
@@ -44,6 +52,31 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Claves y configuración
+lib/config.dart
+config.dart
+secrets.json
+firebase_options.dart
+
+# Archivos temporales de claves
+CLAVES_*.txt
+
+# Android signing
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+
+# iOS signing
+ios/Runner/GoogleService-Info.plist
+
+# Supabase local
+.supabase/
 
 
 

@@ -1,4 +1,5 @@
 // services/game_service.dart - VERSIÓN COMPLETA Y DEFINITIVA
+import 'package:flutter/foundation.dart';
 import 'dart:math';
 import '../models/game_room.dart';
 import '../utils/constants.dart';
@@ -8,15 +9,18 @@ class GameService {
   static final Random _random = Random();
 
   /// Genera un tablero aleatorio del tamaño especificado
-  static List<List<String>> generateBoard(int size) {
+  static List<List<String>> generateBoard(int size, [GameLanguage? language]) {
     final board = List<List<String>>.generate(
       size,
       (_) => List<String>.generate(size, (_) => ''),
     );
 
-    // Crear lista de letras según distribución
+    // Crear lista de letras según distribución del idioma
+    final distribution = language != null
+        ? LetterDistribution.getLettersForLanguage(language)
+        : LetterDistribution.letters;
     final letters = <String>[];
-    LetterDistribution.letters.forEach((letter, count) {
+    distribution.forEach((letter, count) {
       for (int i = 0; i < count; i++) {
         letters.add(letter);
       }
@@ -73,7 +77,7 @@ class GameService {
     
     if (words5.isEmpty || words6.isEmpty) {
       return {
-        'board': generateBoard(size),
+        'board': generateBoard(size, language),
         'bonus': null,
         'hintPath': null,
         'hintWord': null,
@@ -129,9 +133,9 @@ class GameService {
         }
       }
       
-      // ✅ PASO 4: LLENAR resto del tablero con letras aleatorias
+      // ✅ PASO 4: LLENAR resto del tablero con letras del idioma
       final letters = <String>[];
-      LetterDistribution.letters.forEach((letter, count) {
+      LetterDistribution.getLettersForLanguage(language).forEach((letter, count) {
         for (int i = 0; i < count; i++) {
           letters.add(letter);
         }
@@ -150,7 +154,7 @@ class GameService {
       final word6Check = _verifyWordInBoard(board, word6, path6);
       
       if (!word5Check || !word6Check) {
-        print('⚠️ Palabras bonus no verificadas en tablero');
+        debugPrint('⚠️ Palabras bonus no verificadas en tablero');
         continue;
       }
       
@@ -175,7 +179,7 @@ class GameService {
     }
     
     // ❌ No se pudo después de 200 intentos → Tablero SIN bonus
-    print('⚠️ No se pudieron colocar palabras bonus después de 200 intentos');
+    debugPrint('⚠️ No se pudieron colocar palabras bonus después de 200 intentos');
     
     return {
       'board': generateBoard(size),
@@ -298,7 +302,7 @@ class GameService {
       final col = pos['col']!;
       
       if (board[row][col] != word[i]) {
-        print('❌ Letra esperada: ${word[i]}, encontrada: ${board[row][col]} en ($row,$col)');
+        debugPrint('❌ Letra esperada: ${word[i]}, encontrada: ${board[row][col]} en ($row,$col)');
         return false;
       }
     }

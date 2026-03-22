@@ -18,11 +18,6 @@ import '../widgets/mascot_widget.dart';
 import '../services/mascot_service.dart';
 import '../mixins/achievement_checker_mixin.dart';
 
-enum SelectionMode {
-  tap,
-  drag,
-}
-
 enum PracticeMode {
   classic,
   infinite,
@@ -106,7 +101,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   
   int _boardSize = 4;
   List<List<String>> _board = [];
-  List<String> _foundWords = [];
+  final List<String> _foundWords = [];
   int _totalScore = 0;
   int _timeRemaining = 0;
   bool _isPaused = false;
@@ -115,6 +110,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   bool _isValidating = false;
   bool _isValidWord = false;
   bool _isDragging = false;
+  bool _isExiting = false;
   
   SelectionMode _selectionMode = SelectionMode.tap;
   
@@ -219,85 +215,91 @@ class _PracticeScreenState extends State<PracticeScreen>
     );
   }
 
-  void _showGameModeDialog() {
-    final l10n = AppLocalizations.of(context);
-    
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) => PopScope(
-        canPop: true,
-        child: AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Column(
-            children: [
-              const Icon(
-                Icons.person,
-                size: 48,
-                color: AppColors.primary,
+void _showGameModeDialog() {
+  final l10n = AppLocalizations.of(context);
+  
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) => PopScope(
+      canPop: true,
+      child: AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Column(
+          children: [
+            const Icon(
+              Icons.person,
+              size: 48,
+              color: AppColors.primary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.translate('chooseSinglePlayerMode'),
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.translate('chooseSinglePlayerMode'),
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildModeCard(
-                icon: Icons.timer,
-                iconColor: Colors.orange,
-                title: l10n.translate('classicMode'),
-                description: l10n.translate('classicModeDesc'),
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _gameMode = PracticeMode.classic);
-                  _showBoardSizeDialog();
-                },
-              ),
-              
-              const SizedBox(height: 12),
-              
-              _buildModeCard(
-                icon: Icons.all_inclusive,
-                iconColor: Colors.blue,
-                title: l10n.translate('infiniteMode'),
-                description: l10n.translate('infiniteModeDesc'),
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _gameMode = PracticeMode.infinite);
-                  _showBoardSizeDialog();
-                },
-              ),
-              
-              const SizedBox(height: 12),
-              
-              _buildModeCard(
-                icon: Icons.search,
-                iconColor: Colors.green,
-                title: l10n.translate('explorerMode'),
-                description: l10n.translate('explorerModeDesc'),
-                onTap: () {
-                  Navigator.pop(context);
-                  setState(() => _gameMode = PracticeMode.explorer);
-                  _showBoardSizeDialog();
-                },
-              ),
-            ],
-          ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildModeCard(
+              icon: Icons.timer,
+              iconColor: Colors.orange,
+              title: l10n.translate('classicMode'),
+              description: l10n.translate('classicModeDesc'),
+              onTap: () {
+                Navigator.pop(context, true); // ✅ pasar true
+                setState(() => _gameMode = PracticeMode.classic);
+                _showBoardSizeDialog();
+              },
+            ),
+            
+            const SizedBox(height: 12),
+            
+            _buildModeCard(
+              icon: Icons.all_inclusive,
+              iconColor: Colors.blue,
+              title: l10n.translate('infiniteMode'),
+              description: l10n.translate('infiniteModeDesc'),
+              onTap: () {
+                Navigator.pop(context, true); // ✅ pasar true
+                setState(() => _gameMode = PracticeMode.infinite);
+                _showBoardSizeDialog();
+              },
+            ),
+            
+            const SizedBox(height: 12),
+            
+            _buildModeCard(
+              icon: Icons.search,
+              iconColor: Colors.green,
+              title: l10n.translate('explorerMode'),
+              description: l10n.translate('explorerModeDesc'),
+              onTap: () {
+                Navigator.pop(context, true); // ✅ pasar true
+                setState(() => _gameMode = PracticeMode.explorer);
+                _showBoardSizeDialog();
+              },
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  ).then((result) {
+    // ✅ Si cerró con back button (result == null), salir de PracticeScreen
+    if (result == null && mounted) {
+      Navigator.pop(context);
+    }
+  });
+}
+
 
   Widget _buildModeCard({
     required IconData icon,
@@ -373,111 +375,116 @@ class _PracticeScreenState extends State<PracticeScreen>
     );
   }
 
-  void _showBoardSizeDialog() {
-    final l10n = AppLocalizations.of(context);
-    
-    String timeDesc(int size) {
-      if (_gameMode == PracticeMode.classic) {
-        return size == 4 ? l10n.translate('easyOneMinute') : 
-               size == 5 ? l10n.translate('mediumOneHalfMinutes') :
-               l10n.translate('hardTwoMinutes');
-      } else {
-        return l10n.translate('noTimeLimit');
-      }
+void _showBoardSizeDialog() {
+  final l10n = AppLocalizations.of(context);
+  
+  String timeDesc(int size) {
+    if (_gameMode == PracticeMode.classic) {
+      return size == 4 ? l10n.translate('easyOneMinute') : 
+             size == 5 ? l10n.translate('mediumOneHalfMinutes') :
+             l10n.translate('hardTwoMinutes');
+    } else {
+      return l10n.translate('noTimeLimit');
     }
-    
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (context) => PopScope(
-        canPop: true,
-        child: AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(
-            l10n.translate('selectBoardSize'),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildSizeOption(4, '4x4', timeDesc(4), Colors.green),
-              const SizedBox(height: 12),
-              _buildSizeOption(5, '5x5', timeDesc(5), Colors.orange),
-              const SizedBox(height: 12),
-              _buildSizeOption(6, '6x6', timeDesc(6), Colors.red),
-            ],
-          ),
-        ),
-      ),
-    );
   }
-
-  Widget _buildSizeOption(int size, String label, String time, Color color) {
-    return InkWell(
-      onTap: () async {
-        // ✅ CRÍTICO: Cerrar diálogo primero
-        Navigator.pop(context, true);
-        
-        // ✅ Esperar a que el diálogo se cierre completamente
-        await Future.delayed(const Duration(milliseconds: 200));
-        
-        // ✅ AHORA SÍ iniciar juego (con mounted check)
-        if (mounted) {
-          _startGame(size);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color, width: 2),
+  
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (context) => PopScope(
+      canPop: true,
+      child: AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          l10n.translate('selectBoardSize'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        child: Row(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Center(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-                Text(
-                  time,
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
+            _buildSizeOption(4, '4x4', timeDesc(4), Colors.green),
+            const SizedBox(height: 12),
+            _buildSizeOption(5, '5x5', timeDesc(5), Colors.orange),
+            const SizedBox(height: 12),
+            _buildSizeOption(6, '6x6', timeDesc(6), Colors.red),
           ],
         ),
       ),
-    );
-  }
+    ),
+  ).then((result) {
+    // ✅ Si cerró con back button (result == null), volver a elegir modo
+    if (result == null && mounted) {
+      _showGameModeDialog();
+    }
+  });
+}
+
+Widget _buildSizeOption(int size, String label, String time, Color color) {
+  return InkWell(
+    onTap: () async {
+      // ✅ Cerrar dialog pasando true como resultado
+      Navigator.pop(context, true);
+      
+      // ✅ Esperar a que el diálogo se cierre completamente
+      await Future.delayed(const Duration(milliseconds: 200));
+      
+      // ✅ Iniciar juego con mounted check
+      if (mounted) {
+        _startGame(size);
+      }
+    },
+    child: Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Center(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+              Text(
+                time,
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   void _startGame(int size) async {
     final authProvider = context.read<AuthProvider>();
@@ -497,6 +504,7 @@ class _PracticeScreenState extends State<PracticeScreen>
         _isPaused = false;
         _isGameOver = false;
         _isGameFinished = false;  // ✅ Resetear estado finalizado
+        _isExiting = false;
         _currentPath.clear();
         _visitedCells.clear();
         _currentWord = null;
@@ -599,10 +607,11 @@ class _PracticeScreenState extends State<PracticeScreen>
       
       _isPaused = false;
       _isGameOver = false;
+      _isExiting = false;
       _currentPath.clear();
       _visitedCells.clear();
       _currentWord = null;
-      
+
       // Hints (clásico e infinito)
       _hintPath = boardData['hintPath'];
       _hintWord = boardData['hintWord'];
@@ -730,13 +739,15 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   Future<void> _showHint() async {
     if (_hintsRemaining <= 0 || _isPaused || _isGameOver) return;
-    
+
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
     if (_hintWord == null || _hintPath == null) {
-      final l10n = AppLocalizations.of(context);
       await AudioService.play('error');
-      
+
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(
           content: Text(l10n.translate('noHintsAvailable')),
           backgroundColor: AppColors.error,
@@ -744,11 +755,9 @@ class _PracticeScreenState extends State<PracticeScreen>
       );
       return;
     }
-    
+
     await HapticService.light();
     await AudioService.play('success');
-    
-    final l10n = AppLocalizations.of(context);
     
     setState(() {
       _hintsRemaining--;
@@ -775,206 +784,57 @@ class _PracticeScreenState extends State<PracticeScreen>
       ),
     );
   }
+void _endGame() async {
+  _timer?.cancel();
+  _autoValidationTimer?.cancel();
+  _hintTimer?.cancel();
+  _bonusRevealTimer?.cancel();
+  
+  setState(() {
+    _isGameOver = true;
+    _isShowingHint = false;
+    _hintDisplayWord = null;
+  });
 
-  void _endGame() async {
-    _timer?.cancel();
-    _autoValidationTimer?.cancel();
-    _hintTimer?.cancel();
-    _bonusRevealTimer?.cancel();
-    
-    setState(() {
-      _isGameOver = true;
-      _isShowingHint = false;
-      _hintDisplayWord = null;
-    });
-
-    if (_gameMode == PracticeMode.classic) {
-      await StatsService.saveGame(
-        won: _foundWords.length >= 10,
-        words: _foundWords,
-        totalScore: _totalScore,
-        boardSize: _boardSize,
-        timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
-      );
-    }
-
-    if (_foundWords.length >= 15) {
-      await AudioService.playBackground('celebration');
-      await HapticService.success();
-    }
-
-    if (!mounted) return;
-    
-    _checkAchievementsInBackground();
-    
-    final l10n = AppLocalizations.of(context);
-    final authProvider = context.read<AuthProvider>();
-    
-    final mascotData = MascotService.getPracticeData(
-      context: context,
-      wordsFound: _foundWords.length,
+  // ✅ FIX CAUSA A: PRIMERO guardar stats
+  if (_gameMode == PracticeMode.classic) {
+    await StatsService.saveGame(
+      won: _foundWords.length >= 10,
+      words: _foundWords,
       totalScore: _totalScore,
       boardSize: _boardSize,
-      language: authProvider.language,
+      timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
     );
+  }
 
-    // ✅ MODO EXPLORADOR: Preguntar si quiere ver palabras faltantes
-    if (_gameMode == PracticeMode.explorer) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          contentPadding: const EdgeInsets.all(20),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedMascot(
-                  mood: mascotData.mood,
-                  phrase: mascotData.phrase,
-                  size: 120,
-                ),
-                
-                const SizedBox(height: 20),
-                
-                Text(
-                  l10n.translate('gameOver'),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                
-                const SizedBox(height: 16),
-                
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.blue.shade200, width: 2),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildStatRow(
-                        icon: Icons.emoji_events,
-                        label: l10n.translate('points'),
-                        value: '$_totalScore',
-                        color: Colors.orange,
-                      ),
-                      const SizedBox(height: 12),
-                      _buildStatRow(
-                        icon: Icons.abc,
-                        label: l10n.translate('wordsFound'),
-                        value: '${_foundWords.length}',
-                        color: Colors.blue,
-                      ),
-                      const SizedBox(height: 12),
-                      _buildStatRow(
-                        icon: Icons.grid_4x4,
-                        label: l10n.translate('boardSize'),
-                        value: '${_boardSize}×$_boardSize',
-                        color: Colors.green,
-                      ),
-                    ],
-                  ),
-                ),
-                
-                const SizedBox(height: 16),
-                
-                if (_foundWords.isNotEmpty)
-                  ExpansionTile(
-                    title: Text(
-                      l10n.translate('yourFoundWords'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    children: [
-                      Container(
-                        constraints: const BoxConstraints(maxHeight: 150),
-                        child: SingleChildScrollView(
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: _foundWords.map((word) {
-                              return Chip(
-                                label: Text(
-                                  word,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                                backgroundColor: Colors.green.shade100,
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                await AudioService.stopBackground();
-                if (!mounted) return;
-                Navigator.pop(context);
-                
-                await Future.delayed(const Duration(milliseconds: 300));
-                if (mounted) {
-                  await checkPendingAchievements();
-                }
-                
-                if (mounted) {
-                  Navigator.pop(context);
-                }
-              },
-              child: Text(l10n.translate('exit')),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                await AudioService.stopBackground();
-                if (!mounted) return;
-                Navigator.pop(context);
-                
-                await Future.delayed(const Duration(milliseconds: 300));
-                if (mounted) {
-                  await checkPendingAchievements();
-                }
-                
-                _resetGame();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: Text(l10n.translate('playAgain')),
-            ),
-            // ✅ NUEVO: Botón para ver palabras faltantes
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _showMissingWordsDialog();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purple,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Ver Palabras'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
+  // ✅ FIX CAUSA A: DESPUÉS verificar logros (ya con las stats guardadas)
+  await AchievementService.checkAchievements();
 
-    // ✅ MODOS CLÁSICO E INFINITO (dialog original)
+  if (_foundWords.length >= 15) {
+    await AudioService.playBackground('celebration');
+    await HapticService.success();
+  }
+
+  if (!mounted) return;
+
+  // ✅ FIX CAUSA B: Mostrar logros pendientes ANTES del dialog
+  await checkPendingAchievements();
+
+  if (!mounted) return;
+
+  final l10n = AppLocalizations.of(context);
+  final authProvider = context.read<AuthProvider>();
+
+  final mascotData = MascotService.getPracticeData(
+    context: context,
+    wordsFound: _foundWords.length,
+    totalScore: _totalScore,
+    boardSize: _boardSize,
+    language: authProvider.language,
+  );
+
+  // ✅ MODO EXPLORADOR
+  if (_gameMode == PracticeMode.explorer) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -990,20 +850,13 @@ class _PracticeScreenState extends State<PracticeScreen>
                 phrase: mascotData.phrase,
                 size: 120,
               ),
-              
               const SizedBox(height: 20),
-              
               Text(
                 l10n.translate('gameOver'),
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
-              
               const SizedBox(height: 16),
-              
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -1030,23 +883,18 @@ class _PracticeScreenState extends State<PracticeScreen>
                     _buildStatRow(
                       icon: Icons.grid_4x4,
                       label: l10n.translate('boardSize'),
-                      value: '${_boardSize}×$_boardSize',
+                      value: '$_boardSize×$_boardSize',
                       color: Colors.green,
                     ),
                   ],
                 ),
               ),
-              
               const SizedBox(height: 16),
-              
               if (_foundWords.isNotEmpty)
                 ExpansionTile(
                   title: Text(
                     l10n.translate('yourFoundWords'),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   children: [
                     Container(
@@ -1055,17 +903,12 @@ class _PracticeScreenState extends State<PracticeScreen>
                         child: Wrap(
                           spacing: 6,
                           runSpacing: 6,
-                          children: _foundWords.map((word) {
-                            return Chip(
-                              label: Text(
-                                word,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              backgroundColor: Colors.green.shade100,
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            );
-                          }).toList(),
+                          children: _foundWords.map((word) => Chip(
+                            label: Text(word, style: const TextStyle(fontSize: 12)),
+                            backgroundColor: Colors.green.shade100,
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          )).toList(),
                         ),
                       ),
                     ),
@@ -1077,32 +920,20 @@ class _PracticeScreenState extends State<PracticeScreen>
         actions: [
           TextButton(
             onPressed: () async {
+              final nav = Navigator.of(context);
               await AudioService.stopBackground();
               if (!mounted) return;
-              Navigator.pop(context);
-              
-              await Future.delayed(const Duration(milliseconds: 300));
-              if (mounted) {
-                await checkPendingAchievements();
-              }
-              
-              if (mounted) {
-                Navigator.pop(context);
-              }
+              nav.pop();
+              if (mounted) nav.pop();
             },
             child: Text(l10n.translate('exit')),
           ),
           ElevatedButton(
             onPressed: () async {
+              final nav = Navigator.of(context);
               await AudioService.stopBackground();
               if (!mounted) return;
-              Navigator.pop(context);
-              
-              await Future.delayed(const Duration(milliseconds: 300));
-              if (mounted) {
-                await checkPendingAchievements();
-              }
-              
+              nav.pop();
               _resetGame();
             },
             style: ElevatedButton.styleFrom(
@@ -1111,10 +942,135 @@ class _PracticeScreenState extends State<PracticeScreen>
             ),
             child: Text(l10n.translate('playAgain')),
           ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _showMissingWordsDialog();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.purple,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Ver Palabras'),
+          ),
         ],
       ),
     );
+    return;
   }
+
+  // ✅ MODOS CLÁSICO E INFINITO
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      contentPadding: const EdgeInsets.all(20),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedMascot(
+              mood: mascotData.mood,
+              phrase: mascotData.phrase,
+              size: 120,
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.translate('gameOver'),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blue.shade200, width: 2),
+              ),
+              child: Column(
+                children: [
+                  _buildStatRow(
+                    icon: Icons.emoji_events,
+                    label: l10n.translate('points'),
+                    value: '$_totalScore',
+                    color: Colors.orange,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildStatRow(
+                    icon: Icons.abc,
+                    label: l10n.translate('wordsFound'),
+                    value: '${_foundWords.length}',
+                    color: Colors.blue,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildStatRow(
+                    icon: Icons.grid_4x4,
+                    label: l10n.translate('boardSize'),
+                    value: '$_boardSize×$_boardSize',
+                    color: Colors.green,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_foundWords.isNotEmpty)
+              ExpansionTile(
+                title: Text(
+                  l10n.translate('yourFoundWords'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                children: [
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 150),
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: _foundWords.map((word) => Chip(
+                          label: Text(word, style: const TextStyle(fontSize: 12)),
+                          backgroundColor: Colors.green.shade100,
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        )).toList(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            final nav = Navigator.of(context);
+            await AudioService.stopBackground();
+            if (!mounted) return;
+            nav.pop();
+            if (mounted) nav.pop();
+          },
+          child: Text(l10n.translate('exit')),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            final nav = Navigator.of(context);
+            await AudioService.stopBackground();
+            if (!mounted) return;
+            nav.pop();
+            _resetGame();
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+          ),
+          child: Text(l10n.translate('playAgain')),
+        ),
+      ],
+    ),
+  );
+}
   
   /// ✅ NUEVO: Dialog para mostrar palabras faltantes (solo modo explorador)
   void _showMissingWordsDialog() {
@@ -1149,44 +1105,36 @@ class _PracticeScreenState extends State<PracticeScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(l10n.translate('close') ?? 'Cerrar'),
+            child: Text(l10n.translate('close')),
           ),
         ],
       ),
     );
   }
 
-  void _checkAchievementsInBackground() async {
-    try {
-      await AchievementService.checkAchievements();
-    } catch (e) {
-      debugPrint('Error checking achievements in background: $e');
-    }
-  }
+Future<void> _finishExplorerGame() async {
+  if (_gameMode != PracticeMode.explorer) return;
 
-  /// ✅ NUEVO: Finalizar juego en modo explorador
-  Future<void> _finishExplorerGame() async {
-    if (_gameMode != PracticeMode.explorer) return;
-    
-    await HapticService.medium();
-    await AudioService.play('success');
-    
-    // Guardar estadísticas
-    await StatsService.saveGame(
-      won: _foundWords.length >= 10,
-      words: _foundWords,
-      totalScore: _totalScore,
-      boardSize: _boardSize,
-      timeSpent: 0,
-    );
-    
-    // Marcar juego como finalizado
-    setState(() {
-      _isGameFinished = true;
-    });
-    
-    _checkAchievementsInBackground();
-  }
+  await HapticService.medium();
+  await AudioService.play('success');
+
+  await StatsService.saveGame(
+    won: _foundWords.length >= 10,
+    words: _foundWords,
+    totalScore: _totalScore,
+    boardSize: _boardSize,
+    timeSpent: 0,
+  );
+
+  await AchievementService.checkAchievements();
+
+  if (mounted) await checkPendingAchievements();
+
+  if (!mounted) return;
+  setState(() {
+    _isGameFinished = true;
+  });
+}
   
   /// ✅ NUEVO: Construir lista de palabras encontradas y faltantes
   List<Widget> _buildFinishedWordsList() {
@@ -1207,7 +1155,7 @@ class _PracticeScreenState extends State<PracticeScreen>
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                l10n.translate('wordsFound') + ' / ' + (l10n.translate('availableWords') ?? 'Disponibles'),
+                '${l10n.translate('wordsFound')} / ${l10n.translate('availableWords')}',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -1292,74 +1240,38 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ],
               ),
               
-              if (foundWords.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  '✓ ${l10n.translate('foundWords') ?? 'Encontradas'}:',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: foundWords.map((word) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade100,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.green.shade300),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  ...foundWords,
+                  ...missingWords,
+                ].map((word) {
+                  final isFound = foundWords.contains(word);
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isFound ? Colors.green.shade100 : Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: isFound ? Colors.green.shade400 : Colors.grey.shade400,
                       ),
-                      child: Text(
-                        word.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green.shade700,
-                        ),
+                    ),
+                    child: Text(
+                      word.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: isFound ? FontWeight.bold : FontWeight.normal,
+                        color: isFound ? Colors.green.shade700 : Colors.grey.shade600,
+                        decoration: isFound ? TextDecoration.lineThrough : null,
+                        decorationColor: Colors.green.shade700,
+                        decorationThickness: 2,
                       ),
-                    );
-                  }).toList(),
-                ),
-              ],
-              
-              if (missingWords.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  '✗ ${l10n.translate('missingWords') ?? 'Faltantes'}:',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.orange,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: missingWords.map((word) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.grey.shade400),
-                      ),
-                      child: Text(
-                        word.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
+                    ),
+                  );
+                }).toList(),
+              ),
             ],
           ),
         ),
@@ -1601,7 +1513,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       });
 
       if (word.length >= 7) {
-        AchievementService.updateProgress('long_word', 1);
+        AchievementService.updateProgress('long_word_8', 1);
       }
       
       if (isBonusWord) {
@@ -1650,85 +1562,105 @@ class _PracticeScreenState extends State<PracticeScreen>
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    
-    // ✅ CRÍTICO: Si está calculando, mostrar SOLO overlay (pantalla completa)
-    if (_isCalculatingWords) {
-      return Scaffold(
-        body: _buildLoadingOverlay(),
-      );
-    }
-    
-    if (_board.isEmpty) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              Text(l10n.translate('loading')),
-            ],
-          ),
-        ),
-      );
-    }
-
+@override
+Widget build(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  
+  // ✅ Si está calculando, mostrar SOLO overlay (pantalla completa)
+  if (_isCalculatingWords) {
     return Scaffold(
+      body: _buildLoadingOverlay(),
+    );
+  }
+  
+  if (_board.isEmpty) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(l10n.translate('loading')),
+          ],
+        ),
+      ),
+    );
+  }
+
+Future<void> showExitDialog() async {
+  if (_isExiting) return;
+  if (_isGameOver) {
+    if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+    return;
+  }
+
+  setState(() => _isExiting = true);
+
+  final nav = Navigator.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(l10n.translate('exitQuestion')),
+      content: Text(
+        _gameMode == PracticeMode.classic
+            ? l10n.translate('exitWarning')
+            : l10n.translate('exitWarningWithSave'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(l10n.translate('cancel')),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.error,
+            foregroundColor: Colors.white,
+          ),
+          child: Text(l10n.translate('exit')),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true) {
+    if (mounted) setState(() => _isExiting = false);
+    return;
+  }
+
+  if (_gameMode != PracticeMode.classic) {
+    await StatsService.saveGame(
+      won: _foundWords.length >= 10,
+      words: _foundWords,
+      totalScore: _totalScore,
+      boardSize: _boardSize,
+      timeSpent: 0,
+    );
+  }
+
+  await AchievementService.checkAchievements();
+
+  if (mounted) await checkPendingAchievements();
+
+  if (mounted && nav.canPop()) {
+    nav.pop();
+  }
+}
+
+  // ✅ PopScope intercepta el botón físico de atrás del móvil
+  return PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, result) async {
+      if (didPop) return;
+      await showExitDialog();
+    },
+    child: Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (_isGameOver) {
-              Navigator.pop(context);
-            } else {
-              String exitMessage;
-              if (_gameMode == PracticeMode.classic) {
-                exitMessage = l10n.translate('exitWarning');
-              } else {
-                exitMessage = l10n.translate('exitWarningWithSave');
-              }
-              
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(l10n.translate('exitQuestion')),
-                  content: Text(exitMessage),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(l10n.translate('cancel')),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final navigator = Navigator.of(context);
-                        
-                        if (_gameMode != PracticeMode.classic) {
-                          await StatsService.saveGame(
-                            won: _foundWords.length >= 10,
-                            words: _foundWords,
-                            totalScore: _totalScore,
-                            boardSize: _boardSize,
-                            timeSpent: 0,
-                          );
-                        }
-                        
-                        navigator.pop();
-                        navigator.pop();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.error,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: Text(l10n.translate('exit')),
-                    ),
-                  ],
-                ),
-              );
-            }
-          },
+          onPressed: showExitDialog, // ✅ Mismo método, sin duplicar código
         ),
         title: Text(l10n.translate('singlePlayerMode')),
         backgroundColor: AppColors.primary,
@@ -1741,12 +1673,12 @@ class _PracticeScreenState extends State<PracticeScreen>
             ),
           IconButton(
             icon: Icon(
-              _selectionMode == SelectionMode.tap 
-                  ? Icons.touch_app 
+              _selectionMode == SelectionMode.tap
+                  ? Icons.touch_app
                   : Icons.swipe,
             ),
             onPressed: _toggleSelectionMode,
-            tooltip: _selectionMode == SelectionMode.tap 
+            tooltip: _selectionMode == SelectionMode.tap
                 ? l10n.translate('modeTapTooltip')
                 : l10n.translate('modeDragTooltip'),
           ),
@@ -1787,11 +1719,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                           value: '${_timeRemaining ~/ 60}:${(_timeRemaining % 60).toString().padLeft(2, '0')}',
                           color: _timeRemaining <= 10 ? AppColors.error : AppColors.primary,
                         ),
-                        Container(
-                          width: 2,
-                          height: 35,
-                          color: Colors.grey.shade300,
-                        ),
+                        Container(width: 2, height: 35, color: Colors.grey.shade300),
                       ],
                       _buildStatItem(
                         icon: Icons.emoji_events,
@@ -1799,11 +1727,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                         value: '$_totalScore',
                         color: AppColors.accent,
                       ),
-                      Container(
-                        width: 2,
-                        height: 35,
-                        color: Colors.grey.shade300,
-                      ),
+                      Container(width: 2, height: 35, color: Colors.grey.shade300),
                       _buildStatItem(
                         icon: Icons.check_circle,
                         label: l10n.translate('words'),
@@ -1848,7 +1772,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                     ),
                   ),
 
-                // ✅ Contador de palabras (explorador)
+                // Contador de palabras (explorador)
                 if (_gameMode == PracticeMode.explorer && !_isGameOver)
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -1885,7 +1809,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Hint button (clásico e infinito)
+                      // Hint (clásico e infinito)
                       if (_gameMode != PracticeMode.explorer && !_isGameOver)
                         Expanded(
                           child: ElevatedButton.icon(
@@ -1905,9 +1829,10 @@ class _PracticeScreenState extends State<PracticeScreen>
                             ),
                           ),
                         ),
-                      
+
                       // Nuevo tablero (infinito/explorador)
-                      if ((_gameMode == PracticeMode.infinite || _gameMode == PracticeMode.explorer) && !_isGameOver && !_isGameFinished)
+                      if ((_gameMode == PracticeMode.infinite || _gameMode == PracticeMode.explorer) &&
+                          !_isGameOver && !_isGameFinished)
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: _generateNewBoard,
@@ -1926,15 +1851,15 @@ class _PracticeScreenState extends State<PracticeScreen>
                             ),
                           ),
                         ),
-                      
-                      // ✅ NUEVO: Botón Finalizar (solo explorador)
+
+                      // Botón Finalizar (solo explorador)
                       if (_gameMode == PracticeMode.explorer && !_isGameOver && !_isGameFinished)
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: _finishExplorerGame,
                             icon: const Icon(Icons.flag, size: 18),
                             label: Text(
-                              l10n.translate('finish') ?? 'Finalizar',
+                              l10n.translate('finish'),
                               style: const TextStyle(fontSize: 13),
                             ),
                             style: ElevatedButton.styleFrom(
@@ -1953,7 +1878,7 @@ class _PracticeScreenState extends State<PracticeScreen>
 
                 const SizedBox(height: 8),
 
-                // Board - ✅ MAXIMIZADO (sin padding excesivo)
+                // Board
                 Expanded(
                   child: Center(
                     child: AspectRatio(
@@ -1962,9 +1887,6 @@ class _PracticeScreenState extends State<PracticeScreen>
                     ),
                   ),
                 ),
-
-                // ❌ ELIMINADO: Palabras disponibles durante el juego
-                // Solo se mostrarán al finalizar si el usuario acepta
 
                 // Current word display
                 Container(
@@ -1985,7 +1907,8 @@ class _PracticeScreenState extends State<PracticeScreen>
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: (_hintDisplayWord != null ? Colors.purple : AppColors.primary).withValues(alpha: 0.2),
+                                  color: (_hintDisplayWord != null ? Colors.purple : AppColors.primary)
+                                      .withValues(alpha: 0.2),
                                   blurRadius: 8,
                                   offset: const Offset(0, 4),
                                 ),
@@ -2002,7 +1925,9 @@ class _PracticeScreenState extends State<PracticeScreen>
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 2,
-                                      color: _hintDisplayWord != null ? Colors.purple : AppColors.primary,
+                                      color: _hintDisplayWord != null
+                                          ? Colors.purple
+                                          : AppColors.primary,
                                     ),
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
@@ -2014,11 +1939,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      const Icon(
-                                        Icons.lightbulb,
-                                        size: 12,
-                                        color: Colors.purple,
-                                      ),
+                                      const Icon(Icons.lightbulb, size: 12, color: Colors.purple),
                                       const SizedBox(width: 4),
                                       Text(
                                         l10n.translate('hint'),
@@ -2032,7 +1953,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                                       ),
                                     ],
                                   ),
-                                ] else if (_selectionMode == SelectionMode.tap && 
+                                ] else if (_selectionMode == SelectionMode.tap &&
                                     _currentWord != null &&
                                     _currentWord!.length >= GameConfig.minWordLength) ...[
                                   const SizedBox(height: 2),
@@ -2056,16 +1977,20 @@ class _PracticeScreenState extends State<PracticeScreen>
 
                 const SizedBox(height: 8),
 
-                // ✅ NUEVO: Palabras encontradas y faltantes (solo cuando juego finalizado)
+                // Palabras encontradas/faltantes (solo explorador finalizado)
                 if (_gameMode == PracticeMode.explorer && _isGameFinished)
-                  Expanded(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 12),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _buildFinishedWordsList(),
-                        ),
+                  Container(
+                    height: 260,
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _buildFinishedWordsList(),
                       ),
                     ),
                   ),
@@ -2104,8 +2029,9 @@ class _PracticeScreenState extends State<PracticeScreen>
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildBonusRow(BonusWord bonus) {
     return Padding(
@@ -2274,11 +2200,11 @@ class _PracticeScreenState extends State<PracticeScreen>
       widgets.add(
         Container(
           padding: const EdgeInsets.all(20),
-          child: Column(
+          child: const Column(
             children: [
-              const Icon(Icons.check_circle, size: 64, color: Colors.green),
-              const SizedBox(height: 16),
-              const Text(
+              Icon(Icons.check_circle, size: 64, color: Colors.green),
+              SizedBox(height: 16),
+              Text(
                 '¡Encontraste todas las palabras!',
                 style: TextStyle(
                   fontSize: 18,
@@ -2645,7 +2571,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
@@ -2693,9 +2619,9 @@ class _PracticeScreenState extends State<PracticeScreen>
               
               const SizedBox(height: 8),
               
-              Text(
+              const Text(
                 'Buscando todas las palabras posibles...',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,  // ✅ Gris oscuro sobre blanco
                   fontStyle: FontStyle.italic,
@@ -2774,7 +2700,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ),
                 textAlign: TextAlign.center,
               ),
-            ],
+            ],  
           ),
         ),
       ),

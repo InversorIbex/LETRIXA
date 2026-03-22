@@ -18,10 +18,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
-  // ✅ CAMBIO: Variables de multijugador
   double _multiplayerWinRate = 0.0;
-  int _multiplayerGames = 0;
-  int _multiplayerWins = 0;
   
   Map<int, double> _wordsPercentageByLength = {};
   int _totalWords = 0;
@@ -74,10 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     final dailyChallengeStats = await DailyChallengeService.getStats(userLanguage);
     
     setState(() {
-      // ✅ CAMBIO: Asignar stats de multijugador
       _multiplayerWinRate = multiplayerStats['win_rate'] ?? 0.0;
-      _multiplayerGames = multiplayerStats['total_games'] ?? 0;
-      _multiplayerWins = multiplayerStats['total_wins'] ?? 0;
       
       _wordsPercentageByLength = wordsPercentage;
       _totalWords = totalWords;
@@ -374,7 +368,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.emoji_events_outlined,
                   size: 18,
                   color: AppColors.primary,
@@ -382,7 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 const SizedBox(width: 6),
                 Text(
                   '$_totalWords ${l10n.translate('wordsFound')}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
@@ -1148,7 +1142,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     final TextEditingController nameController = TextEditingController(
       text: authProvider.playerName ?? '',
     );
-    String selectedAvatar = authProvider.avatar ?? 'assets/images/avatars/Avatar_1.png';
+    String selectedAvatar = authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp';
     
     final result = await showDialog<Map<String, String>>(
       context: context,

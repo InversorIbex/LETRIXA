@@ -1028,11 +1028,11 @@ abstract class AppLocalizations {
   /// **'Multiplayer'**
   String get tutorialModeMultiplayer;
 
-  /// No description provided for @tutorialModePractice.
+  /// No description provided for @tutorialModeIndividual.
   ///
   /// In en_GB, this message translates to:
-  /// **'Practice'**
-  String get tutorialModePractice;
+  /// **'Solo Play'**
+  String get tutorialModeIndividual;
 
   /// No description provided for @tutorialModeDailyChallenge.
   ///
@@ -3055,6 +3055,72 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Words of length'**
   String get wordsOfLength;
+
+  /// No description provided for @boardSize.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Board size'**
+  String get boardSize;
+
+  /// No description provided for @availableWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Available words'**
+  String get availableWords;
+
+  /// No description provided for @foundWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Found words'**
+  String get foundWords;
+
+  /// No description provided for @exitGame.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave the game?'**
+  String get exitGame;
+
+  /// No description provided for @exitGameWarning.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'If you leave now, you will abandon the game.'**
+  String get exitGameWarning;
+
+  /// No description provided for @allWordsFound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You found all the words!'**
+  String get allWordsFound;
+
+  /// No description provided for @hintNoStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'(Not counted in stats)'**
+  String get hintNoStats;
+
+  /// No description provided for @roundBreak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'BREAK'**
+  String get roundBreak;
+
+  /// No description provided for @nextRoundSoon.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next round in a few seconds...'**
+  String get nextRoundSoon;
+
+  /// No description provided for @roundNumber.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Round'**
+  String get roundNumber;
+
+  /// No description provided for @playerIdError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error: Invalid player ID'**
+  String get playerIdError;
 }
 
 class _AppLocalizationsDelegate

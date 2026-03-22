@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import '../l10n/app_localizations.dart';
+//import '../l10n/app_localizations.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
  
     // Debug: verificar que las traducciones se carguen
     if (kDebugMode) {
@@ -139,7 +140,7 @@ class InfoScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha:0.15),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -153,7 +154,7 @@ class InfoScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.15),
+                  color: iconColor.withValues(alpha:0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -180,7 +181,7 @@ class InfoScreen extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.surface.withOpacity(0.5),
+              color: AppColors.surface.withValues(alpha:0.5),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: Colors.grey.shade200,

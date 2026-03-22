@@ -1,6 +1,5 @@
 // widgets/mascot_widget.dart - VERSIÓN CON TODOS LOS LETRIS
 import 'package:flutter/material.dart';
-import 'dart:math';
 
 /// Enumeración de todos los estados/moods de LETRI
 enum MascotMood {

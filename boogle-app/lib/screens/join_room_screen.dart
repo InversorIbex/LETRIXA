@@ -410,7 +410,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
       // 🔧 CORRECCIÓN: Verificar mounted antes de usar context
       if (!mounted) return;
       
-      Navigator.pushReplacementNamed(context, '/waiting-room');
+      Navigator.pushReplacementNamed(context, '/waiting_room');
       
     } catch (e) {
       // 🔧 CORRECCIÓN: Verificar mounted antes de setState

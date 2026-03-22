@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/game_room.dart';
 
 class AppColors {
   // Colores neon inspirados en el logo LETRIXA (ajustados al estilo del icono)
@@ -77,12 +78,69 @@ class GameConfig {
   static const int maxPlayers = 8;
 }
 
+enum SelectionMode {
+  tap,  // Seleccionar letra por letra
+  drag, // Arrastrar sobre las letras
+}
+
 class LetterDistribution {
-  // Distribución de letras en español (frecuencia aproximada)
-  static const Map<String, int> letters = {
-    'A': 12, 'E': 12, 'O': 9, 'I': 6, 'S': 6, 'N': 5, 'R': 5, 'L': 4,
-    'U': 4, 'T': 4, 'D': 4, 'C': 4, 'M': 3, 'P': 2, 'B': 2, 'G': 2,
+  // Distribución española (frecuencia aproximada)
+  static const Map<String, int> _es = {
+    'A': 12, 'E': 14, 'I': 10, 'O': 9, 'U': 7, 'S': 6, 'N': 5, 'R': 5,
+    'L': 4, 'T': 4, 'D': 4, 'C': 4, 'M': 3, 'P': 2, 'B': 2, 'G': 2,
     'F': 2, 'V': 2, 'Y': 1, 'J': 1, 'H': 1, 'Ñ': 1, 'Q': 1, 'X': 1,
     'Z': 1, 'K': 1, 'W': 1,
   };
+
+  // Distribución inglesa (en_US / en_GB)
+  static const Map<String, int> _en = {
+    'E': 14, 'T': 11, 'A': 10, 'O': 9, 'I': 9, 'N': 8, 'S': 7, 'H': 7,
+    'R': 7, 'D': 5, 'L': 5, 'C': 4, 'U': 4, 'M': 3, 'W': 3, 'F': 3,
+    'G': 3, 'Y': 3, 'P': 3, 'B': 2, 'V': 2, 'K': 1, 'J': 1, 'X': 1,
+    'Q': 1, 'Z': 1,
+  };
+
+  // Distribución francesa (sin K, W, Y — poco frecuentes en francés)
+  static const Map<String, int> _fr = {
+    'E': 17, 'A': 9, 'S': 8, 'I': 8, 'T': 7, 'N': 7, 'R': 7, 'U': 6,
+    'L': 6, 'O': 6, 'D': 4, 'C': 4, 'M': 3, 'P': 3, 'V': 2, 'H': 2,
+    'F': 2, 'G': 2, 'B': 1, 'J': 1, 'Q': 1, 'X': 1, 'Z': 1,
+  };
+
+  // Distribución alemana (con Ü, Ö, Ä)
+  static const Map<String, int> _de = {
+    'E': 17, 'N': 10, 'S': 8, 'I': 8, 'R': 8, 'A': 7, 'T': 7, 'D': 6,
+    'H': 5, 'U': 5, 'L': 5, 'C': 4, 'G': 4, 'M': 4, 'O': 4, 'B': 2,
+    'W': 2, 'F': 2, 'K': 2, 'Z': 2, 'V': 1, 'P': 1, 'J': 1, 'Y': 1,
+    'Ü': 1, 'Ö': 1, 'Ä': 1,
+  };
+
+  // Distribución portuguesa (pt_BR / pt_PT — con Ã, Ç, Õ)
+  static const Map<String, int> _pt = {
+    'A': 15, 'E': 13, 'O': 11, 'S': 8, 'I': 7, 'R': 7, 'N': 6, 'T': 6,
+    'M': 5, 'D': 5, 'U': 5, 'L': 4, 'C': 4, 'P': 3, 'V': 2, 'F': 2,
+    'Ã': 2, 'Ç': 1, 'Õ': 1, 'H': 1, 'G': 1, 'B': 1, 'J': 1, 'Z': 1,
+    'Q': 1,
+  };
+
+  /// Devuelve la distribución de letras correspondiente al idioma del juego.
+  static Map<String, int> getLettersForLanguage(GameLanguage language) {
+    switch (language) {
+      case GameLanguage.es:
+        return _es;
+      case GameLanguage.enUS:
+      case GameLanguage.enGB:
+        return _en;
+      case GameLanguage.fr:
+        return _fr;
+      case GameLanguage.de:
+        return _de;
+      case GameLanguage.ptBR:
+      case GameLanguage.ptPT:
+        return _pt;
+    }
+  }
+
+  /// Distribución por defecto (español) — mantiene compatibilidad con Daily Challenge.
+  static const Map<String, int> letters = _es;
 }

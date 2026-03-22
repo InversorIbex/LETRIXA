@@ -49,7 +49,7 @@ class DictionaryService {
           assetPath = 'assets/dictionary/french_words.json';
           break;
         case GameLanguage.de:
-          assetPath = 'assets/dictionary/deutsch_words.json';
+          assetPath = 'assets/dictionary/german_words.json';
           break;
         case GameLanguage.ptBR:
         case GameLanguage.ptPT:

@@ -183,7 +183,7 @@
   "tutorialValidRepeated": "Repeated",
   "tutorialValidInvalid": "Invalid",
   "tutorialModeMultiplayer": "Multiplayer",
-  "tutorialModePractice": "Practice",
+  "tutorialModeIndividual": "Solo Play",
   "tutorialModeDailyChallenge": "Daily Challenge",
 
   "bottomHome": "Home",
@@ -547,5 +547,18 @@
   "finishGameConfirm": "Do you want to finish the game and see the missing words?",
   "viewMissingWords": "View Missing Words",
   "missingWords": "Missing Words",
-  "wordsOfLength": "Words of length"
+  "wordsOfLength": "Words of length",
+
+  "boardSize": "Board size",
+  "availableWords": "Available words",
+  "foundWords": "Found words",
+
+  "exitGame": "Leave the game?",
+  "exitGameWarning": "If you leave now, you will abandon the game.",
+  "allWordsFound": "You found all the words!",
+  "hintNoStats": "(Not counted in stats)",
+  "roundBreak": "BREAK",
+  "nextRoundSoon": "Next round in a few seconds...",
+  "roundNumber": "Round",
+  "playerIdError": "Error: Invalid player ID"
 }
