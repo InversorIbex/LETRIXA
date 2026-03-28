@@ -41,7 +41,9 @@
       "Bash(npm run:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(npx tsc:*)",
+      "Bash(ls /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web/public/*.webp /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web/public/*.png)"
     ]
   }
 }

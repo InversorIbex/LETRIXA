@@ -26,6 +26,7 @@ const initialState: GameState = {
   currentWord: '',
   score: 0,
   isValidating: false,
+  isInvalidFlash: false,
 }
 
 export const useGameStore = create<GameState & GameActions>((set, get) => ({
@@ -47,26 +48,21 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       currentWord: '',
       score: 0,
       isValidating: false,
+      isInvalidFlash: false,
     })
   },
 
   selectTile: (row, col) => {
     const { currentPath, board } = get()
-    const alreadySelected = currentPath.findIndex(([r, c]) => r === row && c === col)
 
-    if (alreadySelected !== -1) {
-      // Remove from path up to this point
-      const newPath = currentPath.slice(0, alreadySelected)
-      const newWord = newPath.map(([r, c]) => board[r][c]).join('')
-      set({ currentPath: newPath, currentWord: newWord })
-      return
-    }
-
-    // Check adjacency
+    // Check adjacency to last tile
     if (currentPath.length > 0) {
       const [lr, lc] = currentPath[currentPath.length - 1]
       if (Math.abs(lr - row) > 1 || Math.abs(lc - col) > 1) return
     }
+
+    // Don't add if already in path (non-last tiles are ignored by the hook)
+    if (currentPath.some(([r, c]) => r === row && c === col)) return
 
     const newPath: [number, number][] = [...currentPath, [row, col]]
     const newWord = newPath.map(([r, c]) => board[r][c]).join('')
@@ -78,17 +74,17 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
     const word = currentWord.toUpperCase()
 
     if (word.length < 3) {
-      set({ currentPath: [], currentWord: '' })
+      set({ currentPath: [], currentWord: '', isInvalidFlash: false })
       return 'short'
     }
 
     if (foundWords.some(fw => fw.word === word)) {
-      set({ currentPath: [], currentWord: '' })
+      set({ isInvalidFlash: true })
       return 'duplicate'
     }
 
     if (!dictionary.has(word)) {
-      set({ currentPath: [], currentWord: '' })
+      set({ isInvalidFlash: true })
       return 'invalid'
     }
 
@@ -105,11 +101,12 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       score: state.score + points,
       currentPath: [],
       currentWord: '',
+      isInvalidFlash: false,
     }))
     return 'valid'
   },
 
-  clearPath: () => set({ currentPath: [], currentWord: '' }),
+  clearPath: () => set({ currentPath: [], currentWord: '', isInvalidFlash: false }),
 
   tick: () => {
     const { timeRemaining, mode } = get()

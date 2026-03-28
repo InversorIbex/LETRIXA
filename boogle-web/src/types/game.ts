@@ -31,6 +31,7 @@ export interface GameState {
   currentWord: string
   score: number
   isValidating: boolean
+  isInvalidFlash: boolean
 }
 
 export interface GameRoom {

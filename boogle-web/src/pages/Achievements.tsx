@@ -1,76 +1,239 @@
-import { useState } from 'react'
-import { Star, Users, Calendar, Zap } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import {
+  loadAchievements,
+  getTotalPoints,
+  ALL_ACHIEVEMENTS,
+  ACH_LABELS,
+  type AchievementProgress,
+  type AchievementCategory,
+} from '../services/achievementService'
+import { useT } from '../utils/i18n'
 
-const categories = [
-  { id: 'words', label: 'Palabras', Icon: Star },
-  { id: 'social', label: 'Social', Icon: Users },
-  { id: 'dailyChallenge', label: 'Reto Diario', Icon: Calendar },
-  { id: 'streaks', label: 'Rachas', Icon: Zap },
+type Tab = AchievementCategory
+
+const TABS: { id: Tab; labelKey: string }[] = [
+  { id: 'words',          labelKey: 'ach_cat_words'   },
+  { id: 'social',         labelKey: 'ach_cat_social'  },
+  { id: 'dailyChallenge', labelKey: 'ach_cat_daily'   },
+  { id: 'streaks',        labelKey: 'ach_cat_streaks' },
 ]
 
-const sampleAchievements = [
-  { id: 'first_word', category: 'words', title: '¡Primera Palabra!', desc: 'Encuentra tu primera palabra', targetValue: 1, currentValue: 0, isUnlocked: false, points: 10, icon: '⭐' },
-  { id: 'word_10', category: 'words', title: 'Coleccionista', desc: 'Encuentra 10 palabras', targetValue: 10, currentValue: 0, isUnlocked: false, points: 20, icon: '📚' },
-  { id: 'word_100', category: 'words', title: 'Experto', desc: 'Encuentra 100 palabras', targetValue: 100, currentValue: 0, isUnlocked: false, points: 50, icon: '🏆' },
-  { id: 'multiplayer_1', category: 'social', title: 'Social', desc: 'Juega tu primera partida multijugador', targetValue: 1, currentValue: 0, isUnlocked: false, points: 15, icon: '👥' },
-  { id: 'multiplayer_win', category: 'social', title: 'Campeón', desc: 'Gana una partida multijugador', targetValue: 1, currentValue: 0, isUnlocked: false, points: 30, icon: '🥇' },
-  { id: 'daily_1', category: 'dailyChallenge', title: 'Primer Reto', desc: 'Completa tu primer reto diario', targetValue: 1, currentValue: 0, isUnlocked: false, points: 10, icon: '📅' },
-  { id: 'streak_3', category: 'streaks', title: 'Racha de 3 días', desc: '3 retos diarios seguidos', targetValue: 3, currentValue: 0, isUnlocked: false, points: 25, icon: '🔥' },
-  { id: 'streak_7', category: 'streaks', title: 'Semana perfecta', desc: '7 retos diarios seguidos', targetValue: 7, currentValue: 0, isUnlocked: false, points: 60, icon: '⚡' },
-]
-
-export default function Achievements() {
-  const [activeCategory, setActiveCategory] = useState('words')
-  const filtered = sampleAchievements.filter(a => a.category === activeCategory)
-  const totalUnlocked = sampleAchievements.filter(a => a.isUnlocked).length
+function AchievementCard({ ach, delay }: { ach: AchievementProgress; delay: number }) {
+  const label = ACH_LABELS[ach.id]
+  const pct = Math.min(100, (ach.currentValue / ach.targetValue) * 100)
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 flex flex-col gap-6">
-      <div className="flex justify-between items-center">
-        <h1 className="font-display text-3xl font-bold text-brand-text">Logros</h1>
-        <div className="text-sm text-brand-muted">{totalUnlocked}/{sampleAchievements.length} desbloqueados</div>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay }}
+      style={{
+        padding: '16px 20px',
+        background: ach.isUnlocked
+          ? 'linear-gradient(135deg, rgba(251,191,36,0.08), rgba(46,196,182,0.05))'
+          : 'rgba(18,18,40,0.6)',
+        border: `1px solid ${ach.isUnlocked ? 'rgba(251,191,36,0.25)' : 'rgba(255,255,255,0.06)'}`,
+        borderRadius: 16,
+        display: 'flex', alignItems: 'center', gap: 16,
+        filter: ach.isUnlocked ? 'none' : 'grayscale(0.3)',
+        transition: 'all 0.3s ease',
+      }}
+    >
+      {/* Icono */}
+      <div style={{
+        width: 52, height: 52, borderRadius: 14, flexShrink: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 26,
+        background: ach.isUnlocked
+          ? 'linear-gradient(135deg, rgba(251,191,36,0.2), rgba(255,159,28,0.1))'
+          : 'rgba(255,255,255,0.04)',
+        border: `1px solid ${ach.isUnlocked ? 'rgba(251,191,36,0.3)' : 'rgba(255,255,255,0.06)'}`,
+        boxShadow: ach.isUnlocked ? '0 0 20px rgba(251,191,36,0.15)' : 'none',
+      }}>
+        {ach.isUnlocked ? ach.icon : '🔒'}
       </div>
 
-      {/* Progress bar */}
-      <div className="h-2 bg-brand-surface rounded-full overflow-hidden">
-        <div className="h-full bg-brand-cyan rounded-full transition-all" style={{ width: `${(totalUnlocked / sampleAchievements.length) * 100}%` }} />
-      </div>
+      {/* Info */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 3,
+                      color: ach.isUnlocked ? 'var(--c-text)' : 'var(--c-muted)' }}>
+          {label?.title ?? ach.id}
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--c-muted)', marginBottom: ach.isUnlocked ? 0 : 8 }}>
+          {label?.desc ?? ''}
+        </div>
 
-      {/* Category tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {categories.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            onClick={() => setActiveCategory(id)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl border whitespace-nowrap text-sm font-semibold transition-all ${activeCategory === id ? 'border-brand-cyan bg-brand-cyan/10 text-brand-cyan' : 'border-white/10 bg-brand-card text-brand-muted hover:border-white/20'}`}
-          >
-            <Icon className="w-4 h-4" />{label}
-          </button>
-        ))}
-      </div>
-
-      {/* Achievements grid */}
-      <div className="flex flex-col gap-3">
-        {filtered.map(a => (
-          <div key={a.id} className={`bg-brand-card border rounded-2xl p-4 flex items-start gap-4 ${a.isUnlocked ? 'border-brand-gold/30' : 'border-white/6'}`}>
-            <div className={`text-3xl ${!a.isUnlocked && 'opacity-40'}`}>{a.isUnlocked ? a.icon : '🔒'}</div>
-            <div className="flex-1 min-w-0">
-              <div className="flex justify-between items-start gap-2">
-                <p className={`font-bold text-sm ${a.isUnlocked ? 'text-brand-text' : 'text-brand-muted'}`}>{a.title}</p>
-                <span className="text-brand-gold text-xs font-bold shrink-0">+{a.points} pts</span>
-              </div>
-              <p className="text-brand-muted text-xs mt-0.5">{a.desc}</p>
-              {!a.isUnlocked && (
-                <div className="mt-2">
-                  <div className="h-1.5 bg-brand-surface rounded-full overflow-hidden">
-                    <div className="h-full bg-brand-cyan/40 rounded-full" style={{ width: `${(a.currentValue / a.targetValue) * 100}%` }} />
-                  </div>
-                  <p className="text-brand-muted text-xs mt-1">{a.currentValue}/{a.targetValue}</p>
-                </div>
-              )}
+        {!ach.isUnlocked && (
+          <div>
+            <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+              <div style={{
+                height: '100%', borderRadius: 2,
+                width: `${pct}%`,
+                background: 'linear-gradient(90deg, var(--c-cyan), var(--c-purple))',
+                transition: 'width 1s cubic-bezier(0.16,1,0.3,1)',
+              }} />
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--c-muted-2, rgba(238,240,248,0.25))', marginTop: 4 }}>
+              {ach.currentValue.toLocaleString()} / {ach.targetValue.toLocaleString()}
             </div>
           </div>
-        ))}
+        )}
+
+        {ach.isUnlocked && (
+          <div style={{ fontSize: 12, color: 'var(--c-gold)', fontWeight: 700 }}>
+            ✓ Desbloqueado · +{ach.points} pts
+          </div>
+        )}
+      </div>
+
+      {/* Badge de puntos */}
+      <div style={{
+        flexShrink: 0, padding: '4px 10px', borderRadius: 20,
+        background: ach.isUnlocked ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.04)',
+        border: `1px solid ${ach.isUnlocked ? 'rgba(251,191,36,0.25)' : 'rgba(255,255,255,0.06)'}`,
+        fontSize: 13, fontWeight: 800,
+        color: ach.isUnlocked ? 'var(--c-gold)' : 'var(--c-muted)',
+      }}>
+        {ach.points} pts
+      </div>
+    </motion.div>
+  )
+}
+
+export default function Achievements() {
+  const t = useT()
+  const [activeTab, setActiveTab] = useState<Tab>('words')
+  const [achievements, setAchievements] = useState<AchievementProgress[]>([])
+
+  useEffect(() => {
+    setAchievements(loadAchievements())
+  }, [])
+
+  const totalUnlocked = achievements.filter(a => a.isUnlocked).length
+  const totalCount    = ALL_ACHIEVEMENTS.length
+  const totalPts      = getTotalPoints()
+  const inProgress    = achievements.filter(a => !a.isUnlocked && a.currentValue > 0).length
+  const progressPct   = totalCount > 0 ? (totalUnlocked / totalCount) * 100 : 0
+
+  const filtered = achievements
+    .filter(a => a.category === activeTab)
+    .sort((a, b) => {
+      if (a.isUnlocked && !b.isUnlocked) return -1
+      if (!a.isUnlocked && b.isUnlocked) return 1
+      return 0
+    })
+
+  return (
+    <div style={{
+      height: 'calc(100dvh - 64px)',
+      display: 'flex',
+      flexDirection: 'column',
+      padding: '28px 48px',
+      gap: 20,
+      overflow: 'hidden',
+      boxSizing: 'border-box',
+    }}>
+
+      {/* Header + stats — fila superior fija */}
+      <div style={{ flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, marginBottom: 16 }}>
+          <h1 style={{
+            fontFamily: 'Righteous, cursive',
+            fontSize: 'clamp(24px, 3vw, 36px)',
+            margin: 0,
+            background: 'linear-gradient(135deg, var(--c-text), var(--c-gold))',
+            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+          }}>
+            {t('achievements_title')}
+          </h1>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)', margin: 0 }}>
+            {t('achievements_unlocked_count', { count: totalUnlocked, total: totalCount })}
+          </p>
+        </div>
+
+        {/* Stats 4 cols */}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 16 }}
+        >
+          {[
+            { label: t('ach_total_pts'),      value: totalPts.toLocaleString(),       color: 'var(--c-gold)'   },
+            { label: t('ach_unlocked_label'), value: `${totalUnlocked}/${totalCount}`, color: 'var(--c-cyan)'   },
+            { label: t('ach_in_progress'),    value: String(inProgress),              color: 'var(--c-purple)' },
+            { label: t('ach_global_progress'),value: `${progressPct.toFixed(1)}%`,    color: 'var(--c-green)'  },
+          ].map(({ label, value, color }) => (
+            <div key={label} style={{
+              padding: '14px 16px', borderRadius: 14,
+              background: 'rgba(18,18,40,0.7)',
+              border: '1px solid rgba(255,255,255,0.07)',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontFamily: 'Righteous, cursive', fontSize: 22, color }}>{value}</div>
+              <div style={{ fontSize: 11, color: 'var(--c-muted)', marginTop: 2, letterSpacing: '0.5px' }}>{label}</div>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Barra de progreso global */}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
+          style={{ marginBottom: 16 }}>
+          <div style={{ height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 1.2, ease: 'easeOut', delay: 0.2 }}
+              style={{ height: '100%', borderRadius: 3, background: 'linear-gradient(90deg, var(--c-cyan), var(--c-purple))' }}
+            />
+          </div>
+        </motion.div>
+
+        {/* Tabs */}
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+          {TABS.map(({ id, labelKey }) => {
+            const active = activeTab === id
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                style={{
+                  padding: '8px 18px', borderRadius: 20, whiteSpace: 'nowrap',
+                  border: `1px solid ${active ? 'rgba(46,196,182,0.5)' : 'rgba(255,255,255,0.08)'}`,
+                  background: active ? 'rgba(46,196,182,0.1)' : 'transparent',
+                  color: active ? 'var(--c-cyan)' : 'var(--c-muted)',
+                  fontSize: 13, fontWeight: active ? 700 : 500,
+                  cursor: 'pointer', transition: 'all 0.2s',
+                }}
+              >
+                {t(labelKey)}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Grid de logros — 3 columnas, scroll interno */}
+      <div style={{
+        flex: 1,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 14,
+        alignContent: 'start',
+        overflowY: 'auto',
+        paddingRight: 4,
+        paddingBottom: 8,
+      }}>
+        {filtered.length === 0 ? (
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '48px 0', color: 'var(--c-muted)' }}>
+            Sin logros en esta categoría
+          </div>
+        ) : (
+          filtered.map((ach, i) => (
+            <AchievementCard key={ach.id} ach={ach} delay={i * 0.03} />
+          ))
+        )}
       </div>
     </div>
   )

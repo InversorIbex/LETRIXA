@@ -34,9 +34,12 @@ function loadPlayerFromStorage(): Player | null {
 interface AuthState {
   player: Player | null
   isLoading: boolean
+  theme: 'dark' | 'light'
+  toggleTheme: () => void
   loadPlayer: () => void
   setPlayer: (player: Player) => void
   updatePlayer: (updates: Partial<Player>) => void
+  setLanguage: (lang: Language) => void
   activatePremium: () => void
   logout: () => void
 }
@@ -44,10 +47,22 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set) => ({
   player: null,
   isLoading: true,
+  theme: (localStorage.getItem('theme') as 'dark' | 'light') || 'dark',
+
+  toggleTheme: () => {
+    set((state) => {
+      const next = state.theme === 'dark' ? 'light' : 'dark'
+      localStorage.setItem('theme', next)
+      document.documentElement.setAttribute('data-theme', next)
+      return { theme: next }
+    })
+  },
 
   loadPlayer: () => {
     const player = loadPlayerFromStorage()
-    set({ player, isLoading: false })
+    const theme = (localStorage.getItem('theme') as 'dark' | 'light') || 'dark'
+    document.documentElement.setAttribute('data-theme', theme)
+    set({ player, isLoading: false, theme })
   },
 
   setPlayer: (player) => {
@@ -66,6 +81,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (updates.language) localStorage.setItem('player_language', updates.language)
       return { player: updated }
     })
+  },
+
+  setLanguage: (lang) => {
+    localStorage.setItem('player_language', lang)
+    set((state) => ({
+      player: state.player ? { ...state.player, language: lang } : state.player,
+    }))
   },
 
   activatePremium: () => {
