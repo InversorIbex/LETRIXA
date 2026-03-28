@@ -1,136 +1,676 @@
-import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Swords, Users, Trophy, Star, Crown } from 'lucide-react'
+import { Swords, Users2, Trophy, ChevronRight } from 'lucide-react'
 import { useAuthStore } from '../stores/authStore'
-import { Mascot } from '../components/mascot/Mascot'
-import { useState } from 'react'
 import { checkDailyLimit } from '../services/gameService'
+import { getDailyMessage } from '../utils/dailyMessages'
+import { TutorialModal } from '../components/ui/TutorialModal'
 
+// ─── Cuenta atrás hasta medianoche ───────────────────────────────────────────
+function MidnightCountdown() {
+  const [timeLeft, setTimeLeft] = useState('')
+  useEffect(() => {
+    const update = () => {
+      const now = new Date()
+      const midnight = new Date(now)
+      midnight.setHours(24, 0, 0, 0)
+      const diff = midnight.getTime() - now.getTime()
+      const h = Math.floor(diff / 3600000)
+      const m = Math.floor((diff % 3600000) / 60000)
+      const s = Math.floor((diff % 60000) / 1000)
+      setTimeLeft(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`)
+    }
+    update()
+    const t = setInterval(update, 1000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <span style={{ fontSize: 12, color: 'rgba(255,159,28,0.7)', fontVariantNumeric: 'tabular-nums' }}>
+      Próximo reto en {timeLeft}
+    </span>
+  )
+}
+
+// ─── Componente principal ─────────────────────────────────────────────────────
 export default function Home() {
+  const navigate = useNavigate()
   const { player, loadPlayer } = useAuthStore()
   const [dailyUsed, setDailyUsed] = useState(0)
+  const [streak, setStreak] = useState(0)
+  const [unlockedCount, setUnlockedCount] = useState(0)
+  const [totalCount, setTotalCount] = useState(1)
+  const [totalAchievementPoints, setTotalAchievementPoints] = useState(0)
+  const [tutorialMode, setTutorialMode] = useState<'individual' | 'multiplayer' | 'daily' | null>(null)
+  const [dailyHovered, setDailyHovered] = useState(false)
 
-  useEffect(() => {
-    loadPlayer()
-  }, [])
+  useEffect(() => { loadPlayer() }, [])
 
   useEffect(() => {
     if (player?.id) {
       checkDailyLimit(player.id).then(({ used }) => setDailyUsed(used))
     }
+    try {
+      const dailyRaw = localStorage.getItem('letrixa_daily_state')
+      if (dailyRaw) setStreak(JSON.parse(dailyRaw).streak ?? 0)
+
+      const achRaw = localStorage.getItem('letrixa_achievements')
+      if (achRaw) {
+        const ach = JSON.parse(achRaw) as Record<string, { unlocked?: boolean; points?: number }>
+        const values = Object.values(ach)
+        const unlocked = values.filter(v => v?.unlocked)
+        setUnlockedCount(unlocked.length)
+        setTotalCount(Math.max(values.length, 1))
+        setTotalAchievementPoints(unlocked.reduce((sum, v) => sum + (v.points ?? 0), 0))
+      }
+    } catch { /* ignore */ }
   }, [player?.id])
 
-  const remaining = Math.max(0, 10 - dailyUsed)
+  const limitReached = !player?.isPremium && dailyUsed >= 10
+  const used = dailyUsed
+  const limit = 10
+  const isPremium = player?.isPremium ?? false
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      {/* Layout: two columns on desktop */}
-      <div className="flex flex-col lg:flex-row gap-8">
+    <>
+      <TutorialModal mode={tutorialMode} onClose={() => setTutorialMode(null)} />
 
-        {/* LEFT COLUMN */}
-        <div className="lg:w-2/5 flex flex-col items-center lg:items-start justify-center gap-4">
-          <Mascot variant="happy" size="lg" className="mx-auto lg:mx-0" />
-          <div className="text-center lg:text-left">
-            <h1 className="font-display text-4xl font-bold text-brand-cyan mb-1">
-              {player ? `¡Hola, ${player.name}!` : '¡Hola!'}
-            </h1>
-            <p className="text-brand-muted">Ejercita tu mente mientras juegas</p>
+      {/* Glows de fondo */}
+      <div style={{
+        position: 'fixed', top: '8%', left: '3%', width: 480, height: 480,
+        background: 'radial-gradient(circle, rgba(46,196,182,0.05) 0%, transparent 70%)',
+        borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
+        animation: 'glow-pulse 4s ease-in-out infinite',
+      }} />
+      <div style={{
+        position: 'fixed', bottom: '10%', right: '2%', width: 360, height: 360,
+        background: 'radial-gradient(circle, rgba(99,200,255,0.04) 0%, transparent 70%)',
+        borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
+        animation: 'glow-pulse 4s ease-in-out infinite 2s',
+      }} />
+
+      {/* ── ROOT GRID ───────────────────────────────────────────────────────── */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '35% 65%',
+        minHeight: 'calc(100dvh - 64px)',
+      }}>
+
+        {/* ── PANEL IZQUIERDO — sticky ─────────────────────────────────────── */}
+        <div style={{
+          position: 'sticky', top: 64,
+          height: 'calc(100dvh - 64px)',
+          overflow: 'hidden',
+          borderRight: '1px solid rgba(255,255,255,0.04)',
+          zIndex: 1,
+        }}>
+          <div style={{
+            display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center',
+            padding: '40px 48px',
+            minHeight: 'calc(100dvh - 64px)',
+            position: 'relative',
+          }}>
+            {/* Glow decorativo detrás */}
+            <div style={{
+              position: 'absolute',
+              width: '80%', height: '60%',
+              background: 'radial-gradient(ellipse, rgba(109,40,217,0.12) 0%, transparent 70%)',
+              filter: 'blur(40px)',
+              pointerEvents: 'none', top: '20%',
+            }} />
+
+            {/* Mascota GRANDE */}
+            <motion.img
+              src="/letri_happy.webp"
+              alt="Letri"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, ease: 'easeOut' }}
+              className="animate-float"
+              style={{
+                width: 'clamp(180px, 20vw, 240px)',
+                filter: 'drop-shadow(0 24px 60px rgba(109,40,217,0.45)) drop-shadow(0 8px 20px rgba(46,196,182,0.3))',
+                position: 'relative', zIndex: 1,
+                marginBottom: 8,
+              }}
+            />
+
+            {/* Título */}
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              style={{
+                fontFamily: 'Righteous, cursive',
+                fontSize: 'clamp(40px, 5vw, 60px)',
+                lineHeight: 1.1, textAlign: 'center',
+                margin: '16px 0 10px',
+                background: 'linear-gradient(135deg, #ffffff 0%, #a78bfa 40%, #63c8ff 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              {player?.name ? `¡Hola, ${player.name}!` : '¡Bienvenido!'}
+            </motion.h1>
+
+            {/* Subtítulo */}
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              style={{
+                fontSize: 'clamp(15px, 1.6vw, 18px)',
+                color: 'var(--c-muted)', textAlign: 'center',
+                lineHeight: 1.5, maxWidth: 280,
+                margin: '0 0 24px',
+              }}
+            >
+              Ejercita tu mente mientras juegas
+            </motion.p>
+
+            {/* Separador decorativo */}
+            <div style={{
+              width: 80, height: 1,
+              background: 'linear-gradient(90deg, transparent, rgba(167,139,250,0.4), transparent)',
+              marginBottom: 20,
+            }} />
+
+            {/* Stats pills */}
+            {player && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.28 }}
+                style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}
+              >
+                {[
+                  { icon: '⚡', label: `Nv. ${player.level ?? 1}`, color: '#2ec4b6' },
+                  { icon: '★', label: `${(player.totalPoints ?? 0).toLocaleString()} pts`, color: '#fbbf24' },
+                  { icon: '🔥', label: `${streak ?? 0} días`, color: '#ff9f1c' },
+                ].map(({ icon, label, color }) => (
+                  <div key={label} style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    padding: '9px 18px', borderRadius: 24,
+                    background: 'rgba(255,255,255,0.04)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    fontSize: 15, fontWeight: 700, color,
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+                  }}>
+                    {icon} {label}
+                  </div>
+                ))}
+              </motion.div>
+            )}
           </div>
-          {player && (
-            <div className="flex flex-col gap-2 w-full">
-              <div className="flex items-center gap-2 bg-brand-card border border-white/6 rounded-xl px-4 py-3">
-                <Star className="w-4 h-4 text-brand-gold" />
-                <span className="text-sm text-brand-muted">Nivel</span>
-                <span className="font-bold text-brand-text ml-auto">{player.level}</span>
-              </div>
-              {player.isPremium && (
-                <div className="flex items-center gap-2 bg-brand-gold/10 border border-brand-gold/30 rounded-xl px-4 py-3">
-                  <Crown className="w-4 h-4 text-brand-gold" />
-                  <span className="text-sm font-bold text-brand-gold">PREMIUM activo</span>
-                </div>
-              )}
-            </div>
-          )}
         </div>
 
-        {/* RIGHT COLUMN */}
-        <div className="lg:w-3/5 flex flex-col gap-4">
-          {/* Individual + Multiplayer row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Individual */}
+        {/* ── PANEL DERECHO ─────────────────────────────────────────────────── */}
+        <div style={{
+          display: 'grid',
+          gridTemplateRows: '1fr auto auto',
+          gap: 12,
+          padding: '16px 20px 16px 16px',
+          minHeight: 'calc(100dvh - 64px)',
+          zIndex: 1,
+        }}>
+
+          {/* Fila 1: Individual + Multijugador */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, minHeight: 0 }}>
+
+            {/* ── CARD INDIVIDUAL ─────────────────────────────────────────── */}
             <motion.div
-              whileHover={{ y: -2 }}
-              className="relative overflow-hidden rounded-2xl border border-brand-cyan/30 bg-gradient-to-br from-brand-cyan/20 to-brand-accent p-6 flex flex-col gap-3"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
+              style={{
+                display: 'flex', flexDirection: 'column',
+                height: '100%', padding: '24px 28px', gap: 0,
+                position: 'relative', overflow: 'hidden',
+                background: 'linear-gradient(150deg, rgba(46,196,182,0.07) 0%, rgba(14,14,36,0.9) 60%)',
+                backdropFilter: 'blur(14px)',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 20,
+                boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+                cursor: 'pointer',
+                transition: 'all 0.25s cubic-bezier(0.34,1.56,0.64,1)',
+              }}
+              whileHover={{
+                y: -3,
+                borderColor: 'rgba(46,196,182,0.35)',
+                boxShadow: '0 8px 28px rgba(0,0,0,0.5), 0 0 20px rgba(46,196,182,0.1)',
+              }}
             >
-              <Swords className="w-8 h-8 text-brand-cyan" />
-              <div>
-                <h2 className="font-bold text-lg text-brand-text">Individual</h2>
-                <p className="text-brand-muted text-sm">Practica solo y mejora tus habilidades</p>
+              {/* Línea acento */}
+              <div style={{
+                position: 'absolute', top: 0, left: 0, right: 0, height: 2,
+                background: 'linear-gradient(90deg, transparent, #2ec4b6, transparent)',
+              }} />
+
+              {/* Header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                <div style={{
+                  width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'rgba(46,196,182,0.12)', border: '1px solid rgba(46,196,182,0.2)',
+                }}>
+                  <Swords size={20} color="#2ec4b6" />
+                </div>
+                <div>
+                  <h3 style={{ fontFamily: 'Righteous, cursive', fontSize: 22, margin: 0, lineHeight: 1.2, color: 'var(--c-text)' }}>
+                    Individual
+                  </h3>
+                  <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>Practica solo y mejora</p>
+                </div>
               </div>
-              <Link
-                to="/solo"
-                className="mt-auto inline-flex items-center justify-center px-4 py-2 bg-brand-cyan text-black rounded-xl font-bold text-sm hover:bg-teal-400 transition-colors"
-              >
-                Jugar
-              </Link>
+
+              {/* Mascota con tiles */}
+              <div style={{
+                flex: 1,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                position: 'relative', minHeight: 0,
+                background: 'radial-gradient(ellipse 80% 70% at 50% 60%, rgba(46,196,182,0.06) 0%, transparent 70%)',
+                borderRadius: 16, margin: '8px -4px', padding: '8px 0',
+              }}>
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {([
+                    { letter: 'L', top: -10, left: -40, delay: '0s' },
+                    { letter: 'E', top: -20, right: -20, delay: '0.3s' },
+                    { letter: 'T', bottom: 10, left: -50, delay: '0.6s' },
+                    { letter: 'R', bottom: -10, right: -35, delay: '0.9s' },
+                  ] as { letter: string; top?: number; left?: number; right?: number; bottom?: number; delay: string }[]).map(({ letter, top, left, right, bottom, delay }) => (
+                    <div key={letter} style={{
+                      position: 'absolute', top, left, right, bottom,
+                      width: 32, height: 32, borderRadius: 8,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: 'rgba(46,196,182,0.1)', border: '1px solid rgba(46,196,182,0.2)',
+                      fontFamily: 'Righteous, cursive', fontSize: 14, color: '#2ec4b6',
+                      opacity: 0.6, animation: 'float 3s ease-in-out infinite', animationDelay: delay,
+                    }}>{letter}</div>
+                  ))}
+                  <img
+                    src="/letri_happy.webp" alt="Letri"
+                    style={{
+                      height: 'clamp(90px, 10vw, 130px)',
+                      filter: 'drop-shadow(0 8px 24px rgba(46,196,182,0.3))',
+                      animation: 'float 4s ease-in-out infinite', animationDelay: '1.5s',
+                    }}
+                    onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+                  />
+                </div>
+              </div>
+
+              {/* Frase */}
+              <p style={{
+                fontSize: 13, color: 'rgba(238,240,248,0.55)',
+                lineHeight: 1.5, fontStyle: 'italic',
+                borderLeft: '2px solid rgba(46,196,182,0.3)',
+                paddingLeft: 10, margin: '10px 0',
+              }}>
+                {getDailyMessage('individual')}
+              </p>
+
+              {/* Pills */}
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                {['⏱️ Clásico', '∞ Infinito', '🔍 Explorador'].map(label => (
+                  <span key={label} style={{
+                    padding: '4px 12px', borderRadius: 20,
+                    fontSize: 12, fontWeight: 600,
+                    background: 'rgba(46,196,182,0.08)', border: '1px solid rgba(46,196,182,0.18)',
+                    color: 'rgba(238,240,248,0.7)',
+                  }}>{label}</span>
+                ))}
+              </div>
+
+              {/* Botones */}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={() => navigate('/solo')} style={{
+                  flex: 1, padding: '13px 0',
+                  background: 'linear-gradient(135deg, #2ec4b6, #1a9e93)',
+                  border: 'none', borderRadius: 12,
+                  fontFamily: 'Righteous, cursive', fontSize: 16, color: '#041a18',
+                  cursor: 'pointer', boxShadow: '0 4px 18px rgba(46,196,182,0.4)',
+                  transition: 'all 0.2s ease',
+                }}>
+                  Jugar →
+                </button>
+                <button onClick={() => setTutorialMode('individual')} style={{
+                  width: 44, height: 44, flexShrink: 0,
+                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: 12, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontFamily: 'Righteous, cursive', fontSize: 16, color: 'var(--c-muted)',
+                  transition: 'all 0.2s ease',
+                }}>
+                  ?
+                </button>
+              </div>
             </motion.div>
 
-            {/* Multiplayer */}
+            {/* ── CARD MULTIJUGADOR ────────────────────────────────────────── */}
             <motion.div
-              whileHover={{ y: -2 }}
-              className="relative overflow-hidden rounded-2xl border border-green-500/30 bg-gradient-to-br from-green-500/20 to-brand-accent p-6 flex flex-col gap-3"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
+              style={{
+                display: 'flex', flexDirection: 'column',
+                height: '100%', padding: '24px 28px', gap: 0,
+                position: 'relative', overflow: 'hidden',
+                background: 'linear-gradient(150deg, rgba(6,214,160,0.07) 0%, rgba(14,14,36,0.9) 60%)',
+                backdropFilter: 'blur(14px)',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: 20,
+                boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+                cursor: 'pointer',
+                transition: 'all 0.25s cubic-bezier(0.34,1.56,0.64,1)',
+              }}
+              whileHover={{
+                y: -3,
+                borderColor: 'rgba(6,214,160,0.35)',
+                boxShadow: '0 8px 28px rgba(0,0,0,0.5), 0 0 20px rgba(6,214,160,0.1)',
+              }}
             >
-              <Users className="w-8 h-8 text-green-400" />
-              <div>
-                <h2 className="font-bold text-lg text-brand-text">Multijugador</h2>
-                <p className="text-brand-muted text-sm">Compite con otros jugadores</p>
+              {/* Línea acento */}
+              <div style={{
+                position: 'absolute', top: 0, left: 0, right: 0, height: 2,
+                background: 'linear-gradient(90deg, transparent, #06d6a0, transparent)',
+              }} />
+
+              {/* Header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                <div style={{
+                  width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'rgba(6,214,160,0.12)', border: '1px solid rgba(6,214,160,0.2)',
+                }}>
+                  <Users2 size={20} color="#06d6a0" />
+                </div>
+                <div>
+                  <h3 style={{ fontFamily: 'Righteous, cursive', fontSize: 22, margin: 0, lineHeight: 1.2, color: 'var(--c-text)' }}>
+                    Multijugador
+                  </h3>
+                  <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: 0 }}>Compite en tiempo real</p>
+                </div>
               </div>
-              {!player?.isPremium && (
-                <p className="text-xs text-brand-muted">
-                  {remaining}/10 partidas hoy
-                </p>
-              )}
-              <Link
-                to="/multiplayer"
-                className="mt-auto inline-flex items-center justify-center px-4 py-2 bg-green-500 text-black rounded-xl font-bold text-sm hover:bg-green-400 transition-colors"
-              >
-                {remaining === 0 && !player?.isPremium ? 'Ver Premium' : 'Jugar'}
-              </Link>
+
+              {/* Mascota con tiles */}
+              <div style={{
+                flex: 1,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                position: 'relative', minHeight: 0,
+                background: 'radial-gradient(ellipse 80% 70% at 50% 60%, rgba(6,214,160,0.06) 0%, transparent 70%)',
+                borderRadius: 16, margin: '8px -4px', padding: '8px 0',
+              }}>
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {([
+                    { letter: 'M', top: -10, left: -40, delay: '0.2s' },
+                    { letter: 'U', top: -20, right: -20, delay: '0.5s' },
+                    { letter: 'L', bottom: 10, left: -50, delay: '0.8s' },
+                    { letter: 'T', bottom: -10, right: -35, delay: '1.1s' },
+                  ] as { letter: string; top?: number; left?: number; right?: number; bottom?: number; delay: string }[]).map(({ letter, top, left, right, bottom, delay }) => (
+                    <div key={letter} style={{
+                      position: 'absolute', top, left, right, bottom,
+                      width: 32, height: 32, borderRadius: 8,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: 'rgba(6,214,160,0.1)', border: '1px solid rgba(6,214,160,0.2)',
+                      fontFamily: 'Righteous, cursive', fontSize: 14, color: '#06d6a0',
+                      opacity: 0.6, animation: 'float 3s ease-in-out infinite', animationDelay: delay,
+                    }}>{letter}</div>
+                  ))}
+                  <img
+                    src="/letri_happy.webp" alt="Letri"
+                    style={{
+                      height: 'clamp(90px, 10vw, 130px)',
+                      filter: 'drop-shadow(0 8px 24px rgba(6,214,160,0.3))',
+                      animation: 'float 4s ease-in-out infinite', animationDelay: '0.8s',
+                    }}
+                    onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+                  />
+                </div>
+              </div>
+
+              {/* Frase */}
+              <p style={{
+                fontSize: 13, color: 'rgba(238,240,248,0.55)',
+                lineHeight: 1.5, fontStyle: 'italic',
+                borderLeft: '2px solid rgba(6,214,160,0.3)',
+                paddingLeft: 10, margin: '10px 0',
+              }}>
+                {getDailyMessage('multiplayer')}
+              </p>
+
+              {/* Pills */}
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+                {['🔴 En vivo', '👥 Hasta 4 jugadores'].map(label => (
+                  <span key={label} style={{
+                    padding: '4px 12px', borderRadius: 20,
+                    fontSize: 12, fontWeight: 600,
+                    background: 'rgba(6,214,160,0.08)', border: '1px solid rgba(6,214,160,0.18)',
+                    color: 'rgba(238,240,248,0.7)',
+                  }}>{label}</span>
+                ))}
+              </div>
+
+              {/* Contador partidas */}
+              <div style={{
+                padding: '10px 14px', borderRadius: 10, marginBottom: 12,
+                background: used >= limit ? 'rgba(230,57,70,0.08)' : 'rgba(6,214,160,0.06)',
+                border: `1px solid ${used >= limit ? 'rgba(230,57,70,0.2)' : 'rgba(6,214,160,0.15)'}`,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
+                  <span style={{ color: 'var(--c-muted)' }}>Partidas hoy</span>
+                  <span style={{ fontWeight: 700, color: used >= limit ? 'var(--c-pink)' : 'var(--c-green)' }}>
+                    {used}/{limit}
+                  </span>
+                </div>
+                <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.06)' }}>
+                  <div style={{
+                    height: '100%', borderRadius: 2,
+                    width: `${Math.min(100, (used / limit) * 100)}%`,
+                    background: used >= limit ? 'var(--c-pink)' : 'var(--c-green)',
+                    transition: 'width 0.5s ease',
+                  }} />
+                </div>
+              </div>
+
+              {/* Botones */}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={() => navigate(limitReached ? '/premium' : '/multiplayer')} style={{
+                  flex: 1, padding: '13px 0',
+                  background: 'linear-gradient(135deg, #06d6a0, #04a87e)',
+                  border: 'none', borderRadius: 12,
+                  fontFamily: 'Righteous, cursive', fontSize: 16, color: '#041a18',
+                  cursor: 'pointer', boxShadow: '0 4px 18px rgba(6,214,160,0.4)',
+                  transition: 'all 0.2s ease',
+                }}>
+                  {limitReached ? 'Ver Premium →' : 'Jugar →'}
+                </button>
+                <button onClick={() => setTutorialMode('multiplayer')} style={{
+                  width: 44, height: 44, flexShrink: 0,
+                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: 12, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontFamily: 'Righteous, cursive', fontSize: 16, color: 'var(--c-muted)',
+                  transition: 'all 0.2s ease',
+                }}>
+                  ?
+                </button>
+              </div>
             </motion.div>
           </div>
 
-          {/* Daily Challenge */}
+          {/* Fila 2: Reto Diario */}
           <motion.div
-            whileHover={{ y: -2 }}
-            className="relative overflow-hidden rounded-2xl border border-brand-amber/30 bg-gradient-to-br from-brand-amber/20 to-brand-pink/20 p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3, ease: 'easeOut' }}
+            onMouseEnter={() => setDailyHovered(true)}
+            onMouseLeave={() => setDailyHovered(false)}
+            style={{
+              position: 'relative', overflow: 'hidden',
+              display: 'flex', flexDirection: 'row',
+              alignItems: 'center', gap: 20,
+              padding: '18px 24px',
+              background: dailyHovered
+                ? 'linear-gradient(135deg, rgba(255,159,28,0.1) 0%, rgba(14,14,36,0.95) 60%)'
+                : 'linear-gradient(135deg, rgba(255,159,28,0.06) 0%, rgba(14,14,36,0.9) 65%)',
+              border: `1px solid ${dailyHovered ? 'rgba(255,159,28,0.32)' : 'rgba(255,255,255,0.07)'}`,
+              borderRadius: 20,
+              transform: dailyHovered ? 'translateY(-2px)' : 'translateY(0)',
+              transition: 'all 0.25s cubic-bezier(0.34,1.56,0.64,1)',
+              boxShadow: dailyHovered
+                ? '0 8px 28px rgba(0,0,0,0.5), 0 0 20px rgba(255,159,28,0.1)'
+                : '0 4px 20px rgba(0,0,0,0.4)',
+              cursor: 'pointer',
+            }}
           >
-            <div className="flex-1">
-              <Trophy className="w-8 h-8 text-brand-amber mb-2" />
-              <h2 className="font-bold text-lg text-brand-text">Reto Diario</h2>
-              <p className="text-brand-muted text-sm">Un nuevo reto cada día a medianoche</p>
+            <div style={{
+              position: 'absolute', top: 0, left: 0, right: 0, height: 2,
+              background: 'linear-gradient(90deg, transparent, #ff9f1c, transparent)',
+            }} />
+
+            <div style={{
+              width: 50, height: 50, borderRadius: 14, flexShrink: 0,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(255,159,28,0.12)', border: '1px solid rgba(255,159,28,0.25)',
+            }}>
+              <Trophy size={24} color="#ff9f1c" />
             </div>
-            <Link
-              to="/daily"
-              className="inline-flex items-center justify-center px-5 py-2.5 bg-brand-amber text-black rounded-xl font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
-            >
-              Jugar hoy
-            </Link>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h3 style={{ fontFamily: 'Righteous, cursive', fontSize: 22, margin: '0 0 2px', color: 'var(--c-text)' }}>
+                Reto Diario
+              </h3>
+              <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>
+                Un tablero único para todos los jugadores del mundo
+              </p>
+              <p style={{ fontSize: 13, color: 'rgba(255,159,28,0.72)', lineHeight: 1.5, fontStyle: 'italic', margin: '0 0 4px' }}>
+                {getDailyMessage('daily')}
+              </p>
+              <MidnightCountdown />
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+              <button
+                onClick={e => { e.stopPropagation(); setTutorialMode('daily') }}
+                title="¿Cómo se juega?"
+                style={{
+                  width: 40, height: 40,
+                  background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: 12, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16,
+                }}
+              >
+                ℹ️
+              </button>
+              <Link
+                to="/daily"
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  fontSize: 14, fontWeight: 700, color: '#041a18',
+                  background: 'linear-gradient(135deg, #ff9f1c, #e8880a)',
+                  borderRadius: 12, padding: '10px 20px',
+                  textDecoration: 'none', boxShadow: '0 4px 18px rgba(255,159,28,0.4)',
+                  whiteSpace: 'nowrap', transition: 'all 0.2s',
+                }}
+              >
+                Jugar hoy <ChevronRight size={15} />
+              </Link>
+            </div>
           </motion.div>
 
-          {/* Quick links */}
-          <div className="flex gap-3">
-            <Link to="/achievements" className="flex-1 flex items-center gap-2 bg-brand-card border border-white/6 rounded-xl px-4 py-3 hover:border-brand-cyan/30 transition-colors">
-              <Star className="w-4 h-4 text-brand-gold" />
-              <span className="text-sm font-semibold text-brand-text">Logros</span>
-            </Link>
-            <Link to="/premium" className="flex-1 flex items-center gap-2 bg-brand-card border border-white/6 rounded-xl px-4 py-3 hover:border-brand-gold/30 transition-colors">
-              <Crown className="w-4 h-4 text-brand-gold" />
-              <span className="text-sm font-semibold text-brand-text">Premium</span>
-            </Link>
+          {/* Fila 3: Logros + Premium */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+
+            {/* Card Logros */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.38 }}
+              onClick={() => navigate('/achievements')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 16,
+                padding: '20px 24px', cursor: 'pointer',
+                background: 'rgba(18,18,40,0.7)',
+                border: '1px solid rgba(255,255,255,0.06)',
+                borderRadius: 20, transition: 'all 0.25s ease',
+              }}
+              whileHover={{
+                y: -2,
+                borderColor: 'rgba(251,191,36,0.3)',
+                boxShadow: '0 6px 24px rgba(0,0,0,0.4), 0 0 20px rgba(251,191,36,0.08)',
+              }}
+            >
+              <div style={{
+                width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.2)',
+                fontSize: 24,
+              }}>
+                ⭐
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: 'Righteous, cursive', fontSize: 18, color: 'var(--c-text)' }}>Logros</div>
+                <div style={{ fontSize: 13, color: 'var(--c-muted)', marginTop: 2 }}>
+                  {unlockedCount} desbloqueados · {totalAchievementPoints} pts
+                </div>
+                <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.06)', marginTop: 8, overflow: 'hidden' }}>
+                  <div style={{
+                    height: '100%', borderRadius: 2,
+                    width: `${Math.min(100, (unlockedCount / totalCount) * 100)}%`,
+                    background: 'linear-gradient(90deg, #fbbf24, #f59e0b)',
+                    transition: 'width 0.5s ease',
+                  }} />
+                </div>
+              </div>
+              <ChevronRight size={20} color="var(--c-muted)" style={{ flexShrink: 0 }} />
+            </motion.div>
+
+            {/* Card Premium */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.44 }}
+              onClick={() => navigate('/premium')}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 16,
+                padding: '20px 24px', cursor: 'pointer',
+                background: isPremium
+                  ? 'linear-gradient(135deg, rgba(251,191,36,0.08), rgba(255,159,28,0.05))'
+                  : 'rgba(18,18,40,0.7)',
+                border: `1px solid ${isPremium ? 'rgba(251,191,36,0.2)' : 'rgba(255,255,255,0.06)'}`,
+                borderRadius: 20, transition: 'all 0.25s ease',
+              }}
+              whileHover={{ y: -2, boxShadow: '0 6px 24px rgba(0,0,0,0.4)' }}
+            >
+              <div style={{
+                width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.2)',
+                fontSize: 24,
+              }}>
+                👑
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: 'Righteous, cursive', fontSize: 18, color: isPremium ? '#fbbf24' : 'var(--c-text)' }}>
+                  {isPremium ? 'Premium activo' : 'Hazte Premium'}
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--c-muted)', marginTop: 2 }}>
+                  {isPremium
+                    ? '✓ Sin anuncios · Partidas ilimitadas'
+                    : 'Sin anuncios · Multijugador ilimitado · €4.99'}
+                </div>
+              </div>
+              {isPremium
+                ? <span style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700, flexShrink: 0 }}>✓</span>
+                : <ChevronRight size={20} color="var(--c-muted)" style={{ flexShrink: 0 }} />
+              }
+            </motion.div>
+
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

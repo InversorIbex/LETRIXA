@@ -6,7 +6,6 @@ import { Board } from '../components/game/Board'
 import { WordList } from '../components/game/WordList'
 import { Timer } from '../components/game/Timer'
 import { ScoreDisplay } from '../components/game/ScoreDisplay'
-import { Button } from '../components/ui/Button'
 import { useDictionary } from '../hooks/useDictionary'
 import type { Language, BoardSize } from '../types/game'
 import type { FoundWord } from '../types/game'
@@ -91,7 +90,7 @@ export default function GameRoom() {
     if (data) {
       setBoard(data.board)
       setRound(data.round_number)
-      const total = { 4: 60, 5: 90, 6: 120 }[data.board.length as 4|5|6] || 60
+      const total = { 4: 60, 5: 90, 6: 120 }[data.board.length as 4 | 5 | 6] || 60
       const elapsed = Math.floor((Date.now() - new Date(data.started_at).getTime()) / 1000)
       const remaining = Math.max(0, total - elapsed)
       setTotalTime(total)
@@ -160,74 +159,232 @@ export default function GameRoom() {
 
   const sortedPlayers = [...players].sort((a, b) => (playerScores[b.player_id] || 0) - (playerScores[a.player_id] || 0))
 
+  // ── Finished ─────────────────────────────────────────────────────────────────
   if (finished) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-12 flex flex-col gap-6">
-        <h1 className="font-display text-3xl font-bold text-center text-brand-cyan">Partida finalizada</h1>
-        <div className="flex flex-col gap-2">
+      <div style={{
+        minHeight: 'calc(100dvh - 64px)',
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        gap: 24, padding: '40px 24px',
+      }}>
+        <h1 style={{ fontFamily: 'Righteous, cursive', fontSize: 36, color: 'var(--c-cyan)', margin: 0 }}>
+          Partida finalizada
+        </h1>
+        <div style={{ width: '100%', maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {sortedPlayers.map((p, i) => (
-            <div key={p.player_id} className="flex items-center gap-3 bg-brand-card border border-white/6 rounded-xl px-4 py-3">
-              <span className="text-brand-muted font-bold w-6">#{i + 1}</span>
-              <span className="text-xl">{p.player_avatar}</span>
-              <span className="font-semibold text-brand-text flex-1">{p.player_name}</span>
-              <span className="font-bold text-brand-cyan">{playerScores[p.player_id] || 0} pts</span>
+            <div key={p.player_id} style={{
+              display: 'flex', alignItems: 'center', gap: 14,
+              padding: '14px 20px', borderRadius: 16,
+              background: i === 0 ? 'rgba(251,191,36,0.07)' : 'rgba(18,18,40,0.7)',
+              border: `1px solid ${i === 0 ? 'rgba(251,191,36,0.25)' : 'rgba(255,255,255,0.06)'}`,
+            }}>
+              <span style={{ fontFamily: 'Righteous, cursive', fontSize: 18, color: 'var(--c-muted)', minWidth: 28 }}>
+                {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}
+              </span>
+              <span style={{ fontSize: 22 }}>{p.player_avatar}</span>
+              <span style={{ fontWeight: 700, fontSize: 15, flex: 1 }}>{p.player_name}</span>
+              <span style={{
+                fontFamily: 'Righteous, cursive', fontSize: 20,
+                color: i === 0 ? 'var(--c-gold)' : 'var(--c-cyan)',
+              }}>
+                {playerScores[p.player_id] || 0} pts
+              </span>
             </div>
           ))}
         </div>
-        <Button onClick={() => navigate('/')}>Volver al inicio</Button>
+        <button onClick={() => navigate('/')} style={{
+          padding: '12px 32px',
+          background: 'linear-gradient(135deg, var(--c-cyan), var(--c-cyan-d))',
+          border: 'none', borderRadius: 14, cursor: 'pointer',
+          fontFamily: 'Righteous, cursive', fontSize: 16, color: '#041a18',
+          boxShadow: '0 4px 20px rgba(46,196,182,0.4)',
+        }}>
+          Volver al inicio →
+        </button>
       </div>
     )
   }
 
+  // ── Sala de espera ────────────────────────────────────────────────────────────
   if (!room || board.length === 0) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-12 flex flex-col items-center gap-6">
-        <h1 className="font-display text-2xl font-bold text-brand-text">Sala: {code}</h1>
-        <div className="flex flex-col gap-2 w-full">
-          {sortedPlayers.map((p) => (
-            <div key={p.player_id} className="flex items-center gap-3 bg-brand-card border border-white/6 rounded-xl px-4 py-3">
-              <span className="text-xl">{p.player_avatar}</span>
-              <span className="font-semibold text-brand-text">{p.player_name}</span>
-              {p.is_host && <span className="text-xs text-brand-gold ml-auto">Host</span>}
+      <div style={{
+        minHeight: 'calc(100dvh - 64px)',
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        gap: 24, padding: '40px 24px',
+      }}>
+        <h1 style={{ fontFamily: 'Righteous, cursive', fontSize: 28, color: 'var(--c-text)', margin: 0 }}>
+          Sala: <span style={{ color: 'var(--c-cyan)' }}>{code}</span>
+        </h1>
+
+        <div style={{ width: '100%', maxWidth: 400, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {sortedPlayers.map(p => (
+            <div key={p.player_id} style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '12px 16px', borderRadius: 14,
+              background: p.is_host ? 'rgba(46,196,182,0.06)' : 'rgba(18,18,40,0.7)',
+              border: `1px solid ${p.is_host ? 'rgba(46,196,182,0.2)' : 'rgba(255,255,255,0.06)'}`,
+              animation: 'slide-right 0.3s ease-out both',
+            }}>
+              <span style={{ fontSize: 22 }}>{p.player_avatar}</span>
+              <span style={{ fontWeight: 700, fontSize: 14, flex: 1 }}>{p.player_name}</span>
+              {p.is_host && (
+                <span style={{ fontSize: 11, color: 'var(--c-gold)', fontWeight: 700 }}>Host</span>
+              )}
             </div>
           ))}
         </div>
+
         {isHost && players.length >= 2 && (
-          <Button size="lg" className="w-full" onClick={startGame}>¡Iniciar partida!</Button>
+          <button onClick={startGame} style={{
+            padding: '14px 40px',
+            background: 'linear-gradient(135deg, #06d6a0, #059669)',
+            border: 'none', borderRadius: 14, cursor: 'pointer',
+            fontFamily: 'Righteous, cursive', fontSize: 18, color: '#fff',
+            boxShadow: '0 4px 20px rgba(6,214,160,0.4)',
+          }}>
+            ¡Iniciar partida! →
+          </button>
         )}
-        {isHost && players.length < 2 && <p className="text-brand-muted text-sm">Esperando más jugadores...</p>}
-        {!isHost && <p className="text-brand-muted text-sm">Esperando que el host inicie...</p>}
+        {isHost && players.length < 2 && (
+          <p style={{ color: 'var(--c-muted)', fontSize: 14, animation: 'pulse-glow 2s ease-in-out infinite' }}>
+            Esperando más jugadores...
+          </p>
+        )}
+        {!isHost && (
+          <p style={{ color: 'var(--c-muted)', fontSize: 14, animation: 'pulse-glow 2s ease-in-out infinite' }}>
+            Esperando que el host inicie...
+          </p>
+        )}
       </div>
     )
   }
 
+  // ── Partida en curso ──────────────────────────────────────────────────────────
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
-      <div className="flex flex-col lg:flex-row gap-6">
-        <div className="flex-1 flex flex-col items-center gap-4">
+    <div style={{
+      height: 'calc(100dvh - 64px)',
+      display: 'grid',
+      gridTemplateColumns: '1fr 320px',
+      overflow: 'hidden',
+    }}>
+
+      {/* Columna izquierda — tablero */}
+      <div style={{
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        padding: 32, gap: 16,
+        borderRight: '1px solid rgba(255,255,255,0.05)',
+      }}>
+        <div style={{ width: '100%', maxWidth: 420 }}>
           <Timer timeRemaining={timeRemaining} totalTime={totalTime} />
-          <Board board={board} boardSize={size} currentPath={currentPath} foundWordPaths={myWords.map(w => w.path)} onSelectTile={handleTileSelect} />
-          <div className="flex items-center gap-2 w-full max-w-md">
-            <div className="flex-1 bg-brand-surface border border-white/10 rounded-xl px-4 py-2 font-display text-2xl tracking-widest text-brand-cyan min-h-[48px] text-center">
-              {currentWord || <span className="text-brand-muted text-base">Selecciona letras...</span>}
-            </div>
-            <Button onClick={handleSubmit} disabled={currentWord.length < 3}>OK</Button>
+        </div>
+        <Board
+          board={board}
+          boardSize={size}
+          currentPath={currentPath}
+          foundWordPaths={myWords.map(w => w.path)}
+          onSelectTile={handleTileSelect}
+        />
+        {/* Word input */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', maxWidth: 420 }}>
+          <div style={{
+            flex: 1, background: 'rgba(18,18,40,0.8)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: 14, padding: '10px 16px',
+            fontFamily: 'Righteous, cursive', fontSize: 22,
+            letterSpacing: '3px', color: 'var(--c-cyan)',
+            minHeight: 52, textAlign: 'center',
+          }}>
+            {currentWord || (
+              <span style={{ fontSize: 14, color: 'rgba(238,240,248,0.25)', fontFamily: 'Nunito, sans-serif', letterSpacing: 0 }}>
+                Selecciona letras...
+              </span>
+            )}
+          </div>
+          <button
+            onClick={handleSubmit}
+            disabled={currentWord.length < 3}
+            style={{
+              padding: '12px 18px', borderRadius: 12,
+              background: currentWord.length >= 3 ? 'var(--c-cyan)' : 'rgba(255,255,255,0.05)',
+              border: 'none', cursor: currentWord.length >= 3 ? 'pointer' : 'not-allowed',
+              color: currentWord.length >= 3 ? '#041a18' : 'var(--c-muted)',
+              fontFamily: 'Righteous, cursive', fontSize: 16,
+              transition: 'all 0.15s',
+            }}
+          >
+            OK
+          </button>
+        </div>
+      </div>
+
+      {/* Columna derecha — rankings */}
+      <div style={{
+        display: 'flex', flexDirection: 'column',
+        background: 'rgba(12,12,28,0.9)',
+        overflow: 'hidden',
+      }}>
+        {/* Header */}
+        <div style={{ padding: '20px 20px 16px', borderBottom: '1px solid rgba(255,255,255,0.05)', flexShrink: 0 }}>
+          <div style={{ fontFamily: 'Righteous, cursive', fontSize: 16, marginBottom: 4 }}>
+            Rankings en vivo
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-muted)' }}>
+            {players.length} jugadores
           </div>
         </div>
-        <div className="w-full lg:w-64 flex flex-col gap-4">
-          <ScoreDisplay score={myScore} wordsFound={myWords.length} />
-          <div className="bg-brand-card border border-white/6 rounded-2xl p-4">
-            <p className="text-brand-muted text-xs mb-2">Rankings</p>
-            {sortedPlayers.map((p, i) => (
-              <div key={p.player_id} className="flex items-center gap-2 py-1.5">
-                <span className="text-brand-muted text-xs w-4">#{i+1}</span>
-                <span>{p.player_avatar}</span>
-                <span className="text-sm font-semibold text-brand-text flex-1 truncate">{p.player_name}</span>
-                <span className="text-brand-cyan font-bold text-sm">{playerScores[p.player_id] || 0}</span>
+
+        {/* Players ordenados por puntuación */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 16px', minHeight: 0 }}>
+          {sortedPlayers.map((p, idx) => (
+            <div key={p.player_id} style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              padding: '10px 12px', borderRadius: 12, marginBottom: 8,
+              background: p.player_id === player?.id ? 'rgba(46,196,182,0.08)' : 'rgba(255,255,255,0.03)',
+              border: `1px solid ${p.player_id === player?.id ? 'rgba(46,196,182,0.2)' : 'rgba(255,255,255,0.06)'}`,
+              transition: 'all 0.3s ease',
+            }}>
+              <div style={{
+                width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontFamily: 'Righteous, cursive', fontSize: 12,
+                background: idx === 0 ? 'rgba(251,191,36,0.2)' : idx === 1 ? 'rgba(200,200,200,0.1)' : idx === 2 ? 'rgba(180,120,60,0.1)' : 'rgba(255,255,255,0.04)',
+                color: idx === 0 ? 'var(--c-gold)' : idx === 1 ? '#a0a0b0' : idx === 2 ? '#cd7f32' : 'var(--c-muted)',
+              }}>
+                {idx + 1}
               </div>
-            ))}
+              <span style={{ fontSize: 18, flexShrink: 0 }}>{p.player_avatar}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {p.player_name}
+                  {p.player_id === player?.id && (
+                    <span style={{ color: 'var(--c-cyan)', fontSize: 10, marginLeft: 5 }}>(tú)</span>
+                  )}
+                </div>
+              </div>
+              <div style={{ fontFamily: 'Righteous, cursive', fontSize: 18, color: idx === 0 ? 'var(--c-gold)' : 'var(--c-text)', flexShrink: 0 }}>
+                {playerScores[p.player_id] || 0}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Palabras propias */}
+        <div style={{
+          borderTop: '1px solid rgba(255,255,255,0.05)',
+          flexShrink: 0, maxHeight: 200, overflowY: 'auto',
+          padding: '12px 16px',
+        }}>
+          <div style={{ fontSize: 11, color: 'var(--c-muted)', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: 8 }}>
+            Tus palabras
           </div>
-          <WordList words={myWords} totalScore={myScore} />
+          <ScoreDisplay score={myScore} wordsFound={myWords.length} />
+          <div style={{ marginTop: 8 }}>
+            <WordList words={myWords} totalScore={myScore} />
+          </div>
         </div>
       </div>
     </div>

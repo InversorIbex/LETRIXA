@@ -7,18 +7,38 @@ export function Layout() {
   const showAd = player && !player.isPremium
 
   return (
-    <div className="min-h-screen bg-brand-bg flex flex-col">
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
-      <main className="flex-1">
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Outlet />
       </main>
-      {showAd && (
-        <div className="border-t border-white/6 bg-brand-surface/50 py-2 text-center">
-          <p className="text-brand-muted text-xs">
-            Publicidad • <a href="/premium" className="text-brand-cyan hover:underline">Eliminar con Premium</a>
+
+      {/* Footer */}
+      <footer
+        style={{
+          borderTop: '1px solid rgba(255,255,255,0.05)',
+          padding: '12px 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 8,
+        }}
+      >
+        {showAd ? (
+          <p style={{ fontSize: 11, color: 'rgba(232,232,240,0.3)', margin: 0 }}>
+            Publicidad ·{' '}
+            <a href="/premium" style={{ color: '#2ec4b6', textDecoration: 'none' }}>
+              Eliminar con Premium
+            </a>
           </p>
-        </div>
-      )}
+        ) : (
+          <span />
+        )}
+        <p style={{ fontSize: 11, color: 'rgba(232,232,240,0.2)', margin: 0, marginLeft: 'auto' }}>
+          LETRIXA v1.0.0
+        </p>
+      </footer>
     </div>
   )
 }
