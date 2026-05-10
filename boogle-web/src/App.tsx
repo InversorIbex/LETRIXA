@@ -11,6 +11,8 @@ import Premium from './pages/Premium'
 import Achievements from './pages/Achievements'
 import Profile from './pages/Profile'
 import AuthCallback from './pages/AuthCallback'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
 
 const queryClient = new QueryClient()
@@ -32,6 +34,8 @@ export default function App() {
             <Route path="/achievements" element={<Achievements />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
