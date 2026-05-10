@@ -1,0 +1,6 @@
+# LETRIXA — ads.txt
+# Reemplaza pub-XXXXXXXXXXXXXXXX por el Publisher ID real de AdMob
+# (lo encuentras en https://apps.admob.com → Settings → Account information).
+# Una vez sustituido, este archivo debe ser accesible en
+# https://letrixa.vercel.app/ads.txt y enviado en AdMob → Apps → ads.txt
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

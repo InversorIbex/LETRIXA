@@ -44,7 +44,7 @@ export default function Terms() {
 
       <Section
         title="1. Aceptación de los términos"
-        body={`Al descargar, instalar o usar LETRIXA, aceptas estos Términos y Condiciones. Si no estás de acuerdo, por favor no uses la aplicación.
+        body={`Al descargar, instalar o usar LETRIXA, aceptas estos Términos y Condiciones. Si no estás de acuerdo, no uses la aplicación.
 
 Estos términos constituyen un acuerdo legal entre tú (el "Usuario") y LETRIXA (la "Aplicación").`}
       />
@@ -81,12 +81,12 @@ NO está permitido:
 
       <Section
         title="4. Compras premium"
-        body={`LETRIXA ofrece una suscripción / compra premium a través de Google Play Billing:
+        body={`LETRIXA ofrece una compra premium a través de Google Play Billing:
 - Sin anuncios
-- Acceso a ligas personalizadas
-- Funciones futuras anunciadas
+- Acceso a la creación de ligas personalizadas
+- Otras funciones premium anunciadas en la app
 
-Las compras se procesan por Google Play y se rigen también por los términos de Google Play. Las devoluciones siguen la política de Google Play.`}
+Las compras se procesan por Google Play y se rigen por los términos de Google Play. Las devoluciones siguen la política de Google Play.`}
       />
 
       <Section
@@ -119,7 +119,7 @@ NO somos responsables de pérdida de datos por desinstalación, interrupciones d
 
       <Section
         title="9. Privacidad"
-        body={`Tu privacidad es importante. Lee nuestra Política de Privacidad para entender qué datos recopilamos, cómo los usamos y tus derechos bajo GDPR. La Política de Privacidad forma parte integral de estos Términos: https://letrixagame.com/privacy`}
+        body={`Tu privacidad es importante. Lee nuestra Política de Privacidad para entender qué datos recopilamos, cómo los usamos y tus derechos bajo GDPR. La Política de Privacidad forma parte integral de estos Términos: https://letrixa.vercel.app/privacy`}
       />
 
       <Section
@@ -149,7 +149,7 @@ Al desinstalar se eliminan todos tus datos locales. Para eliminar también los d
         body={`Para preguntas sobre estos Términos y Condiciones:
 
 Email: letrixagame@gmail.com
-Web: https://letrixagame.com
+Web: https://letrixa.vercel.app/
 
 Desarrollador: Manuel López
 Ubicación: Ponferrada, España`}

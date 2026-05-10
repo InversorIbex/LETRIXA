@@ -54,14 +54,15 @@ Información almacenada localmente en tu dispositivo:
 - Progreso del tutorial
 - Resultados del reto diario
 
-Información procesada temporalmente:
-- Al jugar en modo multijugador, tu ID de sala y tablero de juego se almacenan temporalmente en nuestro servidor (Supabase) para permitir el juego en tiempo real
-- Esta información se elimina automáticamente después de 24 horas de inactividad
+Información procesada en servidor (Supabase):
+- ID de jugador y nombre público (necesarios para multijugador y ranking)
+- Pertenencia a salas y ligas activas
+- Puntuaciones diarias y por temporada
+- Si vinculas cuenta premium: email asociado a Google Sign-In y estado de la compra premium
 
 NO recopilamos:
-- Dirección de correo electrónico (excepto si vinculas cuenta premium)
 - Número de teléfono
-- Ubicación GPS precisa
+- Ubicación GPS
 - Datos de contactos
 - Información personal identificable adicional`}
       />
@@ -71,75 +72,78 @@ NO recopilamos:
         body={`Usamos la información recopilada exclusivamente para:
 - Proporcionar funcionalidad del juego (guardar progreso, estadísticas)
 - Facilitar partidas multijugador en tiempo real
-- Recordar tus preferencias de configuración
-- Mejorar la experiencia de juego
+- Calcular ranking, temporadas y ligas personalizadas
+- Validar la suscripción premium contra Google Play Billing
 - Mostrar anuncios no personalizados (Google AdMob) a usuarios no premium
 
 NO usamos tu información para:
-- Publicidad personalizada o dirigida sin tu consentimiento
+- Publicidad personalizada sin tu consentimiento explícito
 - Venta a terceros
-- Perfilado de usuario
+- Perfilado conductual fuera del juego
 - Marketing por correo`}
       />
 
       <Section
         title="3. Almacenamiento de datos"
-        body={`Almacenamiento local: todos tus datos personales (nombre, estadísticas, logros, preferencias) se almacenan ÚNICAMENTE en tu dispositivo. Si desinstalas la app, estos datos se eliminan.
+        body={`Almacenamiento local: nombre, avatar, estadísticas, logros y preferencias se almacenan en tu dispositivo. Si desinstalas la app, esos datos se eliminan.
 
-Almacenamiento en servidor (Supabase) — solo para multijugador, ranking y ligas:
-- ID de sala temporal y tablero de juego
-- Lista de jugadores en la sala
-- Estado de la partida y puntuaciones
-- Pertenencia a ligas personalizadas
-Datos sin actividad durante 24 horas (sala) o 100 días (jugadores free) se eliminan automáticamente.`}
+Almacenamiento en servidor (Supabase, EU/US):
+- Salas y rondas activas: se eliminan tras 24 horas de inactividad
+- Jugadores free: si no juegan durante 100 días seguidos, se eliminan
+- Jugadores premium: se conservan mientras la suscripción esté activa
+- Puntuaciones diarias/temporadas: agregadas; tu nombre público es visible en el ranking`}
       />
 
       <Section
         title="4. Compartir información"
-        body={`NO compartimos, vendemos ni alquilamos tu información personal a terceros.
+        body={`NO vendemos ni alquilamos tu información personal a terceros.
 
-Excepción voluntaria: al compartir tus resultados del Reto Diario en redes sociales usando el botón "Compartir", compartes únicamente tu resultado (número de intentos) y patrón de colores. Esta acción es voluntaria y controlada por ti.`}
+El nombre público que elegiste sí es visible para otros jugadores en:
+- Salas multijugador donde participes
+- Ranking global y por temporada
+- Ligas personalizadas en las que estés inscrito
+
+Compartir resultados en redes sociales (botón "Compartir") es voluntario y controlado por ti.`}
       />
 
       <Section
         title="5. Servicios de terceros"
-        body={`LETRIXA utiliza los siguientes servicios de terceros:
+        body={`LETRIXA utiliza los siguientes servicios:
 
-Supabase (backend para multijugador, ranking y ligas):
-- Política de privacidad: https://supabase.com/privacy
-- Ubicación de servidores: Estados Unidos
-- Solo almacena datos relativos al juego
+Supabase (backend, autenticación premium, multijugador, ranking):
+- https://supabase.com/privacy
 
-Google AdMob (anuncios para usuarios no premium):
-- Política de privacidad: https://policies.google.com/privacy
-- Mostramos anuncios no personalizados de forma predeterminada
-- Usuarios premium NO ven anuncios
+Google Sign-In (sólo para vincular cuenta premium):
+- https://policies.google.com/privacy
 
 Google Play Billing (compras premium):
-- Política de privacidad: https://policies.google.com/privacy
+- https://policies.google.com/privacy
 
-Notificaciones locales: se generan localmente en tu dispositivo, no enviamos datos a servidores externos.`}
+Google AdMob (anuncios no personalizados a usuarios no premium):
+- https://policies.google.com/privacy
+
+Notificaciones locales: se generan en tu dispositivo, no enviamos datos a servidores externos.`}
       />
 
       <Section
         title="6. Derechos del usuario (GDPR)"
         body={`Si te encuentras en la Unión Europea, tienes los siguientes derechos:
-- Derecho de acceso: puedes ver todos tus datos en la sección Perfil
-- Derecho de rectificación: puedes cambiar tu nombre/avatar en Perfil
-- Derecho de supresión: desinstalar la app elimina todos tus datos locales; para borrar datos en servidor escribe a letrixagame@gmail.com
-- Derecho de portabilidad: puedes exportar tus estadísticas desde Perfil
-- Derecho de oposición: puedes desactivar notificaciones en Ajustes
+- Acceso: ver tus datos en la sección Perfil
+- Rectificación: cambiar tu nombre/avatar en Perfil
+- Supresión: desinstalar la app borra los datos locales; para borrar datos en servidor escribe a letrixagame@gmail.com
+- Portabilidad: exportar estadísticas desde Perfil
+- Oposición: desactivar notificaciones en Ajustes; rechazar publicidad personalizada en el diálogo GDPR
 
-Para ejercer estos derechos o hacer consultas: letrixagame@gmail.com`}
+Para ejercer estos derechos: letrixagame@gmail.com`}
       />
 
       <Section
         title="7. Seguridad"
         body={`Tomamos medidas razonables para proteger tu información:
-- Datos locales protegidos por el sistema de seguridad de tu dispositivo
 - Conexión HTTPS con todos los servicios
-- No almacenamos contraseñas (login con Google opcional para premium)
-- Datos de partidas multijugador cifrados en tránsito`}
+- Datos locales protegidos por el sistema de seguridad de tu dispositivo
+- Tokens de sesión rotados regularmente
+- Tablas con Row Level Security (RLS) en Supabase`}
       />
 
       <Section
@@ -159,7 +163,7 @@ Si eres padre/madre/tutor y crees que tu hijo nos ha proporcionado información 
         body={`Si tienes preguntas sobre esta Política de Privacidad o sobre cómo manejamos tus datos:
 
 Email: letrixagame@gmail.com
-Web: https://letrixagame.com
+Web: https://letrixa.vercel.app/
 
 Desarrollador: Manuel López
 Ubicación: Ponferrada, España`}
