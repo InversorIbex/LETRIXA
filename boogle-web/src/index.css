@@ -265,3 +265,126 @@ body::before {
 [data-theme="light"] body::before {
   background-image: radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px);
 }
+
+/* ── HOME LAYOUT — RESPONSIVE ──────────────────────────────────────────────── */
+
+.home-layout {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  height: calc(100dvh - 64px);
+  overflow: hidden;
+}
+
+.home-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home-right {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 10px;
+  padding: 12px 16px 12px 12px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home-cards-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.home-cards-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  height: clamp(64px, 9vh, 88px);
+}
+
+.game-card-large {
+  height: 100%;
+}
+
+.home-hero-mobile {
+  display: none;
+}
+
+/* ── TABLET ─────────────────────────────────────────────────────────────────── */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .home-layout {
+    grid-template-columns: 30% 70%;
+  }
+
+  .home-mascot-main {
+    width: clamp(100px, 12vw, 150px) !important;
+  }
+}
+
+/* ── MOBILE ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  html { font-size: 15px; }
+
+  .home-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+    min-height: calc(100dvh - 64px);
+  }
+
+  .home-left {
+    display: none;
+  }
+
+  .home-hero-mobile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 16px 12px;
+  }
+
+  .home-right {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 12px 24px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .home-cards-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .home-cards-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: auto;
+  }
+
+  .game-card-large {
+    height: auto !important;
+  }
+
+  .card-tiles-decoration {
+    display: none !important;
+  }
+
+  .card-mascot {
+    height: 80px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html { font-size: 14px; }
+}
