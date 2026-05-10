@@ -14,6 +14,8 @@ class AuthProvider with ChangeNotifier {
 
   String? get playerId    => _playerId;
   String? get playerName  => _playerName;
+  /// Display name con sufijo único (p.ej. "MANU-3K7"). Equivale a playerName.
+  String? get displayName => _playerName;
   String? get avatar      => _avatar;
   GameLanguage? get language => _language;
   /// Indica si el usuario tiene premium activo (leído de SharedPreferences)
@@ -23,31 +25,30 @@ class AuthProvider with ChangeNotifier {
   Future<void> loadPlayerInfo() async {
     final prefs = await SharedPreferences.getInstance();
 
-    // Cargar o generar ID persistente del jugador
-    final savedId = prefs.getString('player_id');
-    if (savedId != null) {
-      _playerId = savedId;
-    } else {
-      _playerId = DateTime.now().millisecondsSinceEpoch.toString();
-      await prefs.setString('player_id', _playerId!);
-    }
+    // Cargar player_id real (UUID de Supabase asignado en el registro)
+    // Fallback: device_id o timestamp (compatibilidad con installs antiguas)
+    _playerId = prefs.getString('player_id') ??
+        prefs.getString('player_device_id') ??
+        DateTime.now().millisecondsSinceEpoch.toString();
 
-    _playerName = prefs.getString('player_name');
+    // Display name con sufijo (p.ej. "MANU-3K7")
+    _playerName = prefs.getString('player_display_name') ??
+        prefs.getString('player_name'); // compatibilidad
+
     _avatar     = prefs.getString('player_avatar');
     _isPremium  = prefs.getBool('is_premium') == true;
-    
-    // 🆕 Cargar idioma guardado
+
     final languageStr = prefs.getString('player_language');
     if (languageStr != null) {
       try {
         _language = GameLanguage.values.firstWhere(
           (e) => e.name == languageStr,
         );
-      } catch (e) {
+      } catch (_) {
         _language = null;
       }
     }
-    
+
     notifyListeners();
   }
 

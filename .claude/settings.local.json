@@ -43,7 +43,24 @@
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(npx tsc:*)",
-      "Bash(ls /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web/public/*.webp /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web/public/*.png)"
+      "Bash(ls /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web/public/*.webp /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web/public/*.png)",
+      "Bash(git remote:*)",
+      "Bash(find /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-web -not -path */node_modules* -not -path */dist* -type f)",
+      "Bash(flutter pub:*)",
+      "Bash(supabase --version)",
+      "Bash(supabase projects:*)",
+      "Bash(supabase functions:*)",
+      "Bash(supabase db:*)",
+      "Bash(find /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/lib -name app_*.json)",
+      "Bash(find /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/lib -name *.json)",
+      "Bash(/mnt/c/Users/manul/develop/flutter/bin/cache/dart-sdk/bin/dart.exe analyze:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(ls /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/assets/images/*.webp)",
+      "Bash(/mnt/c/Users/manul/develop/flutter/bin/cache/dart-sdk/bin/dart analyze:*)",
+      "Bash(dart --version)",
+      "Bash(grep \"\\\\.sql$\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(grep -E \"\\\\.sql$\")"
     ]
   }
 }

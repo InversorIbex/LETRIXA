@@ -1,4 +1,5 @@
 // screens/waiting_room_screen.dart - VERSIÓN CORREGIDA
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -18,15 +19,27 @@ class WaitingRoomScreen extends StatefulWidget {
 
 class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   bool _isReconnecting = false;
+  bool _hasNavigated = false;
   RealtimeChannel? _roomChannel;
   RealtimeChannel? _roundChannel;
+  GameProvider? _gameProvider;
+  Timer? _pollTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _gameProvider = context.read<GameProvider>();
+      _gameProvider!.addListener(_onGameProviderChanged);
       _initializeRoom();
     });
+  }
+
+  void _onGameProviderChanged() {
+    if (_gameProvider?.isGameActive == true && !_hasNavigated && mounted) {
+      _hasNavigated = true;
+      _navigateToGame();
+    }
   }
 
   Future<void> _initializeRoom() async {
@@ -52,6 +65,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
     // Configurar canales Realtime
     _setupRealtimeChannels();
+
+    // Fallback de polling: comprueba cada 2 s si la partida ya arrancó
+    // (cubre casos donde el evento Realtime llega tarde o se pierde)
+    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      _checkForActiveRound();
+    });
   }
 
   Future<void> _validateRoom(String roomCode) async {
@@ -139,9 +158,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
       final supabase = Supabase.instance.client;
       final response = await supabase
           .from('game_rounds')
-          .select('id, board, status')
+          .select('id, board, round_number')
           .eq('room_code', roomCode)
-          .eq('status', 'active')
+          .order('round_number', ascending: false)
+          .limit(1)
           .maybeSingle();
 
       if (response != null && mounted) {
@@ -316,8 +336,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
   @override
   void dispose() {
+    _gameProvider?.removeListener(_onGameProviderChanged);
     _roomChannel?.unsubscribe();
     _roundChannel?.unsubscribe();
+    _pollTimer?.cancel();
     ReconnectionService.removeReconnectionCallback(_reconnectToRoom);
     super.dispose();
   }
@@ -453,119 +475,94 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
                     const SizedBox(height: 16),
 
-                    // Título jugadores
+                    // Botón ALL-IN-ONE: jugadores + acción
+                    // Subimos el botón aquí (antes estaba al fondo y muchos
+                    // hosts se quedaban esperando creyendo que la app no
+                    // respondía). Ahora siempre es lo primero después del
+                    // código de la sala.
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Jugadores',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Colors.blue.shade400,
-                                  Colors.purple.shade500,
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.blue.withValues(alpha: 0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              '${players.length}/4',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Lista de jugadores
-                    Expanded(
-                      child: ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: players.length,
-                        itemBuilder: (context, index) {
-                          final player = players[index];
-                          return AnimatedPlayerCard(
-                            player: player,
-                            isCurrentPlayer: player.id == authProvider.playerId,
-                          );
-                        },
-                      ),
-                    ),
-
-                    // Botones de acción
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        border: Border(
-                          top: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            width: 1,
-                          ),
-                        ),
-                      ),
                       child: Column(
                         children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Jugadores',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      Colors.blue.shade400,
+                                      Colors.purple.shade500,
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.blue.withValues(alpha: 0.3),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  '${players.length}/${gameProvider.currentRoom?.maxPlayers ?? 4}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
                           if (isHost)
                             SizedBox(
                               width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: players.length >= 2
-                                    ? _startGame
-                                    : null,
+                              child: ElevatedButton.icon(
+                                onPressed: players.length >= 2 ? _startGame : null,
+                                icon: const Icon(Icons.play_arrow_rounded, size: 24),
+                                label: Text(
+                                  players.length < 2
+                                      ? 'Esperando jugadores...'
+                                      : 'Iniciar Partida (${players.length})',
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
                                   foregroundColor: AppColors.primary,
                                   disabledBackgroundColor:
-                                      Colors.white.withValues(alpha: 0.3),
+                                      Colors.white.withValues(alpha: 0.25),
                                   disabledForegroundColor:
-                                      Colors.white.withValues(alpha: 0.5),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 16),
+                                      Colors.white.withValues(alpha: 0.55),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
-                                  elevation: 8,
-                                ),
-                                child: const Text(
-                                  'Iniciar Partida',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  elevation: 6,
                                 ),
                               ),
                             )
                           else
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(12),
@@ -578,38 +575,42 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   SizedBox(
-                                    width: 16,
-                                    height: 16,
+                                    width: 14, height: 14,
                                     child: CircularProgressIndicator(
-                                      color: Colors.white.withValues(alpha: 0.7),
+                                      color: Colors.white.withValues(alpha: 0.8),
                                       strokeWidth: 2,
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: 10),
                                   Text(
                                     'Esperando al anfitrión...',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.9),
-                                      fontSize: 16,
+                                      color: Colors.white.withValues(alpha: 0.95),
+                                      fontSize: 15,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-
-                          if (players.length < 2) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              'Se necesitan al menos 2 jugadores',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 13,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
                         ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Lista de jugadores (debajo del botón)
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: players.length,
+                        itemBuilder: (context, index) {
+                          final player = players[index];
+                          return AnimatedPlayerCard(
+                            player: player,
+                            isCurrentPlayer: player.id == authProvider.playerId,
+                          );
+                        },
                       ),
                     ),
                   ],

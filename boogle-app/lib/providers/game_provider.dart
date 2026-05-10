@@ -1,4 +1,4 @@
-// providers/game_provider.dart - VERSIÓN COMPLETA CON TODAS LAS CORRECCIONES
+// providers/game_provider.dart
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
@@ -27,6 +27,7 @@ class GameProvider with ChangeNotifier {
   String? _currentWord;
   final Map<String, List<String>> _playerWords = {};
   final Map<String, int> _playerScores = {};
+  final Map<String, List<String>> _totalPlayerWords = {};
   final List<String> _foundWords = [];
   final List<Map<String, int>> _currentPath = [];
   final Set<String> _visitedCells = {};
@@ -34,6 +35,7 @@ class GameProvider with ChangeNotifier {
   StreamSubscription? _roomSubscription;
   Timer? _playersRefreshTimer;
   Timer? _gameTimer;
+  RealtimeChannel? _roundsChannel;
 
   // Getters
   GameRoom? get currentRoom => _currentRoom;
@@ -53,7 +55,15 @@ class GameProvider with ChangeNotifier {
   List<Map<String, int>> get currentPath => _currentPath;
   Set<String> get visitedCells => _visitedCells;
   String? get currentWord => _currentWord;
-  
+
+  /// Players enriched with scores and total words (use for results screen)
+  List<Player> get playersWithScores {
+    return _players.map((p) => p.copyWith(
+      score: _playerScores[p.id] ?? 0,
+      wordsFound: List<String>.from(_totalPlayerWords[p.id] ?? []),
+    )).toList();
+  }
+
   /// Verifica si el usuario es el host
   bool get isHost {
     if (_currentRoom == null || _currentPlayerId == null) return false;
@@ -62,23 +72,36 @@ class GameProvider with ChangeNotifier {
 
   final _supabase = Supabase.instance.client;
 
+  /// Limpia los flags y datos en memoria de una partida anterior.
+  /// Necesario al crear/unirse a una sala nueva para evitar que estados como
+  /// `_isGameFinished` o `_isRoundBreak` persistan y disparen navegación
+  /// errónea (p.ej. ir directo a /results) en la siguiente partida.
+  /// No toca `_currentRoom`, `_currentPlayerId`, `_players` ni `_roomCode`
+  /// porque esos los configuran createRoom/joinRoom.
+  void _resetGameSessionState() {
+    _gameTimer?.cancel();
+    _isTimerRunning = false;
+    _isGameActive = false;
+    _isGameFinished = false;
+    _isRoundBreak = false;
+    _currentRound = 0;
+    _currentBoard = null;
+    _timeRemaining = 60;
+    _playerWords.clear();
+    _playerScores.clear();
+    _totalPlayerWords.clear();
+    _foundWords.clear();
+    _currentPath.clear();
+    _visitedCells.clear();
+    _currentWord = null;
+  }
+
   /// Limpia partidas antiguas o terminadas (más de 1 hora)
   Future<void> _cleanupOldRooms() async {
     try {
       final oneHourAgo = DateTime.now().subtract(const Duration(hours: 1)).toIso8601String();
-      
-      // Eliminar partidas terminadas
-      await _supabase
-          .from('game_rooms')
-          .delete()
-          .eq('status', 'finished');
-      
-      // Eliminar partidas antiguas (más de 1 hora)
-      await _supabase
-          .from('game_rooms')
-          .delete()
-          .lt('created_at', oneHourAgo);
-      
+      await _supabase.from('game_rooms').delete().eq('status', 'finished');
+      await _supabase.from('game_rooms').delete().lt('created_at', oneHourAgo);
       debugPrint('✅ Limpieza de partidas antiguas completada');
     } catch (e) {
       debugPrint('❌ Error al limpiar partidas antiguas: $e');
@@ -94,47 +117,34 @@ class GameProvider with ChangeNotifier {
     GameLanguage language = GameLanguage.enGB,
     bool isPremium = false,
   }) async {
-    // Verificar límite diario para usuarios FREE
     if (!isPremium) {
       final canCreate = await GameLimitService.canCreateGame(hostId, isPremium);
-      if (!canCreate) {
-        throw const GameLimitExceededException();
-      }
+      if (!canCreate) throw const GameLimitExceededException();
     }
 
-    // Limpiar partidas antiguas antes de crear una nueva (en background, no bloquea)
     unawaited(_cleanupOldRooms());
-    
+
+    // Limpia cualquier resto de partida anterior antes de empezar la nueva.
+    _resetGameSessionState();
+
     _boardSize = boardSize;
     _currentPlayerId = hostId;
-    
+
     String roomCode = _generateRoomCode();
     int attempts = 0;
     const maxAttempts = 10;
-    
-    // Intentar crear una sala con un código único
+
     while (attempts < maxAttempts) {
       try {
-        // Verificar si el código ya existe
         final existing = await _supabase
-            .from('game_rooms')
-            .select('code')
-            .eq('code', roomCode)
-            .maybeSingle();
-        
-        if (existing == null) {
-          // El código no existe, podemos usarlo
-          break;
-        }
-        
-        // El código existe, generar uno nuevo
+            .from('game_rooms').select('code').eq('code', roomCode).maybeSingle();
+        if (existing == null) break;
         roomCode = _generateRoomCode();
         attempts++;
         if (attempts >= maxAttempts) {
           throw Exception('No se pudo generar un código único después de $maxAttempts intentos');
         }
       } catch (e) {
-        // Si hay un error diferente a duplicado, relanzarlo
         if (e.toString().contains('23505') || e.toString().contains('duplicate')) {
           roomCode = _generateRoomCode();
           attempts++;
@@ -146,80 +156,48 @@ class GameProvider with ChangeNotifier {
         rethrow;
       }
     }
-    
+
+    // Capacidad: 10 si el host es premium, 4 si free.
+    final maxPlayers = isPremium ? 10 : 4;
+
     _currentRoom = GameRoom(
-      code: roomCode,
-      hostId: hostId,
-      boardSize: boardSize,
-      language: language,
-      status: RoomStatus.waiting,
+      code: roomCode, hostId: hostId, boardSize: boardSize,
+      language: language, status: RoomStatus.waiting,
+      maxPlayers: maxPlayers,
     );
+    _players = [Player(id: _currentRoom!.hostId, name: hostName, avatar: hostAvatar, isHost: true)];
 
-    _players = [
-      Player(
-        id: _currentRoom!.hostId,
-        name: hostName,
-        avatar: hostAvatar,
-        isHost: true,
-      ),
-    ];
-
-    // Crear sala en Supabase
     try {
       await _supabase.from('game_rooms').insert({
-        'code': roomCode,
-        'host_id': _currentRoom!.hostId,
-        'board_size': boardSize,
-        'language': _languageToString(language),
-        'status': 'waiting',
-        'created_at': DateTime.now().toIso8601String(),
+        'code': roomCode, 'host_id': _currentRoom!.hostId,
+        'board_size': boardSize, 'language': _languageToString(language),
+        'status': 'waiting', 'created_at': DateTime.now().toIso8601String(),
+        'max_players': maxPlayers,
       });
     } catch (e) {
-      // Si aún hay un error de duplicado, regenerar y reintentar
       if (e.toString().contains('23505') || e.toString().contains('duplicate')) {
-        // Regenerar código y reintentar una vez más
         roomCode = _generateRoomCode();
-        _currentRoom = GameRoom(
-          code: roomCode,
-          hostId: _currentRoom!.hostId,
-          boardSize: boardSize,
-          language: language,
-          status: RoomStatus.waiting,
-        );
+        _currentRoom = GameRoom(code: roomCode, hostId: _currentRoom!.hostId, boardSize: boardSize, language: language, status: RoomStatus.waiting, maxPlayers: maxPlayers);
         await _supabase.from('game_rooms').insert({
-          'code': roomCode,
-          'host_id': _currentRoom!.hostId,
-          'board_size': boardSize,
-          'language': _languageToString(language),
-          'status': 'waiting',
-          'created_at': DateTime.now().toIso8601String(),
+          'code': roomCode, 'host_id': _currentRoom!.hostId,
+          'board_size': boardSize, 'language': _languageToString(language),
+          'status': 'waiting', 'created_at': DateTime.now().toIso8601String(),
+          'max_players': maxPlayers,
         });
       } else {
         rethrow;
       }
     }
 
-    // Insertar el host en room_players
     await _supabase.from('room_players').insert({
-      'room_code': roomCode,
-      'player_id': _currentRoom!.hostId,
-      'player_name': hostName,
-      'player_avatar': hostAvatar,
-      'is_host': true,
+      'room_code': roomCode, 'player_id': _currentRoom!.hostId,
+      'player_name': hostName, 'player_avatar': hostAvatar, 'is_host': true,
     });
 
-    // Guardar el código de sala
     _roomCode = roomCode;
-
-    // Cargar jugadores iniciales después de insertar el host
     await _loadPlayers(roomCode);
-
-    // Suscribirse a cambios en tiempo real
     _subscribeToRoomUpdates(roomCode);
-
-    // Registrar la partida en el contador diario (fire-and-forget el remoto)
     await GameLimitService.incrementCount(hostId, isPremium);
-
     notifyListeners();
     return roomCode;
   }
@@ -227,46 +205,54 @@ class GameProvider with ChangeNotifier {
   /// Sale de la sala actual
   Future<void> leaveRoom() async {
     if (_currentRoom == null || _currentPlayerId == null) return;
-    
     try {
-      debugPrint('🚪 Saliendo de la sala ${_currentRoom!.code}');
-      
-      // Eliminar jugador de room_players
+      // IMPORTANTE: capturamos el estado ANTES de tocar BD, porque las
+      // suscripciones streaming pueden refrescar `_players` en mitad de los
+      // awaits y dejar la rama de transferencia/borrado en un estado
+      // inconsistente (ej. transferir host se salta y luego borrar la sala
+      // mientras el otro jugador sigue dentro).
+      final roomCode = _currentRoom!.code;
+      final leavingPlayerId = _currentPlayerId!;
+      final wasHost = isHost;
+      final remainingPlayers = _players
+          .where((p) => p.id != leavingPlayerId)
+          .toList();
+
+      debugPrint('🚪 Saliendo de la sala $roomCode (host=$wasHost, remaining=${remainingPlayers.length})');
+
+      // 1) Si era host y hay sucesor, transferir host ANTES de borrar la
+      //    fila propia. De lo contrario el otro cliente se queda sin host.
+      if (wasHost && remainingPlayers.isNotEmpty) {
+        final newHost = remainingPlayers.first;
+        try {
+          await _supabase
+              .from('game_rooms')
+              .update({'host_id': newHost.id})
+              .eq('code', roomCode);
+          await _supabase
+              .from('room_players')
+              .update({'is_host': true})
+              .eq('room_code', roomCode)
+              .eq('player_id', newHost.id);
+          debugPrint('👑 Nuevo host asignado: ${newHost.name}');
+        } catch (e) {
+          debugPrint('❌ Error transfiriendo host: $e');
+        }
+      }
+
+      // 2) Borrar nuestra propia fila de room_players.
       await _supabase
           .from('room_players')
           .delete()
-          .eq('room_code', _currentRoom!.code)
-          .eq('player_id', _currentPlayerId!);
-      
-      // Si era el host y hay otros jugadores, asignar nuevo host
-      if (isHost && _players.length > 1) {
-        final newHost = _players.firstWhere(
-          (p) => p.id != _currentPlayerId,
-          orElse: () => _players.first,
-        );
-        
-        await _supabase
-            .from('game_rooms')
-            .update({'host_id': newHost.id})
-            .eq('code', _currentRoom!.code);
-        
-        await _supabase
-            .from('room_players')
-            .update({'is_host': true})
-            .eq('room_code', _currentRoom!.code)
-            .eq('player_id', newHost.id);
-        
-        debugPrint('👑 Nuevo host asignado: ${newHost.name}');
+          .eq('room_code', roomCode)
+          .eq('player_id', leavingPlayerId);
+
+      // 3) Si éramos el último jugador, borramos la sala entera.
+      if (remainingPlayers.isEmpty) {
+        await deleteRoom(roomCode);
       }
-      
-      // Si era el último jugador, eliminar la sala
-      if (_players.length == 1) {
-        await deleteRoom(_currentRoom!.code);
-      }
-      
-      // Limpiar estado local
+
       reset();
-      
       debugPrint('✅ Salida de sala exitosa');
     } catch (e) {
       debugPrint('❌ Error al salir de sala: $e');
@@ -274,41 +260,15 @@ class GameProvider with ChangeNotifier {
     }
   }
 
-  /// Elimina una sala de Supabase (solo puede hacerlo el host o si está vacía)
+  /// Elimina una sala de Supabase
   Future<void> deleteRoom(String roomCode) async {
     try {
       debugPrint('🗑️ Intentando eliminar sala: $roomCode');
-      
-      // Eliminar todas las palabras de jugadores
-      await _supabase
-          .from('player_words')
-          .delete()
-          .eq('room_code', roomCode);
-      
-      // Eliminar todas las rondas
-      await _supabase
-          .from('game_rounds')
-          .delete()
-          .eq('room_code', roomCode);
-      
-      // Eliminar todos los jugadores
-      await _supabase
-          .from('room_players')
-          .delete()
-          .eq('room_code', roomCode);
-      
-      // Eliminar la sala
-      await _supabase
-          .from('game_rooms')
-          .delete()
-          .eq('code', roomCode);
-      
+      await _supabase.from('game_rounds').delete().eq('room_code', roomCode);
+      await _supabase.from('room_players').delete().eq('room_code', roomCode);
+      await _supabase.from('game_rooms').delete().eq('code', roomCode);
       debugPrint('✅ Sala $roomCode eliminada correctamente');
-      
-      // Limpiar estado local si es la sala actual
-      if (_roomCode == roomCode) {
-        reset();
-      }
+      if (_roomCode == roomCode) reset();
     } catch (e) {
       debugPrint('❌ Error al eliminar sala: $e');
       rethrow;
@@ -317,65 +277,62 @@ class GameProvider with ChangeNotifier {
 
   /// Se une a una sala existente
   Future<void> joinRoom(String roomCode, String playerName, String playerAvatar, String playerId) async {
-    _currentPlayerId = playerId;
-    
-    // Verificar que la sala existe
-    final response = await _supabase
-        .from('game_rooms')
-        .select()
-        .eq('code', roomCode)
-        .single();
+    // Limpia cualquier resto de partida anterior antes de unirse a la nueva.
+    _resetGameSessionState();
 
+    _currentPlayerId = playerId;
+    final response = await _supabase.from('game_rooms').select().eq('code', roomCode).single();
     _currentRoom = GameRoom.fromJson(response);
     _boardSize = _currentRoom!.boardSize;
     _roomCode = roomCode;
 
-    // Si el juego ya está en curso, cargar el estado actual
     if (_currentRoom!.status == RoomStatus.playing) {
       await _loadCurrentRound(roomCode);
     }
 
-    // Agregar jugador a la sala
-    await _supabase.from('room_players').insert({
-      'room_code': roomCode,
-      'player_id': playerId,
-      'player_name': playerName,
-      'player_avatar': playerAvatar,
-      'is_host': false,
-    });
+    try {
+      await _supabase.from('room_players').insert({
+        'room_code': roomCode, 'player_id': playerId,
+        'player_name': playerName, 'player_avatar': playerAvatar, 'is_host': false,
+      });
+    } catch (e) {
+      // El trigger enforce_room_capacity de migración 017 lanza
+      // 'room_full' cuando se llega al máximo. Convertimos a una
+      // excepción más legible para que JoinRoomScreen la muestre bien.
+      if (e.toString().contains('room_full')) {
+        reset();
+        throw Exception('Sala llena (${_currentRoom?.maxPlayers ?? 4} jugadores)');
+      }
+      rethrow;
+    }
 
     _subscribeToRoomUpdates(roomCode);
     notifyListeners();
   }
 
-  /// Inicia la partida multijugador (alias para mantener compatibilidad)
-  Future<void> startMultiplayerGame() async {
-    return await startGame();
-  }
+  /// Inicia la partida multijugador (alias)
+  Future<void> startMultiplayerGame() async => await startGame();
 
   /// Inicia la partida
   Future<void> startGame() async {
     if (_currentRoom == null) return;
-
     try {
       _currentRound = 1;
       _playerWords.clear();
       _playerScores.clear();
-      
-      // Configurar el idioma del diccionario
+      _totalPlayerWords.clear();
+
       DictionaryService.setLanguage(_currentRoom!.language);
       await DictionaryService.initializeLanguage(_currentRoom!.language);
 
-      // Generar tablero y preparar datos ANTES de insertar en BD
-      _currentBoard = GameService.generateBoard(_boardSize);
+      _currentBoard = GameService.generateBoard(_boardSize, _currentRoom!.language);
       _timeRemaining = GameConfig.boardSizes[_boardSize] ?? 60;
       _playerWords.clear();
       _isRoundBreak = false;
-      
-      // Usar un timestamp preciso para sincronización
-      final startedAt = DateTime.now().toIso8601String();
-      
-      // Insertar ronda en Supabase PRIMERO
+      _isGameFinished = false;
+
+      final startedAt = DateTime.now().toUtc().toIso8601String();
+
       await _supabase.from('game_rounds').insert({
         'room_code': _currentRoom!.code,
         'round_number': _currentRound,
@@ -383,19 +340,10 @@ class GameProvider with ChangeNotifier {
         'started_at': startedAt,
       });
 
-      // Luego actualizar estado en Supabase
-      await _supabase
-          .from('game_rooms')
-          .update({'status': 'playing'})
-          .eq('code', _currentRoom!.code);
+      await _supabase.from('game_rooms').update({'status': 'playing'}).eq('code', _currentRoom!.code);
 
-      // Marcar el juego como activo DESPUÉS de que todo esté en BD
       _isGameActive = true;
-      
-      // Iniciar timer del host
       _startTimer();
-      
-      // Notificar después de que todo esté listo
       notifyListeners();
     } catch (e) {
       debugPrint('❌ Error al iniciar juego: $e');
@@ -405,20 +353,16 @@ class GameProvider with ChangeNotifier {
 
   /// Inicia una nueva ronda
   Future<void> _startRound() async {
-    // Cancelar timer anterior si existe
     _gameTimer?.cancel();
     _isTimerRunning = false;
-    
-    // Generar tablero y preparar datos
-    _currentBoard = GameService.generateBoard(_boardSize);
+
+    _currentBoard = GameService.generateBoard(_boardSize, _currentRoom?.language);
     _timeRemaining = GameConfig.boardSizes[_boardSize] ?? 60;
     _playerWords.clear();
     _isRoundBreak = false;
 
-    // Usar un timestamp preciso para sincronización
-    final startedAt = DateTime.now().toIso8601String();
+    final startedAt = DateTime.now().toUtc().toIso8601String();
 
-    // Insertar la nueva ronda
     await _supabase.from('game_rounds').insert({
       'room_code': _currentRoom!.code,
       'round_number': _currentRound,
@@ -432,29 +376,25 @@ class GameProvider with ChangeNotifier {
 
   /// Inicia el temporizador
   void _startTimer() {
-    // Prevenir múltiples timers
     if (_isTimerRunning) {
       debugPrint('⚠️ Timer ya está corriendo, ignorando llamada duplicada');
       return;
     }
-    
-    // Cancelar timer anterior si existe
     _gameTimer?.cancel();
     _isTimerRunning = false;
-    
-    // Pequeño delay para asegurar que el estado esté sincronizado
+
     Future.delayed(const Duration(milliseconds: 100), () {
       if (!_isGameActive || _isRoundBreak) return;
-      
+
       _isTimerRunning = true;
-      
+
       _gameTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (!_isGameActive || _isRoundBreak) {
           timer.cancel();
           _isTimerRunning = false;
           return;
         }
-        
+
         if (_timeRemaining > 0) {
           _timeRemaining--;
           notifyListeners();
@@ -462,7 +402,26 @@ class GameProvider with ChangeNotifier {
           timer.cancel();
           _isTimerRunning = false;
           if (_isGameActive) {
-            _endRound();
+            if (isHost) {
+              // Solo el host controla el flujo del juego
+              _endRound();
+            } else {
+              // No-host: las puntuaciones ya están actualizadas en vivo
+              if (_currentRound < GameConfig.maxRounds) {
+                _isRoundBreak = true;
+                notifyListeners();
+              } else {
+                // Última ronda: esperar la señal 'finished' del host
+                // y, como fallback, finalizar localmente tras un breve delay
+                // para evitar que el cliente se quede atascado en el tablero
+                // si el evento de Realtime se demora o se pierde.
+                _isGameActive = false;
+                notifyListeners();
+                Future.delayed(const Duration(milliseconds: 1500), () {
+                  if (!_isGameFinished) _endGame();
+                });
+              }
+            }
           }
         }
       });
@@ -471,20 +430,11 @@ class GameProvider with ChangeNotifier {
 
   /// Finaliza la ronda actual
   Future<void> _endRound() async {
-    // Asegurar que el timer esté detenido
     _gameTimer?.cancel();
     _isTimerRunning = false;
     _timeRemaining = 0;
-    
-    // Calcular puntuaciones de la ronda
-    _playerWords.forEach((playerId, words) {
-      int roundScore = 0;
-      for (final word in words) {
-        roundScore += GameService.calculateScore(word);
-      }
-      _playerScores[playerId] = (_playerScores[playerId] ?? 0) + roundScore;
-    });
 
+    // Las puntuaciones se actualizan incrementalmente en addPlayerWord, no aquí.
     if (_currentRound < GameConfig.maxRounds) {
       _isRoundBreak = true;
       debugPrint('⏸️ Ronda $_currentRound terminada. Entrando en descanso.');
@@ -495,201 +445,209 @@ class GameProvider with ChangeNotifier {
     }
   }
 
-  /// Continúa a la siguiente ronda
+  /// Continúa a la siguiente ronda (solo host)
   Future<void> continueToNextRound() async {
+    if (!isHost) return;
     if (_currentRound < GameConfig.maxRounds && _isRoundBreak) {
       debugPrint('▶️ Host continuando a ronda ${_currentRound + 1}');
       _isRoundBreak = false;
       _currentRound++;
-      
       _playerWords.clear();
-      
-      await _supabase
-          .from('game_rooms')
-          .update({'status': 'playing'})
-          .eq('code', _currentRoom!.code);
-      
+
+      await _supabase.from('game_rooms').update({'status': 'playing'}).eq('code', _currentRoom!.code);
       await _startRound();
       notifyListeners();
     }
   }
 
+  /// Finaliza la partida (público)
+  Future<void> endGame() async => await _endGame();
+
   /// Finaliza la partida
   Future<void> _endGame() async {
     if (_isGameFinished) return;
-    
+
     _gameTimer?.cancel();
     _isTimerRunning = false;
     _isGameActive = false;
     _isGameFinished = true;
     _isRoundBreak = false;
-    
+
     if (_currentRoom != null) {
-      _playerWords.clear();
-      
-      for (int round = 1; round <= _currentRound; round++) {
-        await loadPlayerWords(_currentRoom!.code, round);
-      }
-      
-      debugPrint('📊 Palabras finales: ${_playerWords.map((k, v) => MapEntry(k, v.length))}');
+      // Cargar todos los datos desde BD para resultados precisos
+      await _loadAllGameStats(_currentRoom!.code);
       await _saveGameStats();
     }
-    
-    await _supabase
-        .from('game_rooms')
-        .update({'status': 'finished'})
-        .eq('code', _currentRoom!.code);
-    
-    Future.delayed(const Duration(hours: 1), () {
-      _cleanupOldRooms();
-    });
-    
-    notifyListeners();
-  }
-  
-  /// Guarda las estadísticas de la partida
-  Future<void> _saveGameStats() async {
+
     try {
-      final sortedPlayers = List.from(_players)
-        ..sort((a, b) {
-          final scoreA = _playerScores[a.id] ?? 0;
-          final scoreB = _playerScores[b.id] ?? 0;
-          return scoreB.compareTo(scoreA);
-        });
-      
-      final winner = sortedPlayers.isNotEmpty ? sortedPlayers.first : null;
-      
-      for (final player in _players) {
-        final playerWords = _playerWords[player.id] ?? [];
-        final playerScore = _playerScores[player.id] ?? 0;
-        final won = winner != null && winner.id == player.id;
-        
-        await StatsService.saveGame(
-          won: won,
-          words: playerWords,
-          totalScore: playerScore,
-          boardSize: _boardSize,
-        );
-      }
-      
-      debugPrint('💾 Estadísticas guardadas para ${_players.length} jugadores');
+      await _supabase.from('game_rooms')
+          .update({'status': 'finished'}).eq('code', _currentRoom!.code);
     } catch (e) {
-      debugPrint('❌ Error guardando estadísticas: $e');
+      debugPrint('❌ Error actualizando status: $e');
     }
-  }
-  
-  /// Finaliza la partida (público)
-  Future<void> endGame() async {
-    await _endGame();
+
+    Future.delayed(const Duration(hours: 1), () { _cleanupOldRooms(); });
+
+    notifyListeners();
   }
 
-  /// Agrega una palabra encontrada
-  Future<void> addPlayerWord(String playerId, String word) async {
-    if (_currentRoom == null) return;
-    
-    if (!_playerWords.containsKey(playerId)) {
-      _playerWords[playerId] = [];
-    }
-    if (_playerWords[playerId]!.contains(word.toUpperCase())) {
-      return;
-    }
-    
-    _playerWords[playerId]!.add(word.toUpperCase());
-    notifyListeners();
-    
+  /// Carga todos los stats del juego desde BD (para resultados precisos entre dispositivos)
+  Future<void> _loadAllGameStats(String roomCode) async {
     try {
-      await _supabase.from('player_words').insert({
-        'room_code': _currentRoom!.code,
-        'round_number': _currentRound,
-        'player_id': playerId,
-        'word': word.toUpperCase(),
-        'found_at': DateTime.now().toIso8601String(),
-      });
-    } catch (e) {
-      if (e.toString().contains('duplicate') || e.toString().contains('23505')) {
-        debugPrint('⚠️ Palabra ya existe en BD: $word');
-      } else {
-        debugPrint('❌ No se pudo guardar palabra en BD: $e');
+      final response = await _supabase
+          .from('player_words')
+          .select('player_id, word')
+          .eq('room_code', roomCode);
+
+      for (final row in response as List) {
+        final playerId = row['player_id'] as String;
+        final word = (row['word'] as String).toUpperCase();
+        _totalPlayerWords.putIfAbsent(playerId, () => []);
+        if (!_totalPlayerWords[playerId]!.contains(word)) {
+          _totalPlayerWords[playerId]!.add(word);
+        }
       }
+
+      // Recalcular puntuaciones totales desde BD
+      for (final player in _players) {
+        final words = _totalPlayerWords[player.id] ?? [];
+        _playerScores[player.id] = words.fold(0, (sum, word) => sum + GameService.calculateScore(word));
+      }
+
+      debugPrint('📊 Stats cargados desde BD para ${_players.length} jugadores');
+    } catch (e) {
+      debugPrint('❌ Error cargando stats desde BD: $e');
     }
   }
-  
-  /// Carga las palabras de jugadores
-  Future<void> loadPlayerWords(String roomCode, int roundNumber) async {
+
+  /// Carga stats de una ronda específica desde BD
+  Future<Map<String, dynamic>> loadRoundStats(String roomCode, int roundNumber) async {
     try {
       final response = await _supabase
           .from('player_words')
           .select('player_id, word')
           .eq('room_code', roomCode)
           .eq('round_number', roundNumber);
-      
-      final Map<String, List<String>> newPlayerWords = {};
-      for (final row in response) {
+
+      final Map<String, List<String>> wordsByPlayer = {};
+      for (final row in response as List) {
         final playerId = row['player_id'] as String;
-        final word = (row['word'] as String).toUpperCase();
-        
-        if (!newPlayerWords.containsKey(playerId)) {
-          newPlayerWords[playerId] = [];
-        }
-        if (!newPlayerWords[playerId]!.contains(word)) {
-          newPlayerWords[playerId]!.add(word);
-        }
+        final word = row['word'] as String;
+        wordsByPlayer.putIfAbsent(playerId, () => []);
+        wordsByPlayer[playerId]!.add(word);
       }
-      
-      bool hasChanges = false;
-      if (_playerWords.length != newPlayerWords.length) {
-        hasChanges = true;
-      } else {
-        for (final playerId in newPlayerWords.keys) {
-          final oldWords = _playerWords[playerId] ?? [];
-          final newWords = newPlayerWords[playerId] ?? [];
-          if (oldWords.length != newWords.length || 
-              !oldWords.every((w) => newWords.contains(w))) {
-            hasChanges = true;
-            break;
-          }
-        }
-      }
-      
-      if (newPlayerWords.isNotEmpty || hasChanges) {
-        for (final playerId in newPlayerWords.keys) {
-          if (!_playerWords.containsKey(playerId)) {
-            _playerWords[playerId] = [];
-          }
-          for (final word in newPlayerWords[playerId]!) {
-            if (!_playerWords[playerId]!.contains(word)) {
-              _playerWords[playerId]!.add(word);
-            }
-          }
-        }
-        
-        debugPrint('🔄 Palabras sincronizadas (ronda $roundNumber)');
-        notifyListeners();
-      }
-      
-      for (final player in _players) {
-        if (!_playerWords.containsKey(player.id)) {
-          _playerWords[player.id] = [];
-        }
-      }
-      notifyListeners();
+
+      final Map<String, int> scoresByPlayer = {};
+      wordsByPlayer.forEach((playerId, words) {
+        scoresByPlayer[playerId] = words.fold(0, (sum, word) => sum + GameService.calculateScore(word));
+      });
+
+      return {'words': wordsByPlayer, 'scores': scoresByPlayer};
     } catch (e) {
-      debugPrint('❌ No se pudieron cargar palabras desde BD: $e');
+      debugPrint('❌ Error cargando stats ronda: $e');
+      return {'words': <String, List<String>>{}, 'scores': <String, int>{}};
     }
+  }
+
+  /// Resincroniza el timer con el servidor (útil tras desbloqueo de pantalla)
+  Future<void> resyncTimer(String roomCode) async {
+    if (!_isGameActive || _isRoundBreak) return;
+    try {
+      final response = await _supabase
+          .from('game_rounds')
+          .select('started_at')
+          .eq('room_code', roomCode)
+          .order('round_number', ascending: false)
+          .limit(1)
+          .maybeSingle();
+
+      if (response != null) {
+        final startedAt = DateTime.parse(response['started_at'] as String).toUtc();
+        final elapsed = DateTime.now().toUtc().difference(startedAt).inSeconds;
+        final totalTime = GameConfig.boardSizes[_boardSize] ?? 60;
+        final remaining = (totalTime - elapsed).clamp(0, totalTime);
+        _timeRemaining = remaining;
+        notifyListeners();
+        if (remaining <= 0 && isHost && !_isRoundBreak && !_isGameFinished) {
+          _endRound();
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error resync timer: $e');
+    }
+  }
+
+  /// Guarda el historial de palabras del jugador local en SharedPreferences.
+  /// Las estadísticas multijugador (multiplayer_games, multiplayer_wins, etc.)
+  /// las incrementa ResultsScreen vía StatsService.updateMultiplayerStats —
+  /// aquí NO debemos llamar a StatsService.saveGame porque internamente
+  /// llama a updatePracticeStats y eso doblaría/contaminaría las stats.
+  Future<void> _saveGameStats() async {
+    try {
+      final localPlayerId = _currentPlayerId;
+      if (localPlayerId == null) return;
+
+      final playerWords = _totalPlayerWords[localPlayerId] ?? [];
+      for (final word in playerWords) {
+        await StatsService.saveWordToHistory(word);
+      }
+
+      debugPrint('💾 Historial de palabras guardado: ${playerWords.length} palabras');
+    } catch (e) {
+      debugPrint('❌ Error guardando historial de palabras: $e');
+    }
+  }
+
+  /// Agrega una palabra encontrada (persiste en BD)
+  Future<void> addPlayerWord(String playerId, String word) async {
+    if (_currentRoom == null) return;
+
+    _playerWords.putIfAbsent(playerId, () => []);
+    _totalPlayerWords.putIfAbsent(playerId, () => []);
+
+    if (_playerWords[playerId]!.contains(word.toUpperCase())) return;
+
+    _playerWords[playerId]!.add(word.toUpperCase());
+    if (!_totalPlayerWords[playerId]!.contains(word.toUpperCase())) {
+      _totalPlayerWords[playerId]!.add(word.toUpperCase());
+    }
+
+    // Actualiza la puntuación en vivo (incremental).
+    // Las sumatorias por ronda en _endRound y en el timer non-host se eliminaron
+    // para no contar dos veces; _loadAllGameStats recalcula desde BD al finalizar.
+    _playerScores[playerId] =
+        (_playerScores[playerId] ?? 0) + GameService.calculateScore(word);
+
+    notifyListeners();
+
+    // Persistir en BD para compartir con otros dispositivos
+    try {
+      await _supabase.from('player_words').upsert({
+        'room_code': _currentRoom!.code,
+        'round_number': _currentRound,
+        'player_id': playerId,
+        'word': word.toLowerCase(),
+        'found_at': DateTime.now().toUtc().toIso8601String(),
+      });
+    } catch (e) {
+      debugPrint('⚠️ Error guardando palabra en BD: $e');
+    }
+  }
+
+  /// Carga las palabras de jugadores (legacy - en memoria)
+  Future<void> loadPlayerWords(String roomCode, int roundNumber) async {
+    for (final player in _players) {
+      _playerWords.putIfAbsent(player.id, () => []);
+    }
+    notifyListeners();
   }
 
   /// Carga jugadores
   Future<void> _loadPlayers(String roomCode) async {
     try {
-      final response = await _supabase
-          .from('room_players')
-          .select()
-          .eq('room_code', roomCode);
-      
-      _players = (response as List)
-          .map((p) => Player.fromJson(p as Map<String, dynamic>))
-          .toList();
-      debugPrint('👥 Jugadores cargados: ${_players.length}');
+      final response = await _supabase.from('room_players').select().eq('room_code', roomCode);
+      _players = (response as List).map((p) => Player.fromJson(p as Map<String, dynamic>)).toList();
+      if (kDebugMode) debugPrint('👥 Jugadores cargados: ${_players.length}');
       notifyListeners();
     } catch (e) {
       debugPrint('❌ Error loading players: $e');
@@ -701,9 +659,10 @@ class GameProvider with ChangeNotifier {
     _playersSubscription?.cancel();
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
-    
+    _roundsChannel?.unsubscribe();
+
     _loadPlayers(roomCode);
-    
+
     _playersSubscription = _supabase
         .from('room_players')
         .stream(primaryKey: ['room_code', 'player_id'])
@@ -711,8 +670,6 @@ class GameProvider with ChangeNotifier {
         .listen((data) {
       try {
         final newPlayers = data.map((p) => Player.fromJson(p)).toList();
-        
-        // Usar _playersEqual para comparación limpia
         if (!_playersEqual(_players, newPlayers)) {
           _players = newPlayers;
           debugPrint('👥 Jugadores actualizados: ${_players.length}');
@@ -724,13 +681,9 @@ class GameProvider with ChangeNotifier {
     }, onError: (error) {
       debugPrint('❌ Error en stream de jugadores: $error');
     }, cancelOnError: false);
-    
-    _playersRefreshTimer?.cancel();
+
     _playersRefreshTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (_currentRoom?.code != roomCode) {
-        timer.cancel();
-        return;
-      }
+      if (_currentRoom?.code != roomCode) { timer.cancel(); return; }
       _loadPlayers(roomCode);
     });
 
@@ -743,27 +696,28 @@ class GameProvider with ChangeNotifier {
         if (data.isNotEmpty) {
           final roomData = data.first;
           final status = roomData['status'] as String?;
-          
           _currentRoom = GameRoom.fromJson(roomData);
-          
+
           if (status == 'playing') {
-            debugPrint('▶️ Estado de sala cambiado a playing');
+            debugPrint('▶️ Estado de sala = playing');
             if (!_isGameActive || _currentBoard == null || _currentBoard!.isEmpty) {
               debugPrint('📥 Cargando ronda para cliente...');
               _isGameActive = true;
               _isRoundBreak = false;
               _loadCurrentRound(roomCode);
-            } else if (_isRoundBreak) {
-              _isRoundBreak = false;
-              notifyListeners();
             }
+            // Las transiciones de ronda las gestiona _roundsChannel (INSERT en
+            // game_rounds) + pollRoundBreakStatus. NO disparamos _loadCurrentRound
+            // aquí cuando estamos en break porque este stream también se activa
+            // ante cambios cosméticos del row (p.ej. host_id al transferir host)
+            // y eso causaría una recarga errónea de la ronda en curso.
           } else if (status == 'finished') {
             debugPrint('🏁 Estado de sala cambiado a finished');
             if (!_isGameFinished) {
               _endGame();
             }
           }
-          
+
           notifyListeners();
         }
       } catch (e) {
@@ -773,17 +727,39 @@ class GameProvider with ChangeNotifier {
       debugPrint('❌ Error en stream de sala: $error');
       _loadRoomStatus(roomCode);
     }, cancelOnError: false);
+
+    // Suscribirse a nuevas rondas (para no-host en descanso entre rondas)
+    _roundsChannel = _supabase
+        .channel('game_rounds:$roomCode')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'game_rounds',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_code',
+            value: roomCode,
+          ),
+          callback: (payload) {
+            debugPrint('🎯 Nueva ronda insertada en BD');
+            if (_isRoundBreak) {
+              debugPrint('▶️ Cargando nueva ronda desde canal de rondas');
+              _isRoundBreak = false;
+              _playerWords.clear();
+              _currentBoard = null;
+              _loadCurrentRound(roomCode);
+              notifyListeners();
+            }
+          },
+        )
+        .subscribe();
   }
 
   /// Carga estado de la sala
   Future<void> _loadRoomStatus(String roomCode) async {
     try {
-      final response = await _supabase
-          .from('game_rooms')
-          .select()
-          .eq('code', roomCode)
-          .maybeSingle();
-      
+      final response = await _supabase.from('game_rooms').select()
+          .eq('code', roomCode).maybeSingle();
       if (response != null) {
         _currentRoom = GameRoom.fromJson(response);
         if (_currentRoom!.status == RoomStatus.playing && !_isGameActive) {
@@ -802,14 +778,60 @@ class GameProvider with ChangeNotifier {
     await _loadCurrentRound(roomCode);
   }
 
+  /// Polling fallback para no-host en RoundBreakScreen: verifica si hay nueva ronda o juego terminado
+  Future<void> pollRoundBreakStatus(String roomCode) async {
+    if (!_isRoundBreak && !_isGameActive) return;
+    try {
+      final roomData = await _supabase
+          .from('game_rooms')
+          .select('status')
+          .eq('code', roomCode)
+          .maybeSingle();
+
+      if (roomData == null) return;
+      final status = roomData['status'] as String?;
+
+      if (status == 'finished' && !_isGameFinished) {
+        debugPrint('🔄 Polling detectó juego terminado');
+        await _endGame();
+        return;
+      }
+
+      if (status == 'playing' && _isRoundBreak) {
+        // Hay una ronda nueva — cargar el tablero más reciente
+        final roundData = await _supabase
+            .from('game_rounds')
+            .select('round_number')
+            .eq('room_code', roomCode)
+            .order('round_number', ascending: false)
+            .limit(1)
+            .maybeSingle();
+
+        if (roundData != null) {
+          final newRoundNumber = roundData['round_number'] as int? ?? _currentRound;
+          if (newRoundNumber > _currentRound) {
+            debugPrint('🔄 Polling detectó nueva ronda $newRoundNumber');
+            _isRoundBreak = false;
+            _playerWords.clear();
+            _currentBoard = null;
+            await _loadCurrentRound(roomCode);
+            notifyListeners();
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ Error en polling de estado de ronda: $e');
+    }
+  }
+
   /// Carga ronda actual
   Future<void> _loadCurrentRound(String roomCode) async {
     try {
       debugPrint('📥 Cargando ronda para sala $roomCode');
-      
+
       Map<String, dynamic>? roundData;
       int retries = 5;
-      
+
       while (retries > 0 && roundData == null) {
         try {
           final response = await _supabase
@@ -827,50 +849,45 @@ class GameProvider with ChangeNotifier {
         } catch (e) {
           debugPrint('⚠️ Intento de carga falló, reintentando... ($retries restantes)');
           retries--;
-          if (retries > 0) {
-            await Future.delayed(const Duration(milliseconds: 200));
-          }
+          if (retries > 0) await Future.delayed(const Duration(milliseconds: 200));
         }
       }
 
       if (roundData != null) {
         _currentRound = roundData['round_number'] as int? ?? 1;
-        
+
         if (_currentRoom != null) {
           DictionaryService.setLanguage(_currentRoom!.language);
           await DictionaryService.initializeLanguage(_currentRoom!.language);
         }
-        
+
         final boardData = roundData['board'];
         if (boardData != null) {
           _currentBoard = List<List<String>>.from(
-            (boardData as List).map((row) => 
-              List<String>.from(row as List)
-            )
-          );
+            (boardData as List).map((row) => List<String>.from(row as List)));
           debugPrint('📋 Tablero cargado: ${_currentBoard!.length}x${_currentBoard!.length}');
         }
-        
+
         _isGameActive = true;
-        
-        final startedAt = DateTime.parse(roundData['started_at'] as String);
-        final now = DateTime.now();
+
+        final startedAt = DateTime.parse(roundData['started_at'] as String).toUtc();
+        final now = DateTime.now().toUtc();
         final elapsed = now.difference(startedAt).inSeconds;
         final totalTime = GameConfig.boardSizes[_boardSize] ?? 60;
         _timeRemaining = (totalTime - elapsed).clamp(0, totalTime);
-        
+
         debugPrint('⏱️ Tiempo restante: $_timeRemaining segundos');
-        
+
         if (_timeRemaining == 0) {
           debugPrint('⏰ Tiempo terminado, finalizando ronda');
           _isGameActive = true;
-          await _endRound();
+          if (isHost) await _endRound();
           return;
         }
-        
+
         await loadPlayerWords(roomCode, _currentRound);
         notifyListeners();
-        
+
         if (_timeRemaining > 0 && _isGameActive && !_isRoundBreak) {
           _startTimer();
         }
@@ -892,42 +909,26 @@ class GameProvider with ChangeNotifier {
     final random = Random();
     return List.generate(6, (i) => chars[random.nextInt(chars.length)]).join();
   }
-  
-  /// Convierte GameLanguage a string para la base de datos
+
   static String _languageToString(GameLanguage language) {
     switch (language) {
-      case GameLanguage.es:
-        return 'es';
-      case GameLanguage.enUS:
-        return 'en_US';
-      case GameLanguage.enGB:
-        return 'en_GB';
-      case GameLanguage.fr:
-        return 'fr';
-      case GameLanguage.de:
-        return 'de';
-      case GameLanguage.ptBR:
-        return 'pt_BR';
-      case GameLanguage.ptPT:
-        return 'pt_PT';
+      case GameLanguage.es: return 'es';
+      case GameLanguage.enUS: return 'en_US';
+      case GameLanguage.enGB: return 'en_GB';
+      case GameLanguage.fr: return 'fr';
+      case GameLanguage.de: return 'de';
+      case GameLanguage.ptBR: return 'pt_BR';
+      case GameLanguage.ptPT: return 'pt_PT';
     }
   }
 
-  /// Compara dos listas de jugadores para detectar cambios
   bool _playersEqual(List<Player> list1, List<Player> list2) {
     if (list1.length != list2.length) return false;
-    
-    // Comparar IDs, roles y nombres
     for (int i = 0; i < list1.length; i++) {
       final p1 = list1[i];
-      final p2Found = list2.any((p) => 
-        p.id == p1.id && 
-        p.isHost == p1.isHost &&
-        p.name == p1.name
-      );
+      final p2Found = list2.any((p) => p.id == p1.id && p.isHost == p1.isHost && p.name == p1.name);
       if (!p2Found) return false;
     }
-    
     return true;
   }
 
@@ -937,6 +938,7 @@ class GameProvider with ChangeNotifier {
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
     _gameTimer?.cancel();
+    _roundsChannel?.unsubscribe();
     _currentRoom = null;
     _players.clear();
     _currentRound = 0;
@@ -948,12 +950,14 @@ class GameProvider with ChangeNotifier {
     _isGameFinished = false;
     _playerWords.clear();
     _playerScores.clear();
+    _totalPlayerWords.clear();
     _currentPlayerId = null;
     _roomCode = null;
     _currentWord = null;
     _foundWords.clear();
     _currentPath.clear();
     _visitedCells.clear();
+    _roundsChannel = null;
     notifyListeners();
   }
 
@@ -963,6 +967,7 @@ class GameProvider with ChangeNotifier {
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
     _gameTimer?.cancel();
+    _roundsChannel?.unsubscribe();
     super.dispose();
   }
 }

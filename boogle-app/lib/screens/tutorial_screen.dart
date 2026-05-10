@@ -74,6 +74,20 @@ class _TutorialScreenState extends State<TutorialScreen> {
         color: Colors.orange,
         customWidget: _buildModesAnimation(l10n),
       ),
+      TutorialStep(
+        title: l10n.tutorialScoringTitle,
+        description: l10n.tutorialScoringDesc,
+        icon: Icons.stars_rounded,
+        color: Colors.amber,
+        customWidget: _buildScoringWidget(),
+      ),
+      TutorialStep(
+        title: l10n.tutorialRankingsTitle,
+        description: l10n.tutorialRankingsDesc,
+        icon: Icons.leaderboard_rounded,
+        color: Colors.purple,
+        customWidget: _buildRankingsWidget(),
+      ),
     ];
   }
 
@@ -177,7 +191,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   Widget _buildTutorialPage(TutorialStep step) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -352,13 +366,13 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   static Widget _buildValidationAnimation(AppLocalizations l10n) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        _buildColorBox(AppColors.success, '✓', l10n.tutorialValidCorrect),
-        const SizedBox(width: 20),
-        _buildColorBox(Colors.orange, '!', l10n.tutorialValidRepeated),
-        const SizedBox(width: 20),
-        _buildColorBox(AppColors.error, '✗', l10n.tutorialValidInvalid),
+        Flexible(child: _buildColorBox(AppColors.success, '✓', l10n.tutorialValidCorrect)),
+        const SizedBox(width: 8),
+        Flexible(child: _buildColorBox(Colors.orange, '!', l10n.tutorialValidRepeated)),
+        const SizedBox(width: 8),
+        Flexible(child: _buildColorBox(AppColors.error, '✗', l10n.tutorialValidInvalid)),
       ],
     );
   }
@@ -438,6 +452,291 @@ class _TutorialScreenState extends State<TutorialScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // PASO 5 — Tabla de puntuación
+  // -------------------------------------------------------------------------
+
+  // TODO(i18n): extraer cadenas de scoring widget a AppLocalizations
+  static Widget _buildScoringWidget() {
+    // Para mejorar contraste sobre el gradiente claro del tutorial:
+    //  - Tarjetas con fondo NEGRO semi-transparente (no white-alpha que se
+    //    confunde con el verde lima de fondo).
+    //  - Texto SIEMPRE blanco (alpha 0.95) para legibilidad máxima.
+    //  - Los chips de puntos llevan fill colorido sólido + texto negro
+    //    (las pastel de antes daban "amarillo sobre amarillo" ilegible).
+    final rows = [
+      ('3 letras',  10,  const Color(0xFFBDBDBD)),
+      ('4 letras',  25,  const Color(0xFFBDBDBD)),
+      ('5 letras',  45,  const Color(0xFF90CAF9)),
+      ('6 letras',  70,  const Color(0xFF90CAF9)),
+      ('7 letras',  100, const Color(0xFFFFD54F)),
+      ('8+ letras', 150, const Color(0xFFFFB74D)),
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.30),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+          ),
+          child: Column(
+            children: rows.asMap().entries.map((entry) {
+              final i = entry.key;
+              final row = entry.value;
+              final isLast = i == rows.length - 1;
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(
+                  border: isLast
+                      ? null
+                      : Border(
+                          bottom: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.10)),
+                        ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        row.$1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: row.$3,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '+${row.$2} pts',
+                        style: const TextStyle(
+                          color: Colors.black87,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              _bonusPill(
+                icon: Icons.emoji_events_rounded,
+                label: 'Reto diario',
+                sub: 'hasta 1.000 pts',
+                color: const Color(0xFFFFD54F),
+              ),
+              const SizedBox(width: 8),
+              _bonusPill(
+                icon: Icons.people_rounded,
+                label: 'Ganar partida',
+                sub: '+150 pts extra',
+                color: const Color(0xFFE1BEE7),
+              ),
+              const SizedBox(width: 8),
+              _bonusPill(
+                icon: Icons.bolt_rounded,
+                label: 'Velocidad',
+                sub: '+25% en clásico',
+                color: const Color(0xFFBBDEFB),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _bonusPill({
+    required IconData icon,
+    required String label,
+    required String sub,
+    required Color color,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          // Fondo negro semi-transparente para que los iconos y texto
+          // resalten frente al gradiente lima/morado del tutorial.
+          color: Colors.black.withValues(alpha: 0.30),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.7), width: 1.5),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              sub,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.92),
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // PASO 6 — Rankings y Ligas
+  // -------------------------------------------------------------------------
+
+  // TODO(i18n): extraer cadenas de rankings widget a AppLocalizations
+  static Widget _buildRankingsWidget() {
+    final leagues = [
+      ('Maestro LETRIXA ★', const Color(0xFFCE93D8)),  // purple.shade300
+      ('Liga Zafiro',        const Color(0xFF90CAF9)),   // blue.shade300
+      ('Liga Oro',           const Color(0xFFFFD54F)),   // amber.shade400
+      ('Liga Plata',         const Color(0xFFBDBDBD)),   // grey.shade400
+      ('Liga Bronce',        const Color(0xFFFFB74D)),   // orange.shade400
+      ('Liga Arcilla',       const Color(0xFFEF9A9A)),   // red.shade300
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Pirámide de ligas: cada barra usa el color de la liga como fill
+        // sólido y texto NEGRO sobre fondo claro (mejor contraste que el
+        // texto coloreado original sobre fondo translúcido similar).
+        ...leagues.reversed.toList().asMap().entries.map((entry) {
+          final i = entry.key;
+          final league = entry.value;
+          final fraction = (0.4 + i * 0.1).clamp(0.4, 1.0);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: FractionallySizedBox(
+              widthFactor: fraction,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                decoration: BoxDecoration(
+                  color: league.$2,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  league.$1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.black87,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            _infoChip(
+              icon: Icons.public_rounded,
+              text: 'Ranking global\npor idioma',
+              color: const Color(0xFFCE93D8),
+            ),
+            const SizedBox(width: 10),
+            _infoChip(
+              icon: Icons.today_rounded,
+              text: 'Ranking del\nreto diario',
+              color: const Color(0xFFFFD54F),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.30),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.calendar_month_rounded,
+                  color: Colors.white, size: 16),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Cada temporada dura 3 meses. '
+                  'Los mejores reciben insignias exclusivas.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _infoChip({
+    required IconData icon,
+    required String text,
+    required Color color,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.30),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withValues(alpha: 0.85), width: 1.5),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -16,24 +16,12 @@ class RoomCleanupService {
       
       // Solo eliminar salas antiguas de game_rooms
       // Las rondas asociadas se eliminarán en cascada si tienes ON DELETE CASCADE
-      final result = await Supabase.instance.client
+      await Supabase.instance.client
           .from('game_rooms')
           .delete()
           .lt('created_at', cutoffTime);
-      
-          debugPrint('✅ Salas antiguas eliminadas: ${result.length} salas');
-      
-      // 🔧 OPCIONAL: Si game_rounds tiene room_id, puedes limpiar huérfanas
-      // pero NO uses created_at que no existe en esa tabla
-      try {
-        await Supabase.instance.client
-            .from('game_rounds')
-            .delete()
-            .not('room_id', 'in', '(SELECT id FROM game_rooms)');
-        debugPrint('✅ Rondas huérfanas eliminadas');
-      } catch (e) {
-        debugPrint('ℹ️ No se pudieron limpiar rondas huérfanas (probablemente no necesario): $e');
-      }
+
+      debugPrint('✅ Salas antiguas eliminadas');
       
     } catch (e) {
       debugPrint('❌ Error limpiando salas: $e');

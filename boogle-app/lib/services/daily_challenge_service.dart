@@ -58,22 +58,45 @@ class DailyChallengeService {
     return prefs.getBool(key) ?? false;
   }
 
-  /// Guarda el resultado del reto PARA UN IDIOMA ESPECÍFICO
+  /// Verifica si el reto de hoy está completado usando el código de idioma
+  /// almacenado en SharedPreferences (e.g. 'es', 'enUS', 'fr').
+  static Future<bool> isCompletedToday(String languageCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _getTodayKey();
+    final key = '$_completedPrefix${languageCode}_$today';
+    return prefs.getBool(key) ?? false;
+  }
+
+  /// Guarda el resultado del reto PARA UN IDIOMA ESPECÍFICO.
+  ///
+  /// [statesEncoded] (opcional): codificación 5x7 de estados de letra
+  /// (dígitos 0..3 separados por coma por intento). Necesaria para poder
+  /// restaurar el grid de colores al compartir el resultado más tarde.
+  /// [attemptsEncoded] (opcional): palabras de cada intento separadas por
+  /// coma. Necesaria para repintar el tablero cuando se vuelve a abrir el
+  /// reto ya completado.
   static Future<void> saveChallengeResult({
     required int challengeNumber,
     required bool won,
     required int attempts,
     required GameLanguage language,
     required String word,
+    String? statesEncoded,
+    String? attemptsEncoded,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final today = _getTodayKey();
     final completedKey = '$_completedPrefix${language.name}_$today';
     final resultKey = '$_resultPrefix${language.name}_$today';
-    
+
     await prefs.setBool(completedKey, true);
-    await prefs.setString(resultKey, '$challengeNumber|$won|$attempts|$word');
-    
+    // Formato: challengeNumber|won|attempts|word[|statesEncoded|attemptsEncoded]
+    final buffer = StringBuffer('$challengeNumber|$won|$attempts|$word');
+    if (statesEncoded != null && attemptsEncoded != null) {
+      buffer.write('|$statesEncoded|$attemptsEncoded');
+    }
+    await prefs.setString(resultKey, buffer.toString());
+
     // Actualizar estadísticas POR IDIOMA
     await _updateStats(language, won, attempts);
   }
@@ -83,18 +106,21 @@ class DailyChallengeService {
     final prefs = await SharedPreferences.getInstance();
     final today = _getTodayKey();
     final resultKey = '$_resultPrefix${language.name}_$today';
-    
+
     final resultString = prefs.getString(resultKey);
     if (resultString == null) return null;
-    
+
     final parts = resultString.split('|');
-    if (parts.length != 4) return null;
-    
+    if (parts.length < 4) return null;
+
     return {
       'challengeNumber': int.parse(parts[0]),
       'won': parts[1] == 'true',
       'attempts': int.parse(parts[2]),
       'word': parts[3],
+      // Pueden faltar en resultados guardados con formato anterior
+      'statesEncoded': parts.length > 4 ? parts[4] : null,
+      'attemptsEncoded': parts.length > 5 ? parts[5] : null,
     };
   }
 

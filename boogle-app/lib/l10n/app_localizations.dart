@@ -1040,6 +1040,30 @@ abstract class AppLocalizations {
   /// **'Daily Challenge'**
   String get tutorialModeDailyChallenge;
 
+  /// No description provided for @tutorialScoringTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'How does scoring work?'**
+  String get tutorialScoringTitle;
+
+  /// No description provided for @tutorialScoringDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Longer words score more. Bonus points for winning and being fast!'**
+  String get tutorialScoringDesc;
+
+  /// No description provided for @tutorialRankingsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rankings & Leagues'**
+  String get tutorialRankingsTitle;
+
+  /// No description provided for @tutorialRankingsDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Compete with players in your language. Climb the league every week.'**
+  String get tutorialRankingsDesc;
+
   /// No description provided for @bottomHome.
   ///
   /// In en_GB, this message translates to:
@@ -3121,6 +3145,174 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Error: Invalid player ID'**
   String get playerIdError;
+
+  /// No description provided for @rankingsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rankings'**
+  String get rankingsTitle;
+
+  /// No description provided for @rankingsGlobal.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Global'**
+  String get rankingsGlobal;
+
+  /// No description provided for @rankingsDaily.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily Challenge'**
+  String get rankingsDaily;
+
+  /// No description provided for @rankingsMyLeague.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'My League'**
+  String get rankingsMyLeague;
+
+  /// No description provided for @rankingsNoData.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No ranking data yet.\nPlay a game to appear here!'**
+  String get rankingsNoData;
+
+  /// No description provided for @rankingsMyPosition.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'My position'**
+  String get rankingsMyPosition;
+
+  /// No description provided for @rankingsLoadError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Could not load ranking'**
+  String get rankingsLoadError;
+
+  /// No description provided for @rankingsRetry.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Retry'**
+  String get rankingsRetry;
+
+  /// No description provided for @rankingsNoDailyYet.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No one has completed the challenge this week yet'**
+  String get rankingsNoDailyYet;
+
+  /// No description provided for @rankingsNoPlayersYet.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No players in this ranking yet'**
+  String get rankingsNoPlayersYet;
+
+  /// No description provided for @rankingsYourPosition.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your position'**
+  String get rankingsYourPosition;
+
+  /// No description provided for @rankingsNoPosition.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No position yet'**
+  String get rankingsNoPosition;
+
+  /// No description provided for @rankingsPtsToday.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'pts this week'**
+  String get rankingsPtsToday;
+
+  /// No description provided for @rankingsPtsSeason.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'pts season'**
+  String get rankingsPtsSeason;
+
+  /// No description provided for @rankingsLeague.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'League'**
+  String get rankingsLeague;
+
+  /// No description provided for @rankingsActiveSeason.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Active season'**
+  String get rankingsActiveSeason;
+
+  /// No description provided for @rankingsAttempt.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'attempt'**
+  String get rankingsAttempt;
+
+  /// No description provided for @rankingsDaily7d.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge · 7 days'**
+  String get rankingsDaily7d;
+
+  /// No description provided for @leagueClay.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Clay'**
+  String get leagueClay;
+
+  /// No description provided for @leagueBronze.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bronze'**
+  String get leagueBronze;
+
+  /// No description provided for @leagueSilver.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Silver'**
+  String get leagueSilver;
+
+  /// No description provided for @leagueGold.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Gold'**
+  String get leagueGold;
+
+  /// No description provided for @leagueSapphire.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Sapphire'**
+  String get leagueSapphire;
+
+  /// No description provided for @leagueMaster.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA Master'**
+  String get leagueMaster;
+
+  /// No description provided for @showBoard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Show board'**
+  String get showBoard;
+
+  /// No description provided for @showWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Show words'**
+  String get showWords;
+
+  /// No description provided for @shareProfile.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share profile'**
+  String get shareProfile;
+
+  /// No description provided for @shareResults.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share result'**
+  String get shareResults;
 }
 
 class _AppLocalizationsDelegate

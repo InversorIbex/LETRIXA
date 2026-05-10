@@ -145,6 +145,9 @@ class GameRoom {
   final GameLanguage language;
   final RoomStatus status;
   final DateTime? createdAt;
+  // Capacidad máxima de la sala: 4 si el host es free, 10 si premium
+  // (configurado al crear la sala vía createRoom).
+  final int maxPlayers;
 
   GameRoom({
     required this.code,
@@ -153,6 +156,7 @@ class GameRoom {
     required this.language,
     required this.status,
     this.createdAt,
+    this.maxPlayers = 4,
   });
 
   factory GameRoom.fromJson(Map<String, dynamic> json) {
@@ -165,6 +169,7 @@ class GameRoom {
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : null,
+      maxPlayers: (json['max_players'] as num?)?.toInt() ?? 4,
     );
   }
 
@@ -176,6 +181,7 @@ class GameRoom {
       'language': _languageToString(language),
       'status': _statusToString(status),
       'created_at': createdAt?.toIso8601String(),
+      'max_players': maxPlayers,
     };
   }
 

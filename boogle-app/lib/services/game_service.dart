@@ -4,6 +4,7 @@ import 'dart:math';
 import '../models/game_room.dart';
 import '../utils/constants.dart';
 import 'dictionary_service.dart';
+import 'score_service.dart';
 
 class GameService {
   static final Random _random = Random();
@@ -165,12 +166,12 @@ class GameService {
           {
             'word': word5,
             'path': path5,
-            'basePoints': 50,
+            'basePoints': 5,
           },
           {
             'word': word6,
             'path': path6,
-            'basePoints': 80,
+            'basePoints': 8,
           },
         ],
         'hintWord': hintWord,
@@ -582,12 +583,7 @@ class GameService {
     return true;
   }
 
-  /// Calcula la puntuación de una palabra
-  /// 3 letras: 1 punto, 4 letras: 2 puntos, 5 letras: 3 puntos, etc.
-  static int calculateScore(String word) {
-    final length = word.length;
-    if (length < 3) return 0;
-    // Progresión lineal: puntos = longitud - 2
-    return length - 2;
-  }
+  /// Calcula la puntuación de una palabra — delega al ScoreService centralizado
+  static int calculateScore(String word) =>
+      ScoreService.pointsForWord(word);
 }

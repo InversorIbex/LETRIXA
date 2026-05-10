@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, Link } from 'react-router-dom'
 import { Header } from './Header'
 import { useAuthStore } from '../../stores/authStore'
 
@@ -35,9 +35,17 @@ export function Layout() {
         ) : (
           <span />
         )}
-        <p style={{ fontSize: 11, color: 'rgba(232,232,240,0.2)', margin: 0, marginLeft: 'auto' }}>
-          LETRIXA v1.0.0
-        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
+          <Link to="/privacy" style={{ fontSize: 11, color: 'rgba(232,232,240,0.4)', textDecoration: 'none' }}>
+            Privacidad
+          </Link>
+          <Link to="/terms" style={{ fontSize: 11, color: 'rgba(232,232,240,0.4)', textDecoration: 'none' }}>
+            Términos
+          </Link>
+          <span style={{ fontSize: 11, color: 'rgba(232,232,240,0.2)' }}>
+            LETRIXA v1.0.0
+          </span>
+        </div>
       </footer>
     </div>
   )

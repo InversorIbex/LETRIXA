@@ -1,0 +1,635 @@
+// screens/round_break_screen.dart — Pantalla entre rondas con puntuaciones
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/game_provider.dart';
+import '../providers/auth_provider.dart';
+import '../models/player.dart';
+import '../utils/constants.dart';
+import '../widgets/avatar_widget.dart';
+
+class RoundBreakScreen extends StatefulWidget {
+  const RoundBreakScreen({super.key});
+
+  @override
+  State<RoundBreakScreen> createState() => _RoundBreakScreenState();
+}
+
+class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerProviderStateMixin {
+  // Tras este tiempo en la pantalla sin que avance la partida, asumimos que el
+  // anfitrión podría haber cerrado la app y ofrecemos al non-host una salida
+  // con resultados parciales.
+  static const Duration _hostAbandonThreshold = Duration(seconds: 30);
+
+  bool _hasNavigated = false;
+  GameProvider? _gameProvider;
+  Timer? _pollTimer;
+  DateTime? _enteredAt;
+  bool _hostAbandoned = false;
+
+  Map<String, List<String>> _roundWords = {};
+  Map<String, int> _roundScores = {};
+  bool _isLoading = true;
+
+  late AnimationController _animController;
+  late Animation<double> _fadeAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _enteredAt = DateTime.now();
+    _animController = AnimationController(duration: const Duration(milliseconds: 500), vsync: this);
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeIn);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _gameProvider = context.read<GameProvider>();
+      _gameProvider!.addListener(_onGameStateChanged);
+      _loadStats();
+      // Polling fallback: si Realtime no dispara, verificar cada 2s
+      _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) => _pollForNextRound());
+    });
+  }
+
+  void _onGameStateChanged() {
+    if (!mounted || _hasNavigated) return;
+    final gp = context.read<GameProvider>();
+
+    if (gp.isGameFinished) {
+      _pollTimer?.cancel();
+      _hasNavigated = true;
+      Navigator.pushReplacementNamed(context, '/results');
+    } else if (!gp.isRoundBreak) {
+      // Host inició la siguiente ronda
+      _pollTimer?.cancel();
+      _hasNavigated = true;
+      final roomCode = gp.roomCode;
+      if (roomCode != null) {
+        Navigator.pushReplacementNamed(context, '/game', arguments: roomCode);
+      }
+    }
+  }
+
+  /// Polling fallback: verifica el estado de la sala directamente en BD
+  Future<void> _pollForNextRound() async {
+    if (!mounted || _hasNavigated) return;
+    final gp = context.read<GameProvider>();
+    if (gp.isHost) return; // El host controla el flujo, no necesita polling
+
+    final roomCode = gp.roomCode;
+    if (roomCode == null) return;
+
+    try {
+      await gp.pollRoundBreakStatus(roomCode);
+    } catch (_) {}
+
+    // Detección de abandono del anfitrión: si tras un tiempo razonable la sala
+    // sigue en 'playing' sin nueva ronda, mostramos al jugador una salida.
+    if (!_hostAbandoned && mounted && !_hasNavigated && _enteredAt != null) {
+      if (DateTime.now().difference(_enteredAt!) > _hostAbandonThreshold) {
+        setState(() => _hostAbandoned = true);
+      }
+    }
+  }
+
+  /// Fuerza el fin de la partida localmente con los datos disponibles en BD
+  /// (rondas completadas hasta ahora). Lo usa el non-host cuando detecta que
+  /// el anfitrión parece haberse desconectado.
+  Future<void> _endGameLocally() async {
+    if (!mounted || _hasNavigated) return;
+    final gp = context.read<GameProvider>();
+    _pollTimer?.cancel();
+    try {
+      await gp.endGame();
+    } catch (e) {
+      debugPrint('❌ Error finalizando partida localmente: $e');
+    }
+  }
+
+  /// Sale de la sala (host o non-host) con confirmación.
+  Future<bool> _confirmAndLeaveRoom() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('¿Salir de la partida?'),
+        content: const Text(
+          'Si sales ahora abandonarás la partida y no se guardarán los resultados de las rondas jugadas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            child: const Text('Salir'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return false;
+    final gp = context.read<GameProvider>();
+    _pollTimer?.cancel();
+    try {
+      await gp.leaveRoom();
+    } catch (_) {}
+    return true;
+  }
+
+  Future<void> _loadStats() async {
+    final gp = context.read<GameProvider>();
+    final roomCode = gp.roomCode;
+    final round = gp.currentRound;
+
+    if (roomCode == null) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
+
+    try {
+      final stats = await gp.loadRoundStats(roomCode, round);
+      if (mounted) {
+        setState(() {
+          _roundWords = Map<String, List<String>>.from(stats['words'] as Map);
+          _roundScores = Map<String, int>.from(stats['scores'] as Map);
+          _isLoading = false;
+        });
+        _animController.forward();
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _continueToNextRound() async {
+    if (!mounted) return;
+    final gp = context.read<GameProvider>();
+    try {
+      await gp.continueToNextRound();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al iniciar siguiente ronda: $e'),
+              backgroundColor: AppColors.error),
+        );
+      }
+    }
+  }
+
+  Future<void> _endGameEarly() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('¿Finalizar partida?'),
+        content: const Text('Se mostrarán los resultados finales con las rondas jugadas hasta ahora.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            child: const Text('Finalizar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      await context.read<GameProvider>().endGame();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    _gameProvider?.removeListener(_onGameStateChanged);
+    _animController.dispose();
+    super.dispose();
+  }
+
+  Color _placeColor(int place) {
+    switch (place) {
+      case 1: return Colors.amber;
+      case 2: return Colors.grey.shade400;
+      case 3: return Colors.brown.shade400;
+      default: return Colors.blue.shade600;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gp = context.watch<GameProvider>();
+    final auth = context.watch<AuthProvider>();
+    final isHost = gp.isHost;
+    final currentRound = gp.currentRound;
+    final players = gp.players;
+
+    // Ordenar por puntuación de esta ronda
+    final sortedPlayers = List<Player>.from(players)
+      ..sort((a, b) {
+        final scoreB = _roundScores[b.id] ?? 0;
+        final scoreA = _roundScores[a.id] ?? 0;
+        return scoreB.compareTo(scoreA);
+      });
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        final left = await _confirmAndLeaveRoom();
+        if (left && mounted) navigator.pop();
+      },
+      child: Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // Header
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.15),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.pause_circle_filled, color: Colors.white, size: 48),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Ronda $currentRound finalizada',
+                      style: const TextStyle(
+                        color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isHost
+                          ? 'Decide cuándo continuar'
+                          : 'Esperando al anfitrión...',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.8), fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Título tabla
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.leaderboard, color: Colors.white70, size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Puntuación ronda $currentRound',
+                      style: const TextStyle(
+                        color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Lista de jugadores con puntuaciones
+              Expanded(
+                child: _isLoading
+                    ? const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(color: Colors.white),
+                            SizedBox(height: 12),
+                            Text('Calculando puntuaciones...', style: TextStyle(color: Colors.white70)),
+                          ],
+                        ),
+                      )
+                    : FadeTransition(
+                        opacity: _fadeAnim,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: sortedPlayers.length,
+                          itemBuilder: (ctx, index) {
+                            final player = sortedPlayers[index];
+                            final words = _roundWords[player.id] ?? [];
+                            final score = _roundScores[player.id] ?? 0;
+                            final isMe = player.id == auth.playerId;
+
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: isMe
+                                      ? [AppColors.primary.withValues(alpha: 0.35), AppColors.primary.withValues(alpha: 0.15)]
+                                      : [Colors.white.withValues(alpha: 0.15), Colors.white.withValues(alpha: 0.05)],
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: isMe ? AppColors.primary : Colors.white.withValues(alpha: 0.25),
+                                  width: isMe ? 2 : 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  // Posición
+                                  Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: _placeColor(index + 1),
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: _placeColor(index + 1).withValues(alpha: 0.4),
+                                          blurRadius: 6,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        '${index + 1}',
+                                        style: const TextStyle(
+                                          color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+
+                                  // Avatar
+                                  AvatarWidget(
+                                    avatar: player.avatar, size: 46,
+                                    showBorder: isMe,
+                                    borderColor: AppColors.primary,
+                                    borderWidth: 2,
+                                  ),
+                                  const SizedBox(width: 10),
+
+                                  // Info
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                player.name,
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight: isMe ? FontWeight.bold : FontWeight.w600,
+                                                  fontSize: 15,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            if (isMe) ...[
+                                              const SizedBox(width: 6),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.primary,
+                                                  borderRadius: BorderRadius.circular(6),
+                                                ),
+                                                child: const Text('TÚ',
+                                                    style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                                              ),
+                                            ],
+                                            if (player.isHost) ...[
+                                              const SizedBox(width: 4),
+                                              const Icon(Icons.star, color: Colors.amber, size: 14),
+                                            ],
+                                          ],
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Row(
+                                          children: [
+                                            Icon(Icons.article_outlined, color: Colors.white.withValues(alpha: 0.6), size: 13),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '${words.length} palabras',
+                                              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // Puntuación de esta ronda
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: _placeColor(index + 1),
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: _placeColor(index + 1).withValues(alpha: 0.4),
+                                          blurRadius: 6, offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          '+$score',
+                                          style: const TextStyle(
+                                            color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20,
+                                          ),
+                                        ),
+                                        Text(
+                                          'pts',
+                                          style: TextStyle(
+                                            color: Colors.white.withValues(alpha: 0.8), fontSize: 10,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+              ),
+
+              // Botones de acción
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.15))),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isHost) ...[
+                      // Información de ronda
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          currentRound < GameConfig.maxRounds
+                              ? 'Ronda ${currentRound + 1} de ${GameConfig.maxRounds}'
+                              : 'Última ronda completada',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+                        ),
+                      ),
+
+                      if (currentRound < GameConfig.maxRounds)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _continueToNextRound,
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: Text('Iniciar Ronda ${currentRound + 1}'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              elevation: 4,
+                              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+
+                      const SizedBox(height: 8),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _endGameEarly,
+                          icon: const Icon(Icons.stop_circle_outlined),
+                          label: const Text('Finalizar Partida'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white.withValues(alpha: 0.85),
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ),
+                    ] else if (_hostAbandoned) ...[
+                      // No-host: el anfitrión parece desconectado
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.warning.withValues(alpha: 0.6)),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
+                                const SizedBox(width: 10),
+                                const Expanded(
+                                  child: Text(
+                                    'El anfitrión parece desconectado',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15, fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: _endGameLocally,
+                                icon: const Icon(Icons.flag),
+                                label: const Text('Ver resultados parciales'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: AppColors.primary,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () async {
+                                  final navigator = Navigator.of(context);
+                                  final left = await _confirmAndLeaveRoom();
+                                  if (left && mounted) navigator.pop();
+                                },
+                                icon: const Icon(Icons.exit_to_app),
+                                label: const Text('Salir de la partida'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white.withValues(alpha: 0.9),
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else ...[
+                      // No-host: esperando
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 16, height: 16,
+                              child: CircularProgressIndicator(
+                                color: Colors.white.withValues(alpha: 0.7), strokeWidth: 2,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              'Esperando al anfitrión...',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 16, fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      ),
+    );
+  }
+}

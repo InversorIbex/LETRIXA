@@ -1,0 +1,33 @@
+Finde alle versteckten Wörter auf dem Brett! LETRIXA ist ein modernes Wortspiel im Boggle-Stil mit Echtzeit-Mehrspieler, Tagesrätsel und globalen Bestenlisten.
+
+🎮 SPIELMODI
+• Solo-Training: 4x4, 5x5 und 6x6 Bretter im Klassik-, Endlos- oder Erkundungsmodus.
+• Echtzeit-Mehrspieler: bis zu 8 Freunde pro Raum per QR-Code. 5 Runden, gemeinsames Brett und Live-Ranking.
+• Tagesrätsel: ein 7-Buchstaben-Wort pro Tag, 5 Versuche, halte deine Serie.
+• Globale Bestenliste und Saisons mit Gold-, Silber- und Bronze-Abzeichen.
+• Private Custom-Ligen (Premium): erstelle eine Liga, teile den Code und spiele mit deiner Gruppe 7, 14 oder 30 Tage lang.
+
+🏆 FORTSCHRITT UND ERFOLGE
+• 58 Erfolge in 5 Kategorien.
+• Level-System 1-15 basierend auf deinen Erfolgspunkten.
+• Detaillierte Statistiken: gefundene Wörter, beste Serien, Siege, lange Wörter und mehr.
+
+🌍 7 SPRACHEN
+Spanisch, Englisch (US/UK), Französisch, Deutsch und Portugiesisch (Brasilien/Portugal). Wörterbücher mit über 100.000 Wörtern pro Sprache.
+
+✨ MODERNES DESIGN
+• Neon-Theme in Teal, Limette und Lila.
+• Maskottchen Letri mit kontextuellen Ausdrücken.
+• Tipp- und Wisch-Eingabe umschaltbar.
+• Tipps, Wortdefinitionen und Ergebnis-Sharing.
+
+🔒 DATENSCHUTZ
+• Lokale Statistiken bleiben auf deinem Gerät.
+• Nur die für Mehrspieler und Ranking nötigen Daten verlassen das Gerät.
+• Standardmäßig keine personalisierte Werbung.
+• Vollständige Richtlinie: https://letrixa.vercel.app/privacy
+
+💎 PREMIUM
+Der Premium-Kauf entfernt Werbung und schaltet die Erstellung von Custom-Ligen frei. Einmalzahlung — kein Abonnement.
+
+Lade LETRIXA herunter, fordere deine Freunde heraus und werde zum Wortmeister!

@@ -2,65 +2,138 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import '../providers/auth_provider.dart';
 import '../providers/game_provider.dart';
 import '../models/game_room.dart';
 import '../services/dictionary_service.dart';
 import '../services/audio_service.dart';
+import '../services/game_service.dart';
 import '../services/haptic_service.dart';
-import '../widgets/confetti_animation.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 
 class GameScreen extends StatefulWidget {
   final String roomId;
-  
-  const GameScreen({
-    super.key,
-    required this.roomId,
-  });
+
+  const GameScreen({super.key, required this.roomId});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   final GlobalKey _boardKey = GlobalKey();
-  
+
   List<Map<String, int>> _currentPath = [];
   Set<String> _visitedCells = {};
   String? _currentWord;
   final Set<String> _hintWords = {};
-  
+
   bool _isValidating = false;
   bool _isValidWord = false;
+  bool _isAlreadyFound = false;
   bool _isDragging = false;
-  bool _showConfetti = false;
-  
-  SelectionMode _selectionMode = SelectionMode.drag;
-  
+
+  // Flags de navegación (evitan navegación doble)
+  bool _hasNavigatedToBreak = false;
+  bool _hasNavigatedToResults = false;
+
+  SelectionMode _selectionMode = SelectionMode.tap;
   Timer? _autoValidationTimer;
+  GameProvider? _gameProvider;
+
+  // Resincronizar timer al recuperar conexión (modo avión, túneles, etc.)
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+  bool _wasOffline = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadSelectionMode();
+    _listenToConnectivity();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final gameProvider = context.read<GameProvider>();
-      final authProvider = context.read<AuthProvider>();
-      
-      gameProvider.joinRoom(
-        widget.roomId,
-        authProvider.playerName ?? 'Jugador',
-        authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp',
-         authProvider.playerId ?? '', 
-      );
+      _gameProvider = context.read<GameProvider>();
+      _gameProvider!.addListener(_onGameStateChanged);
+
+      if (_gameProvider!.currentBoard == null && _gameProvider!.currentRoom != null) {
+        _gameProvider!.loadCurrentRoundForClient(widget.roomId);
+      }
     });
+  }
+
+  /// Cuando la red vuelve tras una caída (modo avión, túnel, wifi inestable)
+  /// llamamos a `resyncTimer` para que el cronómetro local cuadre con el
+  /// `started_at` de la BD. El Timer local sigue corriendo durante el corte
+  /// pero su valor puede haber divergido respecto a otros jugadores.
+  void _listenToConnectivity() {
+    _connectivitySub = Connectivity()
+        .onConnectivityChanged
+        .listen((List<ConnectivityResult> results) {
+      final isOffline = results.isEmpty || results.every((r) => r == ConnectivityResult.none);
+      if (isOffline) {
+        _wasOffline = true;
+        return;
+      }
+      // Sólo actuamos cuando salimos de un estado offline previo.
+      if (_wasOffline) {
+        _wasOffline = false;
+        final gp = _gameProvider;
+        if (!mounted || gp == null) return;
+        if (gp.isGameActive && !gp.isRoundBreak && !gp.isGameFinished && gp.roomCode != null) {
+          debugPrint('🌐 Red restaurada → resync timer');
+          gp.resyncTimer(gp.roomCode!);
+        }
+      }
+    });
+  }
+
+  /// Escucha cambios en el estado del juego para navegar automáticamente
+  void _onGameStateChanged() {
+    if (!mounted) return;
+    final gp = context.read<GameProvider>();
+
+    if (gp.isGameFinished && !_hasNavigatedToResults) {
+      _hasNavigatedToResults = true;
+      _autoValidationTimer?.cancel();
+      AudioService.stopAll();
+      Navigator.pushReplacementNamed(context, '/results');
+    } else if (gp.isRoundBreak && !_hasNavigatedToBreak) {
+      _hasNavigatedToBreak = true;
+      _autoValidationTimer?.cancel();
+      AudioService.stopAll();
+      Navigator.pushReplacementNamed(context, '/round-break');
+    }
+  }
+
+  /// Maneja el ciclo de vida de la app (bloqueo de pantalla, etc.)
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+        AudioService.stopAll();
+        _autoValidationTimer?.cancel();
+        break;
+      case AppLifecycleState.resumed:
+        final gp = context.read<GameProvider>();
+        if (gp.isGameActive && !gp.isRoundBreak && !gp.isGameFinished && gp.roomCode != null) {
+          gp.resyncTimer(gp.roomCode!);
+        }
+        break;
+      default:
+        break;
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _gameProvider?.removeListener(_onGameStateChanged);
     _autoValidationTimer?.cancel();
+    _connectivitySub?.cancel();
     AudioService.stopAll();
     super.dispose();
   }
@@ -82,9 +155,7 @@ class _GameScreenState extends State<GameScreen> {
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white,
-              ),
+                backgroundColor: AppColors.error, foregroundColor: Colors.white),
               child: Text(l10n.translate('exit')),
             ),
           ],
@@ -96,20 +167,16 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _loadSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
-    final modeIndex = prefs.getInt('selection_mode') ?? 1; // Default: drag
+    final modeIndex = prefs.getInt('selection_mode') ?? 0;
     if (!mounted) return;
-    setState(() {
-      _selectionMode = SelectionMode.values[modeIndex];
-    });
+    setState(() => _selectionMode = SelectionMode.values[modeIndex]);
   }
 
   Future<void> _toggleSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _selectionMode = _selectionMode == SelectionMode.tap
-          ? SelectionMode.drag
-          : SelectionMode.tap;
+      _selectionMode = _selectionMode == SelectionMode.tap ? SelectionMode.drag : SelectionMode.tap;
     });
     await prefs.setInt('selection_mode', _selectionMode.index);
     if (!mounted) return;
@@ -118,63 +185,45 @@ class _GameScreenState extends State<GameScreen> {
       _visitedCells.clear();
       _currentWord = null;
     });
-
     _autoValidationTimer?.cancel();
-
     await HapticService.light();
-
     if (mounted) {
       final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _selectionMode == SelectionMode.tap
-                ? l10n.translate('modeTapAutoValidate')
-                : l10n.translate('modeDragLetters'),
-          ),
-          duration: const Duration(seconds: 2),
-          backgroundColor: AppColors.primary,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_selectionMode == SelectionMode.tap
+            ? l10n.translate('modeTapAutoValidate')
+            : l10n.translate('modeDragLetters')),
+        duration: const Duration(seconds: 2),
+        backgroundColor: AppColors.primary,
+      ));
     }
   }
 
   void _onCellTap(int row, int col) async {
     final gameProvider = context.read<GameProvider>();
-    
-    if (!gameProvider.isGameActive ||
-        gameProvider.isRoundBreak ||
-        gameProvider.isGameFinished ||
-        _isValidating) {
-      return;
-    }
+
+    if (!gameProvider.isGameActive || gameProvider.isRoundBreak ||
+        gameProvider.isGameFinished || _isValidating) return;
 
     final cellKey = '$row,$col';
 
     if (_currentPath.isEmpty) {
       await HapticService.light();
       await AudioService.play('tap');
-      
       setState(() {
         _currentPath = [{'row': row, 'col': col}];
         _visitedCells = {cellKey};
         _currentWord = gameProvider.currentBoard![row][col];
       });
-      
-      // Iniciar timer de auto-validación solo en modo TAP
-      if (_selectionMode == SelectionMode.tap) {
-        _startAutoValidationTimer();
-      }
+      if (_selectionMode == SelectionMode.tap) _startAutoValidationTimer();
     } else {
       final lastCell = _currentPath.last;
       final lastRow = lastCell['row']!;
       final lastCol = lastCell['col']!;
 
       if (row == lastRow && col == lastCol) {
-        // Doble tap: limpiar
         await HapticService.light();
         _autoValidationTimer?.cancel();
-        
         setState(() {
           _currentPath.clear();
           _visitedCells.clear();
@@ -191,39 +240,25 @@ class _GameScreenState extends State<GameScreen> {
         if (!_visitedCells.contains(cellKey)) {
           await HapticService.light();
           await AudioService.play('tap');
-          
           setState(() {
             _currentPath.add({'row': row, 'col': col});
             _visitedCells.add(cellKey);
             _currentWord = _currentPath
                 .map((p) => gameProvider.currentBoard![p['row']!][p['col']!])
-                .join()
-                .toUpperCase();
+                .join().toUpperCase();
           });
-          
-          // Reiniciar timer de auto-validación en modo TAP
-          if (_selectionMode == SelectionMode.tap) {
-            _startAutoValidationTimer();
-          }
+          if (_selectionMode == SelectionMode.tap) _startAutoValidationTimer();
         } else {
-          // Retroceder: tap en celda penúltima
-          final index = _currentPath.indexWhere(
-            (p) => p['row'] == row && p['col'] == col,
-          );
+          final index = _currentPath.indexWhere((p) => p['row'] == row && p['col'] == col);
           if (index != -1 && index == _currentPath.length - 2) {
             await HapticService.light();
-            
             setState(() {
               final removed = _currentPath.removeLast();
               _visitedCells.remove('${removed['row']},${removed['col']}');
               _currentWord = _currentPath.isEmpty
                   ? null
-                  : _currentPath
-                      .map((p) => gameProvider.currentBoard![p['row']!][p['col']!])
-                      .join()
-                      .toUpperCase();
+                  : _currentPath.map((p) => gameProvider.currentBoard![p['row']!][p['col']!]).join().toUpperCase();
             });
-            
             if (_selectionMode == SelectionMode.tap && _currentWord != null) {
               _startAutoValidationTimer();
             } else {
@@ -237,7 +272,6 @@ class _GameScreenState extends State<GameScreen> {
 
   void _startAutoValidationTimer() {
     _autoValidationTimer?.cancel();
-    
     if (_currentWord != null && _currentWord!.length >= GameConfig.minWordLength) {
       _autoValidationTimer = Timer(const Duration(milliseconds: 800), () {
         if (_currentWord != null && _currentWord!.length >= GameConfig.minWordLength) {
@@ -257,73 +291,61 @@ class _GameScreenState extends State<GameScreen> {
 
     final size = renderBox.size;
     final boardSize = board.length;
-    
     const spacing = 4.0;
     final totalSpacing = spacing * (boardSize - 1);
     final cellSize = (size.width - totalSpacing) / boardSize;
 
-    int row = -1;
-    int col = -1;
-    
-    // Encontrar fila
+    int row = -1, col = -1;
+
     double accumulatedHeight = 0;
     for (int r = 0; r < boardSize; r++) {
-      final cellTop = accumulatedHeight;
-      final cellBottom = cellTop + cellSize;
-      
-      if (position.dy >= cellTop && position.dy < cellBottom) {
+      if (position.dy >= accumulatedHeight && position.dy < accumulatedHeight + cellSize) {
         row = r;
         break;
       }
-      accumulatedHeight = cellBottom + spacing;
+      accumulatedHeight += cellSize + spacing;
     }
-    
-    // Encontrar columna
+
     double accumulatedWidth = 0;
     for (int c = 0; c < boardSize; c++) {
-      final cellLeft = accumulatedWidth;
-      final cellRight = cellLeft + cellSize;
-      
-      if (position.dx >= cellLeft && position.dx < cellRight) {
+      if (position.dx >= accumulatedWidth && position.dx < accumulatedWidth + cellSize) {
         col = c;
         break;
       }
-      accumulatedWidth = cellRight + spacing;
+      accumulatedWidth += cellSize + spacing;
     }
 
     if (row >= 0 && row < boardSize && col >= 0 && col < boardSize) {
       return {'row': row, 'col': col};
     }
-
     return null;
   }
 
   Future<void> _validateWord(String word) async {
     final gameProvider = context.read<GameProvider>();
     final authProvider = context.read<AuthProvider>();
-    
+
     _autoValidationTimer?.cancel();
-    
+
     final playerId = authProvider.playerId;
     if (playerId == null) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.translate('playerIdError')),
-            backgroundColor: AppColors.error,
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(l10n.translate('playerIdError')),
+          backgroundColor: AppColors.error,
+        ));
       }
       return;
     }
-    
+
     await HapticService.medium();
     if (!mounted) return;
 
     setState(() {
       _isValidating = true;
       _isValidWord = false;
+      _isAlreadyFound = false;
     });
 
     await Future.delayed(const Duration(milliseconds: 100));
@@ -334,25 +356,22 @@ class _GameScreenState extends State<GameScreen> {
 
     final playerWords = gameProvider.playerWords[playerId] ?? [];
     final alreadyFound = playerWords.contains(word.toLowerCase()) ||
-                         playerWords.contains(word.toUpperCase());
+        playerWords.contains(word.toUpperCase());
 
     if (isValid && !alreadyFound && word.length >= GameConfig.minWordLength) {
       await AudioService.play('success');
       await HapticService.success();
       if (!mounted) return;
 
-      setState(() {
-        _isValidWord = true;
-      });
+      setState(() => _isValidWord = true);
 
-      await Future.delayed(const Duration(milliseconds: 500));
+      // Mostrar células en verde durante 600ms antes de limpiar
+      await Future.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
 
       if (!_hintWords.contains(word.toLowerCase())) {
         await gameProvider.addPlayerWord(playerId, word.toLowerCase());
       }
-
-      if (mounted) _checkIfRoundWinner(gameProvider, playerId);
     } else {
       await AudioService.play('error');
       await HapticService.error();
@@ -360,9 +379,11 @@ class _GameScreenState extends State<GameScreen> {
 
       setState(() {
         _isValidWord = false;
+        _isAlreadyFound = alreadyFound;
       });
 
-      await Future.delayed(const Duration(milliseconds: 500));
+      // Mostrar células en amarillo (ya encontrada) o rojo (inválida) durante 400ms
+      await Future.delayed(const Duration(milliseconds: 400));
 
       if (mounted) {
         final l10n = AppLocalizations.of(context);
@@ -374,14 +395,11 @@ class _GameScreenState extends State<GameScreen> {
         } else {
           message = l10n.translate('wordTooShort');
         }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            duration: const Duration(seconds: 1),
-            backgroundColor: AppColors.error,
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 1),
+          backgroundColor: AppColors.error,
+        ));
       }
     }
 
@@ -391,31 +409,9 @@ class _GameScreenState extends State<GameScreen> {
       _visitedCells.clear();
       _currentWord = null;
       _isValidating = false;
+      _isValidWord = false;
+      _isAlreadyFound = false;
     });
-  }
-
-  void _checkIfRoundWinner(GameProvider gameProvider, String playerId) {
-    final myScore = gameProvider.playerScores[playerId] ?? 0;
-    final maxScore = gameProvider.playerScores.values.isEmpty 
-        ? 0 
-        : gameProvider.playerScores.values.reduce((a, b) => a > b ? a : b);
-    
-    if (myScore == maxScore && myScore > 0) {
-      _celebrateWin();
-    }
-  }
-
-  Future<void> _celebrateWin() async {
-    await AudioService.playBackground('celebration');
-    await HapticService.success();
-
-    if (!mounted) return;
-    setState(() => _showConfetti = true);
-
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (!mounted) return;
-    setState(() => _showConfetti = false);
   }
 
   void _showHint() async {
@@ -425,128 +421,67 @@ class _GameScreenState extends State<GameScreen> {
 
     final authProvider = context.read<AuthProvider>();
     final language = gameProvider.currentRoom?.language ?? GameLanguage.es;
-    
     final playerId = authProvider.playerId;
     if (playerId == null) return;
-    
-    final playerWords = gameProvider.playerWords[playerId] ?? [];
 
-    final foundWords = _findAllValidWords(board, language);
-    final unfoundWords = foundWords.where((w) => 
-      !playerWords.contains(w.toLowerCase()) && 
-      !playerWords.contains(w.toUpperCase())
-    ).toList();
+    // Usamos GameService.findAllPossibleWords que aplica topes por longitud
+    // y corte temprano cuando se llenan las categorías. Antes había un DFS
+    // exhaustivo en este fichero que en tableros 5x5/6x6 bloqueaba el hilo
+    // principal varios segundos (Skipped frames).
+    final wordsByLength = await GameService.findAllPossibleWords(board, language);
+    if (!mounted) return;
+
+    final playerWords = gameProvider.playerWords[playerId] ?? [];
+    final allWords = <String>[
+      for (final list in wordsByLength.values) ...list,
+    ];
+    final unfoundWords = allWords
+        .where((w) =>
+            !playerWords.contains(w.toLowerCase()) &&
+            !playerWords.contains(w.toUpperCase()))
+        .toList();
 
     if (unfoundWords.isEmpty) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.translate('allWordsFound')),
-            backgroundColor: AppColors.success,
-            duration: const Duration(seconds: 2),
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(l10n.translate('allWordsFound')),
+          backgroundColor: AppColors.success,
+          duration: const Duration(seconds: 2),
+        ));
       }
       return;
     }
 
     unfoundWords.sort((a, b) => a.length.compareTo(b.length));
-    final middleIndex = unfoundWords.length ~/ 2;
-    final hintWord = unfoundWords[middleIndex];
-
+    final hintWord = unfoundWords[unfoundWords.length ~/ 2];
     _hintWords.add(hintWord.toLowerCase());
 
     await HapticService.medium();
     await AudioService.play('tap');
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                hintWord.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Builder(
-                builder: (ctx) => Text(
-                  AppLocalizations.of(ctx).translate('hintNoStats'),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          backgroundColor: Colors.amber.shade700,
-          duration: const Duration(seconds: 5),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(hintWord.toUpperCase(),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 2)),
+            const SizedBox(height: 4),
+            Builder(builder: (ctx) => Text(AppLocalizations.of(ctx).translate('hintNoStats'),
+                style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic))),
+          ],
         ),
-      );
+        backgroundColor: Colors.amber.shade700,
+        duration: const Duration(seconds: 5),
+      ));
     }
-  }
-
-  List<String> _findAllValidWords(List<List<String>> board, GameLanguage language) {
-    final words = <String>{};
-    final boardSize = board.length;
-
-    for (int row = 0; row < boardSize; row++) {
-      for (int col = 0; col < boardSize; col++) {
-        _dfsSearch(board, row, col, '', <String>{}, words, language);
-      }
-    }
-
-    return words.toList();
-  }
-
-  void _dfsSearch(
-    List<List<String>> board,
-    int row,
-    int col,
-    String currentWord,
-    Set<String> visited,
-    Set<String> foundWords,
-    GameLanguage language,
-  ) {
-    final boardSize = board.length;
-    
-    if (row < 0 || row >= boardSize || col < 0 || col >= boardSize) return;
-    
-    final cellKey = '$row,$col';
-    if (visited.contains(cellKey)) return;
-
-    final newWord = currentWord + board[row][col];
-    
-    if (newWord.length >= 3 && DictionaryService.isValidWord(newWord, language)) {
-      foundWords.add(newWord.toUpperCase());
-    }
-
-    if (newWord.length >= 10) return;
-
-    visited.add(cellKey);
-
-    for (int dr = -1; dr <= 1; dr++) {
-      for (int dc = -1; dc <= 1; dc++) {
-        if (dr == 0 && dc == 0) continue;
-        _dfsSearch(board, row + dr, col + dc, newWord, visited, foundWords, language);
-      }
-    }
-
-    visited.remove(cellKey);
   }
 
   @override
   Widget build(BuildContext context) {
     final gameProvider = context.watch<GameProvider>();
     final authProvider = context.watch<AuthProvider>();
-
     final l10n = AppLocalizations.of(context);
 
     if (gameProvider.currentBoard == null) {
@@ -557,10 +492,7 @@ class _GameScreenState extends State<GameScreen> {
           final gp = context.read<GameProvider>();
           final nav = Navigator.of(context);
           final shouldExit = await _showExitDialog();
-          if (shouldExit && mounted) {
-            await gp.leaveRoom();
-            nav.pop();
-          }
+          if (shouldExit && mounted) { await gp.leaveRoom(); nav.pop(); }
         },
         child: Scaffold(
           appBar: AppBar(
@@ -570,10 +502,7 @@ class _GameScreenState extends State<GameScreen> {
                 final gp = context.read<GameProvider>();
                 final nav = Navigator.of(context);
                 final shouldExit = await _showExitDialog();
-                if (shouldExit && mounted) {
-                  await gp.leaveRoom();
-                  nav.pop();
-                }
+                if (shouldExit && mounted) { await gp.leaveRoom(); nav.pop(); }
               },
             ),
             title: Text(l10n.translate('loading')),
@@ -592,25 +521,17 @@ class _GameScreenState extends State<GameScreen> {
         final gp = context.read<GameProvider>();
         final nav = Navigator.of(context);
         final shouldExit = await _showExitDialog();
-        if (shouldExit && mounted) {
-          await gp.leaveRoom();
-          nav.pop();
-        }
+        if (shouldExit && mounted) { await gp.leaveRoom(); nav.pop(); }
       },
-      child: ConfettiAnimation(
-        shouldPlay: _showConfetti,
-        child: Scaffold(
-          appBar: AppBar(
+      child: Scaffold(
+        appBar: AppBar(
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               onPressed: () async {
                 final gp = context.read<GameProvider>();
                 final nav = Navigator.of(context);
                 final shouldExit = await _showExitDialog();
-                if (shouldExit && mounted) {
-                  await gp.leaveRoom();
-                  nav.pop();
-                }
+                if (shouldExit && mounted) { await gp.leaveRoom(); nav.pop(); }
               },
             ),
             title: Text('${l10n.translate('roundNumber')} ${gameProvider.currentRound}'),
@@ -618,11 +539,7 @@ class _GameScreenState extends State<GameScreen> {
             foregroundColor: Colors.white,
             actions: [
               IconButton(
-                icon: Icon(
-                  _selectionMode == SelectionMode.tap
-                      ? Icons.touch_app
-                      : Icons.swipe,
-                ),
+                icon: Icon(_selectionMode == SelectionMode.tap ? Icons.touch_app : Icons.swipe),
                 onPressed: _toggleSelectionMode,
                 tooltip: _selectionMode == SelectionMode.tap
                     ? l10n.translate('modeTapTooltip')
@@ -635,303 +552,171 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ],
           ),
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: AppColors.primaryGradient,
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                // Timer
-                Container(
-                  margin: const EdgeInsets.all(16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: gameProvider.timeRemaining <= 10
-                        ? AppColors.error
-                        : AppColors.primary,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
+          body: Container(
+            decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  // Timer
+                  Container(
+                    margin: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: gameProvider.timeRemaining <= 10 ? AppColors.error : AppColors.primary,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [BoxShadow(
                         color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.timer, color: Colors.white, size: 28),
-                      const SizedBox(width: 12),
-                      Text(
-                        '${gameProvider.timeRemaining ~/ 60}:${(gameProvider.timeRemaining % 60).toString().padLeft(2, '0')}',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                        blurRadius: 10, offset: const Offset(0, 4),
+                      )],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.timer, color: Colors.white, size: 28),
+                        const SizedBox(width: 12),
+                        Text(
+                          '${gameProvider.timeRemaining ~/ 60}:${(gameProvider.timeRemaining % 60).toString().padLeft(2, '0')}',
+                          style: const TextStyle(
+                            fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
 
-                // Tablero
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: _buildBoard(gameProvider),
+                  // Tablero — Expanded para ocupar espacio central
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Center(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: _buildBoard(gameProvider),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // Palabra actual
-                if (_currentWord != null)
+                  // Zona de palabra actual — altura FIJA para que el tablero no se mueva
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: SizedBox(
+                      height: 84,
+                      child: AnimatedOpacity(
+                        opacity: _currentWord != null ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.95),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.primary, width: 2),
+                            boxShadow: [BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.2),
+                              blurRadius: 8, offset: const Offset(0, 4),
+                            )],
+                          ),
+                          // Children envueltos en Flexible: si en algún dispositivo
+                          // (escala de fuente del sistema, idiomas con tildes
+                          // altas, etc.) la altura intrínseca supera al SizedBox,
+                          // los hijos se contraen en lugar de provocar
+                          // "RenderFlex overflowed by N pixels on the bottom".
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      _currentWord ?? '',
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.fade,
+                                      style: const TextStyle(
+                                        fontSize: 24, fontWeight: FontWeight.bold,
+                                        letterSpacing: 2, color: AppColors.primary,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (_selectionMode == SelectionMode.tap &&
+                                  (_currentWord?.length ?? 0) >= GameConfig.minWordLength)
+                                Flexible(
+                                  child: Text(
+                                    l10n.translate('autoValidating'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 11, color: AppColors.textSecondary,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // Stats
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.primary,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.2),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          _currentWord!,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                            color: AppColors.primary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        if (_selectionMode == SelectionMode.tap &&
-                            _currentWord!.length >= GameConfig.minWordLength)
-                          const SizedBox(height: 4),
-                        if (_selectionMode == SelectionMode.tap &&
-                            _currentWord!.length >= GameConfig.minWordLength)
-                          Text(
-                            l10n.translate('autoValidating'),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-
-                const SizedBox(height: 16),
-
-                // Stats
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.95),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildStatItem(
-                        icon: Icons.emoji_events,
-                        label: l10n.translate('points'),
-                        value: '${gameProvider.playerScores[authProvider.playerId ?? ''] ?? 0}',
-                        color: AppColors.accent,
-                      ),
-                      Container(
-                        width: 2,
-                        height: 40,
-                        color: Colors.grey.shade300,
-                      ),
-                      _buildStatItem(
-                        icon: Icons.check_circle,
-                        label: l10n.translate('words'),
-                        value: '${(gameProvider.playerWords[authProvider.playerId ?? ''] ?? []).length}',
-                        color: AppColors.success,
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                // Descanso entre rondas
-                if (gameProvider.isRoundBreak)
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(16),
+                      boxShadow: [BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 10, offset: const Offset(0, 4),
+                      )],
                     ),
-                    child: Column(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        const Icon(Icons.pause_circle, color: Colors.white, size: 48),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.translate('roundBreak'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        _buildStatItem(
+                          icon: Icons.emoji_events,
+                          label: l10n.translate('points'),
+                          value: '${gameProvider.playerScores[authProvider.playerId ?? ''] ?? 0}',
+                          color: AppColors.accent,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.translate('nextRoundSoon'),
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
-                          ),
+                        Container(width: 2, height: 40, color: Colors.grey.shade300),
+                        _buildStatItem(
+                          icon: Icons.check_circle,
+                          label: l10n.translate('words'),
+                          value: '${(gameProvider.playerWords[authProvider.playerId ?? ''] ?? []).length}',
+                          color: AppColors.success,
                         ),
                       ],
                     ),
                   ),
 
-                const SizedBox(height: 16),
-              ],
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+    );
   }
 
   Widget _buildBoard(GameProvider gameProvider) {
-  final board = gameProvider.currentBoard!;
-  
-  if (_selectionMode == SelectionMode.tap) {
-    // Modo TAP
-    return GridView.builder(
-      key: _boardKey,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: board.length,
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
-      ),
-      itemCount: board.length * board.length,
-      itemBuilder: (context, index) {
-        final row = index ~/ board.length;
-        final col = index % board.length;
-        return _buildCell(board, row, col);
-      },
-    );
-  } else {
-    // Modo DRAG
-    return Listener(
-      key: _boardKey,
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: (event) {
-        if (!gameProvider.isGameActive || gameProvider.isRoundBreak || gameProvider.isGameFinished) return;
-        
-        final RenderBox? renderBox = _boardKey.currentContext?.findRenderObject() as RenderBox?;
-        if (renderBox == null) return;
-        
-        final localPosition = renderBox.globalToLocal(event.position);
-        final cell = _getCellFromPosition(localPosition);
-        
-        if (cell != null) {
-          setState(() {
-            _isDragging = true;
-            _currentPath = [cell];
-            _visitedCells = {'${cell['row']},${cell['col']}'};
-            _currentWord = board[cell['row']!][cell['col']!];
-          });
-          HapticService.light();
-          AudioService.play('tap');
-        }
-      },
-      onPointerMove: (event) {
-        if (!_isDragging || !gameProvider.isGameActive || gameProvider.isRoundBreak) return;
-        
-        final RenderBox? renderBox = _boardKey.currentContext?.findRenderObject() as RenderBox?;
-        if (renderBox == null) return;
-        
-        final localPosition = renderBox.globalToLocal(event.position);
-        final cell = _getCellFromPosition(localPosition);
-        
-        if (cell == null) return;
-        
-        final cellKey = '${cell['row']},${cell['col']}';
-        
-        if (!_visitedCells.contains(cellKey) && _currentPath.isNotEmpty) {
-          final lastCell = _currentPath.last;
-          final rowDiff = (cell['row']! - lastCell['row']!).abs();
-          final colDiff = (cell['col']! - lastCell['col']!).abs();
-          
-          if (rowDiff <= 1 && colDiff <= 1 && !(rowDiff == 0 && colDiff == 0)) {
-            setState(() {
-              _currentPath.add(cell);
-              _visitedCells.add(cellKey);
-              _currentWord = _currentPath
-                  .map((p) => board[p['row']!][p['col']!])
-                  .join()
-                  .toUpperCase();
-            });
-            HapticService.light();
-            AudioService.play('tap');
-          }
-        }
-      },
-      onPointerUp: (event) {
-        if (!_isDragging) return;
-        
-        setState(() {
-          _isDragging = false;
-        });
-        
-        if (_currentPath.length >= GameConfig.minWordLength && _currentWord != null) {
-          _validateWord(_currentWord!);
-        } else {
-          setState(() {
-            _currentPath.clear();
-            _visitedCells.clear();
-            _currentWord = null;
-          });
-        }
-      },
-      onPointerCancel: (event) {
-        setState(() {
-          _isDragging = false;
-          _currentPath.clear();
-          _visitedCells.clear();
-          _currentWord = null;
-        });
-      },
-      child: GridView.builder(
+    final board = gameProvider.currentBoard!;
+
+    if (_selectionMode == SelectionMode.tap) {
+      return GridView.builder(
+        key: _boardKey,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: board.length,
-          crossAxisSpacing: 4,
-          mainAxisSpacing: 4,
+          crossAxisCount: board.length, crossAxisSpacing: 4, mainAxisSpacing: 4,
         ),
         itemCount: board.length * board.length,
         itemBuilder: (context, index) {
@@ -939,16 +724,91 @@ class _GameScreenState extends State<GameScreen> {
           final col = index % board.length;
           return _buildCell(board, row, col);
         },
-      ),
-    );
+      );
+    } else {
+      return Listener(
+        key: _boardKey,
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (event) {
+          if (!gameProvider.isGameActive || gameProvider.isRoundBreak || gameProvider.isGameFinished) return;
+          final RenderBox? renderBox = _boardKey.currentContext?.findRenderObject() as RenderBox?;
+          if (renderBox == null) return;
+          final localPosition = renderBox.globalToLocal(event.position);
+          final cell = _getCellFromPosition(localPosition);
+          if (cell != null) {
+            setState(() {
+              _isDragging = true;
+              _currentPath = [cell];
+              _visitedCells = {'${cell['row']},${cell['col']}'};
+              _currentWord = board[cell['row']!][cell['col']!];
+            });
+            HapticService.light();
+            AudioService.play('tap');
+          }
+        },
+        onPointerMove: (event) {
+          if (!_isDragging || !gameProvider.isGameActive || gameProvider.isRoundBreak) return;
+          final RenderBox? renderBox = _boardKey.currentContext?.findRenderObject() as RenderBox?;
+          if (renderBox == null) return;
+          final localPosition = renderBox.globalToLocal(event.position);
+          final cell = _getCellFromPosition(localPosition);
+          if (cell == null) return;
+          final cellKey = '${cell['row']},${cell['col']}';
+          if (!_visitedCells.contains(cellKey) && _currentPath.isNotEmpty) {
+            final lastCell = _currentPath.last;
+            final rowDiff = (cell['row']! - lastCell['row']!).abs();
+            final colDiff = (cell['col']! - lastCell['col']!).abs();
+            if (rowDiff <= 1 && colDiff <= 1 && !(rowDiff == 0 && colDiff == 0)) {
+              setState(() {
+                _currentPath.add(cell);
+                _visitedCells.add(cellKey);
+                _currentWord = _currentPath.map((p) => board[p['row']!][p['col']!]).join().toUpperCase();
+              });
+              HapticService.light();
+              AudioService.play('tap');
+            }
+          }
+        },
+        onPointerUp: (event) {
+          if (!_isDragging) return;
+          setState(() => _isDragging = false);
+          if (_currentPath.length >= GameConfig.minWordLength && _currentWord != null) {
+            _validateWord(_currentWord!);
+          } else {
+            setState(() {
+              _currentPath.clear();
+              _visitedCells.clear();
+              _currentWord = null;
+            });
+          }
+        },
+        onPointerCancel: (event) {
+          setState(() {
+            _isDragging = false;
+            _currentPath.clear();
+            _visitedCells.clear();
+            _currentWord = null;
+          });
+        },
+        child: GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: board.length, crossAxisSpacing: 4, mainAxisSpacing: 4,
+          ),
+          itemCount: board.length * board.length,
+          itemBuilder: (context, index) {
+            final row = index ~/ board.length;
+            final col = index % board.length;
+            return _buildCell(board, row, col);
+          },
+        ),
+      );
+    }
   }
-}
 
   Widget _buildCell(List<List<String>> board, int row, int col) {
     final letter = board[row][col];
-    final isInPath = _currentPath.any(
-      (p) => p['row'] == row && p['col'] == col,
-    );
+    final isInPath = _currentPath.any((p) => p['row'] == row && p['col'] == col);
 
     Color cellColor;
     Color borderColor;
@@ -959,14 +819,20 @@ class _GameScreenState extends State<GameScreen> {
         cellColor = AppColors.success;
         borderColor = AppColors.success;
         textColor = Colors.white;
+      } else if (!_isValidWord && _isAlreadyFound && isInPath) {
+        // Palabra ya encontrada → amarillo
+        cellColor = Colors.amber.shade600;
+        borderColor = Colors.amber.shade600;
+        textColor = Colors.white;
       } else if (!_isValidWord && isInPath) {
         cellColor = AppColors.error;
         borderColor = AppColors.error;
         textColor = Colors.white;
       } else {
+        // Celdas no implicadas en la validación: mantener apariencia normal
         cellColor = AppColors.surface;
-        borderColor = Colors.grey.shade300;
-        textColor = AppColors.textPrimary;
+        borderColor = Colors.grey.shade600;
+        textColor = Colors.white;
       }
     } else if (isInPath) {
       cellColor = AppColors.primary;
@@ -974,24 +840,20 @@ class _GameScreenState extends State<GameScreen> {
       textColor = Colors.white;
     } else {
       cellColor = AppColors.surface;
-      borderColor = Colors.grey.shade300;
-      textColor = AppColors.textPrimary;
+      borderColor = Colors.grey.shade600;
+      textColor = Colors.white;
     }
 
-    final cellWidget = Container(
+    // AnimatedContainer para transiciones suaves de color
+    final cellWidget = AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeInOut,
       decoration: BoxDecoration(
         color: cellColor,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: borderColor,
-          width: isInPath ? 3 : 2,
-        ),
+        border: Border.all(color: borderColor, width: isInPath ? 3 : 2),
         boxShadow: isInPath ? [
-          BoxShadow(
-            color: borderColor.withValues(alpha: 0.5),
-            blurRadius: 8,
-            spreadRadius: 1,
-          ),
+          BoxShadow(color: borderColor.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 1),
         ] : null,
       ),
       child: Center(
@@ -1007,10 +869,7 @@ class _GameScreenState extends State<GameScreen> {
     );
 
     if (_selectionMode == SelectionMode.tap) {
-      return GestureDetector(
-        onTap: () => _onCellTap(row, col),
-        child: cellWidget,
-      );
+      return GestureDetector(onTap: () => _onCellTap(row, col), child: cellWidget);
     } else {
       return cellWidget;
     }
@@ -1026,21 +885,10 @@ class _GameScreenState extends State<GameScreen> {
       children: [
         Icon(icon, color: color, size: 28),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.textSecondary,
-          ),
-        ),
+        Text(value,
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+        Text(label,
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       ],
     );
   }

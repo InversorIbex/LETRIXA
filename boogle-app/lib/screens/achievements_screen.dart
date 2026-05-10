@@ -1,6 +1,7 @@
 // screens/achievements_screen.dart - VERSIÓN CORREGIDA COMPLETA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../services/achievement_service.dart';
 import '../services/stats_service.dart';
@@ -482,7 +483,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
           ),
           
           const SizedBox(width: 12),
-          
+
           // Puntos
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -503,6 +504,24 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
               ),
             ),
           ),
+
+          if (isUnlocked) ...[
+            const SizedBox(width: 6),
+            IconButton(
+              icon: const Icon(Icons.share_rounded, size: 20),
+              color: AppColors.primary,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              tooltip: 'Compartir logro',
+              onPressed: () async {
+                final text = '🏅 LETRIXA - Logro desbloqueado\n'
+                    '"${l10n.translate(achievement.title)}"\n'
+                    '${l10n.translate(achievement.description)}\n'
+                    '¡Juega y consigue tus propios logros!';
+                await Share.share(text, subject: 'Logro en LETRIXA');
+              },
+            ),
+          ],
         ],
       ),
     );

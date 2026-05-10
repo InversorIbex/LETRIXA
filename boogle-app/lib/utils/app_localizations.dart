@@ -221,6 +221,18 @@ class AppLocalizations {
   String get tutorialModeMultiplayer => translate('tutorialModeMultiplayer');
   String get tutorialModePractice => translate('tutorialModePractice');
   String get tutorialModeDailyChallenge => translate('tutorialModeDailyChallenge');
+  String get tutorialScoringTitle => translate('tutorialScoringTitle');
+  String get tutorialScoringDesc => translate('tutorialScoringDesc');
+  String get tutorialRankingsTitle => translate('tutorialRankingsTitle');
+  String get tutorialRankingsDesc => translate('tutorialRankingsDesc');
+
+  // ===== RANKINGS =====
+  String get rankingsTitle => translate('rankingsTitle');
+  String get rankingsGlobal => translate('rankingsGlobal');
+  String get rankingsDaily => translate('rankingsDaily');
+  String get rankingsMyLeague => translate('rankingsMyLeague');
+  String get rankingsNoData => translate('rankingsNoData');
+  String get rankingsMyPosition => translate('rankingsMyPosition');
 
   // ===================================================================
 // NUEVOS GETTERS PARA AGREGAR A app_localizations.dart

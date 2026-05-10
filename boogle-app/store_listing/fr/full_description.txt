@@ -1,0 +1,33 @@
+Trouve tous les mots cachés dans le plateau ! LETRIXA est un jeu de mots moderne style Boggle, en multijoueur temps réel, avec défi quotidien et classements.
+
+🎮 MODES DE JEU
+• Entraînement solo : plateaux 4x4, 5x5 et 6x6 en mode classique, infini ou explorateur.
+• Multijoueur temps réel : jusqu'à 8 amis par salle via code QR. 5 manches, plateau partagé et classement en direct.
+• Défi quotidien : un mot de 7 lettres par jour, 5 essais, garde ta série.
+• Classement global et saisons avec badges or, argent et bronze.
+• Ligues privées personnalisées (premium) : crée une ligue, partage le code et joue avec ton groupe pendant 7, 14 ou 30 jours.
+
+🏆 PROGRESSION ET SUCCÈS
+• 58 succès répartis en 5 catégories.
+• Système de niveaux 1-15 basé sur tes points de succès.
+• Statistiques détaillées : mots trouvés, meilleures séries, victoires, mots longs et plus.
+
+🌍 7 LANGUES
+Espagnol, anglais (US/UK), français, allemand et portugais (Brésil/Portugal). Dictionnaires de plus de 100 000 mots par langue.
+
+✨ INTERFACE MODERNE
+• Thème néon teal, lime et pourpre.
+• Mascotte Letri avec expressions contextuelles.
+• Saisie tactile ou glissement, interchangeable.
+• Indices, définitions et partage de résultats.
+
+🔒 VIE PRIVÉE
+• Tes statistiques locales restent sur ton appareil.
+• Seules les données nécessaires au multijoueur et au classement partent du téléphone.
+• Pas de publicité personnalisée par défaut.
+• Politique complète : https://letrixa.vercel.app/privacy
+
+💎 PREMIUM
+L'achat premium retire les publicités et débloque la création de ligues personnalisées. Paiement unique — pas un abonnement.
+
+Télécharge LETRIXA, défie tes amis et deviens maître des mots !

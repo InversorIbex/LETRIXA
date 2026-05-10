@@ -175,7 +175,7 @@ Antes de acudir a tribunales, intentaremos resolver disputas mediante mediación
               '''Para preguntas sobre estos Términos y Condiciones:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: www.letrixagame.com (próximamente)
+🌐 Web: https://letrixa.vercel.app/
 
 Desarrollador: Manuel López
 Ubicación: Ponferrada, España

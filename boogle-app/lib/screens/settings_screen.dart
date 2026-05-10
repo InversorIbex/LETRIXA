@@ -3,6 +3,7 @@ import '../services/audio_service.dart';
 import '../services/notification_service.dart';
 import '../utils/constants.dart';
 import 'about_screen.dart';  // 🆕 NUEVO
+import '../services/upgrade_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -35,7 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final audioSettings = await AudioService.getSettings();
     
     // Cargar configuración de notificaciones
-    final notificationsEnabled = await NotificationService.areNotificationsEnabled();
+    final notificationsEnabled = await NotificationService.isEnabled();
     final time = await NotificationService.getPreferredTime();
     
     setState(() {
@@ -121,6 +122,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // PREMIUM
+                FutureBuilder<bool>(
+                  future: UpgradeService.isPremium(),
+                  builder: (context, snapshot) {
+                    if (snapshot.data == true) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                              color: Colors.amber.withValues(alpha: 0.4)),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.stars_rounded,
+                                color: Colors.amber, size: 18),
+                            SizedBox(width: 8),
+                            Text(
+                              'Premium activo',
+                              style: TextStyle(
+                                  color: Colors.amber,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () =>
+                              Navigator.pushNamed(context, '/upgrade'),
+                          icon: const Icon(Icons.stars_rounded),
+                          label: const Text('Activar Premium · 4,99 €'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.amber.shade700,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 14),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
                 // SONIDOS
                 Container(
                   padding: const EdgeInsets.all(24),
@@ -328,9 +384,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Icons.calendar_today,
                         _notificationsEnabled,
                         (value) async {
-                          setState(() => _notificationsEnabled = value);
                           final messenger = ScaffoldMessenger.of(context);
-                          await NotificationService.setNotificationsEnabled(value);
+                          // Solicitar permisos antes de habilitar
+                          if (value) {
+                            final granted = await NotificationService.requestPermissions();
+                            if (!granted) {
+                              return;
+                            }
+                          }
+                          setState(() => _notificationsEnabled = value);
+                          await NotificationService.setEnabled(value);
 
                           if (mounted) {
                             messenger.showSnackBar(

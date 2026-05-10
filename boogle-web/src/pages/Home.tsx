@@ -39,7 +39,6 @@ export default function Home() {
   const [dailyUsed, setDailyUsed] = useState(0)
   const [streak, setStreak] = useState(0)
   const [unlockedCount, setUnlockedCount] = useState(0)
-  const [totalCount, setTotalCount] = useState(1)
   const [totalAchievementPoints, setTotalAchievementPoints] = useState(0)
   const [tutorialMode, setTutorialMode] = useState<'individual' | 'multiplayer' | 'daily' | null>(null)
   const [dailyHovered, setDailyHovered] = useState(false)
@@ -60,7 +59,6 @@ export default function Home() {
         const values = Object.values(ach)
         const unlocked = values.filter(v => v?.unlocked)
         setUnlockedCount(unlocked.length)
-        setTotalCount(Math.max(values.length, 1))
         setTotalAchievementPoints(unlocked.reduce((sum, v) => sum + (v.points ?? 0), 0))
       }
     } catch { /* ignore */ }
@@ -90,25 +88,19 @@ export default function Home() {
       }} />
 
       {/* ── ROOT GRID ───────────────────────────────────────────────────────── */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '35% 65%',
-        minHeight: 'calc(100dvh - 64px)',
-      }}>
+      <div className="home-layout">
 
-        {/* ── PANEL IZQUIERDO — sticky ─────────────────────────────────────── */}
-        <div style={{
+        {/* ── PANEL IZQUIERDO ─────────────────────────────────────────────── */}
+        <div className="home-left" style={{
           position: 'sticky', top: 64,
-          height: 'calc(100dvh - 64px)',
-          overflow: 'hidden',
           borderRight: '1px solid rgba(255,255,255,0.04)',
           zIndex: 1,
         }}>
           <div style={{
             display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center',
-            padding: '40px 48px',
-            minHeight: 'calc(100dvh - 64px)',
+            padding: '24px 40px',
+            height: '100%',
             position: 'relative',
           }}>
             {/* Glow decorativo detrás */}
@@ -127,9 +119,9 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, ease: 'easeOut' }}
-              className="animate-float"
+              className="animate-float home-mascot-main"
               style={{
-                width: 'clamp(180px, 20vw, 240px)',
+                width: 'clamp(120px, 14vw, 180px)',
                 filter: 'drop-shadow(0 24px 60px rgba(109,40,217,0.45)) drop-shadow(0 8px 20px rgba(46,196,182,0.3))',
                 position: 'relative', zIndex: 1,
                 marginBottom: 8,
@@ -143,9 +135,9 @@ export default function Home() {
               transition={{ duration: 0.5, delay: 0.15 }}
               style={{
                 fontFamily: 'Righteous, cursive',
-                fontSize: 'clamp(40px, 5vw, 60px)',
+                fontSize: 'clamp(32px, 4vw, 52px)',
                 lineHeight: 1.1, textAlign: 'center',
-                margin: '16px 0 10px',
+                margin: '12px 0 6px',
                 background: 'linear-gradient(135deg, #ffffff 0%, #a78bfa 40%, #63c8ff 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
@@ -161,10 +153,10 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               style={{
-                fontSize: 'clamp(15px, 1.6vw, 18px)',
+                fontSize: 'clamp(13px, 1.3vw, 16px)',
                 color: 'var(--c-muted)', textAlign: 'center',
                 lineHeight: 1.5, maxWidth: 280,
-                margin: '0 0 24px',
+                margin: '0 0 16px',
               }}
             >
               Ejercita tu mente mientras juegas
@@ -174,7 +166,7 @@ export default function Home() {
             <div style={{
               width: 80, height: 1,
               background: 'linear-gradient(90deg, transparent, rgba(167,139,250,0.4), transparent)',
-              marginBottom: 20,
+              marginBottom: 16,
             }} />
 
             {/* Stats pills */}
@@ -183,7 +175,7 @@ export default function Home() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.28 }}
-                style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}
               >
                 {[
                   { icon: '⚡', label: `Nv. ${player.level ?? 1}`, color: '#2ec4b6' },
@@ -192,10 +184,10 @@ export default function Home() {
                 ].map(({ icon, label, color }) => (
                   <div key={label} style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
-                    padding: '9px 18px', borderRadius: 24,
+                    padding: '7px 14px', borderRadius: 24,
                     background: 'rgba(255,255,255,0.04)',
                     border: '1px solid rgba(255,255,255,0.08)',
-                    fontSize: 15, fontWeight: 700, color,
+                    fontSize: 13, fontWeight: 700, color,
                     boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
                   }}>
                     {icon} {label}
@@ -207,26 +199,49 @@ export default function Home() {
         </div>
 
         {/* ── PANEL DERECHO ─────────────────────────────────────────────────── */}
-        <div style={{
-          display: 'grid',
-          gridTemplateRows: '1fr auto auto',
-          gap: 12,
-          padding: '16px 20px 16px 16px',
-          minHeight: 'calc(100dvh - 64px)',
-          zIndex: 1,
-        }}>
+        <div className="home-right" style={{ zIndex: 1 }}>
+
+          {/* Hero mobile — solo visible en mobile */}
+          <div className="home-hero-mobile">
+            <img
+              src="/letri_happy.webp"
+              alt="Letri"
+              style={{
+                width: 64, height: 64, flexShrink: 0,
+                filter: 'drop-shadow(0 4px 12px rgba(109,40,217,0.4))',
+              }}
+              onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+            />
+            <div>
+              <h1 style={{
+                fontFamily: 'Righteous, cursive', fontSize: 26, margin: 0,
+                background: 'linear-gradient(135deg, #fff, #a78bfa, #63c8ff)',
+                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+              }}>
+                {player?.name ? `¡Hola, ${player.name}!` : '¡Bienvenido!'}
+              </h1>
+              {player && (
+                <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                  <span style={{ fontSize: 12, color: 'var(--c-cyan)', fontWeight: 700 }}>⚡ Nv.{player.level ?? 1}</span>
+                  <span style={{ fontSize: 12, color: 'var(--c-gold)', fontWeight: 700 }}>★ {(player.totalPoints ?? 0).toLocaleString()}pts</span>
+                  <span style={{ fontSize: 12, color: 'var(--c-amber)', fontWeight: 700 }}>🔥 {streak}d</span>
+                </div>
+              )}
+            </div>
+          </div>
 
           {/* Fila 1: Individual + Multijugador */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, minHeight: 0 }}>
+          <div className="home-cards-top">
 
             {/* ── CARD INDIVIDUAL ─────────────────────────────────────────── */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
+              className="game-card-large"
               style={{
                 display: 'flex', flexDirection: 'column',
-                height: '100%', padding: '24px 28px', gap: 0,
+                padding: '16px 20px', gap: 0,
                 position: 'relative', overflow: 'hidden',
                 background: 'linear-gradient(150deg, rgba(46,196,182,0.07) 0%, rgba(14,14,36,0.9) 60%)',
                 backdropFilter: 'blur(14px)',
@@ -249,7 +264,7 @@ export default function Home() {
               }} />
 
               {/* Header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
                 <div style={{
                   width: 40, height: 40, borderRadius: 12, flexShrink: 0,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -271,7 +286,7 @@ export default function Home() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 position: 'relative', minHeight: 0,
                 background: 'radial-gradient(ellipse 80% 70% at 50% 60%, rgba(46,196,182,0.06) 0%, transparent 70%)',
-                borderRadius: 16, margin: '8px -4px', padding: '8px 0',
+                borderRadius: 16, margin: '4px -4px', padding: '4px 0',
               }}>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {([
@@ -280,19 +295,20 @@ export default function Home() {
                     { letter: 'T', bottom: 10, left: -50, delay: '0.6s' },
                     { letter: 'R', bottom: -10, right: -35, delay: '0.9s' },
                   ] as { letter: string; top?: number; left?: number; right?: number; bottom?: number; delay: string }[]).map(({ letter, top, left, right, bottom, delay }) => (
-                    <div key={letter} style={{
+                    <div key={letter} className="card-tiles-decoration" style={{
                       position: 'absolute', top, left, right, bottom,
-                      width: 32, height: 32, borderRadius: 8,
+                      width: 26, height: 26, borderRadius: 8,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       background: 'rgba(46,196,182,0.1)', border: '1px solid rgba(46,196,182,0.2)',
-                      fontFamily: 'Righteous, cursive', fontSize: 14, color: '#2ec4b6',
+                      fontFamily: 'Righteous, cursive', fontSize: 12, color: '#2ec4b6',
                       opacity: 0.6, animation: 'float 3s ease-in-out infinite', animationDelay: delay,
                     }}>{letter}</div>
                   ))}
                   <img
                     src="/letri_happy.webp" alt="Letri"
+                    className="card-mascot"
                     style={{
-                      height: 'clamp(90px, 10vw, 130px)',
+                      height: 'clamp(70px, 8vh, 110px)',
                       filter: 'drop-shadow(0 8px 24px rgba(46,196,182,0.3))',
                       animation: 'float 4s ease-in-out infinite', animationDelay: '1.5s',
                     }}
@@ -303,20 +319,20 @@ export default function Home() {
 
               {/* Frase */}
               <p style={{
-                fontSize: 13, color: 'rgba(238,240,248,0.55)',
-                lineHeight: 1.5, fontStyle: 'italic',
+                fontSize: 12, color: 'rgba(238,240,248,0.55)',
+                lineHeight: 1.4, fontStyle: 'italic',
                 borderLeft: '2px solid rgba(46,196,182,0.3)',
-                paddingLeft: 10, margin: '10px 0',
+                paddingLeft: 10, margin: '6px 0',
               }}>
                 {getDailyMessage('individual')}
               </p>
 
               {/* Pills */}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 10 }}>
                 {['⏱️ Clásico', '∞ Infinito', '🔍 Explorador'].map(label => (
                   <span key={label} style={{
-                    padding: '4px 12px', borderRadius: 20,
-                    fontSize: 12, fontWeight: 600,
+                    padding: '3px 10px', borderRadius: 20,
+                    fontSize: 11, fontWeight: 600,
                     background: 'rgba(46,196,182,0.08)', border: '1px solid rgba(46,196,182,0.18)',
                     color: 'rgba(238,240,248,0.7)',
                   }}>{label}</span>
@@ -326,7 +342,7 @@ export default function Home() {
               {/* Botones */}
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => navigate('/solo')} style={{
-                  flex: 1, padding: '13px 0',
+                  flex: 1, padding: '11px 0',
                   background: 'linear-gradient(135deg, #2ec4b6, #1a9e93)',
                   border: 'none', borderRadius: 12,
                   fontFamily: 'Righteous, cursive', fontSize: 16, color: '#041a18',
@@ -353,9 +369,10 @@ export default function Home() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
+              className="game-card-large"
               style={{
                 display: 'flex', flexDirection: 'column',
-                height: '100%', padding: '24px 28px', gap: 0,
+                padding: '16px 20px', gap: 0,
                 position: 'relative', overflow: 'hidden',
                 background: 'linear-gradient(150deg, rgba(6,214,160,0.07) 0%, rgba(14,14,36,0.9) 60%)',
                 backdropFilter: 'blur(14px)',
@@ -378,7 +395,7 @@ export default function Home() {
               }} />
 
               {/* Header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
                 <div style={{
                   width: 40, height: 40, borderRadius: 12, flexShrink: 0,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -400,7 +417,7 @@ export default function Home() {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 position: 'relative', minHeight: 0,
                 background: 'radial-gradient(ellipse 80% 70% at 50% 60%, rgba(6,214,160,0.06) 0%, transparent 70%)',
-                borderRadius: 16, margin: '8px -4px', padding: '8px 0',
+                borderRadius: 16, margin: '4px -4px', padding: '4px 0',
               }}>
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {([
@@ -409,19 +426,20 @@ export default function Home() {
                     { letter: 'L', bottom: 10, left: -50, delay: '0.8s' },
                     { letter: 'T', bottom: -10, right: -35, delay: '1.1s' },
                   ] as { letter: string; top?: number; left?: number; right?: number; bottom?: number; delay: string }[]).map(({ letter, top, left, right, bottom, delay }) => (
-                    <div key={letter} style={{
+                    <div key={letter} className="card-tiles-decoration" style={{
                       position: 'absolute', top, left, right, bottom,
-                      width: 32, height: 32, borderRadius: 8,
+                      width: 26, height: 26, borderRadius: 8,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       background: 'rgba(6,214,160,0.1)', border: '1px solid rgba(6,214,160,0.2)',
-                      fontFamily: 'Righteous, cursive', fontSize: 14, color: '#06d6a0',
+                      fontFamily: 'Righteous, cursive', fontSize: 12, color: '#06d6a0',
                       opacity: 0.6, animation: 'float 3s ease-in-out infinite', animationDelay: delay,
                     }}>{letter}</div>
                   ))}
                   <img
                     src="/letri_happy.webp" alt="Letri"
+                    className="card-mascot"
                     style={{
-                      height: 'clamp(90px, 10vw, 130px)',
+                      height: 'clamp(70px, 8vh, 110px)',
                       filter: 'drop-shadow(0 8px 24px rgba(6,214,160,0.3))',
                       animation: 'float 4s ease-in-out infinite', animationDelay: '0.8s',
                     }}
@@ -432,20 +450,20 @@ export default function Home() {
 
               {/* Frase */}
               <p style={{
-                fontSize: 13, color: 'rgba(238,240,248,0.55)',
-                lineHeight: 1.5, fontStyle: 'italic',
+                fontSize: 12, color: 'rgba(238,240,248,0.55)',
+                lineHeight: 1.4, fontStyle: 'italic',
                 borderLeft: '2px solid rgba(6,214,160,0.3)',
-                paddingLeft: 10, margin: '10px 0',
+                paddingLeft: 10, margin: '6px 0',
               }}>
                 {getDailyMessage('multiplayer')}
               </p>
 
               {/* Pills */}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 6 }}>
                 {['🔴 En vivo', '👥 Hasta 4 jugadores'].map(label => (
                   <span key={label} style={{
-                    padding: '4px 12px', borderRadius: 20,
-                    fontSize: 12, fontWeight: 600,
+                    padding: '3px 10px', borderRadius: 20,
+                    fontSize: 11, fontWeight: 600,
                     background: 'rgba(6,214,160,0.08)', border: '1px solid rgba(6,214,160,0.18)',
                     color: 'rgba(238,240,248,0.7)',
                   }}>{label}</span>
@@ -454,11 +472,11 @@ export default function Home() {
 
               {/* Contador partidas */}
               <div style={{
-                padding: '10px 14px', borderRadius: 10, marginBottom: 12,
+                padding: '8px 12px', borderRadius: 10, marginBottom: 10,
                 background: used >= limit ? 'rgba(230,57,70,0.08)' : 'rgba(6,214,160,0.06)',
                 border: `1px solid ${used >= limit ? 'rgba(230,57,70,0.2)' : 'rgba(6,214,160,0.15)'}`,
               }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
                   <span style={{ color: 'var(--c-muted)' }}>Partidas hoy</span>
                   <span style={{ fontWeight: 700, color: used >= limit ? 'var(--c-pink)' : 'var(--c-green)' }}>
                     {used}/{limit}
@@ -477,7 +495,7 @@ export default function Home() {
               {/* Botones */}
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => navigate(limitReached ? '/premium' : '/multiplayer')} style={{
-                  flex: 1, padding: '13px 0',
+                  flex: 1, padding: '11px 0',
                   background: 'linear-gradient(135deg, #06d6a0, #04a87e)',
                   border: 'none', borderRadius: 12,
                   fontFamily: 'Righteous, cursive', fontSize: 16, color: '#041a18',
@@ -510,8 +528,8 @@ export default function Home() {
             style={{
               position: 'relative', overflow: 'hidden',
               display: 'flex', flexDirection: 'row',
-              alignItems: 'center', gap: 20,
-              padding: '18px 24px',
+              alignItems: 'center', gap: 16,
+              padding: '12px 20px',
               background: dailyHovered
                 ? 'linear-gradient(135deg, rgba(255,159,28,0.1) 0%, rgba(14,14,36,0.95) 60%)'
                 : 'linear-gradient(135deg, rgba(255,159,28,0.06) 0%, rgba(14,14,36,0.9) 65%)',
@@ -531,22 +549,19 @@ export default function Home() {
             }} />
 
             <div style={{
-              width: 50, height: 50, borderRadius: 14, flexShrink: 0,
+              width: 46, height: 46, borderRadius: 14, flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'rgba(255,159,28,0.12)', border: '1px solid rgba(255,159,28,0.25)',
             }}>
-              <Trophy size={24} color="#ff9f1c" />
+              <Trophy size={22} color="#ff9f1c" />
             </div>
 
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontFamily: 'Righteous, cursive', fontSize: 22, margin: '0 0 2px', color: 'var(--c-text)' }}>
+              <h3 style={{ fontFamily: 'Righteous, cursive', fontSize: 18, margin: '0 0 1px', color: 'var(--c-text)' }}>
                 Reto Diario
               </h3>
-              <p style={{ fontSize: 13, color: 'var(--c-muted)', margin: '0 0 4px' }}>
+              <p style={{ fontSize: 12, color: 'var(--c-muted)', margin: '0 0 2px' }}>
                 Un tablero único para todos los jugadores del mundo
-              </p>
-              <p style={{ fontSize: 13, color: 'rgba(255,159,28,0.72)', lineHeight: 1.5, fontStyle: 'italic', margin: '0 0 4px' }}>
-                {getDailyMessage('daily')}
               </p>
               <MidnightCountdown />
             </div>
@@ -556,10 +571,10 @@ export default function Home() {
                 onClick={e => { e.stopPropagation(); setTutorialMode('daily') }}
                 title="¿Cómo se juega?"
                 style={{
-                  width: 40, height: 40,
+                  width: 36, height: 36,
                   background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: 12, cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16,
+                  borderRadius: 10, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
                 }}
               >
                 ℹ️
@@ -568,20 +583,20 @@ export default function Home() {
                 to="/daily"
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
-                  fontSize: 14, fontWeight: 700, color: '#041a18',
+                  fontSize: 13, fontWeight: 700, color: '#041a18',
                   background: 'linear-gradient(135deg, #ff9f1c, #e8880a)',
-                  borderRadius: 12, padding: '10px 20px',
+                  borderRadius: 12, padding: '9px 16px',
                   textDecoration: 'none', boxShadow: '0 4px 18px rgba(255,159,28,0.4)',
                   whiteSpace: 'nowrap', transition: 'all 0.2s',
                 }}
               >
-                Jugar hoy <ChevronRight size={15} />
+                Jugar hoy <ChevronRight size={14} />
               </Link>
             </div>
           </motion.div>
 
           {/* Fila 3: Logros + Premium */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="home-cards-bottom">
 
             {/* Card Logros */}
             <motion.div
@@ -590,8 +605,9 @@ export default function Home() {
               transition={{ duration: 0.4, delay: 0.38 }}
               onClick={() => navigate('/achievements')}
               style={{
-                display: 'flex', alignItems: 'center', gap: 16,
-                padding: '20px 24px', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: 12,
+                padding: '12px 16px', cursor: 'pointer',
+                height: '100%',
                 background: 'rgba(18,18,40,0.7)',
                 border: '1px solid rgba(255,255,255,0.06)',
                 borderRadius: 20, transition: 'all 0.25s ease',
@@ -603,28 +619,20 @@ export default function Home() {
               }}
             >
               <div style={{
-                width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+                width: 40, height: 40, borderRadius: 12, flexShrink: 0,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.2)',
-                fontSize: 24,
+                fontSize: 20,
               }}>
                 ⭐
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'Righteous, cursive', fontSize: 18, color: 'var(--c-text)' }}>Logros</div>
-                <div style={{ fontSize: 13, color: 'var(--c-muted)', marginTop: 2 }}>
+                <div style={{ fontFamily: 'Righteous, cursive', fontSize: 16, color: 'var(--c-text)' }}>Logros</div>
+                <div style={{ fontSize: 12, color: 'var(--c-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {unlockedCount} desbloqueados · {totalAchievementPoints} pts
                 </div>
-                <div style={{ height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.06)', marginTop: 8, overflow: 'hidden' }}>
-                  <div style={{
-                    height: '100%', borderRadius: 2,
-                    width: `${Math.min(100, (unlockedCount / totalCount) * 100)}%`,
-                    background: 'linear-gradient(90deg, #fbbf24, #f59e0b)',
-                    transition: 'width 0.5s ease',
-                  }} />
-                </div>
               </div>
-              <ChevronRight size={20} color="var(--c-muted)" style={{ flexShrink: 0 }} />
+              <ChevronRight size={18} color="var(--c-muted)" style={{ flexShrink: 0 }} />
             </motion.div>
 
             {/* Card Premium */}
@@ -634,8 +642,9 @@ export default function Home() {
               transition={{ duration: 0.4, delay: 0.44 }}
               onClick={() => navigate('/premium')}
               style={{
-                display: 'flex', alignItems: 'center', gap: 16,
-                padding: '20px 24px', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: 12,
+                padding: '12px 16px', cursor: 'pointer',
+                height: '100%',
                 background: isPremium
                   ? 'linear-gradient(135deg, rgba(251,191,36,0.08), rgba(255,159,28,0.05))'
                   : 'rgba(18,18,40,0.7)',
@@ -645,26 +654,26 @@ export default function Home() {
               whileHover={{ y: -2, boxShadow: '0 6px 24px rgba(0,0,0,0.4)' }}
             >
               <div style={{
-                width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+                width: 40, height: 40, borderRadius: 12, flexShrink: 0,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.2)',
-                fontSize: 24,
+                fontSize: 20,
               }}>
                 👑
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'Righteous, cursive', fontSize: 18, color: isPremium ? '#fbbf24' : 'var(--c-text)' }}>
+                <div style={{ fontFamily: 'Righteous, cursive', fontSize: 16, color: isPremium ? '#fbbf24' : 'var(--c-text)' }}>
                   {isPremium ? 'Premium activo' : 'Hazte Premium'}
                 </div>
-                <div style={{ fontSize: 13, color: 'var(--c-muted)', marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: 'var(--c-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {isPremium
-                    ? '✓ Sin anuncios · Partidas ilimitadas'
-                    : 'Sin anuncios · Multijugador ilimitado · €4.99'}
+                    ? '✓ Sin anuncios · Ilimitado'
+                    : 'Sin anuncios · Ilimitado · €4.99'}
                 </div>
               </div>
               {isPremium
                 ? <span style={{ fontSize: 13, color: '#fbbf24', fontWeight: 700, flexShrink: 0 }}>✓</span>
-                : <ChevronRight size={20} color="var(--c-muted)" style={{ flexShrink: 0 }} />
+                : <ChevronRight size={18} color="var(--c-muted)" style={{ flexShrink: 0 }} />
               }
             </motion.div>
 

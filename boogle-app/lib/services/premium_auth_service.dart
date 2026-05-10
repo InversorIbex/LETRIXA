@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'sync_service.dart';
+import 'player_registration_service.dart';
 
 class PremiumAuthService {
   static SupabaseClient get _supabase => Supabase.instance.client;
@@ -16,12 +17,17 @@ class PremiumAuthService {
 
   static const String _testPromoCode = 'LETRIXA-DEV-2024';
 
-  /// Activa premium localmente con un código de prueba.
+  /// Activa premium localmente con un código de prueba y propaga el cambio
+  /// al servidor (Supabase) para que `public_players.account_type` también
+  /// sea 'premium'. Sin esto, las edge functions que validan account_type
+  /// (p.ej. create-custom-league) rechazan al jugador con 'not_premium'.
   /// Devuelve true si el código es válido.
   static Future<bool> activateTestPremium(String promoCode) async {
     if (promoCode.trim().toUpperCase() != _testPromoCode) return false;
 
     final prefs = await SharedPreferences.getInstance();
+
+    // Marcar premium localmente — sin esperar al server (offline first).
     await prefs.setBool('is_premium', true);
     await prefs.setString(
       'premium_transaction_id',
@@ -31,6 +37,31 @@ class PremiumAuthService {
       'premium_expires_at',
       DateTime.now().add(const Duration(days: 30)).toIso8601String(),
     );
+
+    // Propagar al server. Si el endpoint falla (sin red, edge function no
+    // desplegada, etc.) seguimos siendo premium localmente, pero las
+    // funciones server-side rechazarán al jugador hasta que se sincronice.
+    try {
+      final playerId = prefs.getString('player_id');
+      final deviceId = await PlayerRegistrationService.getDeviceId();
+      if (playerId != null && playerId.isNotEmpty) {
+        final response = await _supabase.functions.invoke(
+          'activate-test-promo',
+          body: {
+            'promo_code': _testPromoCode,
+            'player_id':  playerId,
+            'device_id':  deviceId,
+          },
+        );
+        if (response.status == 200) {
+          debugPrint('🎉 activate-test-promo OK (server)');
+        } else {
+          debugPrint('⚠️ activate-test-promo HTTP ${response.status}: ${response.data}');
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ activate-test-promo error: $e');
+    }
 
     debugPrint('🎉 PremiumAuthService: TEST PREMIUM ACTIVADO');
     return true;

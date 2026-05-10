@@ -1,10 +1,16 @@
 // screens/profile_screen.dart - VERSIÓN CORREGIDA SIN NAVEGACIÓN FORZADA
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../models/game_room.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
+import '../services/player_registration_service.dart';
+import '../services/ranking_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
@@ -14,11 +20,14 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  State<ProfileScreen> createState() => ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
+class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
   double _multiplayerWinRate = 0.0;
+  // Puntuación local multijugador acumulada — se usa para inferir la liga
+  // (mismos umbrales que `get_league_for_score` en BD).
+  int _multiplayerScore = 0;
   
   Map<int, double> _wordsPercentageByLength = {};
   int _totalWords = 0;
@@ -70,9 +79,13 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     final topWords = await StatsService.getTopWords();
     final dailyChallengeStats = await DailyChallengeService.getStats(userLanguage);
     
+    debugPrint('📊 Daily stats: $dailyChallengeStats');
+    debugPrint('📊 Total words: $totalWords, Top words: ${topWords.length}');
+
     setState(() {
       _multiplayerWinRate = multiplayerStats['win_rate'] ?? 0.0;
-      
+      _multiplayerScore   = (multiplayerStats['total_score'] ?? 0) as int;
+
       _wordsPercentageByLength = wordsPercentage;
       _totalWords = totalWords;
       _topWords = topWords;
@@ -80,6 +93,23 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       _isLoading = false;
       _isLoadingDailyChallenge = false;
     });
+  }
+
+  /// Devuelve el índice de liga 1..6 según la puntuación multijugador.
+  /// Idénticos umbrales que la función `get_league_for_score` de Supabase
+  /// (migración 013).
+  int _leagueLevelFromScore(int score) {
+    if (score >= 50000) return 6;
+    if (score >= 20000) return 5;
+    if (score >= 8000)  return 4;
+    if (score >= 3000)  return 3;
+    if (score >= 800)   return 2;
+    return 1;
+  }
+
+  /// Recarga los datos cuando la pestaña vuelve a ser visible
+  void refreshStats() {
+    _loadStats();
   }
 
   String _getPlayerLevel() {
@@ -107,6 +137,20 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_rounded, color: Colors.white),
+            tooltip: l10n.translate('shareProfile'),
+            onPressed: () {
+              final name = authProvider.displayName ?? 'Jugador';
+              final text = '$name en LETRIXA\n'
+                  '${l10n.translate('totalWords')}: $_totalWords\n'
+                  '${l10n.translate('topWords')}: ${_topWords.take(3).map((e) => e.key).join(', ')}\n\n'
+                  'https://letrixa.com';
+              Share.share(text, subject: l10n.translate('shareProfile'));
+            },
+          ),
+        ],
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -351,9 +395,12 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               ],
             ),
           ),
-          
+
+          const SizedBox(height: 10),
+          _buildLeagueBadge(),
+
           const SizedBox(height: 16),
-          
+
           _buildLevelProgress(),
           
           const SizedBox(height: 8),
@@ -383,6 +430,51 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Insignia de la liga actual (Arcilla → Maestro LETRIXA) calculada a
+  /// partir de la puntuación multijugador local. Los umbrales coinciden
+  /// con la función `get_league_for_score` de la migración 013 de
+  /// Supabase, por lo que la insignia local refleja el mismo tier que
+  /// vería el jugador al ir premium y subir su season_score.
+  Widget _buildLeagueBadge() {
+    final level = _leagueLevelFromScore(_multiplayerScore);
+    final name = RankingService.leagueNames[level];
+    final color = Color(RankingService.leagueColors[level]);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.7), width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.shield, size: 16, color: color),
+          const SizedBox(width: 6),
+          Text(
+            'Liga $name',
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            '· $_multiplayerScore pts',
+            style: TextStyle(
+              color: color.withValues(alpha: 0.8),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -447,17 +539,23 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 ],
               ),
               if (nextLevel != null)
-                Row(
-                  children: [
-                    Icon(Icons.arrow_forward, size: 16, color: Colors.grey.shade400),
-                    const SizedBox(width: 4),
-                    Text(nextLevel['icon'] as String, style: const TextStyle(fontSize: 20)),
-                    const SizedBox(width: 4),
-                    Text(
-                      nextLevel['name'] as String,
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                    ),
-                  ],
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.arrow_forward, size: 16, color: Colors.grey.shade400),
+                      const SizedBox(width: 4),
+                      Text(nextLevel['icon'] as String, style: const TextStyle(fontSize: 20)),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          nextLevel['name'] as String,
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),
@@ -490,9 +588,12 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
               ),
               if (nextLevel != null)
-                Text(
-                  'Faltan $wordsRemaining para ${nextLevel['name']}',
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                Flexible(
+                  child: Text(
+                    'Faltan $wordsRemaining para ${nextLevel['name']}',
+                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 )
               else
                 Text(
@@ -772,12 +873,15 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.bar_chart, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              Text(
-                l10n.translate('generalStats').toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  l10n.translate('generalStats').toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -840,12 +944,15 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.format_size, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              Text(
-                l10n.translate('wordsByLength').toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  l10n.translate('wordsByLength').toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -888,12 +995,15 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.emoji_events, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              Text(
-                l10n.translate('dailyChallenge').toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  l10n.translate('dailyChallenge').toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -1021,12 +1131,15 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 child: const Icon(Icons.workspace_premium, color: Colors.white, size: 28),
               ),
               const SizedBox(width: 12),
-              Text(
-                l10n.translate('topWords').toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+              Expanded(
+                child: Text(
+                  l10n.translate('topWords').toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -1139,25 +1252,76 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   Future<void> _changeNameAndAvatar() async {
     final authProvider = context.read<AuthProvider>();
     final l10n = AppLocalizations.of(context);
-    final TextEditingController nameController = TextEditingController(
-      text: authProvider.playerName ?? '',
-    );
-    String selectedAvatar = authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp';
-    
-    final result = await showDialog<Map<String, String>>(
+    final isPremium = authProvider.isPremium;
+    final currentName = authProvider.playerName ?? '';
+
+    // El sufijo "-XYZ" se preserva para usuarios free.
+    String suffix = '';
+    String initialEditable = currentName;
+    final dashIdx = currentName.indexOf('-');
+    if (dashIdx > 0) {
+      suffix = currentName.substring(dashIdx); // ej: "-3K7"
+      if (!isPremium) {
+        initialEditable = currentName.substring(0, dashIdx); // "MANU"
+      }
+    }
+
+    final TextEditingController nameController =
+        TextEditingController(text: initialEditable);
+    String selectedAvatar =
+        authProvider.avatar ?? 'assets/images/avatars/Avatar_1.webp';
+    String? errorText;
+    bool isSaving = false;
+
+    String? validate(String value) {
+      final v = value.trim().toUpperCase();
+      if (isPremium) {
+        // Premium: nombre completo, 6-12 chars, A-Z y 0-9, empieza por letra
+        if (v.length < 6) return 'Mínimo 6 caracteres';
+        if (v.length > 12) return 'Máximo 12 caracteres';
+        if (!RegExp(r'^[A-Z]').hasMatch(v)) return 'Debe empezar por letra';
+        if (!RegExp(r'^[A-Z][A-Z0-9]*$').hasMatch(v)) {
+          return 'Solo letras y números';
+        }
+      } else {
+        // Free: solo la parte base; sufijo se mantiene
+        return PlayerRegistrationService.validateBaseName(v);
+      }
+      return null;
+    }
+
+    await showDialog<void>(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Text(l10n.translate('editProfile')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
                   controller: nameController,
+                  textCapitalization: TextCapitalization.characters,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                    LengthLimitingTextInputFormatter(isPremium ? 12 : 8),
+                  ],
+                  onChanged: (v) =>
+                      setDialogState(() => errorText = validate(v)),
                   decoration: InputDecoration(
-                    labelText: l10n.translate('name'),
+                    labelText: isPremium ? 'Nombre completo' : 'Tu nombre',
+                    helperText: isPremium
+                        ? '6-12 caracteres, letras y números, empieza por letra'
+                        : '4-8 caracteres. El sufijo $suffix no se puede cambiar.',
+                    helperMaxLines: 2,
+                    suffixText: isPremium ? null : suffix,
+                    suffixStyle: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    errorText: errorText,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1186,7 +1350,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                     'assets/images/avatars/Avatar_10.webp',
                   ].map((avatar) {
                     return GestureDetector(
-                      onTap: () => setState(() => selectedAvatar = avatar),
+                      onTap: () => setDialogState(() => selectedAvatar = avatar),
                       child: Container(
                         width: 60,
                         height: 60,
@@ -1220,32 +1384,130 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: isSaving ? null : () => Navigator.pop(dialogCtx),
               child: Text(l10n.translate('cancel')),
             ),
             ElevatedButton(
-              onPressed: () {
-                if (nameController.text.isNotEmpty) {
-                  Navigator.pop(context, {
-                    'name': nameController.text,
-                    'avatar': selectedAvatar,
-                  });
-                }
-              },
-              child: Text(l10n.translate('save')),
+              onPressed: isSaving
+                  ? null
+                  : () async {
+                      final input = nameController.text.trim();
+                      final err = validate(input);
+                      if (err != null) {
+                        setDialogState(() => errorText = err);
+                        return;
+                      }
+                      setDialogState(() {
+                        isSaving = true;
+                        errorText = null;
+                      });
+                      final saved = await _saveProfileEdit(
+                        newName: input.toUpperCase(),
+                        avatar: selectedAvatar,
+                        suffix: suffix,
+                        isPremium: isPremium,
+                      );
+                      if (!ctx.mounted) return;
+                      if (saved == null) {
+                        Navigator.pop(dialogCtx);
+                      } else {
+                        setDialogState(() {
+                          isSaving = false;
+                          errorText = saved;
+                        });
+                      }
+                    },
+              child: isSaving
+                  ? const SizedBox(
+                      width: 18, height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : Text(l10n.translate('save')),
             ),
           ],
         ),
       ),
     );
-    
-    if (result != null) {
-      await authProvider.setPlayerInfo(
-        result['name']!,
-        result['avatar']!,
-        language: authProvider.language,
-      );
-      _loadStats();
+  }
+
+  /// Persiste el nombre nuevo:
+  /// 1. Llama a la edge function `update-display-name` (BD).
+  /// 2. Si la BD devuelve OK, guarda el nombre final en SharedPreferences.
+  ///
+  /// Devuelve null si todo OK, o un mensaje de error legible si falla.
+  Future<String?> _saveProfileEdit({
+    required String newName,
+    required String avatar,
+    required String suffix,
+    required bool isPremium,
+  }) async {
+    final authProvider = context.read<AuthProvider>();
+
+    // Para premium: nombre tal cual. Para free: pegamos el sufijo guardado
+    // sólo localmente (la BD lo recompone igual server-side).
+    final localFinalName = isPremium ? newName : '$newName$suffix';
+
+    // Avatar siempre se guarda local (no requiere BD)
+    await authProvider.setPlayerInfo(
+      localFinalName, avatar,
+      language: authProvider.language,
+    );
+
+    // Sincronizar nombre con BD (solo si cambió)
+    final previousName = authProvider.playerName ?? '';
+    final shouldSync = previousName != localFinalName;
+    if (shouldSync) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final playerId = prefs.getString('player_id') ?? '';
+        final deviceId = await PlayerRegistrationService.getDeviceId();
+
+        final response = await Supabase.instance.client.functions.invoke(
+          'update-display-name',
+          body: {
+            'new_name':  newName,
+            'player_id': playerId,
+            'device_id': deviceId,
+          },
+        );
+
+        if (response.status != 200) {
+          final err = (response.data as Map?)?['error']?.toString() ?? 'unknown';
+          if (err == 'name_taken') return 'Ese nombre ya está en uso';
+          if (err == 'invalid_base_format' || err == 'invalid_name_format') {
+            return 'Formato de nombre no válido';
+          }
+          // En caso de otro error, revertimos el nombre local
+          await authProvider.setPlayerInfo(
+            previousName, avatar,
+            language: authProvider.language,
+          );
+          return 'No se pudo guardar el nombre';
+        }
+
+        // Server pudo haber normalizado el nombre — usar el devuelto
+        final data = response.data as Map<String, dynamic>;
+        final serverName = data['display_name'] as String?;
+        if (serverName != null && serverName != localFinalName) {
+          await authProvider.setPlayerInfo(
+            serverName, avatar,
+            language: authProvider.language,
+          );
+          // Persistir también en player_display_name
+          final prefs2 = await SharedPreferences.getInstance();
+          await prefs2.setString('player_display_name', serverName);
+        }
+      } catch (e) {
+        // Sin red u otro error — revertimos
+        await authProvider.setPlayerInfo(
+          previousName, avatar,
+          language: authProvider.language,
+        );
+        return 'Sin conexión, no se pudo actualizar el nombre';
+      }
     }
+
+    _loadStats();
+    return null;
   }
 }

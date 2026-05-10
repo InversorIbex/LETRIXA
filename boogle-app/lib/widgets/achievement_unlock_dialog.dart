@@ -14,11 +14,13 @@ class AchievementUnlockDialog {
     Achievement achievement,
   ) async {
     final l10n = AppLocalizations.of(context);
-    
-    // Efectos de celebración
-    await AudioService.playBackground('celebration');
+
+    // Efectos de celebración. Usamos el canal de efectos (no background)
+    // para no interrumpir música ya en curso (p. ej. la celebración del
+    // reto diario o de la pantalla de resultados).
+    await AudioService.play('success');
     await HapticService.success();
-    
+
     if (!context.mounted) return;
     
     await showDialog(
@@ -31,7 +33,10 @@ class AchievementUnlockDialog {
         ),
         backgroundColor: Colors.transparent,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 400),
+          constraints: BoxConstraints(
+            maxWidth: 400,
+            maxHeight: MediaQuery.of(dialogContext).size.height * 0.85,
+          ),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
@@ -50,9 +55,10 @@ class AchievementUnlockDialog {
               ),
             ],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
               // Header
               Container(
                 padding: const EdgeInsets.all(24),
@@ -191,8 +197,7 @@ class AchievementUnlockDialog {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 child: ElevatedButton(
-                  onPressed: () async {
-                    await AudioService.stopBackground();
+                  onPressed: () {
                     if (dialogContext.mounted) {
                       Navigator.of(dialogContext).pop();
                     }
@@ -220,12 +225,10 @@ class AchievementUnlockDialog {
               ),
             ],
           ),
+          ),
         ),
       ),
     );
-    
-    // Limpiar audio al cerrar
-    await AudioService.stopBackground();
   }
 
   /// Obtener frase de celebración aleatoria
@@ -239,18 +242,5 @@ class AchievementUnlockDialog {
       l10n.translate('motivationSuccess39'), // BOOM SHAKALAKA! ¡Imparable!
     ];
     return phrases[(DateTime.now().millisecond % phrases.length)];
-  }
-
-  /// Mostrar múltiples logros desbloqueados
-  static Future<void> showMultiple(
-    BuildContext context,
-    List<Achievement> achievements,
-  ) async {
-    for (var achievement in achievements) {
-      if (!context.mounted) break;
-      await show(context, achievement);
-      // Pequeña pausa entre logros
-      await Future.delayed(const Duration(milliseconds: 300));
-    }
   }
 }
