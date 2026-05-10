@@ -1,6 +1,9 @@
 // screens/results_screen.dart - VERSIÓN COMPLETA MEJORADA
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/player.dart';
@@ -8,6 +11,8 @@ import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
 import '../services/achievement_service.dart';
 import '../services/stats_service.dart';
+import '../services/score_service.dart';
+import '../services/score_sync_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/confetti_animation.dart';
@@ -30,9 +35,12 @@ class _ResultsScreenState extends State<ResultsScreen>
   
   bool _showConfetti = false;
   bool _statsUpdated = false;
-  
+
   List<Player> _sortedPlayers = [];
   String? _currentPlayerId;
+  // Indica el criterio que rompió el empate del primer puesto (si aplica),
+  // para mostrarlo al usuario debajo del podio.
+  String? _tiebreakReason;
 
   @override
   void initState() {
@@ -73,19 +81,34 @@ class _ResultsScreenState extends State<ResultsScreen>
     final authProvider = context.read<AuthProvider>();
     
     _currentPlayerId = authProvider.playerId;
-    
-    // Ordenar jugadores por puntuación
-    _sortedPlayers = List.from(gameProvider.players)
-      ..sort((a, b) => b.score.compareTo(a.score));
-    
+
+    // Ordenar jugadores con criterios de desempate:
+    //  1) Mayor puntuación gana.
+    //  2) Empate → menos palabras gana (con la misma puntuación, menos
+    //     palabras implica que de media son más largas, más mérito).
+    //  3) Empate persiste → palabra más larga encontrada gana.
+    _sortedPlayers = List.from(gameProvider.playersWithScores)
+      ..sort(_comparePlayersForRanking);
+
+    // Detectar si hubo empate en el primer puesto y por qué se rompió.
+    _tiebreakReason = _detectTiebreakReason(_sortedPlayers);
+
     setState(() {});
-    
+
+    // Defensa: si la lista está vacía (caso anómalo, p.ej. navegación a
+    // /results sin estado de partida) no continuar para evitar excepciones
+    // de "Bad state: No element" al tocar .first.
+    if (_sortedPlayers.isEmpty) {
+      debugPrint('⚠️ ResultsScreen montado sin jugadores cargados');
+      return;
+    }
+
     // Determinar si el jugador actual ganó
     final currentPlayer = _sortedPlayers.firstWhere(
       (p) => p.id == _currentPlayerId,
       orElse: () => _sortedPlayers.first,
     );
-    
+
     final isWinner = currentPlayer.id == _sortedPlayers.first.id;
     
     if (isWinner) {
@@ -118,20 +141,57 @@ class _ResultsScreenState extends State<ResultsScreen>
     try {
       final gameProvider = context.read<GameProvider>();
       final authProvider = context.read<AuthProvider>();
-      
+
+      // Si por algún motivo no hay jugadores en memoria (transición rara o
+      // navegación a /results sin partida real), no actualizamos stats —
+      // evita "Bad state: No element" en .first/.firstWhere.
+      final players = gameProvider.playersWithScores;
+      if (players.isEmpty || _sortedPlayers.isEmpty) {
+        debugPrint('⚠️ ResultsScreen sin jugadores; omitiendo update de stats');
+        return;
+      }
+
       // Encontrar jugador actual
-      final currentPlayer = gameProvider.players.firstWhere(
+      final currentPlayer = players.firstWhere(
         (p) => p.id == authProvider.playerId,
-        orElse: () => gameProvider.players.first,
+        orElse: () => players.first,
       );
-      
-      // Actualizar estadísticas
+
+      final isWinner = currentPlayer.id == _sortedPlayers.first.id;
+
+      // Actualizar estadísticas locales
       await StatsService.updateMultiplayerStats(
         wordsFound: currentPlayer.wordsFound.length,
         totalScore: currentPlayer.score,
-        won: currentPlayer.id == _sortedPlayers.first.id,
+        won: isWinner,
         boardSize: gameProvider.currentRoom?.boardSize ?? 4,
       );
+
+      // Calcular y acumular puntuación de ranking multijugador
+      final multiScore = await ScoreService.calculateMultiScore(
+        words: currentPlayer.wordsFound,
+        won: isWinner,
+      );
+      final isPremium = await ScoreSyncService.isPremium();
+      if (isPremium) {
+        final prefs = await SharedPreferences.getInstance();
+        final playerId = prefs.getString('player_id') ?? '';
+        final language = prefs.getString('player_language') ?? 'es';
+        if (playerId.isNotEmpty) {
+          unawaited(ScoreSyncService.syncImmediately(
+            playerId: playerId,
+            language: language,
+            score: PendingScore(
+              multiPts: multiScore,
+              multiWins: isWinner ? 1 : 0,
+            ),
+          ));
+        } else {
+          await ScoreService.addMultiScore(pts: multiScore, won: isWinner);
+        }
+      } else {
+        await ScoreService.addMultiScore(pts: multiScore, won: isWinner);
+      }
       
       // Actualizar logros
       await AchievementService.updateProgress(
@@ -163,6 +223,46 @@ class _ResultsScreenState extends State<ResultsScreen>
     }
   }
 
+  /// Compara dos jugadores aplicando los criterios de desempate.
+  /// Devuelve negativo si `a` va antes (mejor puesto) que `b`.
+  static int _comparePlayersForRanking(Player a, Player b) {
+    final scoreCmp = b.score.compareTo(a.score);
+    if (scoreCmp != 0) return scoreCmp;
+
+    // Empate en puntos → menos palabras = palabras más largas → gana
+    final wordsCmp = a.wordsFound.length.compareTo(b.wordsFound.length);
+    if (wordsCmp != 0) return wordsCmp;
+
+    // Sigue el empate → palabra más larga encontrada gana
+    final aMax = _longestWordLength(a.wordsFound);
+    final bMax = _longestWordLength(b.wordsFound);
+    return bMax.compareTo(aMax);
+  }
+
+  static int _longestWordLength(List<String> words) {
+    if (words.isEmpty) return 0;
+    return words.map((w) => w.length).reduce((x, y) => x > y ? x : y);
+  }
+
+  /// Si los dos primeros jugadores estaban empatados a puntos, devuelve un
+  /// texto explicando por qué se decidió el ganador. Null si no hubo empate.
+  static String? _detectTiebreakReason(List<Player> sorted) {
+    if (sorted.length < 2) return null;
+    final first = sorted[0];
+    final second = sorted[1];
+    if (first.score != second.score) return null;
+
+    if (first.wordsFound.length != second.wordsFound.length) {
+      return 'Empate a puntos resuelto por menos palabras (palabras más largas)';
+    }
+    final firstMax = _longestWordLength(first.wordsFound);
+    final secondMax = _longestWordLength(second.wordsFound);
+    if (firstMax != secondMax) {
+      return 'Empate a puntos y palabras resuelto por palabra más larga ($firstMax letras)';
+    }
+    return 'Empate total — gana el primero por orden de unión a la sala';
+  }
+
   @override
   void dispose() {
     _scaleController.dispose();
@@ -192,6 +292,10 @@ class _ResultsScreenState extends State<ResultsScreen>
                     child: Column(
                       children: [
                         _buildPodium(),
+                        if (_tiebreakReason != null) ...[
+                          const SizedBox(height: 12),
+                          _buildTiebreakBanner(),
+                        ],
                         const SizedBox(height: 32),
                         _buildPlayersList(),
                         const SizedBox(height: 32),
@@ -271,6 +375,34 @@ class _ResultsScreenState extends State<ResultsScreen>
     );
   }
 
+  Widget _buildTiebreakBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.amber.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.amber.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.balance, color: Colors.amber, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              _tiebreakReason!,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPodium() {
     if (_sortedPlayers.length < 3) {
       return const SizedBox.shrink();
@@ -297,28 +429,34 @@ class _ResultsScreenState extends State<ResultsScreen>
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // Segundo lugar
-            _buildPodiumPlace(
-              player: second,
-              place: 2,
-              height: 100,
-              color: Colors.grey.shade400,
+            Flexible(
+              child: _buildPodiumPlace(
+                player: second,
+                place: 2,
+                height: 100,
+                color: Colors.grey.shade400,
+              ),
             ),
-            
+
             // Primer lugar
-            _buildPodiumPlace(
-              player: first,
-              place: 1,
-              height: 140,
-              color: Colors.amber,
+            Flexible(
+              child: _buildPodiumPlace(
+                player: first,
+                place: 1,
+                height: 140,
+                color: Colors.amber,
+              ),
             ),
-            
+
             // Tercer lugar
             if (third != null)
-              _buildPodiumPlace(
-                player: third,
-                place: 3,
-                height: 80,
-                color: Colors.brown.shade400,
+              Flexible(
+                child: _buildPodiumPlace(
+                  player: third,
+                  place: 3,
+                  height: 80,
+                  color: Colors.brown.shade400,
+                ),
               ),
           ],
         ),
@@ -375,19 +513,16 @@ class _ResultsScreenState extends State<ResultsScreen>
         const SizedBox(height: 8),
         
         // Nombre
-        SizedBox(
-          width: 80,
-          child: Text(
-            player.name,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: isCurrentPlayer ? 14 : 12,
-              fontWeight: isCurrentPlayer ? FontWeight.bold : FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        Text(
+          player.name,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: isCurrentPlayer ? 14 : 12,
+            fontWeight: isCurrentPlayer ? FontWeight.bold : FontWeight.w600,
           ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         
         const SizedBox(height: 4),
@@ -413,7 +548,7 @@ class _ResultsScreenState extends State<ResultsScreen>
         
         // Podio
         Container(
-          width: 80,
+          width: double.infinity,
           height: height,
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -774,14 +909,51 @@ class _ResultsScreenState extends State<ResultsScreen>
     return longestWord.toUpperCase();
   }
 
+  Future<void> _shareResult() async {
+    final currentPlayer = _sortedPlayers.firstWhere(
+      (p) => p.id == _currentPlayerId,
+      orElse: () => _sortedPlayers.first,
+    );
+    final isWinner = currentPlayer.id == _sortedPlayers.first.id;
+    final text = '🏆 LETRIXA Multijugador\n'
+        '${isWinner ? '🥇 ¡Gané la partida!' : '🎮 ¡Qué partida!'}\n'
+        '📝 ${currentPlayer.wordsFound.length} palabras · ⭐ ${currentPlayer.score} puntos\n'
+        '¡Reta a tus amigos en LETRIXA!';
+    await Share.share(text, subject: 'Mi resultado en LETRIXA');
+  }
+
   Widget _buildActions() {
     return Column(
       children: [
+        // Botón compartir
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _shareResult,
+            icon: const Icon(Icons.share_rounded),
+            label: const Text('Compartir Resultado'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white, width: 2),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
         // Botón volver al inicio
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
             onPressed: () {
+              // Resetea el estado del provider para que no queden flags
+              // (`_isGameFinished` etc.) ni suscripciones de la partida anterior
+              // que afecten a la siguiente.
+              context.read<GameProvider>().reset();
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
             icon: const Icon(Icons.home),
@@ -796,14 +968,15 @@ class _ResultsScreenState extends State<ResultsScreen>
             ),
           ),
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         // Botón nueva partida
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: () {
+              context.read<GameProvider>().reset();
               Navigator.of(context).popUntil((route) => route.isFirst);
               Navigator.pushNamed(context, '/multiplayer-menu');
             },

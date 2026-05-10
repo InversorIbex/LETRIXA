@@ -4,9 +4,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/auth_provider.dart';
 import '../models/game_room.dart';
 import '../services/daily_challenge_service.dart';
+import '../services/score_service.dart';
+import '../services/score_sync_service.dart';
 import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
 import '../services/achievement_service.dart';
@@ -16,6 +19,7 @@ import '../utils/app_localizations.dart';
 import 'main_screen.dart';
 import '../widgets/mascot_widget.dart';
 import '../services/mascot_service.dart';
+import '../services/notification_service.dart';
 import '../mixins/achievement_checker_mixin.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
@@ -27,6 +31,9 @@ class DailyChallengeScreen extends StatefulWidget {
 
 class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     with AchievementCheckerMixin {
+  static bool _completionShownThisSession = false;
+  bool _hasInitialized = false;
+
   final GlobalKey _screenshotKey = GlobalKey();
   final GlobalKey _boardKey = GlobalKey();
   
@@ -45,25 +52,24 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   List<Map<String, int>> _currentPath = [];
   Set<String> _visitedCells = {};
   String? _currentWord;
+  Set<String> _eliminatedLetters = {};
+
+  // Timer interno para desempate en ranking (no se muestra al usuario)
+  DateTime? _startTime;
 
   @override
   void initState() {
     super.initState();
-    _initializeChallenge();
+    if (!_hasInitialized) {
+      _hasInitialized = true;
+      _initializeChallenge();
+    }
   }
 
   @override
   void dispose() {
     AudioService.stopAll();
     super.dispose();
-  }
-
-  // Verifica logros y muestra los pendientes sin bloquear UI
-  void _checkAchievementsInBackground() async {
-    if (!mounted) return;
-    await AchievementService.checkAchievements();
-    if (!mounted) return;
-    await checkPendingAchievements();
   }
 
   Future<void> _initializeChallenge() async {
@@ -83,6 +89,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     
     _attemptStates = List.generate(5, (_) => List.filled(7, LetterState.empty));
     _attemptWords = List.generate(5, (_) => '');
+    _eliminatedLetters = {};
     
     setState(() {
       _dailyWord = word.toUpperCase();
@@ -96,7 +103,18 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       if (result != null) {
         final attempts = result['attempts'] as int;
         final won = result['won'] as bool;
-        
+        final statesEncoded = result['statesEncoded'] as String?;
+        final attemptsEncoded = result['attemptsEncoded'] as String?;
+
+        // Restaurar grid de colores y palabras (necesarios para que el
+        // tablero y el share muestren los intentos previos correctamente).
+        if (statesEncoded != null) {
+          _attemptStates = _decodeAttemptStates(statesEncoded);
+        }
+        if (attemptsEncoded != null) {
+          _attemptWords = _decodeAttemptWords(attemptsEncoded);
+        }
+
         setState(() {
           _isCompleted = true;
           _isWon = won;
@@ -105,11 +123,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           _isLoading = false;
         });
         
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            _showAlreadyCompletedDialog();
-          }
-        });
+        if (!_completionShownThisSession) {
+          _completionShownThisSession = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _showAlreadyCompletedDialog();
+            }
+          });
+        }
         return;
       }
     }
@@ -117,6 +138,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     setState(() {
       _isLoading = false;
     });
+
+    // Iniciar timer interno (solo para desempate en ranking, no se muestra)
+    _startTime = DateTime.now();
   }
 
   void _returnToHome() {
@@ -502,54 +526,66 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     setState(() {
       _attemptWords[_currentAttempt] = word;
       _attemptStates[_currentAttempt] = states;
-      
+
       _currentPath.clear();
       _visitedCells.clear();
       _currentWord = null;
-      
+
       _currentAttempt++;
     });
-    
+
+    _updateEliminatedLetters();
+
     if (isWinner) {
       setState(() {
         _isWon = true;
         _isCompleted = true;
       });
-      
+
       // ✅ MOSTRAR DIÁLOGO INMEDIATAMENTE
       if (mounted) {
         _showSuccessDialog();
       }
-      
+
       // ✅ Todo lo demás en background (música, confetti, guardado, logros)
       _celebrateWinInBackground();
-      
-      // Guardar resultado en background
-      _saveResult(true, _currentAttempt);
-      
-      // Logros en background (no bloquean)
-      AchievementService.updateProgress('daily_first', 1).then((_) {
-        if (_currentAttempt == 1) {
-          AchievementService.updateProgress('daily_first_try', 1).then((_) {
-            _checkAchievementsInBackground();
-          });
-        } else {
-          _checkAchievementsInBackground();
+
+      // Procesar guardado y logros en orden (evita carrera entre stats y
+      // checkAchievements, que lee rachas/totales para evaluar logros).
+      unawaited(() async {
+        try {
+          await _saveResult(true, _currentAttempt);
+          await AchievementService.updateProgress('daily_first', 1);
+          if (_currentAttempt == 1) {
+            await AchievementService.updateProgress('daily_first_try', 1);
+          }
+          if (!mounted) return;
+          await checkAndShowAchievements();
+        } catch (e) {
+          debugPrint('Error procesando logros tras victoria: $e');
         }
-      });
+      }());
     } else if (_currentAttempt >= 5) {
       setState(() {
         _isCompleted = true;
       });
       await _saveResult(false, 5);
-      
-      // ✅ Logros en background
-      _checkAchievementsInBackground();
-      
+
       await Future.delayed(const Duration(milliseconds: 500));
       if (mounted) {
         _showFailureDialog();
       }
+
+      // Logros en background tras mostrar el resultado
+      // (checkAndShowAchievements evalúa rachas/totales y muestra pendientes).
+      unawaited(() async {
+        try {
+          if (!mounted) return;
+          await checkAndShowAchievements();
+        } catch (e) {
+          debugPrint('Error procesando logros tras derrota: $e');
+        }
+      }());
     } else {
       await AudioService.play('error');
       await HapticService.medium();
@@ -802,6 +838,161 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     );
   }
 
+  void _updateEliminatedLetters() {
+    final goodLetters = <String>{};
+    for (int i = 0; i < _currentAttempt; i++) {
+      final word = _attemptWords[i];
+      final states = _attemptStates[i];
+      for (int j = 0; j < states.length; j++) {
+        if (states[j] == LetterState.correct || states[j] == LetterState.present) {
+          if (j < word.length) goodLetters.add(word[j]);
+        }
+      }
+    }
+
+    final newEliminated = <String>{};
+    for (int i = 0; i < _currentAttempt; i++) {
+      final word = _attemptWords[i];
+      final states = _attemptStates[i];
+      for (int j = 0; j < states.length; j++) {
+        if (states[j] == LetterState.wrong && j < word.length) {
+          if (!goodLetters.contains(word[j])) {
+            newEliminated.add(word[j]);
+          }
+        }
+      }
+    }
+
+    setState(() {
+      _eliminatedLetters = newEliminated;
+    });
+  }
+
+  static const _wonMessages = [
+    '¡Bien hecho! Has superado el reto de hoy 🎯',
+    '¡Palabra encontrada! Eres un crack 🏆',
+    '¡Lo conseguiste! Gran actuación hoy ✨',
+    '¡Reto superado! Tu vocabulario es increíble 🌟',
+    '¡Perfecto! Has demostrado tu nivel 💪',
+    '¡Enhorabuena! El reto de hoy fue tuyo 🎊',
+    '¡Fantástico! Sigues en racha 🔥',
+    '¡Impresionante! Otra victoria para el registro 🏅',
+    '¡Lo lograste! Tus neuronas trabajan a tope 🧠',
+    '¡Sobresaliente! Hoy has estado brillante ⭐',
+  ];
+
+  static const _lostMessages = [
+    'Hoy no pudo ser... pero mañana será tuyo 💪',
+    'El reto se resistió, ¡pero no te rindas! 🌱',
+    'Cada intento te hace más fuerte 🔄',
+    'Hoy no, ¡pero mañana vuelves con más fuerza! 🚀',
+    'Las palabras difíciles también enseñan mucho 📚',
+    'Un reto sin resolver es uno por resolver mañana ⏳',
+    'Nadie dijo que sería fácil... ¡sigue intentándolo! 🎯',
+    'Hoy el tablero ganó, mañana ganas tú 🎲',
+    'El vocabulario se entrena cada día 💡',
+    'No pasa nada, ¡mañana hay nueva oportunidad! 🌅',
+  ];
+
+  static const _encourageMessages = [
+    'Prueba el reto en otro idioma para seguir jugando',
+    'Mientras esperas, ¿una partida individual?',
+    'El reto de mañana ya está preparado para ti',
+    'Practica en modo individual para mejorar tu vocabulario',
+    'Compite en el ranking global y sube de liga',
+    '¿Has probado el modo Explorador? Descubre todas las palabras',
+    'Juega en modo clásico y mejora tu puntuación de temporada',
+    'El reto de mañana a las 00:00, ¡no te lo pierdas!',
+    'Prueba en inglés, francés o alemán para un nuevo desafío',
+    'El modo multijugador te espera para competir en tiempo real',
+  ];
+
+  Widget _buildAlreadyCompletedView(bool wasSuccessful) {
+    final now = DateTime.now();
+    final dayIndex = now.day + now.month * 31;
+
+    final mainMsg = wasSuccessful
+        ? _wonMessages[dayIndex % _wonMessages.length]
+        : _lostMessages[dayIndex % _lostMessages.length];
+    final encourageMsg = _encourageMessages[dayIndex % _encourageMessages.length];
+
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    final diff = midnight.difference(now);
+    final hoursLeft = diff.inHours;
+    final minutesLeft = diff.inMinutes % 60;
+    final timeText = hoursLeft > 0
+        ? 'Próximo reto en ${hoursLeft}h ${minutesLeft}min'
+        : 'Próximo reto en ${minutesLeft}min';
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Builder(builder: (_) {
+            final assetPath = wasSuccessful
+                ? 'assets/images/letri/LETRI_HAPPY.webp'
+                : 'assets/images/letri/LETRI_SAD.webp';
+            try {
+              return Image.asset(assetPath, height: 140);
+            } catch (_) {
+              return Text(
+                wasSuccessful ? '🎉' : '😔',
+                style: const TextStyle(fontSize: 72),
+              );
+            }
+          }),
+          const SizedBox(height: 16),
+          Text(
+            mainMsg,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            encourageMsg,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey.shade600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          Divider(color: Colors.grey.shade300),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.access_time, size: 16, color: Colors.grey.shade500),
+              const SizedBox(width: 6),
+              Text(
+                timeText,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey.shade500,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   List<LetterState> _evaluateAttempt(String attempt, String target) {
     attempt = attempt.toUpperCase();
     target = target.toUpperCase();
@@ -840,9 +1031,48 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       attempts: attempts,
       language: _language,
       word: _dailyWord!,
+      statesEncoded: _encodeAttemptStates(_attemptStates),
+      attemptsEncoded: _encodeAttemptWords(_attemptWords),
     );
-    
+
     debugPrint('💾 Resultado guardado para ${_language.displayName}: ${won ? "GANADO" : "PERDIDO"} en $attempts intentos');
+
+    // Reprogramar notificación para mañana (reto de hoy completado)
+    unawaited(NotificationService.rescheduleForTomorrow());
+
+    // Calcular y acumular puntuación de ranking
+    final elapsed = _startTime != null
+        ? DateTime.now().difference(_startTime!).inSeconds
+        : 0;
+    final scoreResult = ScoreService.calculateChallengeScore(
+      attempt: won ? attempts : null,
+      elapsedSeconds: elapsed,
+    );
+
+    // El reto diario siempre sincroniza al instante (free y premium).
+    // NO acumular localmente si se envía inmediato (evita duplicación).
+    // Si syncImmediately falla, su catch acumula como fallback.
+    final prefs = await SharedPreferences.getInstance();
+    final playerId = prefs.getString('player_id') ?? '';
+    final language = prefs.getString('player_language') ?? 'es';
+    if (playerId.isNotEmpty) {
+      unawaited(ScoreSyncService.syncImmediately(
+        playerId: playerId,
+        language: language,
+        score: PendingScore(
+          challengePts: scoreResult.total,
+          challengeAttempt: won ? attempts : null,
+          challengeTimeSec: elapsed,
+        ),
+      ));
+    } else {
+      // Sin player_id: acumular localmente para sync posterior
+      await ScoreService.addChallengeScore(
+        pts: scoreResult.total,
+        attempt: won ? attempts : 0,
+        timeSec: elapsed,
+      );
+    }
   }
 
   Future<void> _shareResult() async {
@@ -921,7 +1151,17 @@ ${localizations.translate('canYouDoBetter')}
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    
+
+    // Detectar cambio de idioma y reinicializar
+    final authProvider = context.watch<AuthProvider>();
+    final currentLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
+    if (_hasInitialized && currentLanguage != _language && !_isLoading) {
+      _language = currentLanguage;
+      _isLoading = true;
+      _completionShownThisSession = false;
+      Future.microtask(() => _initializeChallenge());
+    }
+
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(
@@ -1083,20 +1323,30 @@ ${localizations.translate('canYouDoBetter')}
                                         (p) => p['row'] == row && p['col'] == col,
                                       );
                                       
+                                      final isEliminated = _eliminatedLetters.contains(letter);
+
                                       Color cellColor;
                                       Color borderColor;
                                       Color textColor;
-                                      
+                                      TextDecoration textDecoration = TextDecoration.none;
+                                      Color? decorationColor;
+
                                       if (isInPath) {
                                         cellColor = AppColors.primary;
                                         borderColor = AppColors.primary;
                                         textColor = Colors.white;
+                                      } else if (isEliminated) {
+                                        cellColor = Colors.red.withValues(alpha: 0.15);
+                                        borderColor = Colors.red.withValues(alpha: 0.4);
+                                        textColor = Colors.white;
+                                        textDecoration = TextDecoration.lineThrough;
+                                        decorationColor = Colors.red.shade300;
                                       } else {
                                         cellColor = AppColors.surface;
                                         borderColor = Colors.grey.shade700;
                                         textColor = Colors.white;
                                       }
-                                      
+
                                       return GestureDetector(
                                         onTap: () => _onCellTap(row, col),
                                         behavior: HitTestBehavior.opaque,
@@ -1116,6 +1366,8 @@ ${localizations.translate('canYouDoBetter')}
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
                                                 color: textColor,
+                                                decoration: textDecoration,
+                                                decorationColor: decorationColor,
                                               ),
                                             ),
                                           ),
@@ -1177,8 +1429,11 @@ ${localizations.translate('canYouDoBetter')}
                           ),
                         
                         const SizedBox(height: 24),
-                        
-                        Container(
+
+                        if (_isCompleted)
+                          _buildAlreadyCompletedView(_isWon)
+                        else
+                          Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.95),
@@ -1204,20 +1459,20 @@ ${localizations.translate('canYouDoBetter')}
                               ...List.generate(5, (attemptIndex) {
                                 final states = _attemptStates[attemptIndex];
                                 final word = _attemptWords[attemptIndex];
-                                
+
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: List.generate(7, (letterIndex) {
-                                      final letter = letterIndex < word.length 
-                                          ? word[letterIndex] 
+                                      final letter = letterIndex < word.length
+                                          ? word[letterIndex]
                                           : '';
                                       final state = states[letterIndex];
-                                      
+
                                       final availableWidth = constraints.maxWidth - 32 - 48;
                                       final cellSize = (availableWidth / 7) - 8;
-                                      
+
                                       return Container(
                                         width: cellSize.clamp(30.0, 44.0),
                                         height: cellSize.clamp(30.0, 44.0),
@@ -1282,4 +1537,43 @@ enum LetterState {
   correct,
   present,
   wrong,
+}
+
+/// Codifica una matriz 5x7 de [LetterState] como cadena "0123000,...".
+/// 5 filas de 7 dígitos separadas por coma. Usado para persistir el grid
+/// de colores del reto diario y poder restaurarlo al compartir.
+String _encodeAttemptStates(List<List<LetterState>> states) {
+  return states
+      .map((row) => row.map((s) => s.index.toString()).join())
+      .join(',');
+}
+
+List<List<LetterState>> _decodeAttemptStates(String encoded) {
+  final result = List.generate(5, (_) => List.filled(7, LetterState.empty));
+  if (encoded.isEmpty) return result;
+  final rows = encoded.split(',');
+  for (int i = 0; i < rows.length && i < 5; i++) {
+    final row = rows[i];
+    for (int j = 0; j < row.length && j < 7; j++) {
+      final code = int.tryParse(row[j]);
+      if (code != null && code >= 0 && code < LetterState.values.length) {
+        result[i][j] = LetterState.values[code];
+      }
+    }
+  }
+  return result;
+}
+
+String _encodeAttemptWords(List<String> words) {
+  // Reemplazamos comas por nada (no esperables en palabras) y unimos con coma.
+  return words.map((w) => w.replaceAll(',', '')).join(',');
+}
+
+List<String> _decodeAttemptWords(String encoded) {
+  final parts = encoded.split(',');
+  final result = List.generate(5, (_) => '');
+  for (int i = 0; i < parts.length && i < 5; i++) {
+    result[i] = parts[i];
+  }
+  return result;
 }

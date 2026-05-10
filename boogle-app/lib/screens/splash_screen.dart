@@ -1,10 +1,17 @@
 // screens/splash_screen.dart - VERSIÓN COMPLETA CON SELECCIÓN DE IDIOMA
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/constants.dart';
 import '../services/initialization_service.dart';
+import '../services/notification_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../services/upgrade_service.dart';
+import '../services/score_sync_service.dart';
 import '../services/tutorial_service.dart';
 import '../services/gdpr_service.dart';
+import '../services/player_registration_service.dart';
 import '../widgets/gdpr_consent_dialog.dart';
 import '../providers/auth_provider.dart';
 import '../utils/app_localizations.dart';
@@ -69,6 +76,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       
       // Inicializar servicios
       await InitializationService.initialize();
+      await NotificationService.initialize();
       
       if (mounted) {
         setState(() => _statusText = localizations.ready);
@@ -81,10 +89,53 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       debugPrint('🔍 Capturando AuthProvider...');
       final authProvider = context.read<AuthProvider>();
       
+      // Validar que los datos locales pertenecen a este dispositivo
+      // (protección contra Android Auto Backup que restaura datos de otro móvil)
+      await PlayerRegistrationService.validateLocalDataBelongsToDevice();
+
       // Cargar información del usuario
       debugPrint('🔍 Cargando información del jugador...');
       await authProvider.loadPlayerInfo();
-      
+
+      // Verificar que el player_id local existe en Supabase
+      // Si no existe, recuperar o re-registrar por device_id
+      final recovered = await PlayerRegistrationService.verifyOrRecoverPlayer();
+      if (recovered) {
+        await authProvider.loadPlayerInfo();
+      }
+
+      // Sincronización diaria de puntuación (free) y actividad (todos)
+      final prefs = await SharedPreferences.getInstance();
+
+      // Detectar si es usuario premium que reinstala o cambia de móvil
+      final supabaseUser = Supabase.instance.client.auth.currentUser;
+      final isLocallyPremium = prefs.getBool('is_premium') ?? false;
+      final localPlayerId = prefs.getString('player_id');
+
+      if (supabaseUser != null && !isLocallyPremium) {
+        debugPrint('🔄 Restaurando cuenta premium desde la nube...');
+        final restored = await UpgradeService.restoreFromCloud();
+        if (restored) {
+          await authProvider.loadPlayerInfo();
+        }
+      } else if (supabaseUser != null && isLocallyPremium && localPlayerId == null) {
+        await UpgradeService.restoreFromCloud();
+        await authProvider.loadPlayerInfo();
+      }
+      final playerId = prefs.getString('player_id');
+      final deviceId = prefs.getString('player_device_id');
+      final displayName = prefs.getString('player_display_name');
+      final language = prefs.getString('player_language') ?? 'es';
+      debugPrint('🔑 player_id=$playerId');
+      debugPrint('🔑 device_id=$deviceId');
+      debugPrint('🔑 display_name=$displayName');
+      if (playerId != null && playerId.isNotEmpty) {
+        unawaited(ScoreSyncService.syncDailyIfNeeded(
+          playerId: playerId,
+          language: language,
+        ));
+      }
+
       debugPrint('🔍 PlayerName: ${authProvider.playerName}');
       debugPrint('🔍 Avatar: ${authProvider.avatar}');
       debugPrint('🔍 Language guardado: ${authProvider.language}');
@@ -166,9 +217,21 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       
       if (!mounted) return;
       
+      // Reprogramar recordatorio diario al arrancar
+      unawaited(NotificationService.scheduleDailyReminder());
+
       if (shouldShowTutorial) {
         debugPrint('➡️ Navegando a TutorialScreen (/tutorial)');
         Navigator.pushReplacementNamed(context, '/tutorial');
+      } else if (NotificationService.pendingNavigation == 'daily_challenge') {
+        // Usuario abrió la app desde la notificación del reto diario
+        NotificationService.pendingNavigation = null;
+        debugPrint('➡️ Deep-link notificación — Navegando a MainScreen índice 1');
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: {'initialIndex': 1},
+        );
       } else {
         debugPrint('➡️ Navegando a HomeScreen (/home)');
         Navigator.pushReplacementNamed(context, '/home');

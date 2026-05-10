@@ -370,33 +370,25 @@ class StatsService {
   static Future<Map<int, double>> getWordsPercentageByLength() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getString(_wordsHistoryKey);
-      
-      if (historyJson == null) {
-        return {};
-      }
-      
-      final List<dynamic> wordsList = jsonDecode(historyJson);
-      
-      // Contar palabras por longitud
+      final raw = prefs.getString(_wordsHistoryKey) ?? '{}';
+      final history = Map<String, dynamic>.from(jsonDecode(raw));
+
       Map<int, int> lengthCounts = {};
-      int totalWords = wordsList.length;
-      
-      if (totalWords == 0) return {};
-      
-      for (var word in wordsList) {
-        final wordStr = word.toString();
-        final length = wordStr.length;
-        lengthCounts[length] = (lengthCounts[length] ?? 0) + 1;
+      int totalWords = 0;
+
+      for (final entry in history.entries) {
+        final length = entry.key.length;
+        final count = entry.value as int;
+        lengthCounts[length] = (lengthCounts[length] ?? 0) + count;
+        totalWords += count;
       }
-      
-      // Convertir a porcentajes
-      Map<int, double> percentages = {};
-      lengthCounts.forEach((length, count) {
-        percentages[length] = (count / totalWords * 100);
-      });
-      
-      return percentages;
+
+      if (totalWords == 0) return {};
+
+      return {
+        for (final e in lengthCounts.entries)
+          e.key: e.value / totalWords * 100,
+      };
     } catch (e) {
       debugPrint('❌ Error getting words by length: $e');
       return {};
@@ -458,26 +450,11 @@ class StatsService {
   static Future<List<MapEntry<String, int>>> getTopWords() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getString(_wordsHistoryKey);
-      
-      if (historyJson == null) {
-        return [];
-      }
-      
-      final List<dynamic> wordsList = jsonDecode(historyJson);
-      
-      // Contar frecuencia de cada palabra
-      Map<String, int> wordFrequency = {};
-      for (var word in wordsList) {
-        final wordStr = word.toString().toLowerCase();
-        wordFrequency[wordStr] = (wordFrequency[wordStr] ?? 0) + 1;
-      }
-      
-      // Ordenar por frecuencia y tomar top 10
-      var sortedWords = wordFrequency.entries.toList()
+      final raw = prefs.getString(_wordsHistoryKey) ?? '{}';
+      final history = Map<String, int>.from(jsonDecode(raw));
+      final sorted = history.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
-      
-      return sortedWords.take(10).toList();
+      return sorted.take(10).toList();
     } catch (e) {
       debugPrint('❌ Error getting top words: $e');
       return [];
@@ -488,25 +465,15 @@ class StatsService {
   // MÉTODOS DE GUARDADO
   // ============================================================================
   
-  /// Guardar palabra en historial
+  /// Guardar palabra en historial (formato Map<palabra, veces encontrada>)
   static Future<void> saveWordToHistory(String word) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getString(_wordsHistoryKey);
-      
-      List<dynamic> wordsList = [];
-      if (historyJson != null) {
-        wordsList = jsonDecode(historyJson);
-      }
-      
-      wordsList.add(word.toLowerCase());
-      
-      // Limitar a las últimas 500 palabras para no ocupar mucho espacio
-      if (wordsList.length > 500) {
-        wordsList = wordsList.sublist(wordsList.length - 500);
-      }
-      
-      await prefs.setString(_wordsHistoryKey, jsonEncode(wordsList));
+      final raw = prefs.getString(_wordsHistoryKey) ?? '{}';
+      final history = Map<String, int>.from(jsonDecode(raw));
+      final key = word.toUpperCase();
+      history[key] = (history[key] ?? 0) + 1;
+      await prefs.setString(_wordsHistoryKey, jsonEncode(history));
     } catch (e) {
       debugPrint('❌ Error saving word to history: $e');
     }

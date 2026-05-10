@@ -15,6 +15,7 @@ import 'screens/join_room_screen.dart';
 import 'screens/waiting_room_screen.dart';
 import 'screens/multiplayer_menu_screen.dart';
 import 'screens/results_screen.dart';
+import 'screens/custom_league_detail_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/info_screen.dart';
 import 'screens/daily_challenge_screen.dart';
@@ -29,6 +30,14 @@ import 'utils/app_localizations.dart';
 import 'app_config.dart';
 import 'services/ad_service.dart';
 import 'screens/premium_screen.dart';
+import 'screens/upgrade_screen.dart';
+import 'screens/round_break_screen.dart';
+
+/// Observer global usado por MainScreen (RouteAware) para detectar cuándo
+/// vuelve a estar visible al hacerse pop de la pantalla superior, y así
+/// disparar la comprobación de logros pendientes.
+final RouteObserver<ModalRoute<void>> appRouteObserver =
+    RouteObserver<ModalRoute<void>>();
 
 
 void main() async {
@@ -87,7 +96,8 @@ class _LetrixaAppState extends State<LetrixaApp> {
           return MaterialApp(
             title: 'LETRIXA',
             debugShowCheckedModeBanner: false,
-            
+            navigatorObservers: [appRouteObserver],
+
             // 🌍 CONFIGURACIÓN DE LOCALIZACIÓN
             locale: _locale,
             localizationsDelegates: const [
@@ -195,10 +205,12 @@ class _LetrixaAppState extends State<LetrixaApp> {
                   );
                 
                 case '/home':
+                  final homeArgs = settings.arguments as Map<String, dynamic>?;
+                  final initialIndex = homeArgs?['initialIndex'] as int? ?? 0;
                   return PageTransition(
                     type: PageTransitionType.fade,
                     duration: const Duration(milliseconds: 300),
-                    child: const MainScreen(),
+                    child: MainScreen(initialIndex: initialIndex),
                     settings: settings,
                   );
                 
@@ -312,6 +324,30 @@ class _LetrixaAppState extends State<LetrixaApp> {
                     type: PageTransitionType.bottomToTop,
                     duration: const Duration(milliseconds: 350),
                     child: const PremiumScreen(),
+                    settings: settings,
+                  );
+
+                case '/upgrade':
+                  return PageTransition(
+                    type: PageTransitionType.bottomToTop,
+                    duration: const Duration(milliseconds: 350),
+                    child: const UpgradeScreen(),
+                    settings: settings,
+                  );
+
+                case '/round-break':
+                  return PageTransition(
+                    type: PageTransitionType.bottomToTop,
+                    duration: const Duration(milliseconds: 300),
+                    child: const RoundBreakScreen(),
+                    settings: settings,
+                  );
+
+                case '/custom-league':
+                  // Argumento: el código de la liga (String)
+                  final code = (settings.arguments as String?) ?? '';
+                  return MaterialPageRoute(
+                    builder: (_) => CustomLeagueDetailScreen(leagueCode: code),
                     settings: settings,
                   );
 

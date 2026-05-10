@@ -58,13 +58,13 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           gradient: AppColors.primaryGradient,
         ),
         child: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 8),
-                
+
                 Text(
                   l10n.translate('chooseBoardSize'),
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -74,16 +74,16 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                       ),
                   textAlign: TextAlign.center,
                 ),
-                
+
                 const SizedBox(height: 32),
-                
+
                 _buildBoardSizeOption(4, '4x4', l10n.translate('oneMinute'), l10n),
                 const SizedBox(height: 16),
                 _buildBoardSizeOption(5, '5x5', l10n.translate('oneHalfMinutes'), l10n),
                 const SizedBox(height: 16),
                 _buildBoardSizeOption(6, '6x6', l10n.translate('twoMinutes'), l10n),
-                
-                const Spacer(),
+
+                const SizedBox(height: 24),
                 
                 // 🆕 Información sobre expiración
                 Container(

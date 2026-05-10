@@ -18,6 +18,9 @@ class AchievementService {
   /// ✅ NUEVO: Lista temporal de logros pendientes de mostrar
   static final List<Achievement> _pendingToShow = [];
 
+  /// Logros ya notificados en esta sesión (evita popups duplicados)
+  static final Set<String> _notifiedThisSession = {};
+
   /// Obtener todos los logros definidos (80+ logros)
   static List<Achievement> getAllAchievements() {
     return [
@@ -623,11 +626,14 @@ class AchievementService {
         unlockedAt: DateTime.now(),
       );
       
-      // ✅ NUEVO: Añadir a lista de pendientes
-      _pendingToShow.add(achievements[index]);
-      await _savePendingAchievement(achievements[index]);
+      // ✅ NUEVO: Añadir a lista de pendientes (una sola vez por sesión)
+      if (!_notifiedThisSession.contains(achievementId)) {
+        _notifiedThisSession.add(achievementId);
+        _pendingToShow.add(achievements[index]);
+        await _savePendingAchievement(achievements[index]);
+      }
     }
-    
+
     await _saveAchievements(achievements);
     return achievements;
   }
@@ -653,11 +659,14 @@ class AchievementService {
         unlockedAt: DateTime.now(),
       );
       
-      // ✅ NUEVO: Añadir a lista de pendientes
-      _pendingToShow.add(achievements[index]);
-      await _savePendingAchievement(achievements[index]);
+      // ✅ NUEVO: Añadir a lista de pendientes (una sola vez por sesión)
+      if (!_notifiedThisSession.contains(achievementId)) {
+        _notifiedThisSession.add(achievementId);
+        _pendingToShow.add(achievements[index]);
+        await _savePendingAchievement(achievements[index]);
+      }
     }
-    
+
     await _saveAchievements(achievements);
     return achievements;
   }
@@ -674,31 +683,65 @@ class AchievementService {
     await prefs.setStringList(_pendingAchievementsKey, existing);
   }
 
-  /// Obtener logros pendientes de mostrar y limpiar la lista
+  /// Obtener logros pendientes de mostrar.
+  ///
+  /// IMPORTANTE: ya NO limpia la lista. La UI debe llamar a
+  /// [markAchievementShown] por cada logro tras mostrarlo con éxito,
+  /// para que si el dialog falla los pendientes sobrevivan.
   static Future<List<Achievement>> getPendingAchievements() async {
-    // Cargar de SharedPreferences por si hay pendientes de sesión anterior
     final prefs = await SharedPreferences.getInstance();
     final pending = prefs.getStringList(_pendingAchievementsKey) ?? [];
-    
+
     final List<Achievement> achievements = [];
-    
-    // Añadir de SharedPreferences
-    for (var json in pending) {
+    final Set<String> seenIds = {};
+
+    for (var jsonStr in pending) {
       try {
-        achievements.add(Achievement.fromJson(jsonDecode(json)));
+        final a = Achievement.fromJson(jsonDecode(jsonStr));
+        if (seenIds.add(a.id)) {
+          achievements.add(a);
+        }
       } catch (e) {
         debugPrint('Error parsing pending achievement: $e');
       }
     }
-    
-    // Añadir de lista temporal
-    achievements.addAll(_pendingToShow);
-    
-    // Limpiar
-    _pendingToShow.clear();
-    await prefs.remove(_pendingAchievementsKey);
-    
+
+    for (final a in _pendingToShow) {
+      if (seenIds.add(a.id)) {
+        achievements.add(a);
+      }
+    }
+
     return achievements;
+  }
+
+  /// Marcar un logro como ya mostrado: lo borra de la lista temporal
+  /// y de SharedPreferences. Debe llamarse después de cerrar el dialog.
+  static Future<void> markAchievementShown(String achievementId) async {
+    _pendingToShow.removeWhere((a) => a.id == achievementId);
+
+    final prefs = await SharedPreferences.getInstance();
+    final pending = prefs.getStringList(_pendingAchievementsKey) ?? [];
+    if (pending.isEmpty) return;
+
+    final remaining = <String>[];
+    for (final jsonStr in pending) {
+      try {
+        final a = Achievement.fromJson(jsonDecode(jsonStr));
+        if (a.id != achievementId) {
+          remaining.add(jsonStr);
+        }
+      } catch (_) {
+        // Si no se puede parsear, lo dejamos por si acaso
+        remaining.add(jsonStr);
+      }
+    }
+
+    if (remaining.isEmpty) {
+      await prefs.remove(_pendingAchievementsKey);
+    } else {
+      await prefs.setStringList(_pendingAchievementsKey, remaining);
+    }
   }
 
   /// Verificar si hay logros pendientes sin obtenerlos
@@ -814,15 +857,20 @@ class AchievementService {
     return (stats['multiplayer_wins'] ?? 0) as int;
   }
 
-  /// Contar palabras largas
+  /// Contar palabras largas (words_history es Map<palabra, veces>)
   static Future<int> _countLongWords(int minLength) async {
     final prefs = await SharedPreferences.getInstance();
     final historyJson = prefs.getString('words_history');
-    
+
     if (historyJson == null) return 0;
-    
-    final List<dynamic> wordsList = json.decode(historyJson);
-    return wordsList.where((word) => word.toString().length >= minLength).length;
+
+    final decoded = json.decode(historyJson);
+    if (decoded is Map) {
+      return decoded.keys.where((word) => word.toString().length >= minLength).length;
+    } else if (decoded is List) {
+      return decoded.where((word) => word.toString().length >= minLength).length;
+    }
+    return 0;
   }
 
   /// Obtener puntos totales
@@ -883,5 +931,6 @@ class AchievementService {
     await prefs.remove(_pendingAchievementsKey);
     _cachedAchievements = null;
     _pendingToShow.clear();
+    _notifiedThisSession.clear();
   }
 }

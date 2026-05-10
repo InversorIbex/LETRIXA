@@ -5,6 +5,7 @@ import '../services/tutorial_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../utils/app_localizations.dart';
+import 'main_screen.dart';
 
 
 class HomeScreen extends StatefulWidget {
@@ -29,6 +30,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final l10n = AppLocalizations.of(context);
+
+    final displayName = authProvider.playerName ?? l10n.player;
+    final greetingName = displayName.contains('-')
+        ? displayName.substring(0, displayName.indexOf('-'))
+        : displayName;
+    final greetingFontSize = greetingName.length <= 4
+        ? 20.0
+        : greetingName.length <= 6
+            ? 17.0
+            : 14.0;
 
     return Scaffold(
       body: Container(
@@ -58,9 +69,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${l10n.hello}, ${authProvider.playerName ?? l10n.player}!',
-                            style: const TextStyle(
-                              fontSize: 20,
+                            '${l10n.hello}, $greetingName!',
+                            style: TextStyle(
+                              fontSize: greetingFontSize,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
@@ -223,7 +234,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               Colors.deepOrange.shade600,
                             ],
                           ),
-                          onTap: () => Navigator.pushNamed(context, '/daily-challenge'),
+                          onTap: () {
+                            final mainState = context
+                                .findAncestorStateOfType<MainScreenState>();
+                            if (mainState != null) {
+                              mainState.onItemTapped(1);
+                            } else {
+                              Navigator.pushNamed(context, '/daily-challenge');
+                            }
+                          },
                         ),
                       ],
                     ),

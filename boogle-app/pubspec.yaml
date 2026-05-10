@@ -45,15 +45,30 @@ dependencies:
   connectivity_plus: ^6.1.2
 
   flutter_local_notifications: ^17.2.3  # Notificaciones
-  timezone: ^0.9.4   
-  permission_handler: ^11.3.1     
+  timezone: ^0.9.4
+  flutter_timezone: ^3.0.0
+  permission_handler: ^11.3.1
   
   #pageTransition
   page_transition: ^2.1.0     # Para notificaciones programadas
 
+  # Device info (para obtener ID único del dispositivo en registro free)
+  device_info_plus: ^9.0.0
+  # Android ID (Settings.Secure.ANDROID_ID) — persiste entre reinstalaciones
+  # de la misma app firmada, esencial para borrar el registro anterior si
+  # un usuario free desinstala y vuelve a registrarse.
+  android_id: ^0.4.0
+
+  # HTTP client (para Edge Functions con query params)
+  http: ^1.2.0
+
   # Anuncios AdMob (solo para usuarios FREE)
   google_mobile_ads: ^5.1.0
-   
+
+  # In-App Purchase (Google Play Billing)
+  # Requiere configurar el producto "letrixa_premium_5y" en Google Play
+  # Console como "Producto gestionado / Pago único" antes de poder comprar.
+  in_app_purchase: ^3.2.0
 
 dev_dependencies:
   flutter_test:

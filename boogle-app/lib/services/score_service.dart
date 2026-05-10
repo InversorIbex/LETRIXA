@@ -1,0 +1,310 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum GameMode { classic, infinite, explorer, daily, multiplayer }
+
+/// Puntos acumulados localmente durante la sesión actual.
+/// Se envían al servidor la próxima vez que el jugador abre la app (free)
+/// o inmediatamente al terminar la partida (premium).
+class PendingScore {
+  final int soloPts;
+  final int multiPts;
+  final int multiWins;
+  final int challengePts;
+  final int? challengeAttempt; // 1-5
+  final int? challengeTimeSec;
+
+  const PendingScore({
+    this.soloPts = 0,
+    this.multiPts = 0,
+    this.multiWins = 0,
+    this.challengePts = 0,
+    this.challengeAttempt,
+    this.challengeTimeSec,
+  });
+
+  PendingScore copyWith({
+    int? soloPts,
+    int? multiPts,
+    int? multiWins,
+    int? challengePts,
+    int? challengeAttempt,
+    int? challengeTimeSec,
+  }) => PendingScore(
+    soloPts: soloPts ?? this.soloPts,
+    multiPts: multiPts ?? this.multiPts,
+    multiWins: multiWins ?? this.multiWins,
+    challengePts: challengePts ?? this.challengePts,
+    challengeAttempt: challengeAttempt ?? this.challengeAttempt,
+    challengeTimeSec: challengeTimeSec ?? this.challengeTimeSec,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'solo_pts': soloPts,
+    'multi_pts': multiPts,
+    'multi_wins': multiWins,
+    'challenge_pts': challengePts,
+    'challenge_attempt': challengeAttempt,
+    'challenge_time_s': challengeTimeSec,
+  };
+
+  factory PendingScore.fromJson(Map<String, dynamic> j) => PendingScore(
+    soloPts: j['solo_pts'] ?? 0,
+    multiPts: j['multi_pts'] ?? 0,
+    multiWins: j['multi_wins'] ?? 0,
+    challengePts: j['challenge_pts'] ?? 0,
+    challengeAttempt: j['challenge_attempt'],
+    challengeTimeSec: j['challenge_time_s'],
+  );
+
+  bool get isEmpty =>
+      soloPts == 0 && multiPts == 0 && challengePts == 0 && multiWins == 0;
+
+  static const empty = PendingScore();
+}
+
+class ScoreService {
+  static const _keyPending = 'pending_score_today';
+  static const _keyPendingDate = 'pending_score_date';
+  static const _keyWinStreak = 'multi_win_streak';
+
+  // -------------------------------------------------------------------------
+  // TABLA DE PUNTOS BASE
+  // -------------------------------------------------------------------------
+
+  /// Puntos por longitud de palabra (tabla oficial LETRIXA)
+  static int pointsForWord(String word) {
+    switch (word.length) {
+      case 3: return 1;
+      case 4: return 3;
+      case 5: return 5;
+      case 6: return 7;
+      case 7: return 10;
+      default: return word.length >= 8 ? 15 : 0;
+    }
+  }
+
+  /// Alias para mantener compatibilidad con código que llame calculateScore(length)
+  static int calculateScore(int wordLength) {
+    switch (wordLength) {
+      case 3: return 1;
+      case 4: return 3;
+      case 5: return 5;
+      case 6: return 7;
+      case 7: return 10;
+      default: return wordLength >= 8 ? 15 : 0;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // CÁLCULO POR MODO
+  // -------------------------------------------------------------------------
+
+  /// Puntuación final de una partida individual (clásico, infinito, explorador)
+  /// [words] lista de palabras encontradas
+  /// [mode] modo de juego
+  /// [timeRemainingRatio] (solo clásico) fracción de tiempo restante 0.0–1.0
+  /// [totalPossibleWords] (solo explorador) total de palabras posibles en el tablero
+  static int calculateSoloScore({
+    required List<String> words,
+    required GameMode mode,
+    double timeRemainingRatio = 0.0,
+    int totalPossibleWords = 0,
+  }) {
+    int base = words.fold(0, (sum, w) => sum + pointsForWord(w));
+
+    switch (mode) {
+      case GameMode.classic:
+        int total = base + 5; // bonus completar
+        if (timeRemainingRatio > 0.5) {
+          total += (base * 0.20).round(); // bonus velocidad sobre base de palabras
+        }
+        return total;
+
+      case GameMode.infinite:
+        return (base * 0.8).round();
+
+      case GameMode.explorer:
+        int total = (base * 0.6).round();
+        if (totalPossibleWords > 0 &&
+            words.length / totalPossibleWords > 0.8) {
+          total += 10; // bonus completar >80%
+        }
+        return total;
+
+      default:
+        return base;
+    }
+  }
+
+  /// Puntuación del reto diario
+  /// [attempt] número de intento en que se encontró la palabra (1-5), null si no encontrada
+  /// [elapsedSeconds] segundos desde que empezó el reto hasta que lo completó
+  static ({int total, int base, int timebonus}) calculateChallengeScore({
+    required int? attempt,
+    required int elapsedSeconds,
+  }) {
+    if (attempt == null || attempt < 1 || attempt > 5) {
+      return (total: 0, base: 0, timebonus: 0);
+    }
+
+    const basePoints = [0, 100, 80, 60, 40, 20];
+    final base = basePoints[attempt];
+    final timebonus = (base > 0)
+        ? (20 - (elapsedSeconds / 10).floor()).clamp(0, 20)
+        : 0;
+
+    return (total: base + timebonus, base: base, timebonus: timebonus);
+  }
+
+  /// Puntuación de una partida multijugador
+  /// [words] palabras encontradas por este jugador en la partida
+  /// [won] si ganó la partida
+  static Future<int> calculateMultiScore({
+    required List<String> words,
+    required bool won,
+  }) async {
+    int pts = words.fold(0, (sum, w) => sum + pointsForWord(w));
+    pts += 5; // bonus participación
+
+    if (won) {
+      final streak = await _getAndIncrementWinStreak();
+      if (streak >= 3) {
+        pts += 40;
+      } else if (streak == 2) {
+        pts += 35;
+      } else {
+        pts += 30; // primera victoria / streak reiniciado
+      }
+    } else {
+      await _resetWinStreak();
+    }
+
+    return pts;
+  }
+
+  // -------------------------------------------------------------------------
+  // GESTIÓN DE STREAK DE VICTORIAS MULTIJUGADOR
+  // -------------------------------------------------------------------------
+
+  static Future<int> _getAndIncrementWinStreak() async {
+    final prefs = await SharedPreferences.getInstance();
+    final current = prefs.getInt(_keyWinStreak) ?? 0;
+    final newStreak = current + 1;
+    await prefs.setInt(_keyWinStreak, newStreak);
+    return newStreak;
+  }
+
+  static Future<void> _resetWinStreak() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyWinStreak, 0);
+  }
+
+  static Future<int> getWinStreak() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_keyWinStreak) ?? 0;
+  }
+
+  // -------------------------------------------------------------------------
+  // ACUMULACIÓN LOCAL DE PUNTOS PENDIENTES DE ENVÍO
+  // -------------------------------------------------------------------------
+
+  /// Añade puntos de una partida individual al acumulado diario local
+  static Future<void> addSoloScore(int pts) async {
+    await _modifyPending((p) => p.copyWith(soloPts: p.soloPts + pts));
+  }
+
+  /// Añade puntos de reto diario al acumulado local
+  static Future<void> addChallengeScore({
+    required int pts,
+    required int attempt,
+    required int timeSec,
+  }) async {
+    await _modifyPending((p) => p.copyWith(
+      challengePts: pts,
+      challengeAttempt: attempt,
+      challengeTimeSec: timeSec,
+    ));
+  }
+
+  /// Añade puntos multijugador al acumulado local
+  static Future<void> addMultiScore({required int pts, required bool won}) async {
+    await _modifyPending((p) => p.copyWith(
+      multiPts: p.multiPts + pts,
+      multiWins: p.multiWins + (won ? 1 : 0),
+    ));
+  }
+
+  /// Lee el acumulado pendiente del día actual
+  static Future<PendingScore> getPendingScore() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _today();
+    final savedDate = prefs.getString(_keyPendingDate);
+
+    if (savedDate != today) return PendingScore.empty;
+
+    final json = prefs.getString(_keyPending);
+    if (json == null) return PendingScore.empty;
+    try {
+      return PendingScore.fromJson(jsonDecode(json));
+    } catch (_) {
+      return PendingScore.empty;
+    }
+  }
+
+  /// Lee el acumulado pendiente SIN filtro de fecha (para el sync del día anterior)
+  static Future<PendingScore> getPendingScoreRaw() async {
+    final prefs = await SharedPreferences.getInstance();
+    final json = prefs.getString(_keyPending);
+    if (json == null) return PendingScore.empty;
+    try {
+      return PendingScore.fromJson(jsonDecode(json));
+    } catch (_) {
+      return PendingScore.empty;
+    }
+  }
+
+  /// Devuelve la fecha en que se guardó el acumulado pendiente (puede ser de otro día)
+  static Future<String?> getPendingDate() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyPendingDate);
+  }
+
+  /// Borra el acumulado local (llamar después de enviarlo al servidor)
+  static Future<void> clearPendingScore() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_keyPending);
+    await prefs.setString(_keyPendingDate, _today());
+  }
+
+  // -------------------------------------------------------------------------
+  // PRIVADOS
+  // -------------------------------------------------------------------------
+
+  static String _today() =>
+      DateTime.now().toIso8601String().substring(0, 10);
+
+  static Future<void> _modifyPending(
+    PendingScore Function(PendingScore) transform,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _today();
+
+    final savedDate = prefs.getString(_keyPendingDate);
+    PendingScore current;
+    if (savedDate == today) {
+      final json = prefs.getString(_keyPending);
+      current = json != null
+          ? PendingScore.fromJson(jsonDecode(json))
+          : PendingScore.empty;
+    } else {
+      current = PendingScore.empty;
+      await prefs.setString(_keyPendingDate, today);
+    }
+
+    final updated = transform(current);
+    await prefs.setString(_keyPending, jsonEncode(updated.toJson()));
+    debugPrint('📊 ScoreService: pendiente → ${updated.toJson()}');
+  }
+}

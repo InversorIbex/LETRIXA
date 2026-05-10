@@ -382,7 +382,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   // 🔧 MÉTODO CORREGIDO - Sin errores de BuildContext
   Future<void> _joinRoom() async {
     final code = _codeController.text.toUpperCase().trim();
-    
+
     if (code.isEmpty || code.length != 6) {
       _showError('El código debe tener 6 caracteres');
       return;
@@ -392,13 +392,34 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
     try {
       // 🆕 Validar sala antes de unirse
-      await RoomCleanupService.validateRoom(code);
-      
+      final room = await RoomCleanupService.validateRoom(code);
+
       // 🔧 CORRECCIÓN: Capturar providers ANTES de await
       if (!mounted) return;
       final gameProvider = context.read<GameProvider>();
       final authProvider = context.read<AuthProvider>();
-      
+
+      // Aviso si la sala usa un idioma distinto al del jugador. Las
+      // partidas multijugador se juegan SIEMPRE en el idioma del
+      // anfitrión (es lo que valida el diccionario), así que pedimos
+      // confirmación para que el jugador no se sorprenda.
+      // BD guarda 'en_US'/'pt_BR' con guión bajo y enum.name devuelve
+      // 'enUS'/'ptBR' — normalizamos ambos para comparar.
+      final roomLang = (room?['language'] as String?) ?? '';
+      final myLang = authProvider.language?.name ?? '';
+      final roomLangNorm = roomLang.toLowerCase().replaceAll('_', '');
+      final myLangNorm   = myLang.toLowerCase();
+      if (roomLangNorm.isNotEmpty &&
+          myLangNorm.isNotEmpty &&
+          roomLangNorm != myLangNorm) {
+        final accept = await _confirmDifferentLanguage(roomLang, myLang);
+        if (!accept) {
+          if (mounted) setState(() => _isJoining = false);
+          return;
+        }
+        if (!mounted) return;
+      }
+
       // Ahora sí podemos hacer operaciones async
       await gameProvider.joinRoom(
         code,
@@ -406,12 +427,12 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
         authProvider.avatar!,
         authProvider.playerId!
       );
-      
+
       // 🔧 CORRECCIÓN: Verificar mounted antes de usar context
       if (!mounted) return;
-      
+
       Navigator.pushReplacementNamed(context, '/waiting_room');
-      
+
     } catch (e) {
       // 🔧 CORRECCIÓN: Verificar mounted antes de setState
       if (!mounted) return;
@@ -430,6 +451,55 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
       }
       
       _showError(errorMessage);
+    }
+  }
+
+  /// Diálogo de confirmación cuando la sala está en un idioma distinto al
+  /// del jugador. Devuelve true si el jugador acepta unirse igualmente.
+  Future<bool> _confirmDifferentLanguage(String roomLang, String myLang) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Idioma diferente'),
+        content: Text(
+          'Esta sala juega en "${_friendlyLanguage(roomLang)}" pero tu idioma '
+          'configurado es "${_friendlyLanguage(myLang)}".\n\n'
+          'La partida se jugará en el idioma de la sala. ¿Quieres unirte?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Unirse'),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+
+  String _friendlyLanguage(String code) {
+    // Acepta tanto el formato BD ('en_US', 'pt_BR') como el del enum
+    // ('enUS', 'ptBR').
+    final norm = code.toLowerCase().replaceAll('_', '');
+    switch (norm) {
+      case 'es':    return 'Español';
+      case 'enus':  return 'English (US)';
+      case 'engb':  return 'English (UK)';
+      case 'fr':    return 'Français';
+      case 'de':    return 'Deutsch';
+      case 'ptbr':  return 'Português (BR)';
+      case 'ptpt':  return 'Português (PT)';
+      default:      return code;
     }
   }
 

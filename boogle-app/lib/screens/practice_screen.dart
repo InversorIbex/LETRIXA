@@ -3,11 +3,14 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/auth_provider.dart';
 import '../services/game_service.dart';
 import '../services/dictionary_service.dart';
 import '../services/stats_service.dart';
+import '../services/score_service.dart';
+import '../services/score_sync_service.dart';
 import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
 import '../services/achievement_service.dart';
@@ -148,6 +151,9 @@ class _PracticeScreenState extends State<PracticeScreen>
   bool _isCalculatingWords = false;
   double _calculationProgress = 0.0;
 
+  bool _scoreAlreadySaved = false;
+  bool _showBoardAfterFinish = false;
+
   @override
   void initState() {
     super.initState();
@@ -170,7 +176,7 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   Future<void> _loadSelectionMode() async {
     final prefs = await SharedPreferences.getInstance();
-    final modeIndex = prefs.getInt('selection_mode') ?? 1;
+    final modeIndex = prefs.getInt('selection_mode') ?? 0; // Default: tap
     
     if (!mounted) return;
     
@@ -461,24 +467,27 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
             ),
           ),
           const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
-              ),
-              Text(
-                time,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 14,
+                Text(
+                  time,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: 14,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -503,7 +512,9 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
         _timeRemaining = 999999;
         _isPaused = false;
         _isGameOver = false;
-        _isGameFinished = false;  // ✅ Resetear estado finalizado
+        _isGameFinished = false;
+        _showBoardAfterFinish = false;
+        _scoreAlreadySaved = false;
         _isExiting = false;
         _currentPath.clear();
         _visitedCells.clear();
@@ -686,8 +697,9 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
     // ✅ Resetear estado de juego finalizado
     setState(() {
       _isGameFinished = false;
+      _showBoardAfterFinish = false;
     });
-    
+
     _startGame(_boardSize);
   }
 
@@ -796,30 +808,6 @@ void _endGame() async {
     _hintDisplayWord = null;
   });
 
-  // ✅ FIX CAUSA A: PRIMERO guardar stats
-  if (_gameMode == PracticeMode.classic) {
-    await StatsService.saveGame(
-      won: _foundWords.length >= 10,
-      words: _foundWords,
-      totalScore: _totalScore,
-      boardSize: _boardSize,
-      timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
-    );
-  }
-
-  // ✅ FIX CAUSA A: DESPUÉS verificar logros (ya con las stats guardadas)
-  await AchievementService.checkAchievements();
-
-  if (_foundWords.length >= 15) {
-    await AudioService.playBackground('celebration');
-    await HapticService.success();
-  }
-
-  if (!mounted) return;
-
-  // ✅ FIX CAUSA B: Mostrar logros pendientes ANTES del dialog
-  await checkPendingAchievements();
-
   if (!mounted) return;
 
   final l10n = AppLocalizations.of(context);
@@ -833,7 +821,7 @@ void _endGame() async {
     language: authProvider.language,
   );
 
-  // ✅ MODO EXPLORADOR
+  // ✅ MODO EXPLORADOR (fallback; normalmente se finaliza desde _finishExplorerGame)
   if (_gameMode == PracticeMode.explorer) {
     showDialog(
       context: context,
@@ -927,6 +915,18 @@ void _endGame() async {
               if (mounted) nav.pop();
             },
             child: Text(l10n.translate('exit')),
+          ),
+          IconButton(
+            icon: const Icon(Icons.share_rounded),
+            tooltip: l10n.translate('share'),
+            onPressed: () async {
+              final text = '🎮 LETRIXA\n'
+                  '🧭 Explorador · ${_boardSize}×$_boardSize\n'
+                  '📝 ${_foundWords.length} palabras encontradas\n'
+                  '⭐ $_totalScore puntos\n'
+                  '¡Descarga LETRIXA y supera mi puntuación!';
+              await Share.share(text, subject: 'Mi resultado en LETRIXA');
+            },
           ),
           ElevatedButton(
             onPressed: () async {
@@ -1053,6 +1053,20 @@ void _endGame() async {
           },
           child: Text(l10n.translate('exit')),
         ),
+        IconButton(
+          icon: const Icon(Icons.share_rounded),
+          tooltip: l10n.translate('share'),
+          onPressed: () async {
+            final modeEmoji = _gameMode == PracticeMode.classic ? '⏱️' : (_gameMode == PracticeMode.infinite ? '♾️' : '🧭');
+            final modeName = _gameMode == PracticeMode.classic ? 'Clásico' : (_gameMode == PracticeMode.infinite ? 'Infinito' : 'Explorador');
+            final text = '🎮 LETRIXA\n'
+                '$modeEmoji $modeName · ${_boardSize}×$_boardSize\n'
+                '📝 ${_foundWords.length} palabras encontradas\n'
+                '⭐ $_totalScore puntos\n'
+                '¡Descarga LETRIXA y supera mi puntuación!';
+            await Share.share(text, subject: 'Mi resultado en LETRIXA');
+          },
+        ),
         ElevatedButton(
           onPressed: () async {
             final nav = Navigator.of(context);
@@ -1070,8 +1084,58 @@ void _endGame() async {
       ],
     ),
   );
+
+  // ✅ Guardar stats y verificar logros DESPUÉS de mostrar el diálogo
+  if (_gameMode == PracticeMode.classic) {
+    debugPrint('📝 Guardando stats: ${_foundWords.length} palabras, $_totalScore pts');
+    await StatsService.saveGame(
+      won: _foundWords.length >= 10,
+      words: _foundWords,
+      totalScore: _totalScore,
+      boardSize: _boardSize,
+      timeSpent: (GameConfig.boardSizes[_boardSize] ?? 60) - _timeRemaining,
+    );
+
+    final totalTime = GameConfig.boardSizes[_boardSize] ?? 60;
+    final timeRatio = totalTime > 0 ? _timeRemaining / totalTime : 0.0;
+    final rankingScore = ScoreService.calculateSoloScore(
+      words: _foundWords.toList(),
+      mode: GameMode.classic,
+      timeRemainingRatio: timeRatio,
+    );
+    // Premium: enviar inmediato (sin acumular local → evita duplicación).
+    // Free: acumular local → sync al día siguiente.
+    // Si syncImmediately falla, su catch acumula como fallback.
+    final isPremium = await ScoreSyncService.isPremium();
+    if (isPremium) {
+      final prefs = await SharedPreferences.getInstance();
+      final playerId = prefs.getString('player_id') ?? '';
+      final language = prefs.getString('player_language') ?? 'es';
+      if (playerId.isNotEmpty) {
+        unawaited(ScoreSyncService.syncImmediately(
+          playerId: playerId,
+          language: language,
+          score: PendingScore(soloPts: rankingScore),
+        ));
+      } else {
+        await ScoreService.addSoloScore(rankingScore);
+      }
+    } else {
+      await ScoreService.addSoloScore(rankingScore);
+    }
+    debugPrint('📊 Solo score: $rankingScore pts (premium=$isPremium)');
+  }
+
+  await AchievementService.checkAchievements();
+
+  if (_foundWords.length >= 15) {
+    await AudioService.playBackground('celebration');
+    await HapticService.success();
+  }
+
+  if (mounted) await checkPendingAchievements();
 }
-  
+
   /// ✅ NUEVO: Dialog para mostrar palabras faltantes (solo modo explorador)
   void _showMissingWordsDialog() {
     final l10n = AppLocalizations.of(context);
@@ -1114,28 +1178,63 @@ void _endGame() async {
 
 Future<void> _finishExplorerGame() async {
   if (_gameMode != PracticeMode.explorer) return;
+  if (_scoreAlreadySaved) return;
+  _scoreAlreadySaved = true;
 
-  await HapticService.medium();
-  await AudioService.play('success');
+  // Audio y haptic no bloquean
+  unawaited(HapticService.medium());
+  unawaited(AudioService.play('success'));
 
-  await StatsService.saveGame(
-    won: _foundWords.length >= 10,
-    words: _foundWords,
-    totalScore: _totalScore,
-    boardSize: _boardSize,
-    timeSpent: 0,
-  );
+  // Mostrar resultado inmediatamente
+  if (mounted) {
+    setState(() {
+      _isGameFinished = true;
+    });
+  }
 
-  await AchievementService.checkAchievements();
+  // Guardar stats y logros en background
+  final foundWordsCopy = List<String>.from(_foundWords);
+  final score = _totalScore;
+  final size = _boardSize;
+  unawaited(Future(() async {
+    await StatsService.saveGame(
+      won: foundWordsCopy.length >= 10,
+      words: foundWordsCopy,
+      totalScore: score,
+      boardSize: size,
+      timeSpent: 0,
+    );
 
-  if (mounted) await checkPendingAchievements();
+    final totalPossible = _wordCountsByLength.values.fold(0, (s, v) => s + v);
+    final rankingScore = ScoreService.calculateSoloScore(
+      words: foundWordsCopy,
+      mode: GameMode.explorer,
+      totalPossibleWords: totalPossible,
+    );
 
-  if (!mounted) return;
-  setState(() {
-    _isGameFinished = true;
-  });
+    final isPremium = await ScoreSyncService.isPremium();
+    if (isPremium) {
+      final prefs = await SharedPreferences.getInstance();
+      final playerId = prefs.getString('player_id') ?? '';
+      final language = prefs.getString('player_language') ?? 'es';
+      if (playerId.isNotEmpty) {
+        unawaited(ScoreSyncService.syncImmediately(
+          playerId: playerId,
+          language: language,
+          score: PendingScore(soloPts: rankingScore),
+        ));
+      } else {
+        await ScoreService.addSoloScore(rankingScore);
+      }
+    } else {
+      await ScoreService.addSoloScore(rankingScore);
+    }
+
+    await AchievementService.checkAchievements();
+    if (mounted) await checkPendingAchievements();
+  }));
 }
-  
+
   /// ✅ NUEVO: Construir lista de palabras encontradas y faltantes
   List<Widget> _buildFinishedWordsList() {
     final l10n = AppLocalizations.of(context);
@@ -1172,19 +1271,29 @@ Future<void> _finishExplorerGame() async {
     
     // Por cada categoría
     for (int length in [3, 4, 5, 6, 7]) {
-      final allWords = _allPossibleWords[length] ?? [];
-      final total = _wordCountsByLength[length] ?? 0;
-      final found = _wordsFoundByLength[length] ?? 0;
-      
+      final allWords = List<String>.from(_allPossibleWords[length] ?? []);
+
+      // Asegurar que las palabras encontradas por el jugador estén en la lista
+      for (final fw in _foundWords) {
+        final fwLower = fw.toLowerCase();
+        final fwLen = fwLower.length <= 6 ? fwLower.length : 7;
+        if (fwLen == length && !allWords.contains(fwLower)) {
+          allWords.add(fwLower);
+        }
+      }
+
+      final total = allWords.length;
       if (total == 0) continue;
-      
-      // Palabras encontradas
-      final foundWords = allWords.where((w) => 
+
+      // Palabras encontradas por el jugador en esta categoría
+      final foundWords = allWords.where((w) =>
         _foundWords.contains(w.toLowerCase())
       ).toList();
-      
+
+      final found = foundWords.length;
+
       // Palabras faltantes
-      final missingWords = allWords.where((w) => 
+      final missingWords = allWords.where((w) =>
         !_foundWords.contains(w.toLowerCase())
       ).toList();
       
@@ -1478,7 +1587,7 @@ Future<void> _finishExplorerGame() async {
       await AudioService.play('success');
       await HapticService.success();
       
-      final points = word.length - 2;
+      final points = ScoreService.pointsForWord(word);
       final totalPoints = points + bonusPoints;
       
       setState(() {
@@ -1630,22 +1739,49 @@ Future<void> showExitDialog() async {
     return;
   }
 
-  if (_gameMode != PracticeMode.classic) {
-    await StatsService.saveGame(
-      won: _foundWords.length >= 10,
-      words: _foundWords,
-      totalScore: _totalScore,
-      boardSize: _boardSize,
-      timeSpent: 0,
-    );
-  }
-
-  await AchievementService.checkAchievements();
-
-  if (mounted) await checkPendingAchievements();
-
+  // Salir inmediatamente para mejor UX
   if (mounted && nav.canPop()) {
     nav.pop();
+  }
+
+  // Guardar stats y logros en background (no bloquea la salida)
+  if (_gameMode != PracticeMode.classic) {
+    unawaited(Future(() async {
+      await StatsService.saveGame(
+        won: _foundWords.length >= 10,
+        words: _foundWords,
+        totalScore: _totalScore,
+        boardSize: _boardSize,
+        timeSpent: 0,
+      );
+
+      if (_gameMode == PracticeMode.infinite && _foundWords.isNotEmpty) {
+        final rankingScore = ScoreService.calculateSoloScore(
+          words: _foundWords.toList(),
+          mode: GameMode.infinite,
+        );
+
+        final isPremium = await ScoreSyncService.isPremium();
+        if (isPremium) {
+          final prefs = await SharedPreferences.getInstance();
+          final playerId = prefs.getString('player_id') ?? '';
+          final language = prefs.getString('player_language') ?? 'es';
+          if (playerId.isNotEmpty) {
+            unawaited(ScoreSyncService.syncImmediately(
+              playerId: playerId,
+              language: language,
+              score: PendingScore(soloPts: rankingScore),
+            ));
+          } else {
+            await ScoreService.addSoloScore(rankingScore);
+          }
+        } else {
+          await ScoreService.addSoloScore(rankingScore);
+        }
+      }
+
+      await AchievementService.checkAchievements();
+    }));
   }
 }
 
@@ -1878,15 +2014,40 @@ Future<void> showExitDialog() async {
 
                 const SizedBox(height: 8),
 
-                // Board
-                Expanded(
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: _buildBoard(),
+                // Board o palabras finalizadas
+                if (_gameMode == PracticeMode.explorer && _isGameFinished)
+                  Expanded(
+                    child: _showBoardAfterFinish
+                      ? Center(
+                          child: AspectRatio(
+                            aspectRatio: 1,
+                            child: _buildBoard(),
+                          ),
+                        )
+                      : Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: _buildFinishedWordsList(),
+                            ),
+                          ),
+                        ),
+                  )
+                else
+                  Expanded(
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: _buildBoard(),
+                      ),
                     ),
                   ),
-                ),
 
                 // Current word display
                 Container(
@@ -1977,21 +2138,60 @@ Future<void> showExitDialog() async {
 
                 const SizedBox(height: 8),
 
-                // Palabras encontradas/faltantes (solo explorador finalizado)
+                // Toggle tablero/palabras + compartir (solo explorador finalizado)
                 if (_gameMode == PracticeMode.explorer && _isGameFinished)
-                  Container(
-                    height: 260,
-                    margin: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: _buildFinishedWordsList(),
-                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => setState(() => _showBoardAfterFinish = !_showBoardAfterFinish),
+                            icon: Icon(
+                              _showBoardAfterFinish ? Icons.list_alt : Icons.grid_4x4,
+                              size: 18,
+                            ),
+                            label: Text(
+                              _showBoardAfterFinish
+                                  ? l10n.translate('showWords')
+                                  : l10n.translate('showBoard'),
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            final text = '🎮 LETRIXA\n'
+                                '🧭 ${l10n.translate('explorerMode')} · ${_boardSize}×$_boardSize\n'
+                                '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
+                                '⭐ $_totalScore ${l10n.translate('points')}\n\n'
+                                'https://letrixa.com';
+                            Share.share(text, subject: l10n.translate('shareResults'));
+                          },
+                          icon: const Icon(Icons.share_rounded, size: 18),
+                          label: Text(
+                            l10n.translate('share'),
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -2402,7 +2602,11 @@ Future<void> showExitDialog() async {
                                 _hintWord != null && 
                                 currentWord == _hintWord!.toUpperCase();
     
-    if (isInHint) {
+    if (_isGameFinished) {
+      cellColor = Colors.white.withValues(alpha: 0.9);
+      borderColor = Colors.grey.shade400;
+      textColor = AppColors.textPrimary;
+    } else if (isInHint) {
       cellColor = Colors.purple.shade400;
       borderColor = Colors.purple.shade700;
       textColor = Colors.white;

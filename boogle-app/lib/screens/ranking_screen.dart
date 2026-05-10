@@ -1,0 +1,910 @@
+// screens/ranking_screen.dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/ranking_service.dart';
+import '../services/score_sync_service.dart';
+import '../services/custom_league_service.dart';
+import '../providers/auth_provider.dart';
+import '../utils/app_localizations.dart';
+import '../utils/constants.dart';
+
+class RankingScreen extends StatefulWidget {
+  const RankingScreen({super.key});
+
+  @override
+  State<RankingScreen> createState() => RankingScreenState();
+}
+
+class RankingScreenState extends State<RankingScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabs;
+
+  RankingResult? _globalData;
+  RankingResult? _dailyData;
+  RankingResult? _leagueData;
+  ActiveSeason?  _activeSeason;
+
+  bool _loadingGlobal = false;
+  bool _loadingDaily  = false;
+  bool _loadingLeague = false;
+
+  String? _playerId;
+  String  _language = 'es';
+
+  /// Keys de traducción para los nombres de ligas (índice 0-6)
+  static const _leagueNameKeys = [
+    '',
+    'leagueClay',
+    'leagueBronze',
+    'leagueSilver',
+    'leagueGold',
+    'leagueSapphire',
+    'leagueMaster',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 3, vsync: this);
+    _tabs.addListener(() {
+      if (!_tabs.indexIsChanging) _loadCurrentTab();
+    });
+    _init();
+  }
+
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance();
+    _playerId = prefs.getString('player_id');
+    _language = prefs.getString('player_language') ?? 'es';
+    debugPrint('🏆 RankingScreen _playerId=$_playerId, lang=$_language');
+
+    // Sincronizar puntuaciones pendientes antes de cargar rankings
+    if (_playerId != null && _playerId!.isNotEmpty) {
+      unawaited(ScoreSyncService.syncDailyIfNeeded(
+        playerId: _playerId!,
+        language: _language,
+      ));
+    }
+
+    // Cargar temporada activa para mostrar countdown
+    final season = await RankingService.fetchActiveSeason();
+    if (mounted) setState(() => _activeSeason = season);
+
+    _loadCurrentTab();
+  }
+
+  void _loadCurrentTab() {
+    switch (_tabs.index) {
+      case 0: _loadGlobal();  break;
+      case 1: _loadDaily();   break;
+      case 2: _loadLeague();  break;
+    }
+  }
+
+  Future<void> _loadGlobal() async {
+    if (_loadingGlobal) return;
+    setState(() => _loadingGlobal = true);
+    final result = await RankingService.fetchGlobal(
+      language: _language,
+      playerId: _playerId,
+    );
+    if (mounted) setState(() { _globalData = result; _loadingGlobal = false; });
+  }
+
+  Future<void> _loadDaily() async {
+    if (_loadingDaily) return;
+    setState(() => _loadingDaily = true);
+    final result = await RankingService.fetchDaily(
+      language: _language,
+      playerId: _playerId,
+    );
+    if (mounted) setState(() { _dailyData = result; _loadingDaily = false; });
+  }
+
+  Future<void> _loadLeague() async {
+    if (_loadingLeague || _playerId == null) return;
+    setState(() => _loadingLeague = true);
+    final result = await RankingService.fetchLeague(
+      playerId: _playerId!,
+      language: _language,
+    );
+    if (mounted) setState(() { _leagueData = result; _loadingLeague = false; });
+  }
+
+  /// Recarga datos del tab actual cuando la pestaña se hace visible
+  void refresh() {
+    _loadCurrentTab();
+  }
+
+  // ── Liga personalizada ─────────────────────────────────────────────────────
+
+  Future<void> _openCustomLeagueSheet() async {
+    final auth = context.read<AuthProvider>();
+    final isPremium = auth.isPremium;
+    final myPlayerId = auth.playerId;
+
+    // Pre-cargar las ligas del jugador para mostrarlas en el sheet
+    final myLeagues = (myPlayerId != null && myPlayerId.isNotEmpty)
+        ? await CustomLeagueService.listMine(myPlayerId)
+        : <CustomLeague>[];
+
+    if (!mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.background,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40, height: 4,
+                margin: const EdgeInsets.only(left: 140),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Liga personalizada',
+                style: TextStyle(
+                  color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Crea una liga privada y compártela con tus amigos. '
+                'Sólo cuentas premium pueden crearlas; cualquiera puede unirse '
+                'con el código de invitación.',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+              ),
+              const SizedBox(height: 18),
+              _sheetButton(
+                icon: Icons.add_circle,
+                label: isPremium
+                    ? 'Crear liga'
+                    : 'Crear liga (sólo premium)',
+                color: AppColors.primary,
+                enabled: isPremium,
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _showCreateLeagueDialog();
+                },
+              ),
+              const SizedBox(height: 10),
+              _sheetButton(
+                icon: Icons.login_rounded,
+                label: 'Unirme con código',
+                color: AppColors.accent,
+                enabled: true,
+                onTap: () {
+                  Navigator.pop(sheetCtx);
+                  _showJoinLeagueDialog();
+                },
+              ),
+              if (myLeagues.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'Mis ligas',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                ...myLeagues.map((l) => _myLeagueRow(sheetCtx, l)),
+              ],
+              if (!isPremium) ...[
+                const SizedBox(height: 14),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetCtx);
+                    Navigator.pushNamed(context, '/premium');
+                  },
+                  icon: const Icon(Icons.workspace_premium, color: Colors.amber),
+                  label: const Text(
+                    'Hacerme premium',
+                    style: TextStyle(color: Colors.amber),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _myLeagueRow(BuildContext sheetCtx, CustomLeague l) {
+    final daysLeft = l.daysRemaining;
+    final subtitle = l.isFinished
+        ? 'Finalizada'
+        : (daysLeft >= 0 ? '$daysLeft días restantes · ${l.code}' : 'Pendiente de cierre · ${l.code}');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: ListTile(
+        dense: true,
+        leading: Icon(
+          l.isFinished ? Icons.flag : Icons.shield_moon,
+          color: l.isFinished ? Colors.grey : AppColors.primary,
+        ),
+        title: Text(
+          l.name,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+        ),
+        trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+        onTap: () {
+          Navigator.pop(sheetCtx);
+          Navigator.pushNamed(context, '/custom-league', arguments: l.code);
+        },
+      ),
+    );
+  }
+
+  Widget _sheetButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: enabled ? onTap : null,
+        icon: Icon(icon),
+        label: Text(label),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showCreateLeagueDialog() async {
+    final nameCtrl = TextEditingController();
+    int durationDays = 14;
+
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx2, setSt) => AlertDialog(
+          title: const Text('Crear liga'),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                maxLength: 40,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre de la liga',
+                  hintText: 'Ej: Familia 2026',
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Align(alignment: Alignment.centerLeft, child: Text('Duración:')),
+              Wrap(
+                spacing: 8,
+                children: [7, 14, 30].map((d) {
+                  final selected = durationDays == d;
+                  return ChoiceChip(
+                    label: Text('$d días'),
+                    selected: selected,
+                    onSelected: (_) => setSt(() => durationDays = d),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final name = nameCtrl.text.trim();
+                if (name.length < 3) return;
+                try {
+                  final code = await CustomLeagueService.create(
+                    name: name,
+                    language: _language,
+                    durationDays: durationDays,
+                  );
+                  if (!ctx.mounted) return;
+                  Navigator.pop(ctx, true);
+                  _showLeagueCreatedDialog(code, name);
+                } catch (e) {
+                  if (!ctx.mounted) return;
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    SnackBar(
+                      content: Text('No se pudo crear: $e'),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+              },
+              child: const Text('Crear'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (created == true && mounted) _loadCurrentTab();
+  }
+
+  void _showLeagueCreatedDialog(String code, String name) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¡Liga creada!'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            const Text('Código de invitación:'),
+            const SizedBox(height: 8),
+            SelectableText(
+              code,
+              style: const TextStyle(
+                fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: 4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text('Compártelo con tus amigos para que se unan.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cerrar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushNamed(context, '/custom-league', arguments: code);
+            },
+            child: const Text('Ver liga'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showJoinLeagueDialog() async {
+    final codeCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Unirme a una liga'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        content: TextField(
+          controller: codeCtrl,
+          maxLength: 6,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(
+            labelText: 'Código de invitación',
+            hintText: 'Ej: AB12CD',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final code = codeCtrl.text.trim().toUpperCase();
+              if (code.length != 6) return;
+              try {
+                final league = await CustomLeagueService.join(code);
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx, true);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Te has unido a "${league.name}"'),
+                    backgroundColor: AppColors.success,
+                  ),
+                );
+                Navigator.pushNamed(context, '/custom-league', arguments: league.code);
+              } catch (e) {
+                if (!ctx.mounted) return;
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                  SnackBar(
+                    content: Text('No se pudo unir: $e'),
+                    backgroundColor: AppColors.error,
+                  ),
+                );
+              }
+            },
+            child: const Text('Unirme'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) _loadCurrentTab();
+  }
+
+  String _leagueName(int league) {
+    final l10n = AppLocalizations.of(context);
+    final key = _leagueNameKeys[league.clamp(0, _leagueNameKeys.length - 1)];
+    return key.isEmpty ? '' : l10n.translate(key);
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildHeader(l10n),
+            Expanded(
+              child: TabBarView(
+                controller: _tabs,
+                children: [
+                  _buildRankingTab(loading: _loadingGlobal, result: _globalData,
+                      type: 'global', onRefresh: _loadGlobal, l10n: l10n),
+                  _buildRankingTab(loading: _loadingDaily,  result: _dailyData,
+                      type: 'daily',  onRefresh: _loadDaily, l10n: l10n),
+                  _buildRankingTab(loading: _loadingLeague, result: _leagueData,
+                      type: 'league', onRefresh: _loadLeague, l10n: l10n),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Header + TabBar ────────────────────────────────────────────────────────
+
+  Widget _buildHeader(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.translate('rankingsTitle'),
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              // Liga personalizada — entry point discreto a la derecha del título.
+              // No molesta visualmente y deja claro que es una feature aparte.
+              Material(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _openCustomLeagueSheet,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(
+                      Icons.groups_rounded,
+                      color: Colors.white.withValues(alpha: 0.9),
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: TabBar(
+              controller: _tabs,
+              indicator: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.5),
+              labelStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+              tabs: [
+                Tab(text: l10n.translate('rankingsGlobal')),
+                Tab(text: l10n.translate('rankingsDaily7d')),
+                Tab(text: l10n.translate('rankingsMyLeague')),
+              ],
+            ),
+          ),
+          if (_activeSeason != null) _buildSeasonCountdown(_activeSeason!),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSeasonCountdown(ActiveSeason season) {
+    final daysLeft = season.daysRemaining;
+    final isUrgent = daysLeft <= 7;
+    final color = isUrgent ? Colors.amber : Colors.white.withValues(alpha: 0.7);
+    final label = daysLeft < 0
+        ? '${season.name} · Cerrando...'
+        : daysLeft == 0
+            ? '${season.name} · Termina hoy'
+            : '${season.name} · $daysLeft días restantes';
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Icon(Icons.timer_outlined, size: 14, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: isUrgent ? FontWeight.w700 : FontWeight.w500,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Tab genérico ───────────────────────────────────────────────────────────
+
+  Widget _buildRankingTab({
+    required bool loading,
+    required RankingResult? result,
+    required String type,
+    required VoidCallback onRefresh,
+    required AppLocalizations l10n,
+  }) {
+    if (loading && result == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (result == null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.wifi_off_rounded,
+                color: Colors.white.withValues(alpha: 0.3), size: 48),
+            const SizedBox(height: 12),
+            Text(
+              l10n.translate('rankingsLoadError'),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: onRefresh,
+              child: Text(l10n.translate('rankingsRetry')),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () async => onRefresh(),
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      child: CustomScrollView(
+        slivers: [
+          if (result.myRank != null || result.myLeaguePosition != null)
+            SliverToBoxAdapter(child: _buildMyPositionCard(result, type, l10n)),
+
+          if (type == 'league' && result.myLeague != null)
+            SliverToBoxAdapter(child: _buildLeagueHeader(result.myLeague!, l10n)),
+
+          if (result.entries.isEmpty)
+            SliverFillRemaining(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      type == 'league' && result.myLeague == null
+                          ? Icons.emoji_events_outlined
+                          : Icons.people_outline_rounded,
+                      color: Colors.white.withValues(alpha: 0.3),
+                      size: 48,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      type == 'league' && result.myLeague == null
+                          ? l10n.translate('rankingsNoData')
+                          : type == 'daily'
+                              ? l10n.translate('rankingsNoDailyYet')
+                              : l10n.translate('rankingsNoPlayersYet'),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (ctx, i) => _buildEntryRow(result.entries[i], type, l10n),
+                  childCount: result.entries.length,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ── Tarjeta "Tu posición" ──────────────────────────────────────────────────
+
+  Widget _buildMyPositionCard(RankingResult result, String type, AppLocalizations l10n) {
+    final rank   = result.myLeaguePosition ?? result.myRank?.rank;
+    final score  = result.myRank?.score ?? 0;
+    final league = (result.myRank?.leagueLevel ?? result.myLeague ?? 1)
+        .clamp(0, RankingService.leagueColors.length - 1);
+    final leagueColor = Color(RankingService.leagueColors[league]);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            leagueColor.withValues(alpha: 0.25),
+            Colors.white.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: leagueColor.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40, height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: leagueColor.withValues(alpha: 0.2),
+              border: Border.all(color: leagueColor.withValues(alpha: 0.6)),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              _leagueEmoji(league),
+              style: const TextStyle(fontSize: 18),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.translate('rankingsYourPosition'),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 11,
+                  ),
+                ),
+                Text(
+                  rank != null ? '#$rank' : l10n.translate('rankingsNoPosition'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                _leagueName(league),
+                style: TextStyle(
+                  color: leagueColor,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                type == 'daily'
+                    ? '$score ${l10n.translate('rankingsPtsToday')}'
+                    : '$score ${l10n.translate('rankingsPtsSeason')}',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Cabecera de liga ───────────────────────────────────────────────────────
+
+  Widget _buildLeagueHeader(int league, AppLocalizations l10n) {
+    final idx   = league.clamp(0, RankingService.leagueColors.length - 1);
+    final color = Color(RankingService.leagueColors[idx]);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Row(
+        children: [
+          Text(_leagueEmoji(idx), style: const TextStyle(fontSize: 20)),
+          const SizedBox(width: 8),
+          Text(
+            '${l10n.translate('rankingsLeague')} ${_leagueName(idx)}',
+            style: TextStyle(
+              color: color,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            l10n.translate('rankingsActiveSeason'),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.35),
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Fila de un jugador ─────────────────────────────────────────────────────
+
+  Widget _buildEntryRow(RankingEntry entry, String type, AppLocalizations l10n) {
+    final isMe = entry.displayName ==
+        (context.read<AuthProvider>().displayName ?? '');
+
+    final leagueIdx   = entry.leagueLevel.clamp(0, RankingService.leagueColors.length - 1);
+    final leagueColor = Color(RankingService.leagueColors[leagueIdx]);
+
+    String? medal;
+    if (entry.rank == 1) {
+      medal = '🥇';
+    } else if (entry.rank == 2) {
+      medal = '🥈';
+    } else if (entry.rank == 3) {
+      medal = '🥉';
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isMe
+            ? Colors.white.withValues(alpha: 0.12)
+            : Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isMe
+              ? Colors.white.withValues(alpha: 0.3)
+              : Colors.white.withValues(alpha: 0.08),
+        ),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 36,
+            child: Text(
+              medal ?? '#${entry.rank}',
+              style: TextStyle(
+                fontSize: medal != null ? 18 : 13,
+                fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.6),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 8, height: 8,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: leagueColor),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              entry.displayName,
+              style: TextStyle(
+                color: isMe ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                fontSize: 14,
+                fontWeight: isMe ? FontWeight.w700 : FontWeight.w400,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${entry.score} pts',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (type == 'daily' && entry.challengeAttempt != null)
+                Text(
+                  '${l10n.translate('rankingsAttempt')} ${entry.challengeAttempt}',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 10,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _leagueEmoji(int league) {
+    const emojis = ['', '🪨', '🥉', '⚪', '🥇', '💎', '👑'];
+    return emojis[league.clamp(0, 6)];
+  }
+}

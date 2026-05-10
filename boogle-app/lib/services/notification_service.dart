@@ -1,88 +1,88 @@
+// services/notification_service.dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+import 'daily_challenge_service.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
-  
+
   static bool _isInitialized = false;
 
-  /// Inicializar el servicio de notificaciones
+  /// Payload recibido al tocar una notificación (para deep-link en SplashScreen)
+  static String? pendingNavigation;
+
+  static const int _dailyReminderId = 1;
+  static const String _channelId = 'daily_reminder';
+  static const String _channelName = 'Reto Diario';
+  static const String _channelDesc = 'Recordatorio diario para el reto de palabras';
+
+  // ── Inicialización ─────────────────────────────────────────────────────────
+
   static Future<void> initialize() async {
     if (_isInitialized) return;
 
-    // Configuración de Android
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    
-    // Configuración de iOS
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+    // Configurar timezone
+    tz.initializeTimeZones();
+    try {
+      final timezoneName = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timezoneName));
+    } catch (e) {
+      debugPrint('⚠️ No se pudo obtener el timezone local: $e');
+    }
 
-    const initSettings = InitializationSettings(
-      android: androidSettings,
-      iOS: iosSettings,
-    );
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidSettings);
 
     await _notifications.initialize(
       initSettings,
-      onDidReceiveNotificationResponse: _onNotificationTap,
+      onDidReceiveNotificationResponse: _onTap,
     );
 
     _isInitialized = true;
+    debugPrint('✅ NotificationService inicializado');
   }
 
-  /// Callback cuando se toca una notificación
-  static void _onNotificationTap(NotificationResponse response) {
-    debugPrint('Notificación tocada: ${response.payload}');
+  static void _onTap(NotificationResponse response) {
+    if (response.payload == 'daily_challenge') {
+      pendingNavigation = 'daily_challenge';
+      debugPrint('📲 Notificación tocada — navegación pendiente: daily_challenge');
+    }
   }
 
-  /// Solicitar permisos (Android 13+)
+  // ── Permisos ───────────────────────────────────────────────────────────────
+
+  /// Solicita permisos de notificación. Devuelve true si concedidos.
   static Future<bool> requestPermissions() async {
     if (!_isInitialized) await initialize();
-    
-    // Solicitar permiso de notificaciones
-    final status = await Permission.notification.request();
-    
-    if (status.isGranted) {
-      debugPrint('✅ Permiso de notificaciones concedido');
-      return true;
-    } else if (status.isDenied) {
-      debugPrint('❌ Permiso de notificaciones denegado');
-      return false;
-    } else if (status.isPermanentlyDenied) {
-      debugPrint('⚠️ Permiso denegado permanentemente - abre ajustes');
-      // Aquí podrías abrir los ajustes del sistema
-      await openAppSettings();
-      return false;
-    }
-    
-    return false;
+    final androidPlugin =
+        _notifications.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    final granted = await androidPlugin?.requestNotificationsPermission();
+    return granted ?? false;
   }
 
-  /// Verificar si las notificaciones están habilitadas
-  static Future<bool> areNotificationsEnabled() async {
+  // ── Preferencias ──────────────────────────────────────────────────────────
+
+  static Future<bool> isEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('notifications_enabled') ?? true;
   }
 
-  /// Habilitar/deshabilitar notificaciones
-  static Future<void> setNotificationsEnabled(bool enabled) async {
+  static Future<void> setEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('notifications_enabled', enabled);
-    
     if (enabled) {
       await scheduleDailyReminder();
     } else {
-      await cancelAllNotifications();
+      await cancelDailyReminder();
     }
   }
 
-  /// Obtener hora preferida para notificaciones (default: 9:00)
   static Future<Map<String, int>> getPreferredTime() async {
     final prefs = await SharedPreferences.getInstance();
     return {
@@ -91,45 +91,136 @@ class NotificationService {
     };
   }
 
-  /// Configurar hora preferida
   static Future<void> setPreferredTime(int hour, int minute) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('notification_hour', hour);
     await prefs.setInt('notification_minute', minute);
-    
     await scheduleDailyReminder();
   }
 
-  /// Programar recordatorio diario
+  // ── Programación ──────────────────────────────────────────────────────────
+
+  /// Programa el recordatorio diario.
+  /// Si el reto de hoy ya está completado, programa para mañana.
   static Future<void> scheduleDailyReminder() async {
-    final enabled = await areNotificationsEnabled();
-    if (!enabled) return;
+    if (!_isInitialized) await initialize();
+    if (!await isEnabled()) return;
+
+    await cancelDailyReminder();
 
     final time = await getPreferredTime();
-    
-    // Por ahora solo mostrar confirmación
-    await showAchievementNotification(
-      title: '🔔 Recordatorio configurado',
-      message: 'Recibirás notificaciones a las ${time['hour']!.toString().padLeft(2, '0')}:${time['minute']!.toString().padLeft(2, '0')}',
+    final hour = time['hour']!;
+    final minute = time['minute']!;
+
+    // Verificar si el reto de hoy ya está completado
+    final prefs = await SharedPreferences.getInstance();
+    final languageCode = prefs.getString('player_language') ?? 'es';
+    final todayDone = await DailyChallengeService.isCompletedToday(languageCode);
+
+    final now = tz.TZDateTime.now(tz.local);
+    tz.TZDateTime scheduled = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
     );
+
+    // Si la hora ya pasó hoy, o si el reto está completado, programar para mañana
+    if (scheduled.isBefore(now) || todayDone) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+
+    const androidDetails = AndroidNotificationDetails(
+      _channelId,
+      _channelName,
+      channelDescription: _channelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      playSound: true,
+      enableVibration: true,
+    );
+
+    await _notifications.zonedSchedule(
+      _dailyReminderId,
+      '🎯 ¡Nuevo Reto Diario disponible!',
+      'Pon a prueba tu vocabulario hoy. ¿Puedes encontrar la palabra?',
+      scheduled,
+      const NotificationDetails(android: androidDetails),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      payload: 'daily_challenge',
+    );
+
+    debugPrint('🔔 Recordatorio programado para ${scheduled.toIso8601String()}');
   }
 
-  /// Mostrar notificación inmediata (para logros y pruebas)
+  /// Cancela el recordatorio diario programado.
+  static Future<void> cancelDailyReminder() async {
+    await _notifications.cancel(_dailyReminderId);
+  }
+
+  /// Reprograma la notificación para mañana (llamar al completar el reto).
+  static Future<void> rescheduleForTomorrow() async {
+    if (!_isInitialized) await initialize();
+    if (!await isEnabled()) return;
+
+    await cancelDailyReminder();
+
+    final time = await getPreferredTime();
+    final hour = time['hour']!;
+    final minute = time['minute']!;
+
+    final now = tz.TZDateTime.now(tz.local);
+    final tomorrow = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day + 1,
+      hour,
+      minute,
+    );
+
+    const androidDetails = AndroidNotificationDetails(
+      _channelId,
+      _channelName,
+      channelDescription: _channelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      playSound: true,
+      enableVibration: true,
+    );
+
+    await _notifications.zonedSchedule(
+      _dailyReminderId,
+      '🎯 ¡Nuevo Reto Diario disponible!',
+      'Pon a prueba tu vocabulario hoy. ¿Puedes encontrar la palabra?',
+      tomorrow,
+      const NotificationDetails(android: androidDetails),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      payload: 'daily_challenge',
+    );
+
+    debugPrint('🔔 Recordatorio reprogramado para mañana ${tomorrow.toIso8601String()}');
+  }
+
+  // ── Notificaciones inmediatas (logros, etc.) ───────────────────────────────
+
   static Future<void> showAchievementNotification({
     required String title,
     required String message,
     String? payload,
   }) async {
     if (!_isInitialized) await initialize();
-    
-    // Verificar permisos primero
-    final hasPermission = await Permission.notification.isGranted;
-    if (!hasPermission) {
-      debugPrint('⚠️ No hay permisos de notificación');
-      await requestPermissions();
-      return;
-    }
-    
+
     const androidDetails = AndroidNotificationDetails(
       'achievements',
       'Logros y Notificaciones',
@@ -139,71 +230,23 @@ class NotificationService {
       icon: '@mipmap/ic_launcher',
       playSound: true,
       enableVibration: true,
-      showWhen: true,
-    );
-
-    const iosDetails = DarwinNotificationDetails(
-      presentAlert: true,
-      presentBadge: true,
-      presentSound: true,
-    );
-
-    const details = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
     );
 
     try {
       final id = DateTime.now().millisecondsSinceEpoch.remainder(100000);
-      debugPrint('📢 Enviando notificación ID: $id');
-      
       await _notifications.show(
         id,
         title,
         message,
-        details,
+        const NotificationDetails(android: androidDetails),
         payload: payload,
       );
-      
-      debugPrint('✅ Notificación enviada correctamente');
     } catch (e) {
       debugPrint('❌ Error mostrando notificación: $e');
     }
   }
 
-  /// Mostrar notificación de prueba
-  static Future<bool> showTestNotification() async {
-    try {
-      // Verificar permisos
-      final hasPermission = await Permission.notification.isGranted;
-      
-      if (!hasPermission) {
-        debugPrint('🔒 Solicitando permisos...');
-        final granted = await requestPermissions();
-        if (!granted) {
-          return false;
-        }
-      }
-      
-      // Enviar notificación
-      await showAchievementNotification(
-        title: '🎯 ¡Notificación de prueba!',
-        message: 'Las notificaciones están funcionando correctamente ✅',
-      );
-      
-      return true;
-    } catch (e) {
-      debugPrint('❌ Error en notificación de prueba: $e');
-      return false;
-    }
-  }
-
-  /// Cancelar recordatorio de inactividad
-  static Future<void> cancelInactivityReminder() async {
-    await _notifications.cancel(1);
-  }
-
-  /// Cancelar todas las notificaciones
+  /// Cancela todas las notificaciones.
   static Future<void> cancelAllNotifications() async {
     await _notifications.cancelAll();
   }

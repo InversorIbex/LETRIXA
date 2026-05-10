@@ -7,10 +7,13 @@
 //   otp_input   → campo 6 dígitos + verificar
 //   active      → premium activo con fecha de expiración
 
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/constants.dart';
 import '../providers/auth_provider.dart';
+import '../services/billing_service.dart';
 import '../services/premium_auth_service.dart';
 
 class PremiumScreen extends StatefulWidget {
@@ -30,18 +33,45 @@ class _PremiumScreenState extends State<PremiumScreen> {
   final _emailController = TextEditingController();
   final _otpController = TextEditingController();
 
+  // ── In-App Purchase (Google Play Billing) ────────────────────────────────
+  final _billing = BillingService();
+  StreamSubscription<BillingStatus>? _billingSub;
+  bool _isPurchasing = false;
+
   static const _beneficios = [
     _Beneficio(
-      icono: Icons.cloud_sync,
-      titulo: 'Sincronización en la nube',
-      descripcion: 'Tu progreso, logros y estadísticas se guardan en la nube. '
-          'Nunca perderás tu historial aunque cambies de móvil.',
+      icono: Icons.shield,
+      titulo: 'Crea ligas personalizadas',
+      descripcion:
+          'Liga privada por invitación con tu propio leaderboard. '
+          'Tus amigos se unen con un código de 6 caracteres aunque sean free.',
+    ),
+    _Beneficio(
+      icono: Icons.groups_rounded,
+      titulo: 'Multijugador hasta 10 jugadores',
+      descripcion:
+          'Las salas que creas tienen capacidad de hasta 10 jugadores '
+          '(los free crean salas de 4).',
+    ),
+    _Beneficio(
+      icono: Icons.edit_rounded,
+      titulo: 'Cambia tu nombre completo',
+      descripcion:
+          'Edita tu nombre en el perfil sin el sufijo aleatorio (-XYZ). '
+          '6-12 caracteres a tu gusto.',
     ),
     _Beneficio(
       icono: Icons.all_inclusive,
       titulo: 'Partidas multijugador ilimitadas',
       descripcion:
           'Sin límite diario. Juega todas las partidas que quieras cada día.',
+    ),
+    _Beneficio(
+      icono: Icons.cloud_sync,
+      titulo: 'Sincronización en la nube',
+      descripcion:
+          'Tu progreso, logros y estadísticas se guardan en la nube. '
+          'Nunca perderás tu historial aunque cambies de móvil.',
     ),
     _Beneficio(
       icono: Icons.block,
@@ -68,18 +98,277 @@ class _PremiumScreenState extends State<PremiumScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (context.read<AuthProvider>().isPremium) {
         setState(() => _step = 'active');
       }
+      // Inicializar IAP — carga el catálogo de productos desde Play.
+      await _billing.init();
+      if (!mounted) return;
+      setState(() {}); // refresca para mostrar el precio real
+      _billingSub = _billing.statusStream.listen(_onBillingStatus);
     });
+  }
+
+  void _onBillingStatus(BillingStatus s) {
+    if (!mounted) return;
+    switch (s.state) {
+      case BillingState.purchasing:
+      case BillingState.restoring:
+      case BillingState.pending:
+        setState(() => _isPurchasing = true);
+        break;
+      case BillingState.cancelled:
+        setState(() => _isPurchasing = false);
+        break;
+      case BillingState.error:
+        setState(() => _isPurchasing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Compra fallida: ${s.errorCode ?? "desconocido"}'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+        break;
+      case BillingState.success:
+        setState(() => _isPurchasing = false);
+        // Recargar premium en AuthProvider y mostrar dialog de bienvenida.
+        () async {
+          await context.read<AuthProvider>().reloadPremiumStatus();
+          if (!mounted) return;
+          setState(() => _step = 'active');
+          await _showPremiumWelcomeDialog();
+        }();
+        break;
+    }
+  }
+
+  Future<void> _onBuyPressed() async {
+    if (_isPurchasing) return;
+    if (!_billing.isAvailable || _billing.premiumProduct == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Compra no disponible. Comprueba tu cuenta de Google Play.',
+          ),
+        ),
+      );
+      return;
+    }
+    await _billing.buyPremium();
+  }
+
+  Future<void> _onRestorePressed() async {
+    if (_isPurchasing) return;
+    await _billing.restorePurchases();
   }
 
   @override
   void dispose() {
+    _billingSub?.cancel();
     _emailController.dispose();
     _otpController.dispose();
     super.dispose();
+  }
+
+  /// Diálogo de bienvenida que se muestra inmediatamente después de
+  /// activar premium. Lista las ventajas y deja claro que ahora pueden
+  /// cambiar su nombre completo desde el perfil.
+  Future<void> _showPremiumWelcomeDialog() async {
+    if (!mounted) return;
+    final screenH = MediaQuery.of(context).size.height;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: ConstrainedBox(
+          // Limitamos la altura al 88% de la pantalla — si las cards no
+          // caben, el contenido scrollea internamente en lugar de provocar
+          // "BOTTOM OVERFLOWED BY N PIXELS" en pantallas pequeñas.
+          constraints: BoxConstraints(maxHeight: screenH * 0.88),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF2ec4b6),
+                  Color(0xFF63c8ff),
+                  Color(0xFFA855F7),
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.4),
+                  blurRadius: 30, spreadRadius: 4,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Cabecera fija (no scrollea)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.workspace_premium,
+                          color: Colors.amber, size: 56),
+                      const SizedBox(height: 12),
+                      const Text(
+                        '¡Bienvenido a Premium!',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Estas son tus nuevas ventajas',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Cards: scrollable si no caben
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 10, 24, 4),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _premiumPerk(
+                          icon: Icons.groups_rounded,
+                          title: 'Multijugador hasta 10 jugadores',
+                          desc: 'Crea salas grandes para jugar con tus amigos.',
+                        ),
+                        const SizedBox(height: 10),
+                        _premiumPerk(
+                          icon: Icons.shield,
+                          title: 'Crea ligas personalizadas',
+                          desc: 'Liga privada por invitación, con su propio leaderboard.',
+                        ),
+                        const SizedBox(height: 10),
+                        _premiumPerk(
+                          icon: Icons.edit_rounded,
+                          title: 'Cambia tu nombre completo',
+                          desc: 'Puedes editar tu nombre sin el sufijo aleatorio. '
+                                'Ve a Perfil → toca el lápiz junto a tu avatar.',
+                          highlight: true,
+                        ),
+                        const SizedBox(height: 10),
+                        _premiumPerk(
+                          icon: Icons.block,
+                          title: 'Sin anuncios',
+                          desc: 'Adiós a los banners y a los intersticiales.',
+                        ),
+                        const SizedBox(height: 10),
+                        _premiumPerk(
+                          icon: Icons.cloud_sync,
+                          title: 'Sincronización al instante',
+                          desc: 'Tus puntos suben al ranking nada más acabar la partida.',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Botón fijo abajo
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        '¡A jugar!',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _premiumPerk({
+    required IconData icon,
+    required String title,
+    required String desc,
+    bool highlight = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: highlight
+            ? Colors.white.withValues(alpha: 0.22)
+            : Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: highlight
+              ? Colors.amber.withValues(alpha: 0.7)
+              : Colors.white.withValues(alpha: 0.18),
+          width: highlight ? 1.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36, height: 36,
+            decoration: BoxDecoration(
+              color: highlight ? Colors.amber : Colors.white.withValues(alpha: 0.25),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon,
+                color: highlight ? Colors.brown.shade900 : Colors.white,
+                size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    )),
+                const SizedBox(height: 2),
+                Text(desc,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 11.5,
+                      height: 1.3,
+                    )),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   // ============================================================================
@@ -185,22 +474,37 @@ class _PremiumScreenState extends State<PremiumScreen> {
         const SizedBox(height: 32),
         _buildPrecio(),
         const SizedBox(height: 20),
-        _buildBotonGoogle(),
-        const SizedBox(height: 12),
-        _buildBotonEmail(),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _showPromoDialog,
-          child: const Text(
-            '¿Tienes un código promocional?',
+        // Botón principal: compra real vía Google Play Billing.
+        _buildBotonComprar(),
+        const SizedBox(height: 10),
+        TextButton.icon(
+          onPressed: _isPurchasing ? null : _onRestorePressed,
+          icon: const Icon(Icons.restore, color: Colors.white70, size: 18),
+          label: Text(
+            'Restaurar compra',
             style: TextStyle(
-              color: Colors.white54,
+              color: Colors.white.withValues(alpha: _isPurchasing ? 0.4 : 0.85),
               fontSize: 13,
-              decoration: TextDecoration.underline,
-              decorationColor: Colors.white54,
             ),
           ),
         ),
+        // Sólo en debug: el código promocional para QA.
+        // En release no debe aparecer (los testers reales usan Play Store).
+        if (kDebugMode) ...[
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: _showPromoDialog,
+            child: const Text(
+              '¿Tienes un código promocional? (debug)',
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 12,
+                decoration: TextDecoration.underline,
+                decorationColor: Colors.white54,
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
           'El pago se procesa de forma segura a través de Google Play.',
@@ -212,6 +516,48 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ),
         const SizedBox(height: 24),
       ],
+    );
+  }
+
+  Widget _buildBotonComprar() {
+    final product = _billing.premiumProduct;
+    final priceLabel = product?.price ?? '€4,99';
+    final available = _billing.isAvailable && product != null;
+
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: ElevatedButton.icon(
+        onPressed: (_isPurchasing || !available) ? null : _onBuyPressed,
+        icon: _isPurchasing
+            ? const SizedBox(
+                width: 22, height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Color(0xFF0F172A),
+                ),
+              )
+            : const Icon(Icons.shopping_bag_rounded, size: 22),
+        label: Text(
+          _isPurchasing
+              ? 'Procesando...'
+              : (available
+                  ? 'Hacerme Premium · $priceLabel'
+                  : 'Premium no disponible'),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFFFD54F),
+          foregroundColor: const Color(0xFF0F172A),
+          disabledBackgroundColor: Colors.white.withValues(alpha: 0.18),
+          disabledForegroundColor: Colors.white.withValues(alpha: 0.55),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          elevation: 8,
+        ),
+      ),
     );
   }
 
@@ -523,6 +869,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
   }
 
+  // Conservado para una posible reactivación futura del flujo OAuth/Email
+  // como segunda vía para restaurar premium en otro dispositivo. La compra
+  // principal va por `_buildBotonComprar` (in_app_purchase).
+  // ignore: unused_element
   Widget _buildBotonGoogle() {
     return SizedBox(
       width: double.infinity,
@@ -545,6 +895,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _buildBotonEmail() {
     return SizedBox(
       width: double.infinity,
@@ -793,15 +1144,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 await authProvider.reloadPremiumStatus();
                 if (!mounted) return;
                 setState(() => _step = 'active');
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: const Text('¡Premium activado! 🎉'),
-                    backgroundColor: const Color(0xFF2ec4b6),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ),
-                );
+                // Mostrar la carta de bienvenida con las ventajas premium
+                await _showPremiumWelcomeDialog();
               } else if (mounted) {
                 messenger.showSnackBar(
                   SnackBar(

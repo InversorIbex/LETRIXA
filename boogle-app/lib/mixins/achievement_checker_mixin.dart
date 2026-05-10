@@ -16,11 +16,16 @@ import '../widgets/achievement_unlock_dialog.dart';
 /// }
 /// ```
 mixin AchievementCheckerMixin<T extends StatefulWidget> on State<T> {
-  bool _isCheckingAchievements = false;
+  // Flag estático: hay varias pantallas (MainScreen + Practice/Daily/Results)
+  // que usan este mixin y pueden disparar checkPendingAchievements en
+  // paralelo. Compartir el flag evita que dos instancias muestren el mismo
+  // logro al mismo tiempo (race entre getPendingAchievements y
+  // markAchievementShown).
+  static bool _isCheckingAchievements = false;
 
   /// Verificar si hay logros pendientes de mostrar
   Future<void> checkPendingAchievements() async {
-    // Evitar múltiples checks simultáneos
+    // Evitar múltiples checks simultáneos en cualquier pantalla
     if (_isCheckingAchievements) return;
     if (!mounted) return;
 
@@ -32,14 +37,18 @@ mixin AchievementCheckerMixin<T extends StatefulWidget> on State<T> {
       
       if (!mounted) return;
 
-      // Obtener logros pendientes
+      // Obtener logros pendientes (NO los borra; se borran uno a uno
+      // tras mostrarlos con éxito mediante markAchievementShown).
       final pendingAchievements = await AchievementService.getPendingAchievements();
-      
+
       if (!mounted) return;
-      
-      // Mostrar dialogs si hay logros pendientes
-      if (pendingAchievements.isNotEmpty) {
-        await AchievementUnlockDialog.showMultiple(context, pendingAchievements);
+
+      for (final achievement in pendingAchievements) {
+        if (!mounted) break;
+        await AchievementUnlockDialog.show(context, achievement);
+        // Solo marcar como mostrado tras cerrar el dialog con éxito
+        await AchievementService.markAchievementShown(achievement.id);
+        await Future.delayed(const Duration(milliseconds: 300));
       }
     } catch (e) {
       debugPrint('Error checking pending achievements: $e');
