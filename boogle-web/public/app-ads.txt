@@ -1,0 +1,5 @@
+# LETRIXA — app-ads.txt (IAB Tech Lab spec for mobile apps)
+# Servido en https://letrixa.vercel.app/app-ads.txt
+# Play Store enlaza este host como "developer website", y AdMob lo rastrea
+# desde ahí. Verificación en AdMob → Apps → ads.txt → Estado.
+google.com, pub-4362179392002491, DIRECT, f08c47fec0942fa0
