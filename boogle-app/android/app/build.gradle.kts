@@ -33,14 +33,20 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.letrixa.app" 
+        applicationId = "com.letrixa.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        
+
         // Multidex si es necesario
         multiDexEnabled = true
+
+        // AdMob App ID — leído de gradle.properties (clave ADMOB_APP_ID).
+        // Si no está definido, cae al ID público de TEST de Google.
+        manifestPlaceholders["ADMOB_APP_ID"] =
+            (project.findProperty("ADMOB_APP_ID") as String?)
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     // Configuración de firma

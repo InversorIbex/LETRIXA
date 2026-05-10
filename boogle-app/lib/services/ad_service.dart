@@ -1,19 +1,18 @@
 // services/ad_service.dart
 // Gestión de anuncios AdMob para usuarios FREE de LETRIXA.
 // Los usuarios PREMIUM nunca ven anuncios.
-// IDs de TEST de Google — reemplazar por IDs reales antes de publicar en Play Store.
+// Los IDs vienen de AppConfig: por defecto usa los IDs de TEST de Google;
+// pasa los reales con --dart-define=ADMOB_BANNER_ID y ADMOB_INTERSTITIAL_ID.
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../app_config.dart';
 
 class AdService {
   static bool _initialized = false;
 
-  // IDs de TEST de Google (válidos para desarrollo)
-  static const String _bannerAdUnitId =
-      'ca-app-pub-3940256099942544/6300978111';
-  static const String _interstitialAdUnitId =
-      'ca-app-pub-3940256099942544/1033173712';
+  static String get _bannerAdUnitId => AppConfig.admobBannerId;
+  static String get _interstitialAdUnitId => AppConfig.admobInterstitialId;
 
   static InterstitialAd? _interstitialAd;
   static bool _isInterstitialReady = false;
@@ -26,7 +25,11 @@ class AdService {
     if (_initialized) return;
     await MobileAds.instance.initialize();
     _initialized = true;
-    debugPrint('✅ AdService: MobileAds inicializado');
+    if (AppConfig.usingTestAds) {
+      debugPrint('✅ AdService: MobileAds inicializado (TEST IDs)');
+    } else {
+      debugPrint('✅ AdService: MobileAds inicializado (PROD IDs)');
+    }
   }
 
   // ============================================================================

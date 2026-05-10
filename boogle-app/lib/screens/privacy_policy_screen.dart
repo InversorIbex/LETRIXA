@@ -149,7 +149,7 @@ Fecha de última actualización: 1 de enero de 2026''',
               '''Si tienes preguntas sobre esta Política de Privacidad o sobre cómo manejamos tus datos:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: www.letrixagame.com (próximamente)
+🌐 Web: https://letrixa.vercel.app/
 
 Desarrollador: Manuel López
 Ubicación: Ponferrada, España''',

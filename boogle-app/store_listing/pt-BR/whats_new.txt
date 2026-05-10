@@ -1,0 +1,4 @@
+Lançamento inicial do LETRIXA:
+• Modos solo, multiplayer e desafio diário em 7 idiomas.
+• Ranking global, temporadas e ligas personalizadas (premium).
+• 58 conquistas e sistema de níveis 1-15.

@@ -704,7 +704,7 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
   }
 
   Future<Map<String, dynamic>> _generateBoardWithHint(int size, GameLanguage language) async {
-    List<List<String>> board = GameService.generateBoard(size);
+    List<List<String>> board = GameService.generateBoard(size, language);
     
     final allWords = await DictionaryService.getAllWords(language);
     final validWords = allWords.where((word) => 

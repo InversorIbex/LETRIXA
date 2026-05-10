@@ -404,7 +404,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     }
     
     final allLetters = <String>[];
-    LetterDistribution.letters.forEach((letter, count) {
+    LetterDistribution.getLettersForLanguage(_language).forEach((letter, count) {
       for (int i = 0; i < count; i++) {
         allLetters.add(letter);
       }

@@ -1,0 +1,4 @@
+Initial release of LETRIXA:
+• Solo, multiplayer and daily challenge modes in 7 languages.
+• Global leaderboard, seasons and custom leagues (premium).
+• 58 achievements and a 1-15 level system.

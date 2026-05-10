@@ -325,7 +325,7 @@ class GameProvider with ChangeNotifier {
       DictionaryService.setLanguage(_currentRoom!.language);
       await DictionaryService.initializeLanguage(_currentRoom!.language);
 
-      _currentBoard = GameService.generateBoard(_boardSize);
+      _currentBoard = GameService.generateBoard(_boardSize, _currentRoom!.language);
       _timeRemaining = GameConfig.boardSizes[_boardSize] ?? 60;
       _playerWords.clear();
       _isRoundBreak = false;
@@ -356,7 +356,7 @@ class GameProvider with ChangeNotifier {
     _gameTimer?.cancel();
     _isTimerRunning = false;
 
-    _currentBoard = GameService.generateBoard(_boardSize);
+    _currentBoard = GameService.generateBoard(_boardSize, _currentRoom?.language);
     _timeRemaining = GameConfig.boardSizes[_boardSize] ?? 60;
     _playerWords.clear();
     _isRoundBreak = false;

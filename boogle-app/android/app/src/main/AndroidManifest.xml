@@ -26,10 +26,12 @@
         android:allowBackup="false"
         android:fullBackupContent="false">
 
-        <!-- AdMob Application ID (TEST — reemplazar por ID real antes de publicar) -->
+        <!-- AdMob Application ID. Inyectado por gradle desde la propiedad
+             ADMOB_APP_ID (gradle.properties o -PADMOB_APP_ID=...).
+             Por defecto cae al ID público de TEST de Google. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="${ADMOB_APP_ID}"/>
 
         <activity
             android:name=".MainActivity"

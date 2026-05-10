@@ -379,7 +379,7 @@ MainScreen (tab 4) -> DailyChallengeScreen -> [hasta 5 intentos, tablero fijo] -
 2. **ID de jugador no persistente**: `AuthProvider` genera el `_playerId` como `DateTime.now().millisecondsSinceEpoch.toString()` en el constructor. En cada nueva sesion el ID cambia, imposibilitando tracking de stats multiplayer real entre sesiones.
 
 ### ALTO
-3. **Distribucion de letras siempre en espanol**: `LetterDistribution.letters` en `constants.dart` usa frecuencias del espanol (Ñ, alta frecuencia de vocales) para todos los idiomas. Afecta calidad del juego en ingles, aleman, frances.
+3. ~~**Distribucion de letras siempre en espanol**~~ — Resuelto. `LetterDistribution.getLettersForLanguage(language)` devuelve frecuencias por idioma (es/en/fr/de/pt). Todos los callers de `GameService.generateBoard` y el reto diario ya pasan el idioma. `LetterDistribution.letters` queda sólo como fallback cuando el idioma es null.
 
 4. **SelectionMode duplicado**: El enum `SelectionMode` esta definido identicamente en `game_screen.dart` y `practice_screen.dart`. Deberia estar en `utils/constants.dart` o `models/`.
 
@@ -505,3 +505,42 @@ flutter doctor -v
 - El keystore de release esta en `android/upload-keystore.jks` con propiedades en `android/key.properties` (ambos fuera de git)
 - Para Android: `minSdk = flutter.minSdkVersion`, `targetSdk = flutter.targetSdkVersion` (delegado a Flutter SDK)
 - `isCoreLibraryDesugaringEnabled = true` para soporte Java 8+ en Android API < 26
+
+---
+
+## Release Checklist (Play Store)
+
+### AdMob
+- IDs por defecto en `lib/app_config.dart` y `gradle.properties` son los de **TEST** de Google.
+- Para release: pasar IDs reales con `--dart-define=ADMOB_BANNER_ID=...`, `--dart-define=ADMOB_INTERSTITIAL_ID=...` y `-PADMOB_APP_ID=ca-app-pub-XXXX~YYYY`.
+- `AdService.initialize()` loggea si está en TEST o PROD para verificar.
+- Sustituir `pub-XXXXXXXXXXXXXXXX` en `boogle-web/public/ads.txt` por el Publisher ID real y desplegar la web. Comprobar https://letrixa.vercel.app/ads.txt y registrar en AdMob → Apps → ads.txt.
+
+### Iconos y splash
+- Icono fuente: `assets/images/icono_launch.png` (1024x1024).
+- Tras tocar `flutter_launcher_icons` o el icono fuente, regenerar:
+  ```bash
+  dart run flutter_launcher_icons
+  dart run flutter_native_splash:create
+  ```
+- Para el listing de Play Store hace falta una versión 512x512 del icono (32-bit PNG). Exportarla manualmente desde el 1024x1024 (no la genera flutter_launcher_icons).
+- Feature graphic 1024x500 (PNG/JPG sin transparencia): asset creativo, generarlo a mano con el logo y la mascota Letri.
+- Screenshots: al menos 2 en portrait 1080x1920 (16:9) capturadas de la app real.
+
+### Store listing copy
+- Textos por idioma listos en `boogle-app/store_listing/{es,en-US,en-GB,fr,de,pt-BR,pt-PT}/`:
+  - `title.txt` (≤ 30 chars)
+  - `short_description.txt` (≤ 80 chars)
+  - `full_description.txt` (≤ 4000 chars)
+  - `whats_new.txt` (≤ 500 chars)
+- Pegar en Play Console → Crecimiento → Presencia en la tienda → Detalles principales / traducciones.
+
+### Privacy y términos públicos
+- Política de privacidad: https://letrixa.vercel.app/privacy
+- Términos: https://letrixa.vercel.app/terms
+- Pegar la URL de privacy en Play Console → Política → Política de privacidad.
+
+### Auto-cierre de ligas vencidas
+- Workflow `.github/workflows/close-expired-custom-leagues.yml` corre todos los días a las 01:15 UTC.
+- Llama a `close_expired_custom_leagues()` (definida en migración `016_custom_leagues.sql`).
+- Requiere los secrets `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en GitHub.

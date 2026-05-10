@@ -75,6 +75,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^3.0.0
   flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.4.1
 
 flutter:
   uses-material-design: true
@@ -95,4 +96,20 @@ flutter_launcher_icons:
   image_path: "assets/images/icono_launch.png"
   adaptive_icon_background: "#6B21A8"  # Color morado oscuro del logo
   adaptive_icon_foreground: "assets/images/icono_launch.png"
+  # Tras editar este bloque, regenerar con:
+  #   dart run flutter_launcher_icons
+
+# Splash screen nativo (Android 12+ usa el splash de sistema, versiones
+# anteriores usan el bitmap). Regenerar con:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#6B21A8"            # Mismo morado que el adaptive icon
+  image: "assets/images/letrixa_logo.png"
+  android_12:
+    color: "#6B21A8"
+    image: "assets/images/icono_launch.png"   # 1024x1024 cuadrado
+    icon_background_color: "#6B21A8"
+  android: true
+  ios: false
+  fullscreen: false
 

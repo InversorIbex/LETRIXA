@@ -1,0 +1,33 @@
+Find every hidden word on the board! LETRIXA is a modern Boggle-style word game with multiplayer rooms, a daily challenge and global leaderboards.
+
+🎮 GAME MODES
+• Solo practice: 4x4, 5x5 and 6x6 boards in classic, infinite or explorer mode.
+• Real-time multiplayer: up to 8 friends per room via QR code. 5 rounds, shared board and live ranking.
+• Daily challenge: one 7-letter word a day, 5 attempts, keep your streak.
+• Global leaderboard and seasons with gold, silver and bronze badges.
+• Private custom leagues (premium): create a league, share the code and compete with your group for 7, 14 or 30 days.
+
+🏆 PROGRESSION & ACHIEVEMENTS
+• 58 achievements across 5 categories.
+• Level system 1-15 based on achievement points.
+• Detailed stats: words found, best streaks, wins, long words and more.
+
+🌍 7 LANGUAGES
+Spanish, English (US/UK), French, German and Portuguese (Brazil/Portugal). Dictionaries with 100,000+ words per language.
+
+✨ MODERN INTERFACE
+• Neon theme with teal, lime and purple.
+• Letri mascot with contextual expressions.
+• Switchable tap and drag input.
+• Hints, word definitions and result sharing.
+
+🔒 PRIVACY
+• Local stats stay on your device.
+• Only the data needed for multiplayer and leaderboards leaves the device.
+• No personalised ads by default.
+• Full policy: https://letrixa.vercel.app/privacy
+
+💎 PREMIUM
+The premium purchase removes ads and unlocks the ability to create custom leagues. One-time payment — not a subscription.
+
+Download LETRIXA, challenge your friends and become a true word master!
