@@ -120,16 +120,13 @@ serve(async (req) => {
       });
     }
 
-    // Acumular SOLO los puntos de multijugador en las ligas personalizadas
-    // activas del jugador (las custom leagues son sociales/competitivas
-    // entre jugadores). Si en el futuro quieres incluir solo/challenge,
-    // cambia el delta a `newPts`.
-    const multiDelta = multi_pts ?? 0;
-    if (multiDelta > 0) {
+    // Acumular todos los puntos (multi + reto diario + práctica) en las ligas
+    // personalizadas activas del jugador.
+    if (newPts > 0) {
       try {
         await supabase.rpc("add_score_to_active_custom_leagues", {
           p_player_id: player_id,
-          p_points:    multiDelta,
+          p_points:    newPts,
         });
       } catch (e) {
         // No fatal: la liga global se ha actualizado correctamente.

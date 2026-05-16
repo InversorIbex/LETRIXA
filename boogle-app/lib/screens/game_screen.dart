@@ -41,6 +41,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   SelectionMode _selectionMode = SelectionMode.tap;
   Timer? _autoValidationTimer;
+  Timer? _shortWordHintTimer;
   GameProvider? _gameProvider;
 
   // Resincronizar timer al recuperar conexión (modo avión, túneles, etc.)
@@ -133,6 +134,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _gameProvider?.removeListener(_onGameStateChanged);
     _autoValidationTimer?.cancel();
+    _shortWordHintTimer?.cancel();
     _connectivitySub?.cancel();
     AudioService.stopAll();
     super.dispose();
@@ -272,13 +274,31 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   void _startAutoValidationTimer() {
     _autoValidationTimer?.cancel();
+    _shortWordHintTimer?.cancel();
     if (_currentWord != null && _currentWord!.length >= GameConfig.minWordLength) {
       _autoValidationTimer = Timer(const Duration(milliseconds: 800), () {
         if (_currentWord != null && _currentWord!.length >= GameConfig.minWordLength) {
           _validateWord(_currentWord!);
         }
       });
+    } else if (_currentWord != null && _currentWord!.isNotEmpty) {
+      _shortWordHintTimer = Timer(const Duration(seconds: 4), () {
+        if (!mounted) return;
+        if (_currentWord != null && _currentWord!.length < GameConfig.minWordLength) {
+          _showShortWordHint();
+        }
+      });
     }
+  }
+
+  void _showShortWordHint() {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l10n.translate('minLettersHint')),
+      duration: const Duration(seconds: 2),
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   Map<String, int>? _getCellFromPosition(Offset position) {
@@ -775,11 +795,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           if (_currentPath.length >= GameConfig.minWordLength && _currentWord != null) {
             _validateWord(_currentWord!);
           } else {
+            final hadSelection = _currentPath.isNotEmpty;
             setState(() {
               _currentPath.clear();
               _visitedCells.clear();
               _currentWord = null;
             });
+            if (hadSelection) _showShortWordHint();
           }
         },
         onPointerCancel: (event) {

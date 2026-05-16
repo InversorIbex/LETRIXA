@@ -40,14 +40,17 @@ mixin AchievementCheckerMixin<T extends StatefulWidget> on State<T> {
       // Obtener logros pendientes (NO los borra; se borran uno a uno
       // tras mostrarlos con éxito mediante markAchievementShown).
       final pendingAchievements = await AchievementService.getPendingAchievements();
+      debugPrint('🏆 checkPendingAchievements: ${pendingAchievements.length} pendientes: ${pendingAchievements.map((a) => a.id).join(', ')}');
 
       if (!mounted) return;
 
       for (final achievement in pendingAchievements) {
         if (!mounted) break;
+        debugPrint('🏆 Mostrando logro: ${achievement.id}');
         await AchievementUnlockDialog.show(context, achievement);
         // Solo marcar como mostrado tras cerrar el dialog con éxito
         await AchievementService.markAchievementShown(achievement.id);
+        debugPrint('🏆 Logro marcado como mostrado: ${achievement.id}');
         await Future.delayed(const Duration(milliseconds: 300));
       }
     } catch (e) {

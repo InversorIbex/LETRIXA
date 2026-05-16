@@ -376,16 +376,16 @@ MainScreen (tab 4) -> DailyChallengeScreen -> [hasta 5 intentos, tablero fijo] -
 ### CRITICO
 1. **BUG DB - language CHECK constraint**: La migracion 004 solo permite `'es','en','fr'` en `game_rooms.language`, pero la app envia `'en_US'`, `'en_GB'`, `'de'`, `'pt_BR'`, `'pt_PT'`. Crear salas en estos idiomas fallara con error Supabase. **Requiere nueva migracion SQL.**
 
-2. **ID de jugador no persistente**: `AuthProvider` genera el `_playerId` como `DateTime.now().millisecondsSinceEpoch.toString()` en el constructor. En cada nueva sesion el ID cambia, imposibilitando tracking de stats multiplayer real entre sesiones.
+2. ~~**ID de jugador no persistente**~~ — Resuelto. `AuthProvider.loadPlayerInfo` carga `player_id` (UUID de Supabase) o `player_device_id` desde SharedPreferences. Si ninguno existe (primer arranque sin red), genera un UUID v4 local y lo persiste; `verifyOrRecoverPlayer()` lo sustituye por el real cuando el registro completa.
 
 ### ALTO
 3. ~~**Distribucion de letras siempre en espanol**~~ — Resuelto. `LetterDistribution.getLettersForLanguage(language)` devuelve frecuencias por idioma (es/en/fr/de/pt). Todos los callers de `GameService.generateBoard` y el reto diario ya pasan el idioma. `LetterDistribution.letters` queda sólo como fallback cuando el idioma es null.
 
 4. **SelectionMode duplicado**: El enum `SelectionMode` esta definido identicamente en `game_screen.dart` y `practice_screen.dart`. Deberia estar en `utils/constants.dart` o `models/`.
 
-5. **Strings sin localizar en game_screen.dart**: Mensajes como `'Modo: Toca letra por letra (auto-valida)'`, `'Palabra ya encontrada'`, `'Palabra no valida'`, `'DESCANSO'` estan hardcodeados en espanol.
+5. ~~**Strings sin localizar en game_screen.dart**~~ — Resuelto. Todos los mensajes (`exitGame`, `wordAlreadyFound`, `wordInvalid`, `modeTapAutoValidate`, `roundNumber`, etc.) usan `l10n.translate(...)` y existen en los 7 JSON.
 
-6. **namespace vs applicationId inconsistente**: `namespace = "com.letrixa.boogle_app"` pero `applicationId = "com.letrixa.app"`. Puede causar confusion en signing y Play Store.
+6. ~~**namespace vs applicationId inconsistente**~~ — Resuelto. `namespace` y `applicationId` son `com.letrixa.app`. `MainActivity.kt` movida a `kotlin/com/letrixa/app/` con `package com.letrixa.app`.
 
 ### MEDIO
 7. **Dark mode no implementado**: `SettingsService` guarda la preferencia pero `main.dart` solo tiene un tema claro (Material3). El switch en Settings no tiene efecto visual.
@@ -514,7 +514,7 @@ flutter doctor -v
 - IDs por defecto en `lib/app_config.dart` y `gradle.properties` son los de **TEST** de Google.
 - Para release: pasar IDs reales con `--dart-define=ADMOB_BANNER_ID=...`, `--dart-define=ADMOB_INTERSTITIAL_ID=...` y `-PADMOB_APP_ID=ca-app-pub-XXXX~YYYY`.
 - `AdService.initialize()` loggea si está en TEST o PROD para verificar.
-- Sustituir `pub-XXXXXXXXXXXXXXXX` en `boogle-web/public/ads.txt` por el Publisher ID real y desplegar la web. Comprobar https://letrixa.vercel.app/ads.txt y registrar en AdMob → Apps → ads.txt.
+- `boogle-web/public/app-ads.txt` (no `ads.txt` — Android/iOS usa la spec de IAB para apps móviles) ya tiene el Publisher ID. Tras desplegar la web, comprobar https://letrixa.vercel.app/app-ads.txt y registrar el host como "developer website" en Play Console; AdMob lo rastrea desde ahí.
 
 ### Iconos y splash
 - Icono fuente: `assets/images/icono_launch.png` (1024x1024).

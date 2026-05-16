@@ -123,8 +123,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           _isLoading = false;
         });
         
-        if (!_completionShownThisSession) {
+        // Solo mostrar el dialog "ya completado" si NO se ha mostrado
+        // todavía para este número de desafío (persiste entre reinicios).
+        final prefs = await SharedPreferences.getInstance();
+        final shownKey = 'completed_dialog_shown_${_challengeNumber}_${_language.name}';
+        final alreadyShown = prefs.getBool(shownKey) ?? false;
+        if (!alreadyShown && !_completionShownThisSession) {
           _completionShownThisSession = true;
+          await prefs.setBool(shownKey, true);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
               _showAlreadyCompletedDialog();
@@ -550,8 +556,12 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       // ✅ Todo lo demás en background (música, confetti, guardado, logros)
       _celebrateWinInBackground();
 
-      // Procesar guardado y logros en orden (evita carrera entre stats y
-      // checkAchievements, que lee rachas/totales para evaluar logros).
+      // Procesar guardado y logros en background:
+      // 1. Guardar resultado y añadir logros concretos a la cola.
+      // 2. Evaluar rachas/totales con checkAchievements() para que TODOS los
+      //    logros (concretos + racha) queden en SharedPreferences juntos.
+      // 3. Mostrar todos a la vez si el usuario sigue en esta pestaña; si ha
+      //    navegado, main_screen los muestra en el siguiente cambio de pestaña.
       unawaited(() async {
         try {
           await _saveResult(true, _currentAttempt);
@@ -559,8 +569,17 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           if (_currentAttempt == 1) {
             await AchievementService.updateProgress('daily_first_try', 1);
           }
+          // Evaluar rachas/totales PRIMERO para que todos los logros
+          // (específicos + racha) queden en la cola antes de mostrar.
+          // Así se muestran juntos y se borran de SharedPreferences en
+          // esta misma sesión, evitando que reaparezcan al reiniciar la app.
+          await AchievementService.checkAchievements();
+          // Mostrar siempre: si el usuario ya cambió de pestaña el dialog
+          // aparece sobre la pantalla actual (comportamiento idéntico al que
+          // usa onItemTapped), pero es mejor que dejarlos en SharedPreferences
+          // donde sobrevivirían un cierre de app y reaparecerían en el reinicio.
           if (!mounted) return;
-          await checkAndShowAchievements();
+          await checkPendingAchievements();
         } catch (e) {
           debugPrint('Error procesando logros tras victoria: $e');
         }
@@ -618,7 +637,16 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) => AlertDialog(
+      builder: (BuildContext dialogContext) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (!didPop) {
+            await AudioService.stopBackground();
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+            _returnToHome();
+          }
+        },
+        child: AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -725,7 +753,8 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
             ),
           ),
         ],
-      ),
+        ),  // AlertDialog
+      ),    // PopScope
     );
   }
 
@@ -1036,6 +1065,13 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     );
 
     debugPrint('💾 Resultado guardado para ${_language.displayName}: ${won ? "GANADO" : "PERDIDO"} en $attempts intentos');
+
+    // Marcar dialog "ya completado" como ya mostrado para este desafío,
+    // de modo que no reaparezca si el usuario reinicia la app hoy.
+    _completionShownThisSession = true;
+    final dialogPrefs = await SharedPreferences.getInstance();
+    final shownKey = 'completed_dialog_shown_${_challengeNumber}_${_language.name}';
+    await dialogPrefs.setBool(shownKey, true);
 
     // Reprogramar notificación para mañana (reto de hoy completado)
     unawaited(NotificationService.rescheduleForTomorrow());

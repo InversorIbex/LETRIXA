@@ -3313,6 +3313,12 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Share result'**
   String get shareResults;
+
+  /// No description provided for @minLettersHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Minimum 3 letters'**
+  String get minLettersHint;
 }
 
 class _AppLocalizationsDelegate

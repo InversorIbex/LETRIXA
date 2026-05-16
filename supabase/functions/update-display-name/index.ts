@@ -84,14 +84,25 @@ serve(async (req) => {
       }
     }
 
-    if (!player && fallbackPlayerId && fallbackDeviceId) {
+    if (!player && fallbackPlayerId) {
       const { data: row } = await admin
         .from("public_players")
         .select("id, account_type, display_name, device_id")
         .eq("id", fallbackPlayerId)
         .maybeSingle();
-      if (row && row.device_id === fallbackDeviceId) {
-        player = row as typeof player;
+      if (row) {
+        // Premium: accept by player_id alone (no device registered in DB).
+        // Free: require device_id match (prevents changing another user's name).
+        // null device_id in DB (legacy): accept if any device_id provided.
+        const deviceOk =
+          row.account_type === 'premium' ||
+          row.device_id === null ||
+          row.device_id === fallbackDeviceId;
+        if (deviceOk) {
+          player = row as typeof player;
+        } else {
+          console.warn(`update-display-name: device_id mismatch for ${fallbackPlayerId} (db=${row.device_id}, sent=${fallbackDeviceId})`);
+        }
       }
     }
 

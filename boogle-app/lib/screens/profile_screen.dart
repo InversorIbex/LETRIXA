@@ -840,71 +840,151 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     );
   }
 
-  Widget _buildGeneralStatsEnhanced(AppLocalizations l10n) {
+  Widget _buildSectionCard({
+    required Color color,
+    required IconData icon,
+    required String title,
+    required Widget content,
+    String? subtitle,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.blue.shade400,
-            Colors.purple.shade500,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.25), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withValues(alpha: 0.3),
-            blurRadius: 15,
+            color: color.withValues(alpha: 0.12),
+            blurRadius: 24,
             offset: const Offset(0, 8),
+            spreadRadius: -2,
+          ),
+          const BoxShadow(
+            color: Color(0x18000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.bar_chart, color: Colors.white, size: 28),
+          Container(
+            height: 4,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [color, color.withValues(alpha: 0.4)],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.translate('generalStats').toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 24),
-          
-          // ✅ CAMBIO: Usar _multiplayerWinRate en lugar de _winPercentage
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              ProgressCircle(
-                percentage: _multiplayerWinRate,
-                label: l10n.translate('wins'),
-                color: Colors.green.shade300,
-                icon: Icons.emoji_events,
-              ),
-              ProgressCircle(
-                percentage: _totalWords > 0 ? (_totalWords / 10).clamp(0, 100) : 0,
-                label: '$_totalWords\n${l10n.translate('words')}',
-                color: Colors.blue.shade300,
-                icon: Icons.text_fields,
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, color: color, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white.withValues(alpha: 0.95),
+                              letterSpacing: 0.6,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withValues(alpha: 0.6),
+                            blurRadius: 6,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, left: 46),
+                  child: Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          color.withValues(alpha: 0.3),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                content,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGeneralStatsEnhanced(AppLocalizations l10n) {
+    return _buildSectionCard(
+      color: AppColors.primary,
+      icon: Icons.bar_chart_rounded,
+      title: l10n.translate('generalStats').toUpperCase(),
+      content: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          ProgressCircle(
+            percentage: _multiplayerWinRate,
+            label: l10n.translate('wins'),
+            color: AppColors.secondary,
+            icon: Icons.emoji_events,
+          ),
+          ProgressCircle(
+            percentage: _totalWords > 0 ? (_totalWords / 10).clamp(0, 100) : 0,
+            label: '$_totalWords\n${l10n.translate('words')}',
+            color: AppColors.primary,
+            icon: Icons.text_fields,
           ),
         ],
       ),
@@ -912,175 +992,94 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   }
 
   Widget _buildWordsByLength(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.pink.shade400,
-            Colors.red.shade500,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.pink.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.format_size, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.translate('wordsByLength').toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          
-          WordsLengthChart(wordsPercentage: _wordsPercentageByLength),
-        ],
-      ),
+    return _buildSectionCard(
+      color: AppColors.accent,
+      icon: Icons.format_size_rounded,
+      title: l10n.translate('wordsByLength').toUpperCase(),
+      content: WordsLengthChart(wordsPercentage: _wordsPercentageByLength),
     );
   }
 
   Widget _buildDailyChallengeStats(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.orange.shade400, Colors.deepOrange.shade600],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.orange.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.emoji_events, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.translate('dailyChallenge').toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          
-          if (_isLoadingDailyChallenge)
-            const Center(
+    return _buildSectionCard(
+      color: AppColors.warning,
+      icon: Icons.calendar_today_rounded,
+      title: l10n.translate('dailyChallenge').toUpperCase(),
+      content: _isLoadingDailyChallenge
+          ? const Center(
               child: SizedBox(
                 width: 40,
                 height: 40,
-                child: CircularProgressIndicator(color: Colors.white),
+                child: CircularProgressIndicator(color: AppColors.warning),
               ),
             )
-          else ...[
-            Row(
+          : Column(
               children: [
-                Expanded(
-                  child: _buildDailyStat(l10n.translate('games'), '${_dailyChallengeStats['total'] ?? 0}', Icons.games),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildDailyStat(
+                        l10n.translate('games'),
+                        '${_dailyChallengeStats['total'] ?? 0}',
+                        Icons.games,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildDailyStat(
+                        l10n.translate('wins'),
+                        '${_dailyChallengeStats['won'] ?? 0}',
+                        Icons.check_circle,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildDailyStat(l10n.translate('wins'), '${_dailyChallengeStats['won'] ?? 0}', Icons.check_circle),
+                const SizedBox(height: 20),
+                WinRatePieChart(
+                  winPercentage: _dailyChallengeStats['winPercentage'] ?? 0.0,
+                ),
+                const SizedBox(height: 24),
+                StreakCalendar(
+                  currentStreak: _dailyChallengeStats['currentStreak'] ?? 0,
+                  maxStreak: _dailyChallengeStats['maxStreak'] ?? 0,
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  l10n.translate('attemptsDistribution'),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AttemptsDistributionChart(
+                  attempts: (_dailyChallengeStats['attempts'] as List?)?.cast<int>() ?? [],
+                  total: _dailyChallengeStats['total'] as int? ?? 1,
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            
-            WinRatePieChart(
-              winPercentage: _dailyChallengeStats['winPercentage'] ?? 0.0,
-            ),
-            
-            const SizedBox(height: 24),
-            
-            StreakCalendar(
-              currentStreak: _dailyChallengeStats['currentStreak'] ?? 0,
-              maxStreak: _dailyChallengeStats['maxStreak'] ?? 0,
-            ),
-            
-            const SizedBox(height: 24),
-            
-            Text(
-              l10n.translate('attemptsDistribution'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            
-            AttemptsDistributionChart(
-              attempts: (_dailyChallengeStats['attempts'] as List?)?.cast<int>() ?? [],
-              total: _dailyChallengeStats['total'] as int? ?? 1,
-            ),
-          ],
-        ],
-      ),
     );
   }
 
   Widget _buildDailyStat(String label, String value, IconData icon) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: AppColors.warning.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.25), width: 1),
       ),
       child: Column(
         children: [
-          Icon(icon, color: Colors.white, size: 24),
+          Icon(icon, color: AppColors.warning, size: 22),
           const SizedBox(height: 6),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
               color: Colors.white,
             ),
           ),
@@ -1089,7 +1088,8 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
             label,
             style: TextStyle(
               fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.9),
+              color: Colors.white.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
           ),
@@ -1099,153 +1099,103 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   }
 
   Widget _buildTopWords(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.indigo.shade400,
-            Colors.cyan.shade500,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.indigo.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.workspace_premium, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.translate('topWords').toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          
-          if (_topWords.isEmpty)
-            Center(
+    final medalColors = [
+      Colors.amber.shade300,
+      Colors.blueGrey.shade300,
+      const Color(0xFFCD7F32),
+    ];
+
+    return _buildSectionCard(
+      color: AppColors.secondary,
+      icon: Icons.star_rounded,
+      title: l10n.translate('topWords').toUpperCase(),
+      content: _topWords.isEmpty
+          ? Center(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(12),
                 child: Text(
                   l10n.translate('noWords'),
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: Colors.white.withValues(alpha: 0.5),
                     fontSize: 14,
                   ),
                 ),
               ),
             )
-          else
-            ..._topWords.asMap().entries.map((entry) {
-              final index = entry.key;
-              final wordEntry = entry.value;
-              
-              IconData? medalIcon;
-              Color? medalColor;
-              if (index == 0) {
-                medalIcon = Icons.emoji_events;
-                medalColor = Colors.amber.shade300;
-              } else if (index == 1) {
-                medalIcon = Icons.emoji_events;
-                medalColor = Colors.grey.shade300;
-              } else if (index == 2) {
-                medalIcon = Icons.emoji_events;
-                medalColor = Colors.brown.shade300;
-              }
-              
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
-                  border: index < 3
-                      ? Border.all(color: medalColor!, width: 2)
-                      : null,
-                ),
-                child: Row(
-                  children: [
-                    if (medalIcon != null)
-                      Icon(medalIcon, color: medalColor, size: 28)
-                    else
-                      Container(
+          : Column(
+              children: _topWords.asMap().entries.map((entry) {
+                final index = entry.key;
+                final wordEntry = entry.value;
+                final isMedal = index < 3;
+                final medalColor = isMedal ? medalColors[index] : null;
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: isMedal
+                        ? medalColor!.withValues(alpha: 0.08)
+                        : Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isMedal
+                          ? medalColor!.withValues(alpha: 0.35)
+                          : Colors.white.withValues(alpha: 0.08),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
                         width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            '${index + 1}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
+                        child: isMedal
+                            ? Icon(Icons.emoji_events_rounded, color: medalColor, size: 26)
+                            : Text(
+                                '${index + 1}',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          wordEntry.key.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: isMedal ? medalColor : Colors.white.withValues(alpha: 0.85),
+                            letterSpacing: 1.5,
                           ),
                         ),
                       ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        wordEntry.key.toUpperCase(),
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1,
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.secondary.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Text(
+                          '${wordEntry.value}×',
+                          style: const TextStyle(
+                            color: AppColors.secondary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '${wordEntry.value}x',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-        ],
-      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
     );
   }
 
@@ -1447,6 +1397,9 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     // sólo localmente (la BD lo recompone igual server-side).
     final localFinalName = isPremium ? newName : '$newName$suffix';
 
+    // Capturar antes de actualizar localmente para comparar correctamente.
+    final previousName = authProvider.playerName ?? '';
+
     // Avatar siempre se guarda local (no requiere BD)
     await authProvider.setPlayerInfo(
       localFinalName, avatar,
@@ -1454,7 +1407,6 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     );
 
     // Sincronizar nombre con BD (solo si cambió)
-    final previousName = authProvider.playerName ?? '';
     final shouldSync = previousName != localFinalName;
     if (shouldSync) {
       try {
@@ -1473,6 +1425,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
 
         if (response.status != 200) {
           final err = (response.data as Map?)?['error']?.toString() ?? 'unknown';
+          debugPrint('⚠️ update-display-name HTTP ${response.status} err=$err data=${response.data}');
           if (err == 'name_taken') return 'Ese nombre ya está en uso';
           if (err == 'invalid_base_format' || err == 'invalid_name_format') {
             return 'Formato de nombre no válido';
@@ -1482,10 +1435,11 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
             previousName, avatar,
             language: authProvider.language,
           );
-          return 'No se pudo guardar el nombre';
+          return 'No se pudo guardar el nombre ($err)';
         }
 
         // Server pudo haber normalizado el nombre — usar el devuelto
+        debugPrint('✅ update-display-name OK data=${response.data}');
         final data = response.data as Map<String, dynamic>;
         final serverName = data['display_name'] as String?;
         if (serverName != null && serverName != localFinalName) {
@@ -1499,6 +1453,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
         }
       } catch (e) {
         // Sin red u otro error — revertimos
+        debugPrint('❌ update-display-name exception: $e');
         await authProvider.setPlayerInfo(
           previousName, avatar,
           language: authProvider.language,

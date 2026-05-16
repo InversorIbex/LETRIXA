@@ -38,6 +38,7 @@ class MainScreenState extends State<MainScreen>
   late int _currentIndex;
   final _profileKey = GlobalKey<ProfileScreenState>();
   final _rankingKey = GlobalKey<RankingScreenState>();
+  final _achievementsKey = GlobalKey<AchievementsScreenState>();
 
   @override
   void initState() {
@@ -83,12 +84,17 @@ class MainScreenState extends State<MainScreen>
     }
   }
 
+  /// Índice de la pestaña actualmente visible (0-4).
+  int get currentTab => _currentIndex;
+
   /// Navega programáticamente a una página.
   /// Índices: 0=Inicio 1=RetoDiario 2=Rankings 3=Logros 4=Perfil
   void onItemTapped(int index) {
     setState(() => _currentIndex = index);
     if (index == 2) {
       _rankingKey.currentState?.refresh();
+    } else if (index == 3) {
+      _achievementsKey.currentState?.refreshAchievements();
     } else if (index == 4) {
       _profileKey.currentState?.refreshStats();
     }
@@ -105,7 +111,7 @@ class MainScreenState extends State<MainScreen>
           const HomeScreen(),              // Índice 0
           const DailyChallengeScreen(),    // Índice 1
           RankingScreen(key: _rankingKey),  // Índice 2
-          const AchievementsScreen(),      // Índice 3
+          AchievementsScreen(key: _achievementsKey), // Índice 3
           ProfileScreen(key: _profileKey), // Índice 4
         ],
       ),

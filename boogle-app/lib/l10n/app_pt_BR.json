@@ -593,5 +593,6 @@
   "showBoard": "Ver tabuleiro",
   "showWords": "Ver palavras",
   "shareProfile": "Compartilhar perfil",
-  "shareResults": "Compartilhar resultado"
+  "shareResults": "Compartilhar resultado",
+  "minLettersHint": "Mínimo 3 letras"
 }
