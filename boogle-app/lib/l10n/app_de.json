@@ -593,5 +593,6 @@
   "showBoard": "Spielfeld anzeigen",
   "showWords": "Wörter anzeigen",
   "shareProfile": "Profil teilen",
-  "shareResults": "Ergebnis teilen"
+  "shareResults": "Ergebnis teilen",
+  "minLettersHint": "Mindestens 3 Buchstaben"
 }

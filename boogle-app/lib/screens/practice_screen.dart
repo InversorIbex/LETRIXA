@@ -119,6 +119,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   
   Timer? _timer;
   Timer? _autoValidationTimer;
+  Timer? _shortWordHintTimer;
   
   List<Map<String, int>> _currentPath = [];
   Set<String> _visitedCells = {};
@@ -168,6 +169,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   void dispose() {
     _timer?.cancel();
     _autoValidationTimer?.cancel();
+    _shortWordHintTimer?.cancel();
     _hintTimer?.cancel();
     _bonusRevealTimer?.cancel();
     AudioService.stopAll();
@@ -1273,7 +1275,12 @@ Future<void> _finishExplorerGame() async {
     for (int length in [3, 4, 5, 6, 7]) {
       final allWords = List<String>.from(_allPossibleWords[length] ?? []);
 
-      // Asegurar que las palabras encontradas por el jugador estén en la lista
+      // El total se fija ANTES de añadir palabras del jugador, para que sea
+      // consistente con el contador mostrado durante la partida.
+      final total = allWords.length;
+
+      // Asegurar que las palabras encontradas por el jugador aparezcan en la lista
+      // aunque no estuvieran en el cálculo previo (no afecta el denominador).
       for (final fw in _foundWords) {
         final fwLower = fw.toLowerCase();
         final fwLen = fwLower.length <= 6 ? fwLower.length : 7;
@@ -1281,8 +1288,6 @@ Future<void> _finishExplorerGame() async {
           allWords.add(fwLower);
         }
       }
-
-      final total = allWords.length;
       if (total == 0) continue;
 
       // Palabras encontradas por el jugador en esta categoría
@@ -1517,14 +1522,32 @@ Future<void> _finishExplorerGame() async {
 
   void _startAutoValidationTimer() {
     _autoValidationTimer?.cancel();
-    
+    _shortWordHintTimer?.cancel();
+
     if (_currentWord != null && _currentWord!.length >= GameConfig.minWordLength) {
       _autoValidationTimer = Timer(const Duration(milliseconds: 800), () {
         if (_currentWord != null && _currentWord!.length >= GameConfig.minWordLength) {
           _validateWord(_currentWord!);
         }
       });
+    } else if (_currentWord != null && _currentWord!.isNotEmpty) {
+      _shortWordHintTimer = Timer(const Duration(seconds: 4), () {
+        if (!mounted) return;
+        if (_currentWord != null && _currentWord!.length < GameConfig.minWordLength) {
+          _showShortWordHint();
+        }
+      });
     }
+  }
+
+  void _showShortWordHint() {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l10n.translate('minLettersHint')),
+      duration: const Duration(seconds: 2),
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   Future<void> _validateWord(String word) async {
@@ -2497,19 +2520,17 @@ Future<void> showExitDialog() async {
         },
         onPointerUp: (event) {
           if (!_isDragging) return;
-          
-          setState(() {
-            _isDragging = false;
-          });
-          
+          setState(() => _isDragging = false);
           if (_currentPath.length >= GameConfig.minWordLength && _currentWord != null) {
             _validateWord(_currentWord!);
           } else {
+            final hadSelection = _currentPath.isNotEmpty;
             setState(() {
               _currentPath.clear();
               _visitedCells.clear();
               _currentWord = null;
             });
+            if (hadSelection) _showShortWordHint();
           }
         },
         onPointerCancel: (event) {

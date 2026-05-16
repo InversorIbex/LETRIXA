@@ -14,10 +14,10 @@ class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
 
   @override
-  State<AchievementsScreen> createState() => _AchievementsScreenState();
+  State<AchievementsScreen> createState() => AchievementsScreenState();
 }
 
-class _AchievementsScreenState extends State<AchievementsScreen> with SingleTickerProviderStateMixin {
+class AchievementsScreenState extends State<AchievementsScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<Achievement> _achievements = [];
   bool _isLoading = true;
@@ -36,6 +36,14 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
   void initState() {
     super.initState();
     _tabController = TabController(length: 5, vsync: this);
+    _loadAchievements();
+    _loadPracticeStats();
+    _loadStreakStats();
+  }
+
+  /// Fuerza recarga de logros invalidando la caché. Llamar al entrar en la tab.
+  void refreshAchievements() {
+    AchievementService.invalidateCache();
     _loadAchievements();
     _loadPracticeStats();
     _loadStreakStats();

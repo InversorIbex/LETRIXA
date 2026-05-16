@@ -190,7 +190,8 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   // 🎨 PANTALLA DE CÓDIGO DE SALA
   Widget _buildRoomCodeDisplay(GameProvider gameProvider) {
     final l10n = AppLocalizations.of(context);
-    
+    final hasEnoughPlayers = gameProvider.players.length >= 2;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.translate('roomCode')),
@@ -198,10 +199,59 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            // Cancelar sala si vuelve atrás
-            _cancelRoom();
-          },
+          onPressed: _cancelRoom,
+        ),
+      ),
+      // Botón siempre visible fijado en la parte inferior
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: hasEnoughPlayers
+              ? ElevatedButton.icon(
+                  onPressed: () =>
+                      Navigator.pushReplacementNamed(context, '/waiting_room'),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 22),
+                  label: Text(
+                    l10n.translate('goToWaitingRoom'),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    elevation: 8,
+                    shadowColor: AppColors.success.withValues(alpha: 0.5),
+                  ),
+                )
+              : Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.orange, width: 2),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.hourglass_top, color: Colors.orange),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.translate('waitingForPlayers'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
         ),
       ),
       body: Container(
@@ -215,7 +265,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 8),
-                
+
                 Text(
                   l10n.translate('shareThisCode'),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -225,9 +275,53 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                       ),
                   textAlign: TextAlign.center,
                 ),
-                
-                const SizedBox(height: 32),
-                
+
+                const SizedBox(height: 24),
+
+                // Jugadores en sala — encima del QR para verlo sin scroll
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.2),
+                        Colors.white.withValues(alpha: 0.1),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.people, color: Colors.white, size: 28),
+                      const SizedBox(width: 12),
+                      Text(
+                        l10n.translate('playersInRoom'),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        '${gameProvider.players.length}',
+                        style: const TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
                 // QR Code
                 Center(
                   child: Container(
@@ -246,12 +340,12 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     child: _roomCode != null
                         ? QrImageView(
                             data: _roomCode!,
-                            size: 220,
+                            size: 200,
                             backgroundColor: Colors.white,
                           )
                         : const SizedBox(
-                            height: 220,
-                            width: 220,
+                            height: 200,
+                            width: 200,
                             child: Center(
                               child: CircularProgressIndicator(
                                 color: AppColors.primary,
@@ -260,9 +354,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                           ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // Código
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -307,61 +401,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     ],
                   ),
                 ),
-                
-                const SizedBox(height: 24),
-                
-                // Jugadores en sala
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.2),
-                        Colors.white.withValues(alpha: 0.1),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.people,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            l10n.translate('playersInRoom'),
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '${gameProvider.players.length}',
-                        style: const TextStyle(
-                          fontSize: 48,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                
-                const SizedBox(height: 24),
-                
+
+                const SizedBox(height: 16),
+
                 // Botón compartir
                 OutlinedButton.icon(
                   onPressed: _shareCode,
@@ -376,58 +418,8 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                     ),
                   ),
                 ),
-                
-                const SizedBox(height: 16),
-                
-                // Botón ir a sala de espera
-                if (gameProvider.players.length >= 2)
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushReplacementNamed(context, '/waiting_room');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.success,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 8,
-                    ),
-                    child: Text(
-                      l10n.translate('goToWaitingRoom'),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.orange,
-                        width: 2,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.info_outline, color: Colors.orange),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.translate('waitingForPlayers'),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+
+                const SizedBox(height: 8),
               ],
             ),
           ),

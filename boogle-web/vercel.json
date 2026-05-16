@@ -1,5 +1,10 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|.*\\.(?:txt|xml|json|png|jpg|jpeg|svg|webp|ico|js|css|map|webmanifest)$).*)",
+      "destination": "/"
+    }
+  ],
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite"

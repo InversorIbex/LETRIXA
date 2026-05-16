@@ -1,11 +1,7 @@
 import { Outlet, Link } from 'react-router-dom'
 import { Header } from './Header'
-import { useAuthStore } from '../../stores/authStore'
 
 export function Layout() {
-  const { player } = useAuthStore()
-  const showAd = player && !player.isPremium
-
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
@@ -13,38 +9,29 @@ export function Layout() {
         <Outlet />
       </main>
 
-      {/* Footer */}
       <footer
         style={{
-          borderTop: '1px solid rgba(255,255,255,0.05)',
-          padding: '12px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 8,
+          borderTop: '1px solid rgba(168,85,247,0.1)',
+          padding: '24px 24px 32px',
+          textAlign: 'center',
         }}
       >
-        {showAd ? (
-          <p style={{ fontSize: 11, color: 'rgba(232,232,240,0.3)', margin: 0 }}>
-            Publicidad ·{' '}
-            <a href="/premium" style={{ color: '#2ec4b6', textDecoration: 'none' }}>
-              Eliminar con Premium
-            </a>
-          </p>
-        ) : (
-          <span />
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
-          <Link to="/privacy" style={{ fontSize: 11, color: 'rgba(232,232,240,0.4)', textDecoration: 'none' }}>
-            Privacidad
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginBottom: 12, flexWrap: 'wrap' }}>
+          <Link to="/privacy" style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}>
+            Política de privacidad
           </Link>
-          <Link to="/terms" style={{ fontSize: 11, color: 'rgba(232,232,240,0.4)', textDecoration: 'none' }}>
+          <Link to="/terms" style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}>
             Términos
           </Link>
-          <span style={{ fontSize: 11, color: 'rgba(232,232,240,0.2)' }}>
-            LETRIXA v1.0.0
-          </span>
+          <a
+            href="mailto:letrixagame@gmail.com"
+            style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}
+          >
+            Contacto
+          </a>
+        </div>
+        <div style={{ fontSize: 11, color: 'rgba(238,240,248,0.25)' }}>
+          © 2026 LETRIXA · Manuel López · Ponferrada, España
         </div>
       </footer>
     </div>

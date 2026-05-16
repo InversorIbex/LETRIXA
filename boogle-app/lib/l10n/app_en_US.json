@@ -593,5 +593,6 @@
   "showBoard": "Show board",
   "showWords": "Show words",
   "shareProfile": "Share profile",
-  "shareResults": "Share result"
+  "shareResults": "Share result",
+  "minLettersHint": "Minimum 3 letters"
 }

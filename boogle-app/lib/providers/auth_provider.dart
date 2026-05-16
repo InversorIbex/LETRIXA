@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 import '../models/game_room.dart';
 import 'dart:ui';
 
@@ -25,11 +26,22 @@ class AuthProvider with ChangeNotifier {
   Future<void> loadPlayerInfo() async {
     final prefs = await SharedPreferences.getInstance();
 
-    // Cargar player_id real (UUID de Supabase asignado en el registro)
-    // Fallback: device_id o timestamp (compatibilidad con installs antiguas)
-    _playerId = prefs.getString('player_id') ??
-        prefs.getString('player_device_id') ??
-        DateTime.now().millisecondsSinceEpoch.toString();
+    // Cargar player_id real (UUID de Supabase asignado en el registro).
+    // Fallback: device_id (registro previo) o un UUID v4 local persistido,
+    // de forma que el mismo dispositivo conserve su ID entre sesiones aunque
+    // el registro en Supabase no haya completado todavía. Cuando
+    // verifyOrRecoverPlayer() corra, sustituirá este local-only UUID por el
+    // real de la DB.
+    final savedId = prefs.getString('player_id');
+    final savedDeviceId = prefs.getString('player_device_id');
+    if (savedId != null && savedId.isNotEmpty) {
+      _playerId = savedId;
+    } else if (savedDeviceId != null && savedDeviceId.isNotEmpty) {
+      _playerId = savedDeviceId;
+    } else {
+      _playerId = const Uuid().v4();
+      await prefs.setString('player_id', _playerId!);
+    }
 
     // Display name con sufijo (p.ej. "MANU-3K7")
     _playerName = prefs.getString('player_display_name') ??

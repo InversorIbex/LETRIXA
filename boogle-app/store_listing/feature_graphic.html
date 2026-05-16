@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LETRIXA — Feature graphic 1024x500</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1024px; height: 500px;
+    background: #0F172A;
+    font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .canvas {
+    width: 1024px; height: 500px;
+    position: relative;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(168,85,247,0.45) 0%, transparent 55%),
+      radial-gradient(circle at 80% 70%, rgba(6,182,212,0.45) 0%, transparent 55%),
+      radial-gradient(circle at 60% 20%, rgba(132,204,22,0.25) 0%, transparent 55%),
+      linear-gradient(135deg, #1E1B4B 0%, #0F172A 50%, #312E81 100%);
+    overflow: hidden;
+  }
+  /* Tiles del tablero (decoración izquierda) */
+  .tiles {
+    position: absolute;
+    top: 80px; left: 50px;
+    display: grid;
+    grid-template-columns: repeat(3, 90px);
+    grid-template-rows: repeat(3, 90px);
+    gap: 10px;
+    transform: rotate(-8deg);
+  }
+  .tile {
+    width: 90px; height: 90px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 44px; color: white;
+    background: linear-gradient(135deg, #06B6D4, #0891B2);
+    box-shadow: 0 8px 24px rgba(6,182,212,0.4), inset 0 -4px 8px rgba(0,0,0,0.2);
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .tile.purple { background: linear-gradient(135deg, #A855F7, #7C3AED); box-shadow: 0 8px 24px rgba(168,85,247,0.4), inset 0 -4px 8px rgba(0,0,0,0.2); }
+  .tile.lime   { background: linear-gradient(135deg, #84CC16, #65A30D); box-shadow: 0 8px 24px rgba(132,204,22,0.4), inset 0 -4px 8px rgba(0,0,0,0.2); }
+  .tile.pink   { background: linear-gradient(135deg, #EC4899, #DB2777); box-shadow: 0 8px 24px rgba(236,72,153,0.4), inset 0 -4px 8px rgba(0,0,0,0.2); }
+  /* Path destacado entre tiles (efecto de palabra encontrada) */
+  .path {
+    position: absolute; top: 80px; left: 50px;
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+  /* Bloque central-derecho con título y subtítulo */
+  .text {
+    position: absolute;
+    right: 60px; top: 110px;
+    width: 480px;
+    text-align: right;
+  }
+  .brand {
+    font-family: 'Righteous', 'Impact', sans-serif;
+    font-size: 110px;
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #06B6D4 0%, #84CC16 50%, #A855F7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 40px rgba(168,85,247,0.4);
+    margin-bottom: 14px;
+  }
+  .tagline {
+    font-size: 28px;
+    font-weight: 700;
+    color: #E2E8F0;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .sub {
+    font-size: 18px;
+    font-weight: 500;
+    color: #94A3B8;
+    line-height: 1.4;
+  }
+  /* Letri abajo, centrado entre los tiles y el texto */
+  .letri {
+    position: absolute;
+    left: 360px; bottom: 14px;
+    width: 180px; height: auto;
+    filter: drop-shadow(0 12px 24px rgba(168,85,247,0.5));
+  }
+  .footer {
+    position: absolute;
+    bottom: 18px; left: 0; right: 0;
+    text-align: center;
+    color: rgba(226,232,240,0.4);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="tiles">
+    <div class="tile">L</div>
+    <div class="tile purple">E</div>
+    <div class="tile">T</div>
+    <div class="tile lime">R</div>
+    <div class="tile">I</div>
+    <div class="tile pink">X</div>
+    <div class="tile purple">A</div>
+    <div class="tile">·</div>
+    <div class="tile lime">!</div>
+  </div>
+
+  <svg class="path" width="290" height="290" viewBox="0 0 290 290">
+    <path d="M 45 45 L 145 45 L 245 45 L 45 145 L 145 145"
+      stroke="rgba(132,204,22,0.85)" stroke-width="14" fill="none"
+      stroke-linecap="round" stroke-linejoin="round"
+      style="filter: drop-shadow(0 0 12px rgba(132,204,22,0.7));" />
+  </svg>
+
+  <div class="text">
+    <div class="brand">LETRIXA</div>
+    <div class="tagline">Encuentra palabras.<br>Compite con amigos.</div>
+    <div class="sub">Multijugador en tiempo real · Reto diario · 7 idiomas</div>
+  </div>
+
+  <img class="letri" src="../assets/images/letri/LETRI_CHAMPION.webp" alt="">
+
+  <div class="footer"></div>
+</div>
+</body>
+</html>

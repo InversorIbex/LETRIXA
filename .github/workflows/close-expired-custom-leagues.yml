@@ -1,0 +1,26 @@
+name: Close expired custom leagues
+
+on:
+  schedule:
+    - cron: '15 1 * * *'  # Todos los días a la 01:15 UTC
+  workflow_dispatch:       # Permite lanzarlo manualmente desde GitHub
+
+jobs:
+  close-expired:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cerrar ligas personalizadas con ends_at < hoy
+        run: |
+          response=$(curl -s -w "\n%{http_code}" -X POST \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/close_expired_custom_leagues" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json")
+          body=$(echo "$response" | head -n -1)
+          status=$(echo "$response" | tail -n 1)
+          echo "HTTP $status — closed=$body"
+          if [ "${status:0:1}" != "2" ]; then
+            echo "❌ Error cerrando ligas vencidas"
+            exit 1
+          fi
+          echo "✅ Ligas vencidas cerradas: $body"

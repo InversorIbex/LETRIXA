@@ -3,14 +3,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { Layout } from './components/layout/Layout'
 import Home from './pages/Home'
-import Solo from './pages/Solo'
-import Multiplayer from './pages/Multiplayer'
-import GameRoom from './pages/GameRoom'
-import DailyChallenge from './pages/DailyChallenge'
-import Premium from './pages/Premium'
-import Achievements from './pages/Achievements'
-import Profile from './pages/Profile'
-import AuthCallback from './pages/AuthCallback'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import NotFound from './pages/NotFound'
@@ -24,16 +16,6 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/solo" element={<Solo />} />
-            <Route path="/solo/:mode" element={<Solo />} />
-            <Route path="/multiplayer" element={<Multiplayer />} />
-            <Route path="/join/:code" element={<Multiplayer />} />
-            <Route path="/room/:code" element={<GameRoom />} />
-            <Route path="/daily" element={<DailyChallenge />} />
-            <Route path="/premium" element={<Premium />} />
-            <Route path="/achievements" element={<Achievements />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
