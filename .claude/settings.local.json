@@ -87,7 +87,17 @@
       "Bash(curl -s https://letrixa.vercel.app/privacy)",
       "Bash(grep -nE \"Text\\\\\\(\\\\s*['\\\\\"]\\([^'\\\\\"]*[áéíóúñÑ¿¡][^'\\\\\"]*|[A-Z][a-zA-Z ]{4,}\\)['\\\\\"]\" /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/lib/screens/game_screen.dart)",
       "Bash(grep -nE \"'[^']{8,}'\" /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/lib/screens/game_screen.dart)",
-      "Bash(grep -nE \"['\\\\\"][^'\\\\\"]{15,}['\\\\\"]\" /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/lib/screens/game_screen.dart)"
+      "Bash(grep -nE \"['\\\\\"][^'\\\\\"]{15,}['\\\\\"]\" /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/lib/screens/game_screen.dart)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA log --oneline -20)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA log --all --oneline -- supabase/migrations/)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA show main:supabase/migrations/)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA ls-tree -r main -- supabase/migrations/)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA show main:supabase/migrations/001_initial_schema.sql)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/ show main:supabase/migrations/001_initial_schema.sql)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/ ls-files android/app/proguard-rules.pro)",
+      "Bash(rm -f src/pages/Solo.tsx src/pages/Multiplayer.tsx src/pages/GameRoom.tsx src/pages/DailyChallenge.tsx src/pages/Profile.tsx src/pages/Achievements.tsx src/pages/Premium.tsx src/pages/AuthCallback.tsx src/App.css src/assets/hero.png src/assets/react.svg src/assets/vite.svg)",
+      "Bash(rm -rf src/components/game src/components/mascot src/components/ui src/hooks src/services src/stores src/types src/utils src/i18n public/dictionaries public/avatars)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA status --short boogle-web/)"
     ]
   }
 }
