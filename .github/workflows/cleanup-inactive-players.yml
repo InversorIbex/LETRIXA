@@ -5,17 +5,17 @@
       -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
       -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
       -H "Content-Type: application/json" \
-      -d '{}')
+      -d '{"p_days": 100}')
     
     HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
     BODY=$(echo "$RESPONSE" | sed '$d')
     
     echo "HTTP Code: $HTTP_CODE"
-    echo "Response body: $BODY"
+    echo "Jugadores eliminados: $BODY"
     
     if [[ "$HTTP_CODE" =~ ^2 ]]; then
-      echo "✅ Limpieza completada"
+      echo "✅ Limpieza completada — $BODY jugadores eliminados"
     else
-      echo "❌ Error en la limpieza (HTTP $HTTP_CODE)"
+      echo "❌ Error en la limpieza (HTTP $HTTP_CODE): $BODY"
       exit 1
     fi
