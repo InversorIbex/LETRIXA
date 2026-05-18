@@ -104,26 +104,37 @@ class MainScreenState extends State<MainScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          const HomeScreen(),              // Índice 0
-          const DailyChallengeScreen(),    // Índice 1
-          RankingScreen(key: _rankingKey),  // Índice 2
-          AchievementsScreen(key: _achievementsKey), // Índice 3
-          ProfileScreen(key: _profileKey), // Índice 4
-        ],
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const BannerAdWidget(),
-          AppBottomBar(
-            currentIndex: _currentIndex,
-            onTap: onItemTapped,
-          ),
-        ],
+    // Si estamos en un tab distinto de Home, el back físico debe llevar
+    // al usuario al tab Home en vez de salir de la app.
+    return PopScope(
+      canPop: _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_currentIndex != 0) {
+          onItemTapped(0);
+        }
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _currentIndex,
+          children: [
+            const HomeScreen(),              // Índice 0
+            const DailyChallengeScreen(),    // Índice 1
+            RankingScreen(key: _rankingKey),  // Índice 2
+            AchievementsScreen(key: _achievementsKey), // Índice 3
+            ProfileScreen(key: _profileKey), // Índice 4
+          ],
+        ),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BannerAdWidget(),
+            AppBottomBar(
+              currentIndex: _currentIndex,
+              onTap: onItemTapped,
+            ),
+          ],
+        ),
       ),
     );
   }

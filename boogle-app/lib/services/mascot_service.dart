@@ -203,34 +203,95 @@ class MascotService {
   /// LETRIS POR FECHA/ESTACIÓN
   /// ══════════════════════════════════════════════════════════════
 
+  /// Devuelve la mascota estacional/festiva actual. Pública para uso
+  /// en pantallas que no pasan por getDailyChallengeData/getPracticeData.
+  static MascotMood getSeasonalMascot() {
+    return _getSeasonalMood() ?? MascotMood.happy;
+  }
+
+  /// Devuelve la mascota para el dialog de logro desbloqueado.
+  /// Usa celebración épica con pequeño porcentaje estacional.
+  static MascotMood getAchievementMood() {
+    final random = Random();
+    // 20% probabilidad de mostrar mascota de fecha especial
+    if (random.nextDouble() < 0.2) {
+      final seasonal = _getSeasonalMood();
+      if (seasonal != null) return seasonal;
+    }
+    return _getEpicMood();
+  }
+
+  /// Devuelve la mascota para la pantalla de upgrade/premium.
+  /// Usa mascota feliz con variación estacional y especial.
+  static MascotMood getUpgradeScreenMascot() {
+    final random = Random();
+    // 30% probabilidad de mascota estacional
+    if (random.nextDouble() < 0.3) {
+      final seasonal = _getSeasonalMood();
+      if (seasonal != null) return seasonal;
+    }
+    final upgradeMoods = [
+      MascotMood.happy,
+      MascotMood.excited,
+      MascotMood.champion,
+      MascotMood.rockstar,
+      MascotMood.superhero,
+      MascotMood.wizard,
+      MascotMood.party,
+    ];
+    return upgradeMoods[random.nextInt(upgradeMoods.length)];
+  }
+
   static MascotMood? _getSeasonalMood() {
     final now = DateTime.now();
     final month = now.month;
     final day = now.day;
-    
-    // Fechas especiales exactas
+
+    // ── Fechas especiales (ventanas amplias) ──────────────────────────────
+
+    // Navidad: 20-26 dic
     if (month == 12 && day >= 20 && day <= 26) {
-      return MascotMood.christmas; // Navidad
-    } else if (month == 1 && day == 1) {
-      return MascotMood.newyear; // Año nuevo
-    } else if (month == 2 && day == 14) {
-      return MascotMood.valentine; // San Valentín
-    } else if (month == 10 && day == 31) {
-      return MascotMood.halloween; // Halloween
+      return MascotMood.christmas;
     }
-    
-    // Estaciones (hemisferio norte)
+    // Año Nuevo: 27 dic – 3 ene
+    if ((month == 12 && day >= 27) || (month == 1 && day <= 3)) {
+      return MascotMood.newyear;
+    }
+    // Reyes / Epifanía: 4-6 ene (mercado hispano/luso)
+    if (month == 1 && day >= 4 && day <= 6) {
+      return MascotMood.party;
+    }
+    // San Valentín: 12-14 feb
+    if (month == 2 && day >= 12 && day <= 14) {
+      return MascotMood.valentine;
+    }
+    // Carnaval: 22-28 feb (ventana fija; en años no bisiestos es correcto)
+    if (month == 2 && day >= 22 && day <= 28) {
+      return MascotMood.rainbow;
+    }
+    // Día del Libro (World Book Day): 23 abr ±2 días — perfecto para un juego de palabras
+    if (month == 4 && day >= 21 && day <= 25) {
+      return MascotMood.wizard;
+    }
+    // Halloween: 28-31 oct
+    if (month == 10 && day >= 28 && day <= 31) {
+      return MascotMood.halloween;
+    }
+    // Día de los Muertos: 1-2 nov (mercado hispano)
+    if (month == 11 && day <= 2) {
+      return MascotMood.halloween;
+    }
+
+    // ── Estaciones (hemisferio norte) ──────────────────────────────────────
     if (month >= 3 && month <= 5) {
-      return MascotMood.spring; // Primavera
+      return MascotMood.spring;
     } else if (month >= 6 && month <= 8) {
-      return MascotMood.summer; // Verano
+      return MascotMood.summer;
     } else if (month >= 9 && month <= 11) {
-      return MascotMood.autumn; // Otoño
-    } else if (month == 12 || month <= 2) {
-      return MascotMood.winter; // Invierno
+      return MascotMood.autumn;
+    } else {
+      return MascotMood.winter; // dic, ene, feb
     }
-    
-    return null;
   }
 
   /// ══════════════════════════════════════════════════════════════

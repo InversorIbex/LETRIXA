@@ -146,19 +146,45 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       barrierDismissible: false,
       builder: (dialogContext) {
         final l10n = AppLocalizations.of(dialogContext);
+        // Acción primaria = QUEDARSE. Si el usuario pulsa el botón
+        // destacado por accidente, sigue en la partida en vez de
+        // abandonarla. El "Salir" queda como acción secundaria.
         return AlertDialog(
-          title: Text(l10n.translate('exitGame')),
-          content: Text(l10n.translate('exitGameWarning')),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          icon: const Icon(Icons.warning_amber_rounded,
+              color: Colors.orange, size: 36),
+          title: Text(
+            l10n.translate('exitGame'),
+            textAlign: TextAlign.center,
+          ),
+          content: Text(
+            l10n.translate('exitGameWarning'),
+            textAlign: TextAlign.center,
+          ),
+          actionsAlignment: MainAxisAlignment.spaceBetween,
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.translate('cancel')),
-            ),
-            ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error, foregroundColor: Colors.white),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.error,
+              ),
               child: Text(l10n.translate('exit')),
+            ),
+            ElevatedButton.icon(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              icon: const Icon(Icons.sports_esports_rounded, size: 20),
+              label: Text(l10n.translate('cancel')),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 18, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
           ],
         );

@@ -64,18 +64,18 @@ class GameService {
     return true;  // ✅ Todas las letras son adyacentes
   }
 
-  /// ✅ Genera tablero con 2 palabras bonus VERIFICADAS
+  /// ✅ Genera tablero con 2 palabras bonus VERIFICADAS.
+  /// Ejecuta el trabajo pesado en un isolate de fondo para no bloquear la UI.
   static Future<Map<String, dynamic>> generateBoardWithBonus(
     int size,
     GameLanguage language,
   ) async {
     final allWords = await DictionaryService.getAllWords(language);
-    
-    // Filtrar palabras
+
     final words4 = allWords.where((w) => w.length == 4).toList();
     final words5 = allWords.where((w) => w.length == 5).toList();
     final words6 = allWords.where((w) => w.length == 6).toList();
-    
+
     if (words5.isEmpty || words6.isEmpty) {
       return {
         'board': generateBoard(size, language),
@@ -84,47 +84,75 @@ class GameService {
         'hintWord': null,
       };
     }
-    
-    // ✅ INTENTAR 200 veces
+
+    // Construir el pool de letras del idioma en el isolate principal y pasarlo.
+    final letterPool = <String>[];
+    LetterDistribution.getLettersForLanguage(language)
+        .forEach((letter, count) {
+      for (int i = 0; i < count; i++) {
+        letterPool.add(letter);
+      }
+    });
+
+    return compute(_generateBoardWithBonusIsolate, <String, dynamic>{
+      'size': size,
+      'letterPool': letterPool,
+      'words4': words4,
+      'words5': words5,
+      'words6': words6,
+    });
+  }
+
+  /// Versión SÍNCRONA y PURA del generador con bonus. Recibe los inputs ya
+  /// preparados (pool de letras + listas de palabras por longitud) para que
+  /// pueda correr dentro de un isolate de fondo sin necesidad de
+  /// `DictionaryService`.
+  static Map<String, dynamic> generateBoardWithBonusSync({
+    required int size,
+    required List<String> letterPool,
+    required List<String> words4,
+    required List<String> words5,
+    required List<String> words6,
+  }) {
+    List<List<String>> randomFill(int s) => List.generate(
+        s, (_) => List.generate(s, (_) => letterPool[_random.nextInt(letterPool.length)]));
+
+    if (words5.isEmpty || words6.isEmpty || letterPool.isEmpty) {
+      return {
+        'board': randomFill(size),
+        'bonus': null,
+        'hintPath': null,
+        'hintWord': null,
+      };
+    }
+
     for (int attempt = 0; attempt < 200; attempt++) {
       final word5 = words5[_random.nextInt(words5.length)].toUpperCase();
       final word6 = words6[_random.nextInt(words6.length)].toUpperCase();
-      
-      // ✅ EMPEZAR CON TABLERO VACÍO
+
       List<List<String>> board = List.generate(
         size,
         (_) => List.generate(size, (_) => ''),
       );
-      
-      // ✅ PASO 1: Colocar palabra de 5 letras
+
       final result5 = _placeWordInEmptyBoard(board, word5, size);
       if (result5 == null) continue;
-      
       board = result5['board'];
       final path5 = result5['path'];
-      
-      // ✅ Verificar adyacencia
       if (!isPathAdjacent(path5)) continue;
-      
-      // ✅ PASO 2: Colocar palabra de 6 letras
+
       final result6 = _placeWordInEmptyBoard(board, word6, size);
       if (result6 == null) continue;
-      
       board = result6['board'];
       final path6 = result6['path'];
-      
-      // ✅ Verificar adyacencia
       if (!isPathAdjacent(path6)) continue;
-      
-      // ✅ PASO 3: Intentar colocar palabra pista de 4 letras
+
       String? hintWord;
       List<Map<String, int>>? hintPath;
-      
       if (words4.isNotEmpty) {
-        for (int hintAttempt = 0; hintAttempt < 10; hintAttempt++) {
+        for (int h = 0; h < 10; h++) {
           final word4 = words4[_random.nextInt(words4.length)].toUpperCase();
           final result4 = _placeWordInEmptyBoard(board, word4, size);
-          
           if (result4 != null && isPathAdjacent(result4['path'])) {
             board = result4['board'];
             hintWord = word4;
@@ -133,58 +161,34 @@ class GameService {
           }
         }
       }
-      
-      // ✅ PASO 4: LLENAR resto del tablero con letras del idioma
-      final letters = <String>[];
-      LetterDistribution.getLettersForLanguage(language).forEach((letter, count) {
-        for (int i = 0; i < count; i++) {
-          letters.add(letter);
-        }
-      });
-      
+
       for (int i = 0; i < size; i++) {
         for (int j = 0; j < size; j++) {
           if (board[i][j].isEmpty) {
-            board[i][j] = letters[_random.nextInt(letters.length)];
+            board[i][j] = letterPool[_random.nextInt(letterPool.length)];
           }
         }
       }
-      
-      // ✅ VERIFICACIÓN FINAL: Las palabras están realmente en el tablero
-      final word5Check = _verifyWordInBoard(board, word5, path5);
-      final word6Check = _verifyWordInBoard(board, word6, path6);
-      
-      if (!word5Check || !word6Check) {
-        debugPrint('⚠️ Palabras bonus no verificadas en tablero');
+
+      if (!_verifyWordInBoard(board, word5, path5) ||
+          !_verifyWordInBoard(board, word6, path6)) {
         continue;
       }
-      
-      // ✅ ÉXITO: Devolver tablero con bonus VERIFICADAS
+
       return {
         'board': board,
         'bonus': [
-          {
-            'word': word5,
-            'path': path5,
-            'basePoints': 5,
-          },
-          {
-            'word': word6,
-            'path': path6,
-            'basePoints': 8,
-          },
+          {'word': word5, 'path': path5, 'basePoints': 5},
+          {'word': word6, 'path': path6, 'basePoints': 8},
         ],
         'hintWord': hintWord,
         'hintPath': hintPath,
       };
     }
-    
-    // ❌ No se pudo después de 200 intentos → Tablero SIN bonus
-    debugPrint('⚠️ No se pudieron colocar palabras bonus después de 200 intentos');
-    
+
     return {
-      'board': generateBoard(size),
-      'bonus': null,  // ✅ CRÍTICO: NO devolver bonus si no están en tablero
+      'board': randomFill(size),
+      'bonus': null,
       'hintWord': null,
       'hintPath': null,
     };
@@ -388,45 +392,72 @@ class GameService {
     };
   }
 
-  /// ✅ Encuentra palabras posibles con límites OPTIMIZADOS
+  /// ✅ Encuentra palabras posibles con límites OPTIMIZADOS.
+  /// Corre el DFS en un isolate de fondo para no bloquear la UI (antes
+  /// congelaba 5–8 s la pantalla y disparaba el ANR de Android).
   static Future<Map<int, List<String>>> findAllPossibleWords(
     List<List<String>> board,
     GameLanguage language,
   ) async {
-    // ✅ LÍMITES OPTIMIZADOS para velocidad
-    final Map<int, int> maxWordsPerLength = {
-      3: 15,   // 15 palabras de 3 letras
-      4: 10,   // 10 palabras de 4 letras (era 15)
-      5: 7,    // 7 palabras de 5 letras (era 15)
-      6: 4,    // 4 palabras de 6 letras (era 5)
-      7: 3,    // 3 palabras de 7+ letras
+    final allWords = await DictionaryService.getAllWords(language);
+    return compute(_findAllPossibleWordsIsolate, <String, dynamic>{
+      'board': board,
+      'dict': allWords,
+    });
+  }
+
+  /// Versión SÍNCRONA y PURA del DFS de búsqueda. Recibe un Set de palabras
+  /// válidas (en mayúsculas) y un tablero. No depende de DictionaryService,
+  /// así que puede correr en un isolate de fondo.
+  static Map<int, List<String>> findAllPossibleWordsSync(
+    List<List<String>> board,
+    Set<String> dict,
+  ) {
+    const Map<int, int> maxPerLen = {3: 15, 4: 10, 5: 7, 6: 4, 7: 3};
+    final Map<int, Set<String>> wordsByLength = {
+      3: {}, 4: {}, 5: {}, 6: {}, 7: {},
     };
-    
-    Map<int, Set<String>> wordsByLength = {
-      3: {},
-      4: {},
-      5: {},
-      6: {},
-      7: {},  // 7+ agrupadas
-    };
-    
-    // Recorrer todas las posiciones como punto de inicio
-    for (int row = 0; row < board.length; row++) {
-      for (int col = 0; col < board.length; col++) {
-        _dfsSearchWords(
-          board,
-          row,
-          col,
-          '',
-          {},
-          wordsByLength,
-          language,
-          maxWordsPerLength,
-        );
+
+    bool allFull() {
+      for (final e in maxPerLen.entries) {
+        if (wordsByLength[e.key]!.length < e.value) return false;
+      }
+      return true;
+    }
+
+    void dfs(int row, int col, String currentWord, Set<String> visited) {
+      if (row < 0 || row >= board.length ||
+          col < 0 || col >= board.length ||
+          visited.contains('$row,$col')) {
+        return;
+      }
+      final newWord = currentWord + board[row][col];
+      final newVisited = Set<String>.from(visited)..add('$row,$col');
+
+      if (newWord.length >= 3 && dict.contains(newWord)) {
+        final cat = newWord.length <= 6 ? newWord.length : 7;
+        if (wordsByLength[cat]!.length < maxPerLen[cat]!) {
+          wordsByLength[cat]!.add(newWord.toLowerCase());
+        }
+      }
+
+      if (allFull()) return;
+      if (newWord.length >= 10) return;
+
+      for (int dr = -1; dr <= 1; dr++) {
+        for (int dc = -1; dc <= 1; dc++) {
+          if (dr == 0 && dc == 0) continue;
+          dfs(row + dr, col + dc, newWord, newVisited);
+        }
       }
     }
-    
-    // Convertir Sets a Lists
+
+    for (int r = 0; r < board.length; r++) {
+      for (int c = 0; c < board.length; c++) {
+        dfs(r, c, '', <String>{});
+      }
+    }
+
     return {
       3: wordsByLength[3]!.toList(),
       4: wordsByLength[4]!.toList(),
@@ -434,71 +465,6 @@ class GameService {
       6: wordsByLength[6]!.toList(),
       7: wordsByLength[7]!.toList(),
     };
-  }
-
-  /// ✅ DFS con límites por longitud
-  static void _dfsSearchWords(
-    List<List<String>> board,
-    int row,
-    int col,
-    String currentWord,
-    Set<String> visited,
-    Map<int, Set<String>> results,
-    GameLanguage language,
-    Map<int, int> maxWordsPerLength,
-  ) {
-    // Caso base: fuera de límites o ya visitada
-    if (row < 0 || row >= board.length ||
-        col < 0 || col >= board.length ||
-        visited.contains('$row,$col')) {
-      return;
-    }
-    
-    // Añadir letra actual
-    currentWord += board[row][col];
-    visited = Set.from(visited)..add('$row,$col');
-    
-    // Si es palabra válida de 3+ letras, añadir
-    if (currentWord.length >= 3 && 
-        DictionaryService.isValidWord(currentWord, language)) {
-      int len = currentWord.length;
-      int category = len <= 6 ? len : 7;
-      
-      // Solo añadir si no se alcanzó el límite
-      if (results[category]!.length < maxWordsPerLength[category]!) {
-        results[category]!.add(currentWord.toLowerCase());
-      }
-    }
-    
-    // OPTIMIZACIÓN: Si todas las categorías alcanzaron su límite, parar
-    bool allCategoriesFull = true;
-    for (var entry in maxWordsPerLength.entries) {
-      if (results[entry.key]!.length < entry.value) {
-        allCategoriesFull = false;
-        break;
-      }
-    }
-    if (allCategoriesFull) return;
-    
-    // OPTIMIZACIÓN: Límite de profundidad
-    if (currentWord.length >= 10) return;
-    
-    // Explorar vecinos (8 direcciones)
-    for (int dr = -1; dr <= 1; dr++) {
-      for (int dc = -1; dc <= 1; dc++) {
-        if (dr == 0 && dc == 0) continue;
-        _dfsSearchWords(
-          board,
-          row + dr,
-          col + dc,
-          currentWord,
-          visited,
-          results,
-          language,
-          maxWordsPerLength,
-        );
-      }
-    }
   }
 
   /// Encuentra todas las palabras válidas en el tablero usando DFS
@@ -586,4 +552,29 @@ class GameService {
   /// Calcula la puntuación de una palabra — delega al ScoreService centralizado
   static int calculateScore(String word) =>
       ScoreService.pointsForWord(word);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Entry-points para `compute()` (deben ser top-level o static).
+// Hacen el trabajo CPU-bound en un isolate de fondo para no bloquear la UI.
+// ─────────────────────────────────────────────────────────────────────────────
+
+Map<int, List<String>> _findAllPossibleWordsIsolate(
+    Map<String, dynamic> params) {
+  final List<List<String>> board = (params['board'] as List)
+      .map((r) => List<String>.from(r as List))
+      .toList();
+  final Set<String> dict = Set<String>.from(params['dict'] as List);
+  return GameService.findAllPossibleWordsSync(board, dict);
+}
+
+Map<String, dynamic> _generateBoardWithBonusIsolate(
+    Map<String, dynamic> params) {
+  return GameService.generateBoardWithBonusSync(
+    size: params['size'] as int,
+    letterPool: (params['letterPool'] as List).cast<String>(),
+    words4: (params['words4'] as List).cast<String>(),
+    words5: (params['words5'] as List).cast<String>(),
+    words6: (params['words6'] as List).cast<String>(),
+  );
 }

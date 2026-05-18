@@ -6,6 +6,7 @@ import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
+import '../services/mascot_service.dart';
 
 class AchievementUnlockDialog {
   /// Mostrar dialog de logro desbloqueado con LETRI
@@ -90,9 +91,9 @@ class AchievementUnlockDialog {
                     
                     const SizedBox(height: 20),
                     
-                    // LETRI celebrando
+                    // LETRI celebrando (épico con variación estacional)
                     AnimatedMascot(
-                      mood: MascotMood.champion,
+                      mood: MascotService.getAchievementMood(),
                       phrase: _getCelebrationPhrase(l10n),
                       size: 100,
                     ),

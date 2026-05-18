@@ -1,9 +1,12 @@
 // screens/upgrade_screen.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/upgrade_service.dart';
 import '../services/premium_auth_service.dart';
+import '../services/mascot_service.dart';
+import '../widgets/mascot_widget.dart';
 import '../utils/constants.dart';
 
 class UpgradeScreen extends StatefulWidget {
@@ -304,11 +307,9 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 16),
-          Image.asset(
-            'assets/images/letri/LETRI_HAPPY.webp',
-            height: 100,
-            errorBuilder: (_, __, ___) =>
-                const Icon(Icons.stars_rounded, size: 80, color: Colors.amber),
+          MascotWidget(
+            mood: MascotService.getUpgradeScreenMascot(),
+            size: 100,
           ),
           const SizedBox(height: 24),
           const Text(
@@ -388,6 +389,72 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.4),
               fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 32),
+          _buildSupportFooter(),
+        ],
+      ),
+    );
+  }
+
+  // ── Footer de soporte ─────────────────────────────────────────────────
+  // Damos un punto de contacto claro para problemas de pago o vinculación
+  // de cuenta. Tap = copia el email al portapapeles.
+  Widget _buildSupportFooter() {
+    const supportEmail = 'letrixagame@gmail.com';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            '¿Necesitas ayuda?',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          InkWell(
+            onTap: () {
+              Clipboard.setData(const ClipboardData(text: supportEmail));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Email copiado al portapapeles'),
+                  backgroundColor: AppColors.success,
+                  behavior: SnackBarBehavior.floating,
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            },
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 6, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.mail_outline_rounded,
+                      size: 14,
+                      color: Colors.white.withValues(alpha: 0.85)),
+                  const SizedBox(width: 6),
+                  const Text(
+                    supportEmail,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

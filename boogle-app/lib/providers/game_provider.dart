@@ -108,6 +108,10 @@ class GameProvider with ChangeNotifier {
     }
   }
 
+  /// Rondas configuradas para la sala actual, con fallback a la constante
+  /// histórica si todavía no hay sala cargada.
+  int get totalRounds => _currentRoom?.totalRounds ?? GameConfig.maxRounds;
+
   /// Crea una nueva sala de juego
   Future<String> createRoom(
     String hostName,
@@ -116,7 +120,10 @@ class GameProvider with ChangeNotifier {
     String hostId, {
     GameLanguage language = GameLanguage.enGB,
     bool isPremium = false,
+    int totalRounds = 5,
   }) async {
+    // Defensa: nunca persistir fuera del rango aceptado por el CHECK del DB.
+    final int safeRounds = totalRounds.clamp(1, 5);
     if (!isPremium) {
       final canCreate = await GameLimitService.canCreateGame(hostId, isPremium);
       if (!canCreate) throw const GameLimitExceededException();
@@ -164,6 +171,7 @@ class GameProvider with ChangeNotifier {
       code: roomCode, hostId: hostId, boardSize: boardSize,
       language: language, status: RoomStatus.waiting,
       maxPlayers: maxPlayers,
+      totalRounds: safeRounds,
     );
     _players = [Player(id: _currentRoom!.hostId, name: hostName, avatar: hostAvatar, isHost: true)];
 
@@ -173,16 +181,18 @@ class GameProvider with ChangeNotifier {
         'board_size': boardSize, 'language': _languageToString(language),
         'status': 'waiting', 'created_at': DateTime.now().toIso8601String(),
         'max_players': maxPlayers,
+        'total_rounds': safeRounds,
       });
     } catch (e) {
       if (e.toString().contains('23505') || e.toString().contains('duplicate')) {
         roomCode = _generateRoomCode();
-        _currentRoom = GameRoom(code: roomCode, hostId: _currentRoom!.hostId, boardSize: boardSize, language: language, status: RoomStatus.waiting, maxPlayers: maxPlayers);
+        _currentRoom = GameRoom(code: roomCode, hostId: _currentRoom!.hostId, boardSize: boardSize, language: language, status: RoomStatus.waiting, maxPlayers: maxPlayers, totalRounds: safeRounds);
         await _supabase.from('game_rooms').insert({
           'code': roomCode, 'host_id': _currentRoom!.hostId,
           'board_size': boardSize, 'language': _languageToString(language),
           'status': 'waiting', 'created_at': DateTime.now().toIso8601String(),
           'max_players': maxPlayers,
+          'total_rounds': safeRounds,
         });
       } else {
         rethrow;
@@ -407,7 +417,7 @@ class GameProvider with ChangeNotifier {
               _endRound();
             } else {
               // No-host: las puntuaciones ya están actualizadas en vivo
-              if (_currentRound < GameConfig.maxRounds) {
+              if (_currentRound < totalRounds) {
                 _isRoundBreak = true;
                 notifyListeners();
               } else {
@@ -435,7 +445,7 @@ class GameProvider with ChangeNotifier {
     _timeRemaining = 0;
 
     // Las puntuaciones se actualizan incrementalmente en addPlayerWord, no aquí.
-    if (_currentRound < GameConfig.maxRounds) {
+    if (_currentRound < totalRounds) {
       _isRoundBreak = true;
       debugPrint('⏸️ Ronda $_currentRound terminada. Entrando en descanso.');
       notifyListeners();
@@ -448,7 +458,7 @@ class GameProvider with ChangeNotifier {
   /// Continúa a la siguiente ronda (solo host)
   Future<void> continueToNextRound() async {
     if (!isHost) return;
-    if (_currentRound < GameConfig.maxRounds && _isRoundBreak) {
+    if (_currentRound < totalRounds && _isRoundBreak) {
       debugPrint('▶️ Host continuando a ronda ${_currentRound + 1}');
       _isRoundBreak = false;
       _currentRound++;
