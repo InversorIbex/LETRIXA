@@ -308,24 +308,39 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   Future<bool> _showExitDialog() async {
     final result = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('¿Salir de la sala?'),
+        icon: const Icon(Icons.warning_amber_rounded,
+            color: Colors.orange, size: 36),
+        title: const Text(
+          '¿Salir de la sala?',
+          textAlign: TextAlign.center,
+        ),
         content: const Text(
           'Si sales ahora, serás eliminado de la partida.',
+          textAlign: TextAlign.center,
         ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Salir'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context, false),
+            icon: const Icon(Icons.sports_esports_rounded, size: 20),
+            label: const Text('Quedarse'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 18, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           ),
         ],
       ),
@@ -550,7 +565,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                                   disabledBackgroundColor:
                                       Colors.white.withValues(alpha: 0.25),
                                   disabledForegroundColor:
-                                      Colors.white.withValues(alpha: 0.55),
+                                      AppColors.textPrimary,
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),

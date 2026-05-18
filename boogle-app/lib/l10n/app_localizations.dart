@@ -680,6 +680,12 @@ abstract class AppLocalizations {
   /// **'Choose board size'**
   String get chooseBoardSize;
 
+  /// No description provided for @numberOfRounds.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Number of rounds'**
+  String get numberOfRounds;
+
   /// No description provided for @oneMinute.
   ///
   /// In en_GB, this message translates to:

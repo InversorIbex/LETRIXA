@@ -111,21 +111,37 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('¿Salir de la partida?'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        icon: const Icon(Icons.warning_amber_rounded,
+            color: Colors.orange, size: 36),
+        title: const Text(
+          '¿Salir de la partida?',
+          textAlign: TextAlign.center,
+        ),
         content: const Text(
           'Si sales ahora abandonarás la partida y no se guardarán los resultados de las rondas jugadas.',
+          textAlign: TextAlign.center,
         ),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Salir'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(ctx, false),
+            icon: const Icon(Icons.sports_esports_rounded, size: 20),
+            label: const Text('Quedarse'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 18, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
           ),
         ],
       ),
@@ -486,14 +502,14 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
-                          currentRound < GameConfig.maxRounds
-                              ? 'Ronda ${currentRound + 1} de ${GameConfig.maxRounds}'
+                          currentRound < gp.totalRounds
+                              ? 'Ronda ${currentRound + 1} de ${gp.totalRounds}'
                               : 'Última ronda completada',
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                         ),
                       ),
 
-                      if (currentRound < GameConfig.maxRounds)
+                      if (currentRound < gp.totalRounds)
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton.icon(

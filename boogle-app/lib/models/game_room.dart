@@ -148,6 +148,10 @@ class GameRoom {
   // Capacidad máxima de la sala: 4 si el host es free, 10 si premium
   // (configurado al crear la sala vía createRoom).
   final int maxPlayers;
+  // Rondas que durará la partida (1-5). Por defecto 5 — coincide con la
+  // constante histórica GameConfig.maxRounds para preservar el comportamiento
+  // de salas creadas antes de la migración 019.
+  final int totalRounds;
 
   GameRoom({
     required this.code,
@@ -157,6 +161,7 @@ class GameRoom {
     required this.status,
     this.createdAt,
     this.maxPlayers = 4,
+    this.totalRounds = 5,
   });
 
   factory GameRoom.fromJson(Map<String, dynamic> json) {
@@ -170,6 +175,7 @@ class GameRoom {
           ? DateTime.parse(json['created_at'])
           : null,
       maxPlayers: (json['max_players'] as num?)?.toInt() ?? 4,
+      totalRounds: (json['total_rounds'] as num?)?.toInt() ?? 5,
     );
   }
 
@@ -182,6 +188,7 @@ class GameRoom {
       'status': _statusToString(status),
       'created_at': createdAt?.toIso8601String(),
       'max_players': maxPlayers,
+      'total_rounds': totalRounds,
     };
   }
 

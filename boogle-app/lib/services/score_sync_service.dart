@@ -105,15 +105,33 @@ class ScoreSyncService {
   }) async {
     final deviceId = await PlayerRegistrationService.getDeviceId();
 
+    // Infer mode for server-side coherence checks (priority matches server).
+    final String mode;
+    if (pending.challengePts > 0) {
+      mode = 'challenge';
+    } else if (pending.multiPts > 0) {
+      mode = 'multi';
+    } else {
+      mode = 'solo';
+    }
+
+    final body = <String, dynamic>{
+      'player_id': playerId,
+      'device_id': deviceId,
+      'date': date,
+      'language': language,
+      'mode': mode,
+      ...pending.toJson(),
+    };
+
+    // For challenge mode the duration is the existing challenge_time_s.
+    if (mode == 'challenge' && pending.challengeTimeSec != null) {
+      body['duration_seconds'] = pending.challengeTimeSec;
+    }
+
     final response = await _supabase.functions.invoke(
       'submit-daily-score',
-      body: {
-        'player_id': playerId,
-        'device_id': deviceId,
-        'date': date,
-        'language': language,
-        ...pending.toJson(),
-      },
+      body: body,
     );
 
     if (response.status != 200) {

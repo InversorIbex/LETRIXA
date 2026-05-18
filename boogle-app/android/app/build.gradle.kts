@@ -40,12 +40,6 @@ android {
 
         // Multidex si es necesario
         multiDexEnabled = true
-
-        // AdMob App ID — leído de gradle.properties (clave ADMOB_APP_ID).
-        // Si no está definido, cae al ID público de TEST de Google.
-        manifestPlaceholders["ADMOB_APP_ID"] =
-            (project.findProperty("ADMOB_APP_ID") as String?)
-                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     // Configuración de firma
@@ -58,21 +52,32 @@ android {
         }
     }
 
+    // AdMob App ID injection — debug/release swap.
+    // Production IDs must be passed via -PADMOB_APP_ID_RELEASE on the build CLI
+    // or set in ~/.gradle/gradle.properties (never commit them).
+    val admobAppIdDebug = (project.findProperty("ADMOB_APP_ID_DEBUG") as String?)
+        ?: "ca-app-pub-3940256099942544~3347511713"
+    val admobAppIdRelease = (project.findProperty("ADMOB_APP_ID_RELEASE") as String?)
+        ?: admobAppIdDebug
+
     buildTypes {
-        release {
+        getByName("release") {
             signingConfig = signingConfigs.getByName("release")
-            
+
             // Optimizaciones de release
             isMinifyEnabled = true
             isShrinkResources = true
-            
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+
+            manifestPlaceholders["admobAppId"] = admobAppIdRelease
         }
-        debug {
+        getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["admobAppId"] = admobAppIdDebug
         }
     }
 }

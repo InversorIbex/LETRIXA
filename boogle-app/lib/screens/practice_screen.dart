@@ -151,6 +151,9 @@ class _PracticeScreenState extends State<PracticeScreen>
   // ✅ Loading para modo explorador
   bool _isCalculatingWords = false;
   double _calculationProgress = 0.0;
+  // Token incremental: si cambia mientras esperamos un compute(), descartamos
+  // el resultado (el usuario canceló o re-arrancó la generación).
+  int _generationToken = 0;
 
   bool _scoreAlreadySaved = false;
   bool _showBoardAfterFinish = false;
@@ -503,10 +506,13 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
     
     // ✅ MODO EXPLORADOR: Mostrar overlay PRIMERO, generar tablero DESPUÉS
     if (_gameMode == PracticeMode.explorer) {
-      // Activar overlay
+      // Token de esta generación: si el usuario cancela o re-arranca,
+      // los awaits siguientes detectarán que ya no son válidos.
+      final myToken = ++_generationToken;
+
       setState(() {
         _boardSize = size;
-        _board = List.generate(size, (_) => List.generate(size, (_) => '')); // Tablero vacío temporal
+        _board = List.generate(size, (_) => List.generate(size, (_) => ''));
         _isCalculatingWords = true;
         _calculationProgress = 0.0;
         _foundWords.clear();
@@ -527,40 +533,37 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
         _wordCountsByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
         _wordsFoundByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
       });
-      
-      // ✅ Esperar un frame para que el overlay se renderice
-      await Future.delayed(const Duration(milliseconds: 100));
-      
-      // ✅ PASO 1: Generar tablero (progreso 0% → 30%)
-      setState(() => _calculationProgress = 0.1);
+
+      bool isStillValid() =>
+          mounted && !_isExiting && _generationToken == myToken;
+
+      // Esperar un frame para que el overlay se renderice
       await Future.delayed(const Duration(milliseconds: 50));
-      
+      if (!isStillValid()) return;
+
+      // PASO 1: Generar tablero (rápido, no necesita isolate)
+      setState(() => _calculationProgress = 0.15);
       final boardData = await _generateBoardWithHint(size, userLanguage);
-      
+      if (!isStillValid()) return;
+
       setState(() {
         _board = boardData['board'];
         _hintPath = boardData['hintPath'];
         _hintWord = boardData['hintWord'];
-        _calculationProgress = 0.3;
+        _calculationProgress = 0.35;
       });
-      
-      await Future.delayed(const Duration(milliseconds: 50));
-      
-      // ✅ PASO 2: Calcular palabras con TIMEOUT de 7 segundos
+
+      // PASO 2: Buscar palabras posibles en un ISOLATE (no bloquea UI).
+      // Mientras esto corre el usuario puede pulsar Cancelar y la pantalla
+      // se cerrará al instante.
       try {
-        setState(() => _calculationProgress = 0.4);
-        
-        // ✅ Timeout de 7 segundos
-        final results = await Future.any([
-          GameService.findAllPossibleWords(_board, userLanguage),
-          Future.delayed(const Duration(seconds: 7)).then((_) => <int, List<String>>{
-            3: [], 4: [], 5: [], 6: [], 7: [],
-          }),
-        ]);
-        
-        setState(() => _calculationProgress = 0.9);
-        await Future.delayed(const Duration(milliseconds: 200));
-        
+        setState(() => _calculationProgress = 0.5);
+        final results = await GameService.findAllPossibleWords(
+          _board,
+          userLanguage,
+        );
+        if (!isStillValid()) return;
+
         setState(() {
           _allPossibleWords = results;
           _wordCountsByLength = {
@@ -572,26 +575,21 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
           };
           _calculationProgress = 1.0;
         });
-        
-        await Future.delayed(const Duration(milliseconds: 300));
-        
-        if (mounted) {
-          setState(() {
-            _isCalculatingWords = false;
-          });
-        }
+
+        await Future.delayed(const Duration(milliseconds: 250));
+        if (!isStillValid()) return;
+
+        setState(() => _isCalculatingWords = false);
       } catch (e) {
         debugPrint('Error calculating words: $e');
-        
-        if (mounted) {
-          setState(() {
-            _isCalculatingWords = false;
-            _wordCountsByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
-          });
-        }
+        if (!isStillValid()) return;
+        setState(() {
+          _isCalculatingWords = false;
+          _wordCountsByLength = {3: 0, 4: 0, 5: 0, 6: 0, 7: 0};
+        });
       }
-      
-      return; // ✅ Salir aquí para explorador
+
+      return;
     }
     
     // ✅ MODOS CLÁSICO E INFINITO (sin overlay)
@@ -703,6 +701,23 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
     });
 
     _startGame(_boardSize);
+  }
+
+  /// Cancela la generación actual del tablero (modo explorador) y vuelve
+  /// a la pantalla anterior. El isolate de fondo puede tardar un poco en
+  /// terminar, pero su resultado se descarta gracias a `_generationToken`.
+  void _cancelBoardGeneration() {
+    // Invalidar el token: cualquier setState pendiente en _startGame quedará
+    // descartado por isStillValid().
+    _generationToken++;
+    setState(() {
+      _isCalculatingWords = false;
+      _calculationProgress = 0.0;
+      _board = [];
+    });
+    if (mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<Map<String, dynamic>> _generateBoardWithHint(int size, GameLanguage language) async {
@@ -1697,11 +1712,18 @@ Future<void> _finishExplorerGame() async {
 @override
 Widget build(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  
+
   // ✅ Si está calculando, mostrar SOLO overlay (pantalla completa)
   if (_isCalculatingWords) {
-    return Scaffold(
-      body: _buildLoadingOverlay(),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _cancelBoardGeneration();
+      },
+      child: Scaffold(
+        body: _buildLoadingOverlay(),
+      ),
     );
   }
   
@@ -2920,12 +2942,27 @@ Future<void> showExitDialog() async {
                 '🎉 ¡Completado!',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.grey.shade700,  // ✅ Gris oscuro sobre blanco
+                  color: Colors.grey.shade700,
                   fontWeight: FontWeight.w500,
                 ),
                 textAlign: TextAlign.center,
               ),
-            ],  
+
+              const SizedBox(height: 20),
+
+              // Botón Cancelar — siempre visible para que el usuario no
+              // sienta la app bloqueada y pueda volver atrás al instante.
+              TextButton.icon(
+                onPressed: _cancelBoardGeneration,
+                icon: const Icon(Icons.close, size: 18),
+                label: Text(l10n.translate('cancel')),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 18, vertical: 8),
+                ),
+              ),
+            ],
           ),
         ),
       ),
