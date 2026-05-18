@@ -1,4 +1,4 @@
-- name: Delete inactive free players (100+ días sin jugar)
+name: Delete inactive free players (100+ días sin jugar)
   run: |
     RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
       "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/cleanup_inactive_free_players" \
