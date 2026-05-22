@@ -66,6 +66,17 @@ class NotificationService {
     return granted ?? false;
   }
 
+  /// Comprueba si el usuario ya concedió el permiso de notificaciones.
+  /// En Android <13 siempre es true.
+  static Future<bool> areSystemNotificationsEnabled() async {
+    if (!_isInitialized) await initialize();
+    final androidPlugin =
+        _notifications.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    final enabled = await androidPlugin?.areNotificationsEnabled();
+    return enabled ?? false;
+  }
+
   // ── Preferencias ──────────────────────────────────────────────────────────
 
   static Future<bool> isEnabled() async {
@@ -249,5 +260,28 @@ class NotificationService {
   /// Cancela todas las notificaciones.
   static Future<void> cancelAllNotifications() async {
     await _notifications.cancelAll();
+  }
+
+  /// Lanza una notificación inmediata de prueba. Útil para verificar
+  /// permisos/canal/icono desde Ajustes en producción y debug.
+  static Future<void> showTestNotification() async {
+    if (!_isInitialized) await initialize();
+    const androidDetails = AndroidNotificationDetails(
+      _channelId,
+      _channelName,
+      channelDescription: _channelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      playSound: true,
+      enableVibration: true,
+    );
+    await _notifications.show(
+      9999,
+      '🔔 Notificación de prueba',
+      'Si ves esto, las notificaciones funcionan correctamente.',
+      const NotificationDetails(android: androidDetails),
+      payload: 'test',
+    );
   }
 }

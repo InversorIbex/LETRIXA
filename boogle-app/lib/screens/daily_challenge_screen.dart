@@ -1187,6 +1187,9 @@ ${localizations.translate('canYouDoBetter')}
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = AppColors.surfaceFor(context);
+    final cardTextPrimary = AppColors.textPrimaryFor(context);
 
     // Detectar cambio de idioma y reinicializar
     final authProvider = context.watch<AuthProvider>();
@@ -1240,8 +1243,8 @@ ${localizations.translate('canYouDoBetter')}
                 : null,
           ),
           body: Container(
-            decoration: const BoxDecoration(
-              gradient: AppColors.primaryGradient,
+            decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
             ),
             child: SafeArea(
               child: LayoutBuilder(
@@ -1255,12 +1258,14 @@ ${localizations.translate('canYouDoBetter')}
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [Colors.orange.shade400, Colors.deepOrange.shade600],
+                              colors: isDark
+                                  ? [Colors.orange.shade800, Colors.deepOrange.shade900]
+                                  : [Colors.orange.shade400, Colors.deepOrange.shade600],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.orange.withValues(alpha: 0.3),
+                                color: Colors.orange.withValues(alpha: isDark ? 0.15 : 0.3),
                                 blurRadius: 12,
                                 offset: const Offset(0, 6),
                               ),
@@ -1319,11 +1324,11 @@ ${localizations.translate('canYouDoBetter')}
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.95),
+                              color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.1),
+                                  color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -1333,9 +1338,10 @@ ${localizations.translate('canYouDoBetter')}
                               children: [
                                 Text(
                                   localizations.translate('tapLetters'),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
+                                    color: cardTextPrimary,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -1472,11 +1478,11 @@ ${localizations.translate('canYouDoBetter')}
                           Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.95),
+                            color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
+                                color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -1488,6 +1494,7 @@ ${localizations.translate('canYouDoBetter')}
                                 '${localizations.translate('attempts')} ($_currentAttempt/5)',
                                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
+                                      color: cardTextPrimary,
                                     ),
                                 textAlign: TextAlign.center,
                               ),
@@ -1516,11 +1523,11 @@ ${localizations.translate('canYouDoBetter')}
                                         decoration: BoxDecoration(
                                           color: state != LetterState.empty
                                               ? _getLetterColor(state)
-                                              : Colors.grey.shade200,
+                                              : (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade200),
                                           border: Border.all(
                                             color: state != LetterState.empty
                                                 ? _getLetterColor(state)
-                                                : Colors.grey.shade400,
+                                                : (isDark ? Colors.white.withValues(alpha: 0.2) : Colors.grey.shade400),
                                             width: state != LetterState.empty ? 0 : 2,
                                           ),
                                           borderRadius: BorderRadius.circular(8),
@@ -1542,7 +1549,7 @@ ${localizations.translate('canYouDoBetter')}
                                               fontWeight: FontWeight.bold,
                                               color: state != LetterState.empty
                                                   ? Colors.white
-                                                  : AppColors.textPrimary,
+                                                  : cardTextPrimary,
                                             ),
                                           ),
                                         ),

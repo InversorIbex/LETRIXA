@@ -319,16 +319,24 @@ void _showGameModeDialog() {
     required String description,
     required VoidCallback onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? AppColors.darkSurfaceElevated : Colors.grey.shade50;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.15)
+        : Colors.grey.shade300;
+    final titleColor = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
+    final descColor = isDark ? AppColors.darkTextSecondary : Colors.grey.shade700;
+    final arrowColor = isDark ? Colors.white.withValues(alpha: 0.5) : Colors.grey.shade400;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
+          color: bg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: Colors.grey.shade300,
+            color: borderColor,
             width: 2,
           ),
         ),
@@ -338,7 +346,7 @@ void _showGameModeDialog() {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
+                color: iconColor.withValues(alpha: isDark ? 0.22 : 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -347,18 +355,19 @@ void _showGameModeDialog() {
                 color: iconColor,
               ),
             ),
-            
+
             const SizedBox(width: 16),
-            
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
+                      color: titleColor,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -366,7 +375,7 @@ void _showGameModeDialog() {
                     description,
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.grey.shade700,
+                      color: descColor,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -374,11 +383,11 @@ void _showGameModeDialog() {
                 ],
               ),
             ),
-            
+
             Icon(
               Icons.arrow_forward_ios,
               size: 20,
-              color: Colors.grey.shade400,
+              color: arrowColor,
             ),
           ],
         ),
@@ -1262,7 +1271,7 @@ Future<void> _finishExplorerGame() async {
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
+          gradient: AppColors.primaryGradientFor(context),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -1712,6 +1721,10 @@ Future<void> _finishExplorerGame() async {
 @override
 Widget build(BuildContext context) {
   final l10n = AppLocalizations.of(context);
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final cardBg = AppColors.surfaceFor(context);
+  final cardTextPrimary = AppColors.textPrimaryFor(context);
+  final cardDivider = isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300;
 
   // ✅ Si está calculando, mostrar SOLO overlay (pantalla completa)
   if (_isCalculatingWords) {
@@ -1869,8 +1882,8 @@ Future<void> showExitDialog() async {
         onVerticalDragStart: (_) {},
         onHorizontalDragStart: (_) {},
         child: Container(
-          decoration: const BoxDecoration(
-            gradient: AppColors.primaryGradient,
+          decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
           ),
           child: SafeArea(
             child: Column(
@@ -1880,11 +1893,11 @@ Future<void> showExitDialog() async {
                   margin: const EdgeInsets.all(12),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.95),
+                    color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
+                        color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -1900,7 +1913,7 @@ Future<void> showExitDialog() async {
                           value: '${_timeRemaining ~/ 60}:${(_timeRemaining % 60).toString().padLeft(2, '0')}',
                           color: _timeRemaining <= 10 ? AppColors.error : AppColors.primary,
                         ),
-                        Container(width: 2, height: 35, color: Colors.grey.shade300),
+                        Container(width: 2, height: 35, color: cardDivider),
                       ],
                       _buildStatItem(
                         icon: Icons.emoji_events,
@@ -1908,7 +1921,7 @@ Future<void> showExitDialog() async {
                         value: '$_totalScore',
                         color: AppColors.accent,
                       ),
-                      Container(width: 2, height: 35, color: Colors.grey.shade300),
+                      Container(width: 2, height: 35, color: cardDivider),
                       _buildStatItem(
                         icon: Icons.check_circle,
                         label: l10n.translate('words'),
@@ -1926,23 +1939,33 @@ Future<void> showExitDialog() async {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Colors.purple.shade100, Colors.blue.shade100],
+                        colors: isDark
+                            ? [Colors.purple.shade900, Colors.indigo.shade900]
+                            : [Colors.purple.shade100, Colors.blue.shade100],
                       ),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.purple, width: 2),
+                      border: Border.all(
+                        color: isDark ? Colors.purple.shade300 : Colors.purple,
+                        width: 2,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.card_giftcard, color: Colors.purple, size: 20),
+                            Icon(
+                              Icons.card_giftcard,
+                              color: isDark ? Colors.purple.shade200 : Colors.purple,
+                              size: 20,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               l10n.translate('bonusWords'),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
+                                color: cardTextPrimary,
                               ),
                             ),
                           ],
@@ -1959,7 +1982,7 @@ Future<void> showExitDialog() async {
                     margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: isDark ? cardBg : Colors.white.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.green, width: 2),
                     ),
@@ -1967,7 +1990,11 @@ Future<void> showExitDialog() async {
                       children: [
                         Text(
                           l10n.translate('wordsAvailable'),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: cardTextPrimary,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -2105,7 +2132,7 @@ Future<void> showExitDialog() async {
                             key: ValueKey(_hintDisplayWord ?? _currentWord),
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.95),
+                              color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: _hintDisplayWord != null ? Colors.purple : AppColors.primary,
@@ -2298,8 +2325,9 @@ Future<void> showExitDialog() async {
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1,
-                  decoration: bonus.found 
-                    ? TextDecoration.lineThrough 
+                  color: AppColors.textPrimaryFor(context),
+                  decoration: bonus.found
+                    ? TextDecoration.lineThrough
                     : null,
                 ),
               ),
@@ -2743,6 +2771,7 @@ Future<void> showExitDialog() async {
     required String value,
     required Color color,
   }) {
+    final labelColor = AppColors.textSecondaryFor(context);
     return Column(
       children: [
         Icon(icon, color: color, size: 24),
@@ -2757,9 +2786,9 @@ Future<void> showExitDialog() async {
         ),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppColors.textSecondary,
+            color: labelColor,
           ),
         ),
       ],

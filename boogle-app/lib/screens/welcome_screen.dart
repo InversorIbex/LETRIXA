@@ -360,8 +360,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppColors.primaryGradient,
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: SafeArea(
           child: SingleChildScrollView(

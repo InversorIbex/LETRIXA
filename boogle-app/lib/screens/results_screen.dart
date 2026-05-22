@@ -279,8 +279,8 @@ class _ResultsScreenState extends State<ResultsScreen>
       shouldPlay: _showConfetti,
       child: Scaffold(
         body: Container(
-          decoration: const BoxDecoration(
-            gradient: AppColors.primaryGradient,
+          decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
           ),
           child: SafeArea(
             child: Column(
@@ -959,8 +959,12 @@ class _ResultsScreenState extends State<ResultsScreen>
             icon: const Icon(Icons.home),
             label: const Text('Volver al Inicio'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
+              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.primary
+                  : Colors.white,
+              foregroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : AppColors.primary,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

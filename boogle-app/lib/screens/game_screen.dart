@@ -529,6 +529,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final gameProvider = context.watch<GameProvider>();
     final authProvider = context.watch<AuthProvider>();
     final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = AppColors.surfaceFor(context);
+    final cardDivider = isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300;
 
     if (gameProvider.currentBoard == null) {
       return PopScope(
@@ -599,7 +602,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             ],
           ),
           body: Container(
-            decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+            decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context)),
             child: SafeArea(
               child: Column(
                 children: [
@@ -654,7 +658,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.95),
+                            color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.primary, width: 2),
                             boxShadow: [BoxShadow(
@@ -698,8 +702,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                     l10n.translate('autoValidating'),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11, color: AppColors.textSecondary,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.textSecondaryFor(context),
                                       fontStyle: FontStyle.italic,
                                     ),
                                   ),
@@ -718,10 +723,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
+                        color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
                         blurRadius: 10, offset: const Offset(0, 4),
                       )],
                     ),
@@ -734,7 +739,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           value: '${gameProvider.playerScores[authProvider.playerId ?? ''] ?? 0}',
                           color: AppColors.accent,
                         ),
-                        Container(width: 2, height: 40, color: Colors.grey.shade300),
+                        Container(width: 2, height: 40, color: cardDivider),
                         _buildStatItem(
                           icon: Icons.check_circle,
                           label: l10n.translate('words'),
@@ -936,7 +941,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         Text(value,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
         Text(label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondaryFor(context))),
       ],
     );
   }

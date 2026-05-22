@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.letrixa.app",
+      "sha256_cert_fingerprints": [
+        "51:3F:FD:4E:58:77:36:4D:31:CE:74:B4:A8:0E:96:AE:C5:E5:E8:D1:FF:C1:95:0A:B4:5B:69:50:39:50:BB:B3"
+      ]
+    }
+  }
+]

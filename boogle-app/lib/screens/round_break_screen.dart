@@ -265,7 +265,8 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
       },
       child: Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context)),
         child: SafeArea(
           child: Column(
             children: [
@@ -517,8 +518,12 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                             icon: const Icon(Icons.play_arrow_rounded),
                             label: Text('Iniciar Ronda ${currentRound + 1}'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppColors.primary,
+                              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                                  ? AppColors.primary
+                                  : Colors.white,
+                              foregroundColor: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white
+                                  : AppColors.primary,
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               elevation: 4,
@@ -578,8 +583,12 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                 icon: const Icon(Icons.flag),
                                 label: const Text('Ver resultados parciales'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: AppColors.primary,
+                                  backgroundColor: Theme.of(context).brightness == Brightness.dark
+                                      ? AppColors.primary
+                                      : Colors.white,
+                                  foregroundColor: Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.white
+                                      : AppColors.primary,
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),

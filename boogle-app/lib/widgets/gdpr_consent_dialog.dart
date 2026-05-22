@@ -50,7 +50,7 @@ class _GdprConsentDialogState extends State<GdprConsentDialog> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
+                      gradient: AppColors.primaryGradientFor(context),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(

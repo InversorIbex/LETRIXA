@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/theme_provider.dart';
 import '../services/audio_service.dart';
 import '../services/notification_service.dart';
 import '../utils/constants.dart';
@@ -91,6 +93,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardGradientColors = isDark
+        ? [AppColors.darkSurface, AppColors.darkSurfaceElevated]
+        : [Colors.white.withValues(alpha: 0.98), Colors.white.withValues(alpha: 0.92)];
+    final headerColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
+    final subHeaderColor = isDark ? AppColors.darkTextSecondary : Colors.grey;
+    final cardShadowAlpha = isDark ? 0.4 : 0.15;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
@@ -105,16 +114,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         elevation: 0,
       ),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF667eea),
-              Color(0xFF764ba2),
-              Color(0xFFf093fb),
-            ],
-          ),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: SafeArea(
           child: SingleChildScrollView(
@@ -181,16 +182,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.98),
-                        Colors.white.withValues(alpha: 0.92),
-                      ],
-                    ),
+                    gradient: LinearGradient(colors: cardGradientColors),
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
+                        color: Colors.black.withValues(alpha: cardShadowAlpha),
                         blurRadius: 25,
                         offset: const Offset(0, 12),
                         spreadRadius: -5,
@@ -227,12 +223,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          const Text(
+                          Text(
                             'SONIDOS',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF2D3748),
+                              color: headerColor,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -299,21 +295,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 
                 const SizedBox(height: 24),
-                
+
+                // APARIENCIA (selector de tema)
+                _buildThemeSection(),
+
+                const SizedBox(height: 24),
+
                 // NOTIFICACIONES
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.98),
-                        Colors.white.withValues(alpha: 0.92),
-                      ],
-                    ),
+                    gradient: LinearGradient(colors: cardGradientColors),
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
+                        color: Colors.black.withValues(alpha: cardShadowAlpha),
                         blurRadius: 25,
                         offset: const Offset(0, 12),
                         spreadRadius: -5,
@@ -350,7 +346,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -359,16 +355,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF2D3748),
+                                    color: headerColor,
                                     letterSpacing: -0.3,
                                   ),
                                 ),
-                                SizedBox(height: 2),
+                                const SizedBox(height: 2),
                                 Text(
                                   'Recordatorios diarios',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Colors.grey,
+                                    color: subHeaderColor,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -416,10 +412,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.purple.shade50,
+                            color: isDark
+                                ? Colors.purple.withValues(alpha: 0.18)
+                                : Colors.purple.shade50,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: Colors.purple.shade200,
+                              color: isDark ? Colors.purple.shade400 : Colors.purple.shade200,
                               width: 1.5,
                             ),
                           ),
@@ -431,12 +429,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
-                                    color: Colors.purple.shade100,
+                                    color: isDark
+                                        ? Colors.purple.withValues(alpha: 0.3)
+                                        : Colors.purple.shade100,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Icon(
                                     Icons.access_time,
-                                    color: Colors.purple.shade700,
+                                    color: isDark ? Colors.purple.shade200 : Colors.purple.shade700,
                                     size: 24,
                                   ),
                                 ),
@@ -445,11 +445,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Hora del recordatorio',
                                         style: TextStyle(
                                           fontWeight: FontWeight.w600,
-                                          color: Color(0xFF2D3748),
+                                          color: headerColor,
                                           fontSize: 15,
                                         ),
                                       ),
@@ -458,7 +458,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         'Toca para cambiar',
                                         style: TextStyle(
                                           fontSize: 12,
-                                          color: Colors.grey.shade600,
+                                          color: isDark
+                                              ? AppColors.darkTextSecondary
+                                              : Colors.grey.shade600,
                                         ),
                                       ),
                                     ],
@@ -499,6 +501,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final messenger = ScaffoldMessenger.of(context);
+                              final granted =
+                                  await NotificationService.areSystemNotificationsEnabled();
+                              if (!granted) {
+                                final ok = await NotificationService.requestPermissions();
+                                if (!ok && mounted) {
+                                  messenger.showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Permiso de notificaciones denegado. Actívalo desde los ajustes del sistema.',
+                                      ),
+                                      backgroundColor: AppColors.error,
+                                    ),
+                                  );
+                                  return;
+                                }
+                              }
+                              await NotificationService.showTestNotification();
+                              if (mounted) {
+                                messenger.showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Notificación de prueba enviada'),
+                                    backgroundColor: AppColors.success,
+                                  ),
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.notifications_active),
+                            label: const Text('Probar notificación'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.purple.shade400,
+                              side: BorderSide(color: Colors.purple.shade400, width: 1.5),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -510,16 +556,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.98),
-                        Colors.white.withValues(alpha: 0.92),
-                      ],
-                    ),
+                    gradient: LinearGradient(colors: cardGradientColors),
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
+                        color: Colors.black.withValues(alpha: cardShadowAlpha),
                         blurRadius: 25,
                         offset: const Offset(0, 12),
                         spreadRadius: -5,
@@ -556,12 +597,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          const Text(
+                          Text(
                             'INFORMACIÓN',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF2D3748),
+                              color: headerColor,
                               letterSpacing: -0.3,
                             ),
                           ),
@@ -596,6 +637,181 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _buildThemeSection() {
+    final themeProvider = context.watch<ThemeProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
+    final headerColor = isDark
+        ? AppColors.darkTextPrimary
+        : const Color(0xFF2D3748);
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: cardBg.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 25,
+            offset: const Offset(0, 12),
+            spreadRadius: -5,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.indigo.shade400,
+                      AppColors.accent,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.accent.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.palette_rounded,
+                  color: Colors.white,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'APARIENCIA',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: headerColor,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Modo claro, oscuro o seguir al sistema',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : Colors.grey,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _buildThemeOption(
+            mode: ThemeMode.light,
+            current: themeProvider.mode,
+            icon: Icons.light_mode_rounded,
+            label: 'Claro',
+            color: Colors.amber.shade600,
+            onTap: () => themeProvider.setMode(ThemeMode.light),
+          ),
+          const SizedBox(height: 10),
+          _buildThemeOption(
+            mode: ThemeMode.dark,
+            current: themeProvider.mode,
+            icon: Icons.dark_mode_rounded,
+            label: 'Oscuro',
+            color: Colors.indigo.shade400,
+            onTap: () => themeProvider.setMode(ThemeMode.dark),
+          ),
+          const SizedBox(height: 10),
+          _buildThemeOption(
+            mode: ThemeMode.system,
+            current: themeProvider.mode,
+            icon: Icons.brightness_auto_rounded,
+            label: 'Seguir al sistema',
+            color: AppColors.primary,
+            onTap: () => themeProvider.setMode(ThemeMode.system),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildThemeOption({
+    required ThemeMode mode,
+    required ThemeMode current,
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final selected = mode == current;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark
+        ? AppColors.darkTextPrimary
+        : const Color(0xFF2D3748);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: selected
+              ? color.withValues(alpha: 0.15)
+              : color.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected
+                ? color
+                : color.withValues(alpha: 0.2),
+            width: selected ? 2 : 1.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                  color: labelColor,
+                ),
+              ),
+            ),
+            if (selected)
+              Icon(Icons.check_circle_rounded, color: color, size: 22)
+            else
+              Icon(Icons.radio_button_unchecked_rounded,
+                  color: color.withValues(alpha: 0.4), size: 22),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildAudioToggle(
     String label,
     IconData icon,
@@ -603,13 +819,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Function(bool) onChanged,
     Color color,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: color.withValues(alpha: isDark ? 0.18 : 0.08),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: color.withValues(alpha: 0.2),
+          color: color.withValues(alpha: isDark ? 0.35 : 0.2),
           width: 1.5,
         ),
       ),
@@ -618,7 +836,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: color.withValues(alpha: isDark ? 0.28 : 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 20),
@@ -627,10 +845,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 15,
-                color: Color(0xFF2D3748),
+                color: labelColor,
               ),
             ),
           ),
@@ -652,13 +870,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Function(bool) onChanged,
     Color color,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: color.withValues(alpha: isDark ? 0.18 : 0.08),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: color.withValues(alpha: 0.2),
+          color: color.withValues(alpha: isDark ? 0.35 : 0.2),
           width: 1.5,
         ),
       ),
@@ -667,7 +887,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
+              color: color.withValues(alpha: isDark ? 0.28 : 0.15),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 20),
@@ -676,10 +896,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 15,
-                color: Color(0xFF2D3748),
+                color: labelColor,
               ),
             ),
           ),
@@ -702,16 +922,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Color color,
     VoidCallback onTap,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
+    final subtitleColor = isDark ? AppColors.darkTextSecondary : Colors.grey.shade600;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
+          color: color.withValues(alpha: isDark ? 0.18 : 0.08),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: color.withValues(alpha: 0.2),
+            color: color.withValues(alpha: isDark ? 0.35 : 0.2),
             width: 1.5,
           ),
         ),
@@ -720,7 +943,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
+                color: color.withValues(alpha: isDark ? 0.28 : 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: color, size: 22),
@@ -732,10 +955,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
-                      color: Color(0xFF2D3748),
+                      color: labelColor,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -743,7 +966,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
+                      color: subtitleColor,
                     ),
                   ),
                 ],
