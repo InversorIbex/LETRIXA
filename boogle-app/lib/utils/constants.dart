@@ -2,59 +2,135 @@ import 'package:flutter/material.dart';
 import '../models/game_room.dart';
 
 class AppColors {
-  // Colores neon inspirados en el logo LETRIXA (ajustados al estilo del icono)
-  static const primary = Color(0xFF06B6D4);      // Teal/Cyan neon
-  static const secondary = Color(0xFF84CC16);    // Lime green neon
+  // ── Acentos / marca (idénticos en claro y oscuro) ──────────────────────
+  // Estos colores se usan para botones, iconos, highlights — son la
+  // identidad visual de Letrixa y no cambian entre modos.
+  static const primary = Color(0xFF06B6D4);       // Teal/Cyan neon
+  static const secondary = Color(0xFF84CC16);     // Lime green neon
   static const accent = Color(0xFFA855F7);        // Purple neon
   static const pink = Color(0xFFEC4899);          // Pink neon
-  static const background = Color(0xFF0F172A);    // Dark background
-  static const surface = Color(0xFF1E293B);
-  static const textPrimary = Color(0xFF212121);   // ✅ Negro casi (legible)
-  static const textSecondary = Color(0xFF757575); // ✅ Gris medio (legible)
   static const success = Color(0xFF10B981);
   static const error = Color(0xFFEF4444);
   static const warning = Color(0xFFF59E0B);
-  
-  // Gradientes para efectos visuales
+
+  // ── Backgrounds / surfaces (MODO CLARO – legacy) ───────────────────────
+  // background / surface son los originales; siguen referenciados desde
+  // varios sitios y se mantienen como compat. Para pantallas nuevas
+  // preferir `surfaceFor(context)`.
+  static const background = Color(0xFF0F172A);    // Dark background
+  static const surface = Color(0xFF1E293B);
+  static const textPrimary = Color(0xFF212121);   // Negro casi
+  static const textSecondary = Color(0xFF757575); // Gris medio
+
+  // ── Backgrounds / surfaces (MODO OSCURO) ──────────────────────────────
+  // Tonos navy/slate desaturados. Pensados para que el texto blanco siga
+  // siendo legible y los acentos neón destaquen sin saturar la pantalla.
+  static const darkBackground = Color(0xFF0B0F1A); // Navy casi negro
+  static const darkSurface = Color(0xFF111827);    // Card / dialog dark
+  static const darkSurfaceElevated = Color(0xFF1E293B);
+  static const darkTextPrimary = Color(0xFFE5E7EB);
+  static const darkTextSecondary = Color(0xFF9CA3AF);
+
+  // ── Gradientes ─────────────────────────────────────────────────────────
+  /// Gradiente de marca (modo claro): teal → lime → morado neón.
   static const primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [primary, secondary, accent],
   );
-  
+
+  /// Gradiente "noche": navy → slate desaturado. Mantiene la dirección y
+  /// sensación del original pero sin saturación, para uso prolongado.
+  static const primaryGradientDark = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF0B0F1A), // navy profundo
+      Color(0xFF111827), // slate-900
+      Color(0xFF1F2937), // slate-800
+    ],
+  );
+
   static const successGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [success, secondary],
   );
-  
-  // ✅ Sombras para efectos neon - SIN withOpacity (deprecated)
+
+  // ── Helpers context-aware ─────────────────────────────────────────────
+  // Resuelven el color/gradiente correcto según Theme.brightness. Las
+  // pantallas que quieran soportar modo oscuro deben usar estas APIs en
+  // vez de los constantes anteriores.
+
+  /// Gradiente de fondo principal. Neón en claro, navy desaturado en oscuro.
+  static LinearGradient primaryGradientFor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? primaryGradientDark
+        : primaryGradient;
+  }
+
+  /// Color de fondo plano (sin gradiente).
+  static Color backgroundFor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? darkBackground
+        : Colors.white;
+  }
+
+  /// Color para cards/diálogos/contenedores que antes eran blancos.
+  static Color surfaceFor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? darkSurface
+        : Colors.white;
+  }
+
+  /// Variante elevada de surface (para nested cards).
+  static Color surfaceElevatedFor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? darkSurfaceElevated
+        : const Color(0xFFF3F4F6);
+  }
+
+  /// Texto principal sobre fondo blanco/oscuro.
+  static Color textPrimaryFor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? darkTextPrimary
+        : textPrimary;
+  }
+
+  /// Texto secundario.
+  static Color textSecondaryFor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark
+        ? darkTextSecondary
+        : textSecondary;
+  }
+
+  // ── Sombras neon ──────────────────────────────────────────────────────
   static List<BoxShadow> get neonShadow => [
-    BoxShadow(
-      color: primary.withValues(alpha: 0.5),
-      blurRadius: 20,
-      spreadRadius: 2,
-    ),
-  ];
-  
+        BoxShadow(
+          color: primary.withValues(alpha: 0.5),
+          blurRadius: 20,
+          spreadRadius: 2,
+        ),
+      ];
+
   static List<BoxShadow> get accentShadow => [
-    BoxShadow(
-      color: accent.withValues(alpha: 0.5),
-      blurRadius: 20,
-      spreadRadius: 2,
-    ),
-  ];
-  
+        BoxShadow(
+          color: accent.withValues(alpha: 0.5),
+          blurRadius: 20,
+          spreadRadius: 2,
+        ),
+      ];
+
   static List<Shadow> get textNeonShadow => [
-    Shadow(
-      color: primary.withValues(alpha: 0.8),
-      blurRadius: 10,
-    ),
-    Shadow(
-      color: accent.withValues(alpha: 0.8),
-      blurRadius: 10,
-    ),
-  ];
+        Shadow(
+          color: primary.withValues(alpha: 0.8),
+          blurRadius: 10,
+        ),
+        Shadow(
+          color: accent.withValues(alpha: 0.8),
+          blurRadius: 10,
+        ),
+      ];
 }
 
 class GameConfig {

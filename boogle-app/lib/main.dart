@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:page_transition/page_transition.dart';
 import 'providers/auth_provider.dart';
 import 'providers/game_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/main_screen.dart';
@@ -57,11 +58,18 @@ void main() async {
   // Precargar el primer intersticial en background (no bloquea)
   AdService.loadInterstitialAd();
 
-  runApp(const LetrixaApp());
+  // Cargar la preferencia de tema antes del primer frame para evitar
+  // un parpadeo claro→oscuro al arrancar.
+  final themeProvider = ThemeProvider();
+  await themeProvider.load();
+
+  runApp(LetrixaApp(themeProvider: themeProvider));
 }
 
 class LetrixaApp extends StatefulWidget {
-  const LetrixaApp({super.key});
+  const LetrixaApp({super.key, required this.themeProvider});
+
+  final ThemeProvider themeProvider;
 
   @override
   State<LetrixaApp> createState() => _LetrixaAppState();
@@ -78,9 +86,10 @@ class _LetrixaAppState extends State<LetrixaApp> {
           create: (_) => AuthProvider()..loadPlayerInfo(),
         ),
         ChangeNotifierProvider(create: (_) => GameProvider()),
+        ChangeNotifierProvider.value(value: widget.themeProvider),
       ],
-      child: Consumer<AuthProvider>(
-        builder: (context, authProvider, _) {
+      child: Consumer2<AuthProvider, ThemeProvider>(
+        builder: (context, authProvider, themeProvider, _) {
           // Actualizar locale cuando cambia el idioma en AuthProvider
           if (authProvider.language != null) {
             final newLocale = authProvider.language!.toLocale();
@@ -151,6 +160,27 @@ class _LetrixaAppState extends State<LetrixaApp> {
               textTheme: GoogleFonts.poppinsTextTheme(),
               useMaterial3: true,
             ),
+            darkTheme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppColors.primary,
+                brightness: Brightness.dark,
+                // Anclamos surface/background a nuestros tonos navy
+                // para que cards y diálogos respeten la paleta.
+                surface: AppColors.darkSurface,
+              ),
+              scaffoldBackgroundColor: AppColors.darkBackground,
+              dialogTheme: const DialogThemeData(
+                backgroundColor: AppColors.darkSurface,
+              ),
+              cardTheme: const CardThemeData(
+                color: AppColors.darkSurface,
+              ),
+              textTheme: GoogleFonts.poppinsTextTheme(
+                ThemeData(brightness: Brightness.dark).textTheme,
+              ),
+              useMaterial3: true,
+            ),
+            themeMode: themeProvider.mode,
             
             initialRoute: '/',
             

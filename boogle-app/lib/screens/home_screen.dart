@@ -43,16 +43,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF667eea),
-              Color(0xFF764ba2),
-              Color(0xFFf093fb),
-            ],
-          ),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: SafeArea(
           child: Padding(
@@ -194,11 +186,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           title: l10n.translate('singlePlayerMode'),  // ✅ CAMBIO
                           subtitle: l10n.translate('singlePlayerDesc'),  // ✅ CAMBIO
                           icon: Icons.person,  // ✅ CAMBIO: person en lugar de sports_esports
-                          gradient: const LinearGradient(
-                            colors: [
-                              AppColors.primary,
-                              AppColors.accent,
-                            ],
+                          gradient: _modeGradient(
+                            context,
+                            light: const [AppColors.primary, AppColors.accent],
+                            dark: const [Color(0xFF0E7490), Color(0xFF6B21A8)],
                           ),
                           onTap: () => Navigator.pushNamed(context, '/practice'),
                         ),
@@ -211,11 +202,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           title: l10n.multiplayerButton,
                           subtitle: l10n.multiplayerDesc,
                           icon: Icons.people,
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.green.shade400,
-                              Colors.teal.shade500,
-                            ],
+                          gradient: _modeGradient(
+                            context,
+                            light: [Colors.green.shade400, Colors.teal.shade500],
+                            dark: [Colors.green.shade800, Colors.teal.shade900],
                           ),
                           onTap: () => Navigator.pushNamed(context, '/multiplayer-menu'),
                         ),
@@ -228,11 +218,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           title: l10n.dailyChallengeButton,
                           subtitle: l10n.dailyChallengeDesc,
                           icon: Icons.emoji_events,
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.orange.shade400,
-                              Colors.deepOrange.shade600,
-                            ],
+                          gradient: _modeGradient(
+                            context,
+                            light: [Colors.orange.shade400, Colors.deepOrange.shade600],
+                            dark: [Colors.orange.shade800, Colors.deepOrange.shade900],
                           ),
                           onTap: () {
                             final mainState = context
@@ -266,6 +255,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  LinearGradient _modeGradient(
+    BuildContext context, {
+    required List<Color> light,
+    required List<Color> dark,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return LinearGradient(colors: isDark ? dark : light);
   }
 
   Widget _buildGameModeButton({

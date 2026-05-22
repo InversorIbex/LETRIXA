@@ -17,7 +17,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // Auth:
 //  - JWT real (premium auth flow) → identifica vía auth_user_id.
 //  - Fallback player_id + device_id (modo dev/promo).
+//
+// Hardening (018):
+//  - Rate limit: máximo 1 cambio de nombre al día por (player_id, device_id).
 // ============================================================================
+
+// deno-lint-ignore-file no-explicit-any
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,9 +33,9 @@ const corsHeaders = {
 const FREE_BASE_REGEX    = /^[A-Z][A-Z0-9]{3,7}$/;       // 4-8 chars
 const PREMIUM_NAME_REGEX = /^[A-Z][A-Z0-9]{5,11}$/;       // 6-12 chars
 
-function bad(error: string, status = 400) {
+function bad(error: string, status = 400, extra?: Record<string, unknown>) {
   return new Response(
-    JSON.stringify({ ok: false, error }),
+    JSON.stringify({ ok: false, error, ...(extra ?? {}) }),
     { headers: { ...corsHeaders, "Content-Type": "application/json" }, status },
   );
 }
@@ -130,6 +135,32 @@ serve(async (req) => {
       finalName = `${newName}${suffix}`;
     }
 
+    // ── Rate limit: máximo 1 cambio de nombre al día por (player, device) ──
+    // Si el cliente no manda device_id (premium con JWT), usamos "" como
+    // sentinel — el rate-limit sigue funcionando porque la PK es
+    // (player_id, device_id, submission_key).
+    if (finalName !== player.display_name) {
+      const day = new Date().toISOString().slice(0, 10);
+      const submission_key = `display_name:${day}`;
+      const rateDeviceId = fallbackDeviceId || "";
+
+      const { error: rateError } = await admin
+        .from("submission_rate_limits")
+        .insert({
+          player_id: player.id,
+          device_id: rateDeviceId,
+          submission_key,
+        });
+
+      if (rateError) {
+        if ((rateError as any).code === "23505") {
+          return bad("rate_limited", 429, { reason: "rename_already_used_today" });
+        }
+        console.error("update-display-name rate_limit_check_failed:", rateError);
+        return bad("rate_limit_check_failed", 500);
+      }
+    }
+
     // Comprobar disponibilidad si cambia
     if (finalName !== player.display_name) {
       const { data: conflict } = await admin
@@ -138,6 +169,16 @@ serve(async (req) => {
         .eq("display_name", finalName)
         .maybeSingle();
       if (conflict && conflict.id !== player.id) {
+        // Roll back the rate-limit row so the user can pick another name.
+        const day = new Date().toISOString().slice(0, 10);
+        await admin
+          .from("submission_rate_limits")
+          .delete()
+          .match({
+            player_id: player.id,
+            device_id: fallbackDeviceId || "",
+            submission_key: `display_name:${day}`,
+          });
         return bad("name_taken", 409);
       }
     }

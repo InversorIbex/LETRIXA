@@ -139,6 +139,11 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
         elevation: 0,
         actions: [
           IconButton(
+            icon: const Icon(Icons.settings_rounded, color: Colors.white),
+            tooltip: l10n.translate('settings'),
+            onPressed: () => Navigator.pushNamed(context, '/settings'),
+          ),
+          IconButton(
             icon: const Icon(Icons.share_rounded, color: Colors.white),
             tooltip: l10n.translate('shareProfile'),
             onPressed: () {
@@ -153,16 +158,8 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF667eea),
-              Color(0xFF764ba2),
-              Color(0xFFf093fb),
-            ],
-          ),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: SafeArea(
           child: _isLoading
@@ -202,21 +199,23 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   }
 
   Widget _buildProfileHeader(AuthProvider authProvider, AppLocalizations l10n) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardGradientColors = isDark
+        ? [AppColors.darkSurface, AppColors.darkSurfaceElevated]
+        : [Colors.white.withValues(alpha: 0.98), Colors.white.withValues(alpha: 0.92)];
+    final nameColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.98),
-            Colors.white.withValues(alpha: 0.92),
-          ],
+          colors: cardGradientColors,
         ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.15),
             blurRadius: 25,
             offset: const Offset(0, 12),
             spreadRadius: -5,
@@ -335,10 +334,10 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
           
           Text(
             authProvider.playerName ?? 'Jugador',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF2D3748),
+              color: nameColor,
               letterSpacing: -0.5,
             ),
           ),
@@ -608,21 +607,24 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   }
 
   Widget _buildLanguageSelector(AuthProvider authProvider, AppLocalizations l10n) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardGradientColors = isDark
+        ? [AppColors.darkSurface, AppColors.darkSurfaceElevated]
+        : [Colors.white.withValues(alpha: 0.98), Colors.white.withValues(alpha: 0.92)];
+    final titleColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
+    final subtitleColor = isDark ? AppColors.darkTextSecondary : Colors.grey.shade600;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.98),
-            Colors.white.withValues(alpha: 0.92),
-          ],
+          colors: cardGradientColors,
         ),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.15),
             blurRadius: 25,
             offset: const Offset(0, 12),
             spreadRadius: -5,
@@ -665,10 +667,10 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                   children: [
                     Text(
                       l10n.translate('changeLanguage'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF2D3748),
+                        color: titleColor,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -677,7 +679,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                       l10n.translate('selectPreferredLanguage'),
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey.shade600,
+                        color: subtitleColor,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -737,7 +739,17 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   ) {
     final isSelected = language == currentLanguage;
     final authProvider = context.read<AuthProvider>();
-    
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final chipBg = isDark
+        ? Colors.white.withValues(alpha: 0.06)
+        : Colors.grey.shade50;
+    final chipBorder = isDark
+        ? Colors.white.withValues(alpha: 0.15)
+        : Colors.grey.shade200;
+    final chipText = isDark
+        ? AppColors.darkTextPrimary
+        : const Color(0xFF2D3748);
+
     return InkWell(
       onTap: () async {
         if (language != currentLanguage) {
@@ -764,10 +776,10 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                   ],
                 )
               : null,
-          color: isSelected ? null : Colors.grey.shade50,
+          color: isSelected ? null : chipBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? Colors.transparent : Colors.grey.shade200,
+            color: isSelected ? Colors.transparent : chipBorder,
             width: 2,
           ),
           boxShadow: isSelected
@@ -812,7 +824,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                color: isSelected ? Colors.white : chipText,
                 letterSpacing: 0.3,
               ),
               textAlign: TextAlign.center,

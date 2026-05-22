@@ -97,7 +97,19 @@
       "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA/boogle-app/ ls-files android/app/proguard-rules.pro)",
       "Bash(rm -f src/pages/Solo.tsx src/pages/Multiplayer.tsx src/pages/GameRoom.tsx src/pages/DailyChallenge.tsx src/pages/Profile.tsx src/pages/Achievements.tsx src/pages/Premium.tsx src/pages/AuthCallback.tsx src/App.css src/assets/hero.png src/assets/react.svg src/assets/vite.svg)",
       "Bash(rm -rf src/components/game src/components/mascot src/components/ui src/hooks src/services src/stores src/types src/utils src/i18n public/dictionaries public/avatars)",
-      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA status --short boogle-web/)"
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA status --short boogle-web/)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA diff --stat boogle-app/android boogle-app/lib/services/notification_service.dart)",
+      "Bash(git -C /mnt/c/Users/manul/Documents/_proyectos_personales/Letrixa/LETRIXA diff --stat boogle-app/lib/services/score_sync_service.dart supabase/functions supabase/migrations/018_security_hardening.sql)",
+      "Read(//mnt/c/Users/manul/Documents/_proyectos_personales/**)",
+      "Bash(cp lib/screens/info_screen.dart /tmp/test_sed_orig.dart)",
+      "Bash(sed -i 's/AppColors\\\\.primaryGradient/AppColors.primaryGradientFor\\(context\\)/g' lib/screens/info_screen.dart)",
+      "Read(//tmp/**)",
+      "Bash(grep \"decoration: const BoxDecoration\\\\|const BoxDecoration\\($\")",
+      "Bash(perl -i -0pe 's/decoration: const BoxDecoration\\\\\\(\\\\s*gradient: AppColors\\\\.primaryGradientFor\\\\\\(context\\\\\\)/decoration: BoxDecoration\\(\\\\n          gradient: AppColors.primaryGradientFor\\(context\\)/g' lib/screens/*.dart lib/widgets/*.dart)",
+      "Bash(grep -v \"shadow\\\\|withValues\\\\|border\\\\|outline\\\\|stroke\\\\|circle\\\\|Icon\\\\|color: Colors.white,$\")",
+      "Bash(perl -i -0pe 's/\\(?:const\\\\s+\\)?LinearGradient\\\\\\(\\\\s*begin: Alignment\\\\.topLeft,\\\\s*end: Alignment\\\\.bottomRight,\\\\s*colors: \\\\[\\\\s*Color\\\\\\(0xFF667eea\\\\\\),\\\\s*Color\\\\\\(0xFF764ba2\\\\\\),\\\\s*Color\\\\\\(0xFFf093fb\\\\\\),?\\\\s*\\\\],?\\\\s*\\\\\\)/AppColors.primaryGradientFor\\(context\\)/g' lib/screens/achievements_screen.dart lib/screens/home_screen.dart lib/screens/gdpr_consent_screen.dart lib/screens/profile_screen.dart lib/screens/language_selection_screen.dart lib/screens/settings_screen.dart lib/widgets/achievement_unlock_dialog.dart)",
+      "Bash(perl -i -0pe 's/decoration: const BoxDecoration\\\\\\(\\\\s*gradient: AppColors\\\\.primaryGradientFor\\\\\\(context\\\\\\)/decoration: BoxDecoration\\(\\\\n          gradient: AppColors.primaryGradientFor\\(context\\)/g' lib/screens/achievements_screen.dart lib/screens/home_screen.dart lib/screens/gdpr_consent_screen.dart lib/screens/profile_screen.dart lib/screens/language_selection_screen.dart lib/screens/settings_screen.dart)",
+      "Bash(keytool -list -v -keystore upload-keystore.jks -alias upload -storepass 'Manl1985[]')"
     ]
   }
 }

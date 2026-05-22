@@ -15,12 +15,13 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceFor(context),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
             blurRadius: 20,
             offset: const Offset(0, -5),
           ),
@@ -33,11 +34,11 @@ class AppBottomBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(icon: Icons.home_rounded,          label: l10n.translate('home'),           index: 0),
-              _buildNavItem(icon: Icons.calendar_month_rounded, label: l10n.translate('dailyChallenge'), index: 1),
-              _buildNavItem(icon: Icons.leaderboard_rounded,   label: l10n.translate('rankingsTitle'),  index: 2),
-              _buildNavItem(icon: Icons.workspace_premium_rounded, label: l10n.translate('achievements'), index: 3),
-              _buildNavItem(icon: Icons.person_rounded,        label: l10n.translate('profile'),        index: 4),
+              _buildNavItem(context: context, icon: Icons.home_rounded,          label: l10n.translate('home'),           index: 0),
+              _buildNavItem(context: context, icon: Icons.calendar_month_rounded, label: l10n.translate('dailyChallenge'), index: 1),
+              _buildNavItem(context: context, icon: Icons.leaderboard_rounded,   label: l10n.translate('rankingsTitle'),  index: 2),
+              _buildNavItem(context: context, icon: Icons.workspace_premium_rounded, label: l10n.translate('achievements'), index: 3),
+              _buildNavItem(context: context, icon: Icons.person_rounded,        label: l10n.translate('profile'),        index: 4),
             ],
           ),
         ),
@@ -46,38 +47,41 @@ class AppBottomBar extends StatelessWidget {
   }
 
   Widget _buildNavItem({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required int index,
   }) {
     final isSelected = currentIndex == index;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inactive = isDark ? Colors.grey.shade400 : Colors.grey.shade600;
 
     Color iconColor;
     Color backgroundColor;
 
     switch (index) {
       case 0: // Inicio
-        iconColor       = isSelected ? AppColors.primary : Colors.grey.shade600;
+        iconColor       = isSelected ? AppColors.primary : inactive;
         backgroundColor = isSelected ? AppColors.primary.withValues(alpha: 0.15) : Colors.transparent;
         break;
       case 1: // Reto Diario
-        iconColor       = isSelected ? Colors.orange.shade600 : Colors.grey.shade600;
+        iconColor       = isSelected ? Colors.orange.shade600 : inactive;
         backgroundColor = isSelected ? Colors.orange.withValues(alpha: 0.15) : Colors.transparent;
         break;
       case 2: // Rankings
-        iconColor       = isSelected ? Colors.purple.shade400 : Colors.grey.shade600;
+        iconColor       = isSelected ? Colors.purple.shade400 : inactive;
         backgroundColor = isSelected ? Colors.purple.withValues(alpha: 0.15) : Colors.transparent;
         break;
       case 3: // Logros
-        iconColor       = isSelected ? Colors.amber.shade700 : Colors.grey.shade600;
+        iconColor       = isSelected ? Colors.amber.shade700 : inactive;
         backgroundColor = isSelected ? Colors.amber.withValues(alpha: 0.15) : Colors.transparent;
         break;
       case 4: // Perfil
-        iconColor       = isSelected ? AppColors.accent : Colors.grey.shade600;
+        iconColor       = isSelected ? AppColors.accent : inactive;
         backgroundColor = isSelected ? AppColors.accent.withValues(alpha: 0.15) : Colors.transparent;
         break;
       default:
-        iconColor       = Colors.grey.shade600;
+        iconColor       = inactive;
         backgroundColor = Colors.transparent;
     }
 

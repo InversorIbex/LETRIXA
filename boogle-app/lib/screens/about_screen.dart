@@ -17,8 +17,8 @@ class AboutScreen extends StatelessWidget {
         foregroundColor: Colors.white,
       ),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.primaryGradient,
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: SafeArea(
           child: SingleChildScrollView(
@@ -46,7 +46,7 @@ class AboutScreen extends StatelessWidget {
                         width: 100,
                         height: 100,
                         decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
+                          gradient: AppColors.primaryGradientFor(context),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Center(
@@ -278,7 +278,7 @@ class AboutScreen extends StatelessWidget {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
+                    gradient: AppColors.primaryGradientFor(context),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Center(

@@ -44,8 +44,8 @@ class _AvatarSelectionScreenState extends State<AvatarSelectionScreen> {
         foregroundColor: Colors.white,
       ),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.primaryGradient,
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: SafeArea(
           child: Padding(

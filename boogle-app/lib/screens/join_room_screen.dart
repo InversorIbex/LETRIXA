@@ -39,8 +39,8 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
         foregroundColor: Colors.white,
       ),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.primaryGradient,
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
         ),
         child: _isScanning ? _buildScanner() : _buildCodeInput(),
       ),

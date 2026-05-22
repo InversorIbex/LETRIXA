@@ -389,8 +389,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
           ),
         ),
         body: Container(
-          decoration: const BoxDecoration(
-            gradient: AppColors.primaryGradient,
+          decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
           ),
           child: Consumer<GameProvider>(
             builder: (context, gameProvider, _) {
@@ -560,12 +560,15 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: AppColors.primary,
+                                  backgroundColor: Theme.of(context).brightness == Brightness.dark
+                                      ? AppColors.primary
+                                      : Colors.white,
+                                  foregroundColor: Theme.of(context).brightness == Brightness.dark
+                                      ? Colors.white
+                                      : AppColors.primary,
                                   disabledBackgroundColor:
                                       Colors.white.withValues(alpha: 0.25),
-                                  disabledForegroundColor:
-                                      AppColors.textPrimary,
+                                  disabledForegroundColor: Colors.white.withValues(alpha: 0.7),
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),

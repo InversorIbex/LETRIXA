@@ -217,8 +217,21 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       
       if (!mounted) return;
       
-      // Reprogramar recordatorio diario al arrancar
-      unawaited(NotificationService.scheduleDailyReminder());
+      // Reprogramar recordatorio diario al arrancar.
+      // En Android 13+ es necesario solicitar POST_NOTIFICATIONS la primera vez:
+      // si el usuario tiene la preferencia activada pero el sistema todavía
+      // no concedió el permiso, lo pedimos aquí. Sin esto, las notificaciones
+      // quedan agendadas pero el sistema las descarta silenciosamente.
+      unawaited(() async {
+        final enabledInPrefs = await NotificationService.isEnabled();
+        if (enabledInPrefs) {
+          final granted = await NotificationService.areSystemNotificationsEnabled();
+          if (!granted) {
+            await NotificationService.requestPermissions();
+          }
+          await NotificationService.scheduleDailyReminder();
+        }
+      }());
 
       if (shouldShowTutorial) {
         debugPrint('➡️ Navegando a TutorialScreen (/tutorial)');
