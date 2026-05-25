@@ -7,6 +7,7 @@ import '../models/game_room.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../services/duel_service.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
 import '../services/player_registration_service.dart';
@@ -36,6 +37,9 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   
   Map<String, dynamic> _dailyChallengeStats = {};
   bool _isLoadingDailyChallenge = true;
+
+  // Stats del Modo Duelo (cacheadas localmente desde el último getMyDuels).
+  DuelStats _duelStats = const DuelStats();
   
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -78,6 +82,8 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     final totalWords = await StatsService.getTotalWordsFound();
     final topWords = await StatsService.getTopWords();
     final dailyChallengeStats = await DailyChallengeService.getStats(userLanguage);
+    // Stats de duelo: cacheadas (la bandeja las refresca cuando se abre).
+    final duelStats = await DuelService.getCachedStats();
     
     debugPrint('📊 Daily stats: $dailyChallengeStats');
     debugPrint('📊 Total words: $totalWords, Top words: ${topWords.length}');
@@ -90,6 +96,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       _totalWords = totalWords;
       _topWords = topWords;
       _dailyChallengeStats = dailyChallengeStats;
+      _duelStats = duelStats;
       _isLoading = false;
       _isLoadingDailyChallenge = false;
     });
@@ -186,6 +193,8 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                         _buildWordsByLength(l10n),
                         const SizedBox(height: 24),
                         _buildDailyChallengeStats(l10n),
+                        const SizedBox(height: 24),
+                        _buildDuelStats(l10n),
                         const SizedBox(height: 24),
                         _buildTopWords(l10n),
                         const SizedBox(height: 24),
@@ -1104,6 +1113,146 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
               fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Card del Modo Duelo en el perfil: marcador head-to-head global del
+  /// jugador. Stats vienen cacheadas desde `DuelService.getCachedStats()`,
+  /// que se refresca cada vez que se abre la bandeja de duelos.
+  Widget _buildDuelStats(AppLocalizations l10n) {
+    final s = _duelStats;
+    return _buildSectionCard(
+      color: AppColors.pink,
+      icon: Icons.sports_kabaddi_rounded,
+      title: l10n.translate('duel_hub_duel_title').toUpperCase(),
+      subtitle: s.duelsPlayed == 0
+          ? l10n.translate('duel_stats_empty_hint')
+          : l10n
+              .translate('duel_stats_winrate')
+              .replaceAll('{rate}', s.winRate.toStringAsFixed(0)),
+      content: Column(
+        children: [
+          // Fila 1: jugados / ganados / perdidos
+          Row(
+            children: [
+              Expanded(
+                child: _duelStatTile(
+                  Icons.sports_esports,
+                  '${s.duelsPlayed}',
+                  l10n.translate('duel_stats_played'),
+                  AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.emoji_events,
+                  '${s.duelWins}',
+                  l10n.translate('duel_stats_wins'),
+                  AppColors.success,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.close_rounded,
+                  '${s.duelLosses}',
+                  l10n.translate('duel_stats_losses'),
+                  AppColors.error,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          // Fila 2: empates / racha actual / mejor racha
+          Row(
+            children: [
+              Expanded(
+                child: _duelStatTile(
+                  Icons.handshake,
+                  '${s.duelDraws}',
+                  l10n.translate('duel_stats_draws'),
+                  AppColors.warning,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.local_fire_department,
+                  '${s.duelWinStreak}',
+                  l10n.translate('duel_stats_current_streak'),
+                  Colors.orange.shade400,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.workspace_premium,
+                  '${s.duelBestStreak}',
+                  l10n.translate('duel_stats_best_streak'),
+                  AppColors.accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // CTA opcional: ir a la bandeja para refrescar.
+          TextButton.icon(
+            onPressed: () {
+              Navigator.pushNamed(context, '/duel-inbox')
+                  .then((_) => _loadStats());
+            },
+            icon: const Icon(Icons.inbox_rounded, size: 18,
+                color: AppColors.pink),
+            label: Text(
+              l10n.translate('duel_inbox_title'),
+              style: const TextStyle(
+                color: AppColors.pink,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _duelStatTile(
+      IconData icon, String value, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              color: Colors.white.withValues(alpha: 0.7),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),

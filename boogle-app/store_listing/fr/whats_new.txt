@@ -1,4 +1,6 @@
-Première version de LETRIXA :
-• Modes solo, multijoueur et défi quotidien en 7 langues.
-• Classement global, saisons et ligues personnalisées (premium).
-• 58 succès et système de niveaux 1-15.
+Nouveautés :
+• Nouveau Mode Duel ! Défiez un ami en 1v1 : partagez un lien, jouez sur la même grille et comparez les scores.
+• Jusqu'à 6 jours pour accepter le défi.
+• Statistiques de duel dans votre profil et nouvel onglet de succès.
+• Améliorations visuelles et nouvelles phrases motivantes avec la mascotte Letri.
+• Diverses corrections et améliorations de performance.

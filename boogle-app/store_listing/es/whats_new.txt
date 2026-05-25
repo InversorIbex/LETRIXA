@@ -1,4 +1,6 @@
-Lanzamiento inicial de LETRIXA:
-• Modo solitario, multijugador y reto diario en 7 idiomas.
-• Ranking global, temporadas y ligas personalizadas (premium).
-• 58 logros y sistema de niveles 1-15.
+Novedades:
+• ¡Nuevo Modo Duelo! Reta a un amigo 1v1: comparte un enlace, jugáis el mismo tablero y se comparan las puntuaciones.
+• Hasta 6 días para aceptar el reto.
+• Estadísticas de duelos en tu perfil y nueva pestaña de logros.
+• Mejoras visuales y nuevas frases motivadoras con la mascota Letri.
+• Correcciones varias y mejoras de rendimiento.

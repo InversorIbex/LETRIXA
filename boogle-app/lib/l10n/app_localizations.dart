@@ -3325,6 +3325,372 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Minimum 3 letters'**
   String get minLettersHint;
+
+  /// No description provided for @duel_hub_realtime_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Real-time'**
+  String get duel_hub_realtime_title;
+
+  /// No description provided for @duel_hub_realtime_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play live with rooms and QR'**
+  String get duel_hub_realtime_desc;
+
+  /// No description provided for @duel_hub_duel_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Duel'**
+  String get duel_hub_duel_title;
+
+  /// No description provided for @duel_hub_duel_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge a friend, play anytime'**
+  String get duel_hub_duel_desc;
+
+  /// No description provided for @duel_inbox_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Duels'**
+  String get duel_inbox_title;
+
+  /// No description provided for @duel_tab_received.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Received'**
+  String get duel_tab_received;
+
+  /// No description provided for @duel_tab_sent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Sent'**
+  String get duel_tab_sent;
+
+  /// No description provided for @duel_tab_history.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'History'**
+  String get duel_tab_history;
+
+  /// No description provided for @duel_empty_received.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No pending challenges'**
+  String get duel_empty_received;
+
+  /// No description provided for @duel_empty_sent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You haven\'t sent any challenges'**
+  String get duel_empty_sent;
+
+  /// No description provided for @duel_empty_history.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You haven\'t finished any duels yet'**
+  String get duel_empty_history;
+
+  /// No description provided for @duel_new_button.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'New duel'**
+  String get duel_new_button;
+
+  /// No description provided for @duel_waiting_opponent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Waiting for opponent'**
+  String get duel_waiting_opponent;
+
+  /// No description provided for @duel_your_move.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your move!'**
+  String get duel_your_move;
+
+  /// No description provided for @duel_expires_in.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Expires in {time}'**
+  String get duel_expires_in;
+
+  /// No description provided for @duel_expired.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Expired'**
+  String get duel_expired;
+
+  /// No description provided for @duel_vs.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'vs'**
+  String get duel_vs;
+
+  /// No description provided for @duel_create_instruction.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Get your best score. Your opponent will play this same board.'**
+  String get duel_create_instruction;
+
+  /// No description provided for @duel_share_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge ready!'**
+  String get duel_share_title;
+
+  /// No description provided for @duel_share_body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'I challenge you on LETRIXA. Can you beat my score? {link}'**
+  String get duel_share_body;
+
+  /// No description provided for @duel_share_button.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share challenge'**
+  String get duel_share_button;
+
+  /// No description provided for @duel_link_copied.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Link copied'**
+  String get duel_link_copied;
+
+  /// No description provided for @duel_target_score.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Score to beat: {score}'**
+  String get duel_target_score;
+
+  /// No description provided for @duel_no_target.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Set the highest score'**
+  String get duel_no_target;
+
+  /// No description provided for @duel_results_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Duel result'**
+  String get duel_results_title;
+
+  /// No description provided for @duel_results_win.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You won!'**
+  String get duel_results_win;
+
+  /// No description provided for @duel_results_lose.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You lost'**
+  String get duel_results_lose;
+
+  /// No description provided for @duel_results_draw.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Draw!'**
+  String get duel_results_draw;
+
+  /// No description provided for @duel_results_your_score.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You'**
+  String get duel_results_your_score;
+
+  /// No description provided for @duel_results_opponent_score.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{name}'**
+  String get duel_results_opponent_score;
+
+  /// No description provided for @duel_results_longest_word.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Longest word'**
+  String get duel_results_longest_word;
+
+  /// No description provided for @duel_results_missed_words.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words you missed'**
+  String get duel_results_missed_words;
+
+  /// No description provided for @duel_results_rematch.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rematch'**
+  String get duel_results_rematch;
+
+  /// No description provided for @duel_results_record.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{wins}-{losses} vs {name}'**
+  String get duel_results_record;
+
+  /// No description provided for @duel_stats_played.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Played'**
+  String get duel_stats_played;
+
+  /// No description provided for @duel_stats_wins.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Wins'**
+  String get duel_stats_wins;
+
+  /// No description provided for @duel_stats_losses.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Losses'**
+  String get duel_stats_losses;
+
+  /// No description provided for @duel_stats_draws.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Draws'**
+  String get duel_stats_draws;
+
+  /// No description provided for @duel_stats_current_streak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Streak'**
+  String get duel_stats_current_streak;
+
+  /// No description provided for @duel_stats_best_streak.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Best streak'**
+  String get duel_stats_best_streak;
+
+  /// No description provided for @duel_stats_winrate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{rate}% win rate'**
+  String get duel_stats_winrate;
+
+  /// No description provided for @duel_stats_empty_hint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play your first duel to get started'**
+  String get duel_stats_empty_hint;
+
+  /// No description provided for @duel_expiry_notice.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge expires after 6 days if nobody plays it'**
+  String get duel_expiry_notice;
+
+  /// No description provided for @ach_duel_first_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First Duel'**
+  String get ach_duel_first_title;
+
+  /// No description provided for @ach_duel_first_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play your first duel'**
+  String get ach_duel_first_desc;
+
+  /// No description provided for @ach_duel_win_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First Win'**
+  String get ach_duel_win_title;
+
+  /// No description provided for @ach_duel_win_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win your first duel'**
+  String get ach_duel_win_desc;
+
+  /// No description provided for @ach_duel_streak_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Unstoppable'**
+  String get ach_duel_streak_title;
+
+  /// No description provided for @ach_duel_streak_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 3 duels in a row'**
+  String get ach_duel_streak_desc;
+
+  /// No description provided for @ach_duel_challenger_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenger'**
+  String get ach_duel_challenger_title;
+
+  /// No description provided for @ach_duel_challenger_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Send 10 challenges'**
+  String get ach_duel_challenger_desc;
+
+  /// No description provided for @ach_duel_master_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Duel Master'**
+  String get ach_duel_master_title;
+
+  /// No description provided for @ach_duel_master_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 25 duels'**
+  String get ach_duel_master_desc;
+
+  /// No description provided for @duel_onb_1_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge your friends'**
+  String get duel_onb_1_title;
+
+  /// No description provided for @duel_onb_1_body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create a board and challenge anyone with a link.'**
+  String get duel_onb_1_body;
+
+  /// No description provided for @duel_onb_2_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Same board, same time'**
+  String get duel_onb_2_title;
+
+  /// No description provided for @duel_onb_2_body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your opponent plays the exact same board. Highest score wins.'**
+  String get duel_onb_2_body;
+
+  /// No description provided for @duel_onb_3_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Endless rematches'**
+  String get duel_onb_3_title;
+
+  /// No description provided for @duel_onb_3_body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'When you finish, send the challenge back with one tap.'**
+  String get duel_onb_3_body;
+
+  /// No description provided for @duel_onb_skip.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Skip'**
+  String get duel_onb_skip;
+
+  /// No description provided for @duel_onb_done.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start!'**
+  String get duel_onb_done;
 }
 
 class _AppLocalizationsDelegate

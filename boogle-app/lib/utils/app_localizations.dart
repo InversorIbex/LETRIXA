@@ -428,6 +428,10 @@ class AppLocalizations {
   String get achDailyFirstTry => translate('achDailyFirstTry');
   String get achDailyFirstTryDesc => translate('achDailyFirstTryDesc');
 
+  // ===== UPDATE BANNER =====
+  String get updateAvailable => translate('updateAvailable');
+  String get tapToUpdate => translate('tapToUpdate');
+
 // ===================================================================
 // FIN DE NUEVOS GETTERS
 // ===================================================================
