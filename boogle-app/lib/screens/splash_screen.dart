@@ -12,6 +12,7 @@ import '../services/score_sync_service.dart';
 import '../services/tutorial_service.dart';
 import '../services/gdpr_service.dart';
 import '../services/player_registration_service.dart';
+import '../services/deep_link_service.dart';
 import '../widgets/gdpr_consent_dialog.dart';
 import '../providers/auth_provider.dart';
 import '../utils/app_localizations.dart';
@@ -245,9 +246,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           '/home',
           arguments: {'initialIndex': 1},
         );
+        // Resolver enlaces de Duelo encolados durante el arranque.
+        DeepLinkService.markReady();
       } else {
         debugPrint('➡️ Navegando a HomeScreen (/home)');
         Navigator.pushReplacementNamed(context, '/home');
+        // Resolver enlaces de Duelo encolados durante el arranque.
+        DeepLinkService.markReady();
       }
       
     } catch (e, stackTrace) {

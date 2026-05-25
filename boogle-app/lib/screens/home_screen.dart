@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../providers/auth_provider.dart';
 import '../services/tutorial_service.dart';
+import '../services/version_check_service.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../utils/app_localizations.dart';
@@ -16,6 +18,42 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  String _localVersion = '';
+  String? _remoteVersionPendingBanner;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersionAndCheckUpdate();
+  }
+
+  Future<void> _loadVersionAndCheckUpdate() async {
+    final local = await VersionCheckService.getLocalVersion();
+    if (!mounted) return;
+    setState(() => _localVersion = local);
+
+    final result = await VersionCheckService.check();
+    if (!mounted || result == null || !result.updateAvailable) return;
+
+    final dismissed = await VersionCheckService.isDismissed(result.remoteVersion);
+    if (!mounted || dismissed) return;
+
+    setState(() => _remoteVersionPendingBanner = result.remoteVersion);
+  }
+
+  Future<void> _dismissUpdateBanner() async {
+    final version = _remoteVersionPendingBanner;
+    if (version == null) return;
+    await VersionCheckService.dismiss(version);
+    if (!mounted) return;
+    setState(() => _remoteVersionPendingBanner = null);
+  }
+
+  Future<void> _openPlayStore() async {
+    final uri = Uri.parse(VersionCheckService.playStoreUrl);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
   Future<void> _showTutorial() async {
     await TutorialService.resetTutorial();
     if (mounted) {
@@ -52,6 +90,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_remoteVersionPendingBanner != null) ...[
+                  _buildUpdateBanner(l10n),
+                  const SizedBox(height: 12),
+                ],
+
                 // Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -207,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             light: [Colors.green.shade400, Colors.teal.shade500],
                             dark: [Colors.green.shade800, Colors.teal.shade900],
                           ),
-                          onTap: () => Navigator.pushNamed(context, '/multiplayer-menu'),
+                          onTap: () => Navigator.pushNamed(context, '/multiplayer-hub'),
                         ),
 
                         const SizedBox(height: 8),
@@ -242,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // Footer
                 Text(
-                  'v1.0.0',
+                  _localVersion.isEmpty ? '' : 'v$_localVersion',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),
@@ -264,6 +307,76 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return LinearGradient(colors: isDark ? dark : light);
+  }
+
+  Widget _buildUpdateBanner(AppLocalizations l10n) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openPlayStore,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.orange.shade600, Colors.deepOrange.shade700],
+            ),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.system_update_alt,
+                color: Colors.white,
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.updateAvailable,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Text(
+                      l10n.tapToUpdate,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: _dismissUpdateBanner,
+                icon: const Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildGameModeButton({

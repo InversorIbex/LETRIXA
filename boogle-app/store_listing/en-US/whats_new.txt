@@ -1,4 +1,6 @@
-Initial release of LETRIXA:
-• Solo, multiplayer and daily challenge modes in 7 languages.
-• Global leaderboard, seasons and custom leagues (premium).
-• 58 achievements and a 1-15 level system.
+What's new:
+• New Duel Mode! Challenge a friend 1v1: share a link, play the same board and compare scores.
+• Up to 6 days to accept the challenge.
+• Duel stats in your profile and a new achievements tab.
+• Visual polish and new motivational quotes with Letri the mascot.
+• Various fixes and performance improvements.

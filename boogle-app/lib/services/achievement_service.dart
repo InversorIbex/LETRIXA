@@ -559,7 +559,73 @@ class AchievementService {
         targetValue: 1,
         points: 50,
       ),
+
+      // ============================================================================
+      // MODO DUELO (5 logros)
+      // ============================================================================
+      Achievement(
+        id: 'duel_first',
+        title: 'ach_duel_first_title',
+        description: 'ach_duel_first_desc',
+        icon: '⚔️',
+        category: AchievementCategory.duel,
+        targetValue: 1,
+        points: 25,
+      ),
+      Achievement(
+        id: 'duel_win',
+        title: 'ach_duel_win_title',
+        description: 'ach_duel_win_desc',
+        icon: '🥇',
+        category: AchievementCategory.duel,
+        targetValue: 1,
+        points: 50,
+      ),
+      Achievement(
+        id: 'duel_streak',
+        title: 'ach_duel_streak_title',
+        description: 'ach_duel_streak_desc',
+        icon: '🔥',
+        category: AchievementCategory.duel,
+        targetValue: 3,
+        points: 150,
+      ),
+      Achievement(
+        id: 'duel_challenger',
+        title: 'ach_duel_challenger_title',
+        description: 'ach_duel_challenger_desc',
+        icon: '📨',
+        category: AchievementCategory.duel,
+        targetValue: 10,
+        points: 200,
+      ),
+      Achievement(
+        id: 'duel_master',
+        title: 'ach_duel_master_title',
+        description: 'ach_duel_master_desc',
+        icon: '👑',
+        category: AchievementCategory.duel,
+        targetValue: 25,
+        points: 500,
+      ),
     ];
+  }
+
+  /// Evalúa los logros del Modo Duelo a partir de las stats agregadas del
+  /// jugador (provienen de public_players vía get-my-duels). Debe llamarse
+  /// tras crear o resolver un duelo. Respeta el Set _notifiedThisSession,
+  /// así que no dispara notificaciones duplicadas.
+  static Future<void> checkDuelAchievements({
+    required int duelsPlayed,
+    required int duelWins,
+    required int duelWinStreak,
+    required int duelsCreated,
+  }) async {
+    await setProgress('duel_first', duelsPlayed >= 1 ? 1 : 0);
+    await setProgress('duel_win', duelWins >= 1 ? 1 : 0);
+    await setProgress('duel_streak', duelWinStreak.clamp(0, 3));
+    await setProgress('duel_challenger', duelsCreated.clamp(0, 10));
+    await setProgress('duel_master', duelWins.clamp(0, 25));
   }
 
   /// Cargar progreso de logros

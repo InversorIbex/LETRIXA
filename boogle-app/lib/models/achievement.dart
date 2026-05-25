@@ -4,6 +4,7 @@ enum AchievementCategory {
   streak,     // Rachas
   dailyChallenge, // Reto diario
   social,     // Multijugador
+  duel,       // Modo Duelo (reto asíncrono 1v1)
 }
 
 class Achievement {

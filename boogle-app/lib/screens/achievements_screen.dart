@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../services/achievement_service.dart';
+import '../services/duel_service.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
 import '../utils/app_localizations.dart';
@@ -32,13 +33,17 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   Map<String, dynamic> _streakStats = {};
   bool _isLoadingStreak = true;
 
+  // Estadísticas del Modo Duelo (cacheadas desde getMyDuels).
+  DuelStats _duelStats = const DuelStats();
+
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     _loadAchievements();
     _loadPracticeStats();
     _loadStreakStats();
+    _loadDuelStats();
   }
 
   /// Fuerza recarga de logros invalidando la caché. Llamar al entrar en la tab.
@@ -47,6 +52,13 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     _loadAchievements();
     _loadPracticeStats();
     _loadStreakStats();
+    _loadDuelStats();
+  }
+
+  Future<void> _loadDuelStats() async {
+    final stats = await DuelService.getCachedStats();
+    if (!mounted) return;
+    setState(() => _duelStats = stats);
   }
 
   @override
@@ -318,6 +330,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                         Tab(text: l10n.translate('dailyChallenge')),
                         Tab(text: l10n.translate('social')),
                         Tab(text: l10n.translate('practice')),
+                        Tab(text: l10n.translate('duel_hub_duel_title')),
                       ],
                     ),
                     
@@ -333,6 +346,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                           _buildAchievementsList(AchievementCategory.dailyChallenge, l10n),
                           _buildAchievementsList(AchievementCategory.social, l10n),
                           _buildPracticeTab(l10n),
+                          _buildDuelTab(l10n),
                         ],
                       ),
                     ),
@@ -635,6 +649,197 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  /// Pestaña Duelo: card con stats agregadas + logros de la categoría.
+  Widget _buildDuelTab(AppLocalizations l10n) {
+    final s = _duelStats;
+    final duelAchievements = _achievements
+        .where((a) => a.category == AchievementCategory.duel)
+        .toList()
+      ..sort((a, b) {
+        if (a.isUnlocked && !b.isUnlocked) return -1;
+        if (!a.isUnlocked && b.isUnlocked) return 1;
+        return 0;
+      });
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          // ── Card de stats ────────────────────────────────────────────
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.pink, AppColors.accent],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.pink.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.sports_kabaddi_rounded,
+                        color: Colors.white, size: 32),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.translate('duel_hub_duel_title'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    if (s.duelsPlayed > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${s.winRate.toStringAsFixed(0)}%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _duelStreakCard(
+                        l10n.translate('duel_stats_played'),
+                        '${s.duelsPlayed}',
+                        Icons.sports_esports,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _duelStreakCard(
+                        l10n.translate('duel_stats_wins'),
+                        '${s.duelWins}',
+                        Icons.emoji_events,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _duelStreakCard(
+                        l10n.translate('duel_stats_losses'),
+                        '${s.duelLosses}',
+                        Icons.close_rounded,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _duelStreakCard(
+                        l10n.translate('duel_stats_draws'),
+                        '${s.duelDraws}',
+                        Icons.handshake,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _duelStreakCard(
+                        l10n.translate('duel_stats_current_streak'),
+                        '${s.duelWinStreak}',
+                        Icons.local_fire_department,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _duelStreakCard(
+                        l10n.translate('duel_stats_best_streak'),
+                        '${s.duelBestStreak}',
+                        Icons.workspace_premium,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // ── Logros de duelo ──────────────────────────────────────────
+          if (duelAchievements.isNotEmpty)
+            ...duelAchievements
+                .map((a) => _buildAchievementCard(a, l10n))
+          else
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(40),
+                child: Text(
+                  l10n.translate('noAchievementsYet'),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Tile reutilizado por la pestaña de Duelo. Mismo look que streak.
+  Widget _duelStreakCard(String label, String value, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: Colors.white, size: 22),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );

@@ -125,6 +125,13 @@ class MotivationalQuotesService {
     final random = Random(seed);
     return _quotes[random.nextInt(_quotes.length)];
   }
+
+  /// Frase aleatoria no determinista. Pensada para pantallas que se
+  /// muestran varias veces (loading, share, results del duelo) donde
+  /// ver siempre la misma cita rompe la sensación de variedad.
+  static String getRandomQuote() {
+    return _quotes[Random().nextInt(_quotes.length)];
+  }
 }
 
 

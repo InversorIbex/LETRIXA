@@ -36,6 +36,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/LaunchTheme"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
@@ -55,6 +56,19 @@
                 <data
                     android:scheme="io.supabase.letrixa"
                     android:host="login-callback" />
+            </intent-filter>
+            <!-- App Link verificado para enlaces de Duelo:
+                 https://letrixa.vercel.app/duel/<id>
+                 autoVerify="true" abre la app sin diálogo de selección;
+                 requiere /.well-known/assetlinks.json publicado en el dominio. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="letrixa.vercel.app"
+                    android:pathPrefix="/duel" />
             </intent-filter>
         </activity>
 

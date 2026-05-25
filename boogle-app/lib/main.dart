@@ -1,5 +1,6 @@
 // main.dart - CON i18n COMPLETO Y GDPR + TRANSICIONES + .env
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -33,6 +34,12 @@ import 'services/ad_service.dart';
 import 'screens/premium_screen.dart';
 import 'screens/upgrade_screen.dart';
 import 'screens/round_break_screen.dart';
+import 'screens/multiplayer_hub_screen.dart';
+import 'screens/duel_inbox_screen.dart';
+import 'screens/create_duel_screen.dart';
+import 'screens/duel_share_screen.dart';
+import 'screens/play_duel_screen.dart';
+import 'services/deep_link_service.dart';
 
 /// Observer global usado por MainScreen (RouteAware) para detectar cuándo
 /// vuelve a estar visible al hacerse pop de la pantalla superior, y así
@@ -43,6 +50,12 @@ final RouteObserver<ModalRoute<void>> appRouteObserver =
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Bloquear orientación a vertical: el tablero es cuadrado y la UI no se
+  // adapta a horizontal (no merece la complejidad de un layout doble).
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
 
   // Validar configuración al inicio
   AppConfig.validateConfig();
@@ -62,6 +75,9 @@ void main() async {
   // un parpadeo claro→oscuro al arrancar.
   final themeProvider = ThemeProvider();
   await themeProvider.load();
+
+  // Capturar deep links / App Links de Duelo (enlace inicial + stream).
+  await DeepLinkService.init();
 
   runApp(LetrixaApp(themeProvider: themeProvider));
 }
@@ -105,6 +121,7 @@ class _LetrixaAppState extends State<LetrixaApp> {
           return MaterialApp(
             title: 'LETRIXA',
             debugShowCheckedModeBanner: false,
+            navigatorKey: DeepLinkService.navigatorKey,
             navigatorObservers: [appRouteObserver],
 
             // 🌍 CONFIGURACIÓN DE LOCALIZACIÓN
@@ -257,6 +274,57 @@ class _LetrixaAppState extends State<LetrixaApp> {
                     type: PageTransitionType.fade,
                     duration: const Duration(milliseconds: 300),
                     child: const MultiplayerMenuScreen(),
+                    settings: settings,
+                  );
+
+                // ═══════════════════════════════════════════════
+                // MODO DUELO
+                // ═══════════════════════════════════════════════
+                case '/multiplayer-hub':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const MultiplayerHubScreen(),
+                    settings: settings,
+                  );
+
+                case '/duel-inbox':
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: const DuelInboxScreen(),
+                    settings: settings,
+                  );
+
+                case '/duel-create':
+                  final duelArgs = settings.arguments is CreateDuelArgs
+                      ? settings.arguments as CreateDuelArgs
+                      : null;
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: CreateDuelScreen(args: duelArgs),
+                    settings: settings,
+                  );
+
+                case '/duel-share':
+                  return PageTransition(
+                    type: PageTransitionType.scale,
+                    alignment: Alignment.center,
+                    duration: const Duration(milliseconds: 300),
+                    child: DuelShareScreen(
+                      shareUrl: (settings.arguments as String?) ?? '',
+                    ),
+                    settings: settings,
+                  );
+
+                case '/duel-play':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: PlayDuelScreen(
+                      duelId: (settings.arguments as String?) ?? '',
+                    ),
                     settings: settings,
                   );
                 
