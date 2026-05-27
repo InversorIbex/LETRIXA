@@ -9,6 +9,8 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 class DeepLinkService {
@@ -22,6 +24,11 @@ class DeepLinkService {
   static final AppLinks _appLinks = AppLinks();
   static StreamSubscription<Uri>? _sub;
 
+  /// Canal nativo que devuelve el URI capturado por MainActivity.kt antes de
+  /// que Flutter arranque (ver init()).
+  static const MethodChannel _nativeChannel =
+      MethodChannel('com.letrixa.app/deeplink');
+
   /// Enlace de duelo pendiente de resolver (llegó antes de que la navegación
   /// principal estuviera lista, p.ej. durante el splash).
   static String? pendingDuelId;
@@ -30,30 +37,60 @@ class DeepLinkService {
   static bool _ready = false;
 
   /// Inicializa la captura de enlaces. Llamar una vez al arrancar la app.
+  ///
+  /// Orden:
+  /// 1. Pedir al canal nativo si hay un URI capturado en `MainActivity.kt`.
+  ///    En cold start con intent VIEW, `app_links` + `supabase_flutter` se
+  ///    pisan al procesar el initial intent y cuelgan el arranque. Por eso
+  ///    MainActivity intercepta y vacía el intent ANTES de inicializar
+  ///    FlutterEngine, y aquí lo recogemos vía MethodChannel.
+  /// 2. Registrar el stream de app_links para warm start (app ya abierta).
+  /// 3. Si el nativo NO trajo URI, consultar `getInitialLink()` con timeout
+  ///    (cubre arranques donde la app llega por algún otro mecanismo).
   static Future<void> init() async {
+    // 1) Workaround nativo: cold start con VIEW intent del App Link de duelo.
     try {
-      final initial = await _appLinks.getInitialLink();
-      if (initial != null) {
-        final id = _duelIdFrom(initial);
-        if (id != null) pendingDuelId = id;
+      final nativeUrl = await _nativeChannel
+          .invokeMethod<String>('consumePendingDuelUrl')
+          .timeout(const Duration(seconds: 1), onTimeout: () => null);
+      if (nativeUrl != null && nativeUrl.isNotEmpty) {
+        final id = _duelIdFrom(Uri.parse(nativeUrl));
+        if (id != null) {
+          pendingDuelId = id;
+          debugPrint('DeepLinkService: native deep link captured, id=$id');
+        }
       }
     } catch (e) {
-      debugPrint('DeepLinkService.init getInitialLink error: $e');
+      debugPrint('DeepLinkService: native channel error: $e');
     }
 
+    // 2) Stream para warm start (app en background recibe el intent VIEW).
     _sub = _appLinks.uriLinkStream.listen((uri) {
       final id = _duelIdFrom(uri);
       if (id == null) return;
       if (_ready) {
-        navigatorKey.currentState
-            ?.pushNamed('/duel-play', arguments: id);
+        navigatorKey.currentState?.pushNamed('/duel-play', arguments: id);
       } else {
-        // Llegó durante el arranque: se encola y se resuelve en markReady().
         pendingDuelId = id;
       }
     }, onError: (Object e) {
-      debugPrint('DeepLinkService uriLinkStream error: $e');
+      debugPrint('DeepLinkService: uriLinkStream error: $e');
     });
+
+    // 3) Sólo consultar getInitialLink si el canal nativo no capturó el URI.
+    if (pendingDuelId == null) {
+      try {
+        final initial = await _appLinks
+            .getInitialLink()
+            .timeout(const Duration(seconds: 2), onTimeout: () => null);
+        if (initial != null) {
+          final id = _duelIdFrom(initial);
+          if (id != null) pendingDuelId = id;
+        }
+      } catch (e) {
+        debugPrint('DeepLinkService: getInitialLink error: $e');
+      }
+    }
   }
 
   /// Extrae el id de un enlace de duelo `.../duel/<id>`. Devuelve null si la

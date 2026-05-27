@@ -34,23 +34,23 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    
+
     // Animaciones
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     );
-    
+
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeIn),
     );
-    
+
     _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
     );
-    
+
     _controller.forward();
-    
+
     // Inicializar app después de que se cargue el contexto
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeApp();
@@ -60,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Future<void> _initializeApp() async {
     try {
       final localizations = AppLocalizations.of(context);
-      
+
       // Detectar idioma del dispositivo
       final deviceLanguage = LocaleHelper.detectDeviceLanguage();
       debugPrint('🌍 Idioma detectado del dispositivo: ${deviceLanguage.displayName}');
