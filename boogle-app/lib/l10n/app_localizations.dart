@@ -3691,6 +3691,90 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Start!'**
   String get duel_onb_done;
+
+  /// No description provided for @duel_config_language.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Language'**
+  String get duel_config_language;
+
+  /// No description provided for @duel_config_size.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Board size'**
+  String get duel_config_size;
+
+  /// No description provided for @duel_config_time.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Time limit'**
+  String get duel_config_time;
+
+  /// No description provided for @duel_creating_words.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Computing words...'**
+  String get duel_creating_words;
+
+  /// No description provided for @duel_creating_link.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Creating link...'**
+  String get duel_creating_link;
+
+  /// No description provided for @duel_creating_done.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Ready!'**
+  String get duel_creating_done;
+
+  /// No description provided for @duel_premium_dialog_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Premium feature'**
+  String get duel_premium_dialog_title;
+
+  /// No description provided for @duel_premium_dialog_body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This option is available only with LETRIXA Premium.'**
+  String get duel_premium_dialog_body;
+
+  /// No description provided for @duel_premium_dialog_cta.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'See Premium'**
+  String get duel_premium_dialog_cta;
+
+  /// No description provided for @duel_full_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This challenge has already been accepted'**
+  String get duel_full_title;
+
+  /// No description provided for @duel_full_body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{name} already has an opponent. But you can challenge them back with a fresh board.'**
+  String get duel_full_body;
+
+  /// No description provided for @duel_full_challenge_back.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge {name}'**
+  String get duel_full_challenge_back;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'New version available'**
+  String get updateAvailable;
+
+  /// No description provided for @tapToUpdate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tap to update'**
+  String get tapToUpdate;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,6 @@
 // main.dart - CON i18n COMPLETO Y GDPR + TRANSICIONES + .env
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -76,9 +78,6 @@ void main() async {
   final themeProvider = ThemeProvider();
   await themeProvider.load();
 
-  // Capturar deep links / App Links de Duelo (enlace inicial + stream).
-  await DeepLinkService.init();
-
   runApp(LetrixaApp(themeProvider: themeProvider));
 }
 
@@ -95,11 +94,32 @@ class _LetrixaAppState extends State<LetrixaApp> {
   Locale? _locale;
 
   @override
+  void initState() {
+    super.initState();
+    // Diferir la inicialización del deep link hasta DESPUÉS del primer frame:
+    // así Flutter ya está renderizando antes de tocar el plugin app_links.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(DeepLinkService.init());
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => AuthProvider()..loadPlayerInfo(),
+          create: (_) {
+            final ap = AuthProvider();
+            // Excepciones en este Future no se propagan al árbol (cascade
+            // `..` lo desconectaba). Las capturamos explícitamente para que
+            // un fallo aquí no deje el provider en estado inconsistente y
+            // bloquee el primer build del Consumer2 que pinta SplashScreen.
+            ap.loadPlayerInfo().catchError((Object e, StackTrace st) {
+              debugPrint('❌ AuthProvider.loadPlayerInfo boot error: $e');
+              debugPrint('Stack: $st');
+            });
+            return ap;
+          },
         ),
         ChangeNotifierProvider(create: (_) => GameProvider()),
         ChangeNotifierProvider.value(value: widget.themeProvider),
