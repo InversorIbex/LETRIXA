@@ -1,0 +1,34 @@
+name: Expire stale duels
+
+# Caduca los duelos 'active' cuyo expires_at ya pasó (7 días sin completarse).
+# pg_cron no está disponible en este tier de Supabase, así que el cron lo
+# ejecuta GitHub Actions invocando la Edge Function expire-duels.
+#
+# Requiere los secrets de repositorio:
+#   SUPABASE_URL               (p.ej. https://pdwupffumxevazgccigi.supabase.co)
+#   SUPABASE_SERVICE_ROLE_KEY  (clave service_role)
+
+on:
+  schedule:
+    # Todos los días a las 01:30 UTC.
+    - cron: "30 1 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  expire-duels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke expire-duels Edge Function
+        run: |
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "${{ secrets.SUPABASE_URL }}/functions/v1/expire-duels" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          body=$(echo "$response" | head -n -1)
+          code=$(echo "$response" | tail -n 1)
+          echo "HTTP $code — $body"
+          if [ "$code" -ne 200 ]; then
+            echo "::error::expire-duels devolvió HTTP $code"
+            exit 1
+          fi

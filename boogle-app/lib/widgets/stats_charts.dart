@@ -169,45 +169,84 @@ class AttemptsDistributionChart extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Stack(
-                  children: [
-                    Container(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final fullWidth = constraints.maxWidth;
+                    final fillWidth =
+                        fullWidth * (percentage / 100).clamp(0.0, 1.0);
+                    final label = '${percentage.toStringAsFixed(0)}%';
+                    // Ancho mínimo para que "100%" quepa dentro de la barra.
+                    // Si la zona coloreada es más estrecha, el % se pinta fuera
+                    // (a la derecha de la barra) para que sea legible.
+                    final fitsInside = fillWidth >= 34;
+
+                    return SizedBox(
                       height: 28,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    FractionallySizedBox(
-                      widthFactor: percentage / 100,
-                      child: Container(
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: color.withValues(alpha: 0.5),
-                              blurRadius: 8,
-                              spreadRadius: 1,
+                      width: fullWidth,
+                      child: Stack(
+                        children: [
+                          // Pista de fondo (ocupa todo el ancho)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
-                          ],
-                        ),
-                        child: Center(
-                          child: percentage > 5
-                              ? Text(
-                                  '${percentage.toStringAsFixed(0)}%',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                          ),
+                          // Zona coloreada (con % dentro si cabe)
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: fillWidth,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: color,
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: color.withValues(alpha: 0.5),
+                                    blurRadius: 8,
+                                    spreadRadius: 1,
+                                  ),
+                                ],
+                              ),
+                              child: fitsInside
+                                  ? Center(
+                                      child: Text(
+                                        label,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                          // % fuera de la barra cuando no cabe dentro
+                          if (!fitsInside && percentage > 0)
+                            Positioned(
+                              left: fillWidth + 6,
+                              top: 0,
+                              bottom: 0,
+                              child: Center(
+                                child: Text(
+                                  label,
+                                  style: TextStyle(
+                                    color: color,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
                                   ),
-                                )
-                              : null,
-                        ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 8),
@@ -303,10 +342,16 @@ class StreakCalendar extends StatelessWidget {
   final int currentStreak;
   final int maxStreak;
 
+  /// Estado de los últimos 28 días: 'won' (verde), 'lost' (rojo) o
+  /// 'none' (gris). El primer elemento es el día más antiguo, el último hoy.
+  /// Si está vacío, el mini-calendario cae al comportamiento por racha.
+  final List<String> dailyResults;
+
   const StreakCalendar({
     super.key,
     required this.currentStreak,
     required this.maxStreak,
+    this.dailyResults = const [],
   });
 
   @override
@@ -343,8 +388,49 @@ class StreakCalendar extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _buildMiniCalendar(),
+          const SizedBox(height: 12),
+          _buildLegend(),
         ],
       ),
+    );
+  }
+
+  Widget _buildLegend() {
+    Widget item(Color color, String text) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  width: 1,
+                ),
+              ),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              text,
+              style: TextStyle(
+                fontSize: 10,
+                color: Colors.white.withValues(alpha: 0.8),
+              ),
+            ),
+          ],
+        );
+
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      alignment: WrapAlignment.center,
+      children: [
+        item(Colors.green.shade400, 'Resuelto'),
+        item(Colors.red.shade400, 'Fallado'),
+        item(Colors.white.withValues(alpha: 0.15), 'Sin jugar'),
+      ],
     );
   }
 
@@ -380,24 +466,37 @@ class StreakCalendar extends StatelessWidget {
 
   Widget _buildMiniCalendar() {
     final today = DateTime.now();
-    final days = List.generate(28, (index) {
-      return today.subtract(Duration(days: 27 - index));
-    });
 
     return Wrap(
       spacing: 4,
       runSpacing: 4,
-      children: days.map((day) {
-        final daysAgo = today.difference(day).inDays;
-        final isActive = daysAgo < currentStreak;
-        
+      children: List.generate(28, (index) {
+        // index 0 = hace 27 días … index 27 = hoy (mismo orden que dailyResults)
+        Color color;
+        if (dailyResults.length == 28) {
+          switch (dailyResults[index]) {
+            case 'won':
+              color = Colors.green.shade400;
+              break;
+            case 'lost':
+              color = Colors.red.shade400;
+              break;
+            default:
+              color = Colors.white.withValues(alpha: 0.15);
+          }
+        } else {
+          // Fallback: colorear por racha actual si no hay historial detallado.
+          final daysAgo = 27 - index;
+          color = daysAgo < currentStreak
+              ? Colors.green.shade400
+              : Colors.white.withValues(alpha: 0.15);
+        }
+
         return Container(
           width: 16,
           height: 16,
           decoration: BoxDecoration(
-            color: isActive
-                ? Colors.green.shade400
-                : Colors.white.withValues(alpha: 0.15),
+            color: color,
             borderRadius: BorderRadius.circular(3),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.2),
@@ -405,7 +504,7 @@ class StreakCalendar extends StatelessWidget {
             ),
           ),
         );
-      }).toList(),
+      }),
     );
   }
 }

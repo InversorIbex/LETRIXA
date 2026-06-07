@@ -7,6 +7,8 @@ import '../services/achievement_service.dart';
 import '../services/duel_service.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
+import '../services/season_badge_service.dart';
+import '../services/ranking_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../models/achievement.dart';
@@ -36,14 +38,19 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   // Estadísticas del Modo Duelo (cacheadas desde getMyDuels).
   DuelStats _duelStats = const DuelStats();
 
+  // Insignias de fin de temporada (league_history vía edge function).
+  List<SeasonBadge> _seasonBadges = [];
+  bool _isLoadingBadges = true;
+
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
+    _tabController = TabController(length: 7, vsync: this);
     _loadAchievements();
     _loadPracticeStats();
     _loadStreakStats();
     _loadDuelStats();
+    _loadSeasonBadges();
   }
 
   /// Fuerza recarga de logros invalidando la caché. Llamar al entrar en la tab.
@@ -53,12 +60,24 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     _loadPracticeStats();
     _loadStreakStats();
     _loadDuelStats();
+    _loadSeasonBadges();
   }
 
   Future<void> _loadDuelStats() async {
     final stats = await DuelService.getCachedStats();
     if (!mounted) return;
     setState(() => _duelStats = stats);
+  }
+
+  Future<void> _loadSeasonBadges() async {
+    setState(() => _isLoadingBadges = true);
+    final playerId = context.read<AuthProvider>().playerId ?? '';
+    final badges = await SeasonBadgeService.fetchMyBadges(playerId);
+    if (!mounted) return;
+    setState(() {
+      _seasonBadges = badges;
+      _isLoadingBadges = false;
+    });
   }
 
   @override
@@ -331,6 +350,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                         Tab(text: l10n.translate('social')),
                         Tab(text: l10n.translate('practice')),
                         Tab(text: l10n.translate('duel_hub_duel_title')),
+                        Tab(text: l10n.translate('seasonBadgesTab')),
                       ],
                     ),
                     
@@ -347,6 +367,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                           _buildAchievementsList(AchievementCategory.social, l10n),
                           _buildPracticeTab(l10n),
                           _buildDuelTab(l10n),
+                          _buildSeasonBadgesTab(l10n),
                         ],
                       ),
                     ),
@@ -839,6 +860,169 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Pestaña Insignias: medallas de fin de temporada (top 1/3/10 por idioma).
+  /// Cada temporada dura 3 meses; al cerrarse se otorgan en `league_history`.
+  Widget _buildSeasonBadgesTab(AppLocalizations l10n) {
+    if (_isLoadingBadges) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Cabecera explicativa
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.amber.shade400, Colors.deepOrange.shade400],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.amber.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.military_tech_rounded,
+                    color: Colors.white, size: 34),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.translate('seasonBadgesIntro'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          if (_seasonBadges.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Column(
+                children: [
+                  Icon(Icons.workspace_premium_outlined,
+                      size: 72, color: Colors.white.withValues(alpha: 0.3)),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.translate('seasonBadgesEmpty'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            ..._seasonBadges.map((b) => _buildBadgeCard(b, l10n)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBadgeCard(SeasonBadge badge, AppLocalizations l10n) {
+    final leagueIdx =
+        badge.finalLeague.clamp(0, RankingService.leagueColors.length - 1);
+    final leagueColor = Color(RankingService.leagueColors[leagueIdx]);
+    final leagueName = RankingService.leagueNames[leagueIdx];
+
+    Color badgeColor;
+    switch (badge.badge) {
+      case 'gold':
+        badgeColor = const Color(0xFFFFD700);
+        break;
+      case 'silver':
+        badgeColor = const Color(0xFFC0C0C0);
+        break;
+      default:
+        badgeColor = const Color(0xFFCD7F32);
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.6), width: 2),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: badgeColor.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(badge.medalEmoji,
+                  style: const TextStyle(fontSize: 30)),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  badge.seasonName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2D3748),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(Icons.shield, size: 14, color: leagueColor),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Liga $leagueName',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: leagueColor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  badge.finalRank != null
+                      ? '${l10n.translate('seasonBadgesRank')} #${badge.finalRank} · ${badge.seasonScore} pts'
+                      : '${badge.seasonScore} pts',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

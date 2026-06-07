@@ -6,6 +6,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../app_config.dart';
 
 class AdService {
@@ -97,6 +98,26 @@ class AdService {
   static Future<void> showInterstitialAd() async {
     if (_isInterstitialReady && _interstitialAd != null) {
       await _interstitialAd!.show();
+    }
+  }
+
+  /// Incrementa un contador persistente identificado por [counterKey] y, cada
+  /// [everyN] partidas, muestra un intersticial. Pensado para llamarse SOLO
+  /// con usuarios FREE y entre partidas (nunca durante el juego).
+  ///
+  /// Ejemplos de uso:
+  ///  - Individual: counterKey 'ad_solo_game_count', everyN 10
+  ///  - Duelo:      counterKey 'ad_duel_game_count', everyN 3
+  static Future<void> maybeShowInterstitialEveryN({
+    required String counterKey,
+    required int everyN,
+  }) async {
+    if (everyN <= 0) return;
+    final prefs = await SharedPreferences.getInstance();
+    final count = (prefs.getInt(counterKey) ?? 0) + 1;
+    await prefs.setInt(counterKey, count);
+    if (count % everyN == 0) {
+      await showInterstitialAd();
     }
   }
 

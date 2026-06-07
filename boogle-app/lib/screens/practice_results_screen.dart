@@ -7,6 +7,7 @@ import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../services/game_service.dart';
 import '../services/dictionary_service.dart';
+import '../services/ad_service.dart';
 import '../utils/word_counter.dart';
 
 class PracticeResultsScreen extends StatefulWidget {
@@ -38,6 +39,20 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
   void initState() {
     super.initState();
     _loadAllPossibleWords();
+    _maybeShowInterstitial();
+  }
+
+  /// Cada 10 partidas individuales muestra un intersticial (solo usuarios FREE).
+  Future<void> _maybeShowInterstitial() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.isPremium) return;
+    // Pequeña espera para no solapar el anuncio con la animación de entrada.
+    await Future.delayed(const Duration(seconds: 1));
+    if (!mounted) return;
+    await AdService.maybeShowInterstitialEveryN(
+      counterKey: 'ad_solo_game_count',
+      everyN: 10,
+    );
   }
 
   Future<void> _loadAllPossibleWords() async {

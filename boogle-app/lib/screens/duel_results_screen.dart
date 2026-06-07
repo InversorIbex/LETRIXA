@@ -5,9 +5,12 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/duel.dart';
 import '../models/game_room.dart';
+import '../providers/auth_provider.dart';
+import '../services/ad_service.dart';
 import '../services/audio_service.dart';
 import '../services/motivational_quotes_service.dart';
 import '../utils/app_localizations.dart';
@@ -77,6 +80,23 @@ class _DuelResultsScreenState extends State<DuelResultsScreen> {
       // Para `lose` no hacemos nada — el silencio + Letri triste ya
       // transmiten el resultado sin ser hirientes.
     });
+    _maybeShowInterstitial();
+  }
+
+  /// Cada 3 duelos jugados muestra un intersticial (solo usuarios FREE).
+  /// No cuenta las visualizaciones en modo solo lectura (revisar un duelo ya
+  /// terminado), solo cuando el jugador acaba de completar su partida.
+  Future<void> _maybeShowInterstitial() async {
+    if (widget.args.readOnly) return;
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.isPremium) return;
+    // Esperamos a que pase el confeti/sonido de victoria antes del anuncio.
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    await AdService.maybeShowInterstitialEveryN(
+      counterKey: 'ad_duel_game_count',
+      everyN: 3,
+    );
   }
 
   @override

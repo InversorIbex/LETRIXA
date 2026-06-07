@@ -468,13 +468,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
     //  - Texto SIEMPRE blanco (alpha 0.95) para legibilidad máxima.
     //  - Los chips de puntos llevan fill colorido sólido + texto negro
     //    (las pastel de antes daban "amarillo sobre amarillo" ilegible).
+    // Valores reales de la tabla oficial (ScoreService.pointsForWord).
     final rows = [
-      ('3 letras',  10,  const Color(0xFFBDBDBD)),
-      ('4 letras',  25,  const Color(0xFFBDBDBD)),
-      ('5 letras',  45,  const Color(0xFF90CAF9)),
-      ('6 letras',  70,  const Color(0xFF90CAF9)),
-      ('7 letras',  100, const Color(0xFFFFD54F)),
-      ('8+ letras', 150, const Color(0xFFFFB74D)),
+      ('3 letras',  1,  const Color(0xFFBDBDBD)),
+      ('4 letras',  3,  const Color(0xFFBDBDBD)),
+      ('5 letras',  5,  const Color(0xFF90CAF9)),
+      ('6 letras',  7,  const Color(0xFF90CAF9)),
+      ('7 letras',  10, const Color(0xFFFFD54F)),
+      ('8+ letras', 15, const Color(0xFFFFB74D)),
     ];
 
     return Column(
@@ -544,21 +545,21 @@ class _TutorialScreenState extends State<TutorialScreen> {
               _bonusPill(
                 icon: Icons.emoji_events_rounded,
                 label: 'Reto diario',
-                sub: 'hasta 1.000 pts',
+                sub: 'hasta 120 pts',
                 color: const Color(0xFFFFD54F),
               ),
               const SizedBox(width: 8),
               _bonusPill(
                 icon: Icons.people_rounded,
                 label: 'Ganar partida',
-                sub: '+150 pts extra',
+                sub: '+30 a +40 pts',
                 color: const Color(0xFFE1BEE7),
               ),
               const SizedBox(width: 8),
               _bonusPill(
                 icon: Icons.bolt_rounded,
                 label: 'Velocidad',
-                sub: '+25% en clásico',
+                sub: '+20% en clásico',
                 color: const Color(0xFFBBDEFB),
               ),
             ],
@@ -619,13 +620,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   // TODO(i18n): extraer cadenas de rankings widget a AppLocalizations
   static Widget _buildRankingsWidget() {
+    // (nombre, color, umbral de puntos). Umbrales = get_league_for_score (BD).
     final leagues = [
-      ('Maestro LETRIXA ★', const Color(0xFFCE93D8)),  // purple.shade300
-      ('Liga Zafiro',        const Color(0xFF90CAF9)),   // blue.shade300
-      ('Liga Oro',           const Color(0xFFFFD54F)),   // amber.shade400
-      ('Liga Plata',         const Color(0xFFBDBDBD)),   // grey.shade400
-      ('Liga Bronce',        const Color(0xFFFFB74D)),   // orange.shade400
-      ('Liga Arcilla',       const Color(0xFFEF9A9A)),   // red.shade300
+      ('Maestro LETRIXA ★', const Color(0xFFCE93D8), '50.000+'), // purple.shade300
+      ('Liga Zafiro',        const Color(0xFF90CAF9), '20.000+'), // blue.shade300
+      ('Liga Oro',           const Color(0xFFFFD54F), '8.000+'),  // amber.shade400
+      ('Liga Plata',         const Color(0xFFBDBDBD), '3.000+'),  // grey.shade400
+      ('Liga Bronce',        const Color(0xFFFFB74D), '800+'),    // orange.shade400
+      ('Liga Arcilla',       const Color(0xFFEF9A9A), '0+'),      // red.shade300
     ];
 
     return Column(
@@ -643,14 +645,17 @@ class _TutorialScreenState extends State<TutorialScreen> {
             child: FractionallySizedBox(
               widthFactor: fraction,
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 7),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
                 decoration: BoxDecoration(
                   color: league.$2,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  league.$1,
+                  '${league.$1} · ${league.$3} pts',
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.black87,
                     fontSize: 11,
@@ -692,8 +697,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Cada temporada dura 3 meses. '
-                  'Los mejores reciben insignias exclusivas.',
+                  'Cada temporada dura 3 meses. Los mejores reciben '
+                  'insignias exclusivas (míralas en Logros).',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 11,

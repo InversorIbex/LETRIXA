@@ -652,6 +652,10 @@ class RankingScreenState extends State<RankingScreen>
           if (type == 'league' && result.myLeague != null)
             SliverToBoxAdapter(child: _buildLeagueHeader(result.myLeague!, l10n)),
 
+          // Leyenda de puntos necesarios para cada liga (solo en la pestaña Liga)
+          if (type == 'league')
+            SliverToBoxAdapter(child: _buildLeagueThresholds(l10n)),
+
           if (result.entries.isEmpty)
             SliverFillRemaining(
               child: Center(
@@ -809,6 +813,86 @@ class RankingScreenState extends State<RankingScreen>
               fontSize: 11,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  // ── Leyenda de umbrales de liga ────────────────────────────────────────────
+
+  /// Tarjeta que enumera los puntos de temporada necesarios para alcanzar
+  /// cada liga (de Maestro a Arcilla). Los umbrales viven en RankingService
+  /// y coinciden con la función `get_league_for_score` de la BD.
+  Widget _buildLeagueThresholds(AppLocalizations l10n) {
+    // Índices 6..1 (Maestro arriba, Arcilla abajo).
+    final indices = [6, 5, 4, 3, 2, 1];
+
+    String fmt(int n) => n
+        .toString()
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.military_tech_rounded,
+                  size: 16, color: Colors.white.withValues(alpha: 0.7)),
+              const SizedBox(width: 6),
+              Text(
+                l10n.translate('rankingsLeagueThresholdsTitle'),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...indices.map((i) {
+            final color = Color(RankingService.leagueColors[i]);
+            final min = RankingService.leagueThresholds[i];
+            final next = i < 6 ? RankingService.leagueThresholds[i + 1] : null;
+            final range = next != null
+                ? '${fmt(min)} – ${fmt(next - 1)}'
+                : '${fmt(min)}+';
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  Text(_leagueEmoji(i), style: const TextStyle(fontSize: 14)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _leagueName(i),
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$range ${l10n.translate('rankingsPtsShort')}',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );
