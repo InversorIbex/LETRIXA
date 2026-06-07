@@ -116,6 +116,18 @@ class RankingService {
     'Maestro LETRIXA',
   ];
 
+  /// Puntos mínimos de temporada para cada liga (índice 0 no usado).
+  /// Coincide con `get_league_for_score` (migración 013).
+  static const leagueThresholds = [
+    0,
+    0,      // 1 Arcilla
+    800,    // 2 Bronce
+    3000,   // 3 Plata
+    8000,   // 4 Oro
+    20000,  // 5 Zafiro
+    50000,  // 6 Maestro
+  ];
+
   /// Colores ARGB de cada liga (índice 0 no usado)
   static const leagueColors = [
     0xFF888780,

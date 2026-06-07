@@ -29,13 +29,19 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   // Puntuación local multijugador acumulada — se usa para inferir la liga
   // (mismos umbrales que `get_league_for_score` en BD).
   int _multiplayerScore = 0;
+  int _multiplayerGames = 0;
+  int _multiplayerWins = 0;
+  int _multiplayerWords = 0;
   
   Map<int, double> _wordsPercentageByLength = {};
   int _totalWords = 0;
+  int _totalGames = 0;
+  String _longestWord = '';
   List<MapEntry<String, int>> _topWords = [];
   bool _isLoading = true;
   
   Map<String, dynamic> _dailyChallengeStats = {};
+  List<String> _dailyResults = [];
   bool _isLoadingDailyChallenge = true;
 
   // Stats del Modo Duelo (cacheadas localmente desde el último getMyDuels).
@@ -80,8 +86,11 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     final multiplayerStats = await StatsService.getMultiplayerStats();
     final wordsPercentage = await StatsService.getWordsPercentageByLength();
     final totalWords = await StatsService.getTotalWordsFound();
+    final totalGames = await StatsService.getTotalGamesPlayed();
+    final longestWord = await StatsService.getLongestWord();
     final topWords = await StatsService.getTopWords();
     final dailyChallengeStats = await DailyChallengeService.getStats(userLanguage);
+    final dailyResults = await DailyChallengeService.getRecentResults(userLanguage);
     // Stats de duelo: cacheadas (la bandeja las refresca cuando se abre).
     final duelStats = await DuelService.getCachedStats();
     
@@ -91,11 +100,17 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     setState(() {
       _multiplayerWinRate = multiplayerStats['win_rate'] ?? 0.0;
       _multiplayerScore   = (multiplayerStats['total_score'] ?? 0) as int;
+      _multiplayerGames   = (multiplayerStats['total_games'] ?? 0) as int;
+      _multiplayerWins    = (multiplayerStats['total_wins'] ?? 0) as int;
+      _multiplayerWords   = (multiplayerStats['total_words'] ?? 0) as int;
 
       _wordsPercentageByLength = wordsPercentage;
       _totalWords = totalWords;
+      _totalGames = totalGames;
+      _longestWord = longestWord;
       _topWords = topWords;
       _dailyChallengeStats = dailyChallengeStats;
+      _dailyResults = dailyResults;
       _duelStats = duelStats;
       _isLoading = false;
       _isLoadingDailyChallenge = false;
@@ -193,6 +208,8 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                         _buildWordsByLength(l10n),
                         const SizedBox(height: 24),
                         _buildDailyChallengeStats(l10n),
+                        const SizedBox(height: 24),
+                        _buildMultiplayerStats(l10n),
                         const SizedBox(height: 24),
                         _buildDuelStats(l10n),
                         const SizedBox(height: 24),
@@ -993,19 +1010,74 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       icon: Icons.bar_chart_rounded,
       title: l10n.translate('generalStats').toUpperCase(),
       content: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          ProgressCircle(
-            percentage: _multiplayerWinRate,
-            label: l10n.translate('wins'),
-            color: AppColors.secondary,
-            icon: Icons.emoji_events,
+          Expanded(
+            child: _buildGeneralStatTile(
+              icon: Icons.sports_esports_rounded,
+              value: '$_totalGames',
+              label: l10n.translate('profileTotalGames'),
+              color: AppColors.secondary,
+            ),
           ),
-          ProgressCircle(
-            percentage: _totalWords > 0 ? (_totalWords / 10).clamp(0, 100) : 0,
-            label: '$_totalWords\n${l10n.translate('words')}',
-            color: AppColors.primary,
-            icon: Icons.text_fields,
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildGeneralStatTile(
+              icon: Icons.straighten_rounded,
+              value: _longestWord.isEmpty ? '—' : _longestWord,
+              label: _longestWord.isEmpty
+                  ? l10n.translate('profileLongestWord')
+                  : '${l10n.translate('profileLongestWord')} (${_longestWord.length})',
+              color: AppColors.primary,
+              valueFontSize: _longestWord.length >= 9 ? 16 : 22,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGeneralStatTile({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+    double valueFontSize = 26,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.25), width: 1.5),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: valueFontSize,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: value.length > 6 ? 0.5 : 0,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.white.withValues(alpha: 0.65),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),
@@ -1063,6 +1135,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                 StreakCalendar(
                   currentStreak: _dailyChallengeStats['currentStreak'] ?? 0,
                   maxStreak: _dailyChallengeStats['maxStreak'] ?? 0,
+                  dailyResults: _dailyResults,
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -1113,6 +1186,77 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
               fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Card de Multijugador en tiempo real: stats agregadas de las partidas
+  /// multijugador en salas (StatsService.getMultiplayerStats). Mismo look
+  /// que la card de Duelo para mantener coherencia visual.
+  Widget _buildMultiplayerStats(AppLocalizations l10n) {
+    final hasData = _multiplayerGames > 0;
+    return _buildSectionCard(
+      color: AppColors.primary,
+      icon: Icons.groups_rounded,
+      title: l10n.translate('profileMultiplayerTitle').toUpperCase(),
+      subtitle: hasData
+          ? l10n.translate('profileMultiplayerSubtitle')
+          : l10n.translate('profileMultiplayerEmpty'),
+      content: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _duelStatTile(
+                  Icons.sports_esports,
+                  '$_multiplayerGames',
+                  l10n.translate('profileMpPlayed'),
+                  AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.emoji_events,
+                  '$_multiplayerWins',
+                  l10n.translate('profileMpWins'),
+                  AppColors.success,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.percent_rounded,
+                  '${_multiplayerWinRate.toStringAsFixed(0)}%',
+                  l10n.translate('profileMpWinRate'),
+                  AppColors.warning,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _duelStatTile(
+                  Icons.text_fields,
+                  '$_multiplayerWords',
+                  l10n.translate('profileMpWords'),
+                  AppColors.accent,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.stars_rounded,
+                  '$_multiplayerScore',
+                  l10n.translate('profileMpPoints'),
+                  AppColors.secondary,
+                ),
+              ),
+            ],
           ),
         ],
       ),

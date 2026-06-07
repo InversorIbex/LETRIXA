@@ -446,6 +446,24 @@ class StatsService {
     }
   }
 
+  /// Obtener la palabra más larga encontrada (de todo el historial).
+  /// Devuelve cadena vacía si aún no hay palabras.
+  static Future<String> getLongestWord() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_wordsHistoryKey) ?? '{}';
+      final history = Map<String, dynamic>.from(jsonDecode(raw));
+      var longest = '';
+      for (final word in history.keys) {
+        if (word.length > longest.length) longest = word;
+      }
+      return longest.toUpperCase();
+    } catch (e) {
+      debugPrint('❌ Error getting longest word: $e');
+      return '';
+    }
+  }
+
   /// Obtener las palabras más usadas (top 10)
   static Future<List<MapEntry<String, int>>> getTopWords() async {
     try {

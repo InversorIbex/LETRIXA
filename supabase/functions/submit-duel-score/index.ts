@@ -1,0 +1,173 @@
+// submit-duel-score
+// ============================================================================
+// Un participante termina de jugar el duelo. Guarda su puntuación; si TODOS
+// los participantes han terminado, resuelve el duelo en servidor: marca el
+// ganador, actualiza wins/losses/draws + rachas y devuelve el resultado.
+// ============================================================================
+
+// deno-lint-ignore-file no-explicit-any
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+
+interface SubmitBody {
+  duelId?: string;
+  playerId?: string;
+  score?: number;
+  wordsFound?: unknown;
+}
+
+/** Cuenta el head-to-head entre dos jugadores sobre duelos ya completados. */
+async function headToHead(
+  supabase: any,
+  playerId: string,
+  opponentId: string,
+): Promise<{ wins: number; losses: number; draws: number }> {
+  const { data: mine } = await supabase
+    .from("duel_participants")
+    .select("duel_id, score")
+    .eq("player_id", playerId)
+    .eq("status", "completed");
+  const { data: theirs } = await supabase
+    .from("duel_participants")
+    .select("duel_id, score")
+    .eq("player_id", opponentId)
+    .eq("status", "completed");
+
+  const theirsByDuel = new Map<string, number>();
+  for (const r of theirs ?? []) theirsByDuel.set(r.duel_id, r.score ?? 0);
+
+  let wins = 0, losses = 0, draws = 0;
+  for (const r of mine ?? []) {
+    if (!theirsByDuel.has(r.duel_id)) continue;
+    const myScore = r.score ?? 0;
+    const oppScore = theirsByDuel.get(r.duel_id)!;
+    if (myScore > oppScore) wins++;
+    else if (myScore < oppScore) losses++;
+    else draws++;
+  }
+  return { wins, losses, draws };
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const body: SubmitBody = await req.json().catch(() => ({}));
+    const { duelId, playerId, wordsFound } = body;
+    const score = Number.isFinite(body.score) && (body.score as number) >= 0
+      ? Math.floor(body.score as number)
+      : 0;
+
+    if (!duelId || !playerId) {
+      return jsonResponse({ error: "duelId y playerId son requeridos" }, 400);
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    // ---- Validar que el duelo existe y la plaza del jugador -----------------
+    const { data: duel } = await supabase
+      .from("duels")
+      .select("id, status")
+      .eq("id", duelId)
+      .maybeSingle();
+    if (!duel) return jsonResponse({ error: "not_found" }, 404);
+
+    const { data: myRow } = await supabase
+      .from("duel_participants")
+      .select("id, status")
+      .eq("duel_id", duelId)
+      .eq("player_id", playerId)
+      .maybeSingle();
+    if (!myRow) return jsonResponse({ error: "not_a_participant" }, 403);
+
+    // ---- 1. Guardar la puntuación del jugador -------------------------------
+    if (myRow.status !== "completed") {
+      const { error: updErr } = await supabase
+        .from("duel_participants")
+        .update({
+          status: "completed",
+          score,
+          words_found: wordsFound ?? {},
+          finished_at: new Date().toISOString(),
+        })
+        .eq("id", myRow.id);
+      if (updErr) {
+        console.error("submit-duel-score update error:", updErr);
+        return jsonResponse({ error: "persist_failed", detail: updErr.message }, 500);
+      }
+    }
+
+    // ---- 2. ¿Han terminado todos los participantes? -------------------------
+    const { data: participants } = await supabase
+      .from("duel_participants")
+      .select("player_id, is_creator, status, score, words_found")
+      .eq("duel_id", duelId);
+
+    const all = participants ?? [];
+    const allCompleted = all.length >= 2 && all.every((p: any) => p.status === "completed");
+
+    if (!allCompleted) {
+      // Aún falta el rival. El jugador ya tiene su puntuación guardada.
+      return jsonResponse({ resolved: false, result: null });
+    }
+
+    // ---- Resolver el duelo (1v1: creador vs rival) --------------------------
+    const me = all.find((p: any) => p.player_id === playerId)!;
+    const opponent = all.find((p: any) => p.player_id !== playerId)!;
+    const myScore = me.score ?? 0;
+    const oppScore = opponent.score ?? 0;
+
+    let myResult: "win" | "lose" | "draw";
+    let oppResult: "win" | "lose" | "draw";
+    if (myScore > oppScore) { myResult = "win"; oppResult = "lose"; }
+    else if (myScore < oppScore) { myResult = "lose"; oppResult = "win"; }
+    else { myResult = "draw"; oppResult = "draw"; }
+
+    // Marcar el duelo como completado solo la primera vez (idempotente).
+    if (duel.status !== "completed") {
+      await supabase.from("duels").update({ status: "completed" }).eq("id", duelId);
+
+      // Aplicar stats a ambos jugadores — solo en la transición a completed.
+      await supabase.rpc("apply_duel_result", {
+        p_player_id: me.player_id,
+        p_result: myResult,
+      });
+      await supabase.rpc("apply_duel_result", {
+        p_player_id: opponent.player_id,
+        p_result: oppResult,
+      });
+    }
+
+    // ---- Nombre del oponente + head-to-head ---------------------------------
+    const { data: oppPlayer } = await supabase
+      .from("public_players")
+      .select("display_name")
+      .eq("id", opponent.player_id)
+      .maybeSingle();
+
+    const h2h = await headToHead(supabase, playerId, opponent.player_id);
+
+    return jsonResponse({
+      resolved: true,
+      result: myResult,
+      yourScore: myScore,
+      opponentScore: oppScore,
+      opponent: {
+        playerId: opponent.player_id,
+        username: (oppPlayer?.display_name as string) ?? "—",
+        isCreator: opponent.is_creator,
+        wordsFound: opponent.words_found ?? {},
+      },
+      headToHead: { wins: h2h.wins, losses: h2h.losses, draws: h2h.draws },
+    });
+  } catch (e) {
+    console.error("submit-duel-score error:", e);
+    return jsonResponse({ error: String(e) }, 500);
+  }
+});

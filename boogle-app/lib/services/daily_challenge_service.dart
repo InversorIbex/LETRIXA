@@ -169,6 +169,34 @@ class DailyChallengeService {
     };
   }
 
+  /// Devuelve el estado de cada uno de los últimos [days] días del reto
+  /// diario PARA UN IDIOMA: `'won'` (resuelto), `'lost'` (fallado) o
+  /// `'none'` (no jugado). El primer elemento es el día más antiguo y el
+  /// último es hoy. Se reconstruye a partir de las claves de resultado por
+  /// fecha (`daily_challenge_result_<lang>_<YYYY-MM-DD>`).
+  static Future<List<String>> getRecentResults(
+    GameLanguage language, {
+    int days = 28,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now();
+    final results = <String>[];
+
+    for (int i = days - 1; i >= 0; i--) {
+      final date = today.subtract(Duration(days: i));
+      final key = '$_resultPrefix${language.name}_${_getDateKey(date)}';
+      final raw = prefs.getString(key);
+      if (raw == null) {
+        results.add('none');
+        continue;
+      }
+      final parts = raw.split('|');
+      final won = parts.length > 1 && parts[1] == 'true';
+      results.add(won ? 'won' : 'lost');
+    }
+    return results;
+  }
+
   /// Actualiza las estadísticas después de completar un reto POR IDIOMA
   static Future<void> _updateStats(GameLanguage language, bool won, int attempts) async {
     final prefs = await SharedPreferences.getInstance();
