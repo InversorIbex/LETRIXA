@@ -427,16 +427,18 @@ class RankingScreenState extends State<RankingScreen>
               final code = codeCtrl.text.trim().toUpperCase();
               if (code.length != 6) return;
               try {
+                final messenger = ScaffoldMessenger.of(context);
+                final navigator = Navigator.of(context);
                 final league = await CustomLeagueService.join(code);
                 if (!ctx.mounted) return;
                 Navigator.pop(ctx, true);
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(
                     content: Text('Te has unido a "${league.name}"'),
                     backgroundColor: AppColors.success,
                   ),
                 );
-                Navigator.pushNamed(context, '/custom-league', arguments: league.code);
+                navigator.pushNamed('/custom-league', arguments: league.code);
               } catch (e) {
                 if (!ctx.mounted) return;
                 ScaffoldMessenger.of(ctx).showSnackBar(

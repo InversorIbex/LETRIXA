@@ -425,11 +425,11 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             onTap: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text('Email copiado al portapapeles'),
+                const SnackBar(
+                  content: Text('Email copiado al portapapeles'),
                   backgroundColor: AppColors.success,
                   behavior: SnackBarBehavior.floating,
-                  duration: const Duration(seconds: 2),
+                  duration: Duration(seconds: 2),
                 ),
               );
             },

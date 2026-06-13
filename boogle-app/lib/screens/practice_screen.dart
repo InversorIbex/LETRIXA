@@ -947,7 +947,7 @@ void _endGame() async {
             tooltip: l10n.translate('share'),
             onPressed: () async {
               final text = '🎮 LETRIXA\n'
-                  '🧭 Explorador · ${_boardSize}×$_boardSize\n'
+                  '🧭 Explorador · $_boardSize×$_boardSize\n'
                   '📝 ${_foundWords.length} palabras encontradas\n'
                   '⭐ $_totalScore puntos\n'
                   '¡Descarga LETRIXA y supera mi puntuación!';
@@ -1086,7 +1086,7 @@ void _endGame() async {
             final modeEmoji = _gameMode == PracticeMode.classic ? '⏱️' : (_gameMode == PracticeMode.infinite ? '♾️' : '🧭');
             final modeName = _gameMode == PracticeMode.classic ? 'Clásico' : (_gameMode == PracticeMode.infinite ? 'Infinito' : 'Explorador');
             final text = '🎮 LETRIXA\n'
-                '$modeEmoji $modeName · ${_boardSize}×$_boardSize\n'
+                '$modeEmoji $modeName · $_boardSize×$_boardSize\n'
                 '📝 ${_foundWords.length} palabras encontradas\n'
                 '⭐ $_totalScore puntos\n'
                 '¡Descarga LETRIXA y supera mi puntuación!';
@@ -2243,7 +2243,7 @@ Future<void> showExitDialog() async {
                         ElevatedButton.icon(
                           onPressed: () {
                             final text = '🎮 LETRIXA\n'
-                                '🧭 ${l10n.translate('explorerMode')} · ${_boardSize}×$_boardSize\n'
+                                '🧭 ${l10n.translate('explorerMode')} · $_boardSize×$_boardSize\n'
                                 '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
                                 '⭐ $_totalScore ${l10n.translate('points')}\n\n'
                                 'https://letrixa.com';

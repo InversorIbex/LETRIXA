@@ -78,10 +78,11 @@ class ScoreSyncService {
       debugPrint('ScoreSyncService.syncImmediately error: $e');
       // Si falla, acumular localmente como fallback (se enviará en el sync diario)
       if (score.soloPts > 0) await ScoreService.addSoloScore(score.soloPts);
-      if (score.multiPts > 0) {
+      if (score.multiPts > 0 || score.multiLosses > 0) {
         await ScoreService.addMultiScore(
           pts: score.multiPts,
           won: score.multiWins > 0,
+          lost: score.multiLosses > 0,
         );
       }
       if (score.challengePts > 0) {
@@ -109,7 +110,7 @@ class ScoreSyncService {
     final String mode;
     if (pending.challengePts > 0) {
       mode = 'challenge';
-    } else if (pending.multiPts > 0) {
+    } else if (pending.multiPts > 0 || pending.multiLosses > 0) {
       mode = 'multi';
     } else {
       mode = 'solo';

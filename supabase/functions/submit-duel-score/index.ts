@@ -129,6 +129,9 @@ serve(async (req) => {
     else if (myScore < oppScore) { myResult = "lose"; oppResult = "win"; }
     else { myResult = "draw"; oppResult = "draw"; }
 
+    // Delta de puntos de temporada del jugador que pide (para mostrar "+40/-15").
+    let mySeasonDelta = 0;
+
     // Marcar el duelo como completado solo la primera vez (idempotente).
     if (duel.status !== "completed") {
       await supabase.from("duels").update({ status: "completed" }).eq("id", duelId);
@@ -142,6 +145,41 @@ serve(async (req) => {
         p_player_id: opponent.player_id,
         p_result: oppResult,
       });
+
+      // ---- Puntuación competitiva (Elo light + suelo de liga) --------------
+      // Ganar suma, perder resta; ganar a liga superior vale más, perder
+      // contra liga inferior resta más; perder nunca te baja de liga.
+      const { data: leagues } = await supabase
+        .from("public_players")
+        .select("id, current_league")
+        .in("id", [me.player_id, opponent.player_id]);
+
+      const leagueOf = (id: string): number =>
+        (leagues ?? []).find((p: any) => p.id === id)?.current_league ?? 1;
+      const myLeague = leagueOf(me.player_id);
+      const oppLeague = leagueOf(opponent.player_id);
+
+      const { data: myDelta } = await supabase.rpc("competitive_match_delta", {
+        p_my_league: myLeague,
+        p_opp_league: oppLeague,
+        p_result: myResult,
+      });
+      const { data: oppDelta } = await supabase.rpc("competitive_match_delta", {
+        p_my_league: oppLeague,
+        p_opp_league: myLeague,
+        p_result: oppResult,
+      });
+
+      const { data: appliedMine } = await supabase.rpc("apply_competitive_delta", {
+        p_player_id: me.player_id,
+        p_delta: myDelta ?? 0,
+      });
+      await supabase.rpc("apply_competitive_delta", {
+        p_player_id: opponent.player_id,
+        p_delta: oppDelta ?? 0,
+      });
+
+      mySeasonDelta = Number(appliedMine ?? myDelta ?? 0);
     }
 
     // ---- Nombre del oponente + head-to-head ---------------------------------
@@ -158,6 +196,7 @@ serve(async (req) => {
       result: myResult,
       yourScore: myScore,
       opponentScore: oppScore,
+      seasonDelta: mySeasonDelta,
       opponent: {
         playerId: opponent.player_id,
         username: (oppPlayer?.display_name as string) ?? "—",

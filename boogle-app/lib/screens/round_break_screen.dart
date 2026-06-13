@@ -29,6 +29,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
 
   Map<String, List<String>> _roundWords = {};
   Map<String, int> _roundScores = {};
+  Map<String, int> _totalScores = {};
   bool _isLoading = true;
 
   late AnimationController _animController;
@@ -167,10 +168,12 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
 
     try {
       final stats = await gp.loadRoundStats(roomCode, round);
+      final totals = await gp.loadCumulativeScores(roomCode, round);
       if (mounted) {
         setState(() {
           _roundWords = Map<String, List<String>>.from(stats['words'] as Map);
           _roundScores = Map<String, int>.from(stats['scores'] as Map);
+          _totalScores = totals;
           _isLoading = false;
         });
         _animController.forward();
@@ -247,9 +250,13 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
     final currentRound = gp.currentRound;
     final players = gp.players;
 
-    // Ordenar por puntuación de esta ronda
+    // Ordenar por puntuación ACUMULADA (marcador global), con la puntuación de
+    // esta ronda como desempate.
     final sortedPlayers = List<Player>.from(players)
       ..sort((a, b) {
+        final totalB = _totalScores[b.id] ?? 0;
+        final totalA = _totalScores[a.id] ?? 0;
+        if (totalB != totalA) return totalB.compareTo(totalA);
         final scoreB = _roundScores[b.id] ?? 0;
         final scoreA = _roundScores[a.id] ?? 0;
         return scoreB.compareTo(scoreA);
@@ -346,6 +353,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                             final player = sortedPlayers[index];
                             final words = _roundWords[player.id] ?? [];
                             final score = _roundScores[player.id] ?? 0;
+                            final total = _totalScores[player.id] ?? score;
                             final isMe = player.id == auth.playerId;
 
                             return Container(
@@ -465,16 +473,27 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                     ),
                                     child: Column(
                                       children: [
+                                        // Marcador GLOBAL acumulado
                                         Text(
-                                          '+$score',
+                                          '$total',
                                           style: const TextStyle(
                                             color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20,
                                           ),
                                         ),
                                         Text(
-                                          'pts',
+                                          'pts totales',
                                           style: TextStyle(
-                                            color: Colors.white.withValues(alpha: 0.8), fontSize: 10,
+                                            color: Colors.white.withValues(alpha: 0.8), fontSize: 9,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        // Aportación de ESTA ronda
+                                        Text(
+                                          '+$score esta ronda',
+                                          style: TextStyle(
+                                            color: Colors.white.withValues(alpha: 0.85),
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ],
@@ -560,11 +579,11 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                         ),
                         child: Column(
                           children: [
-                            Row(
+                            const Row(
                               children: [
-                                const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
-                                const SizedBox(width: 10),
-                                const Expanded(
+                                Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
+                                SizedBox(width: 10),
+                                Expanded(
                                   child: Text(
                                     'El anfitrión parece desconectado',
                                     style: TextStyle(

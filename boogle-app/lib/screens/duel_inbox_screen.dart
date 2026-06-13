@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/duel.dart';
-import '../models/game_room.dart';
 import '../mixins/achievement_checker_mixin.dart';
 import '../services/achievement_service.dart';
 import '../services/duel_service.dart';

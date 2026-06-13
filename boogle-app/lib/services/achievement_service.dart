@@ -608,6 +608,82 @@ class AchievementService {
         targetValue: 25,
         points: 500,
       ),
+
+      // ============================================================================
+      // MODO vs BOT (8 logros) — derrotas y estrellas frente a las figuras literarias
+      // ============================================================================
+      Achievement(
+        id: 'bot_first',
+        title: 'ach_bot_first_title',
+        description: 'ach_bot_first_desc',
+        icon: '🤖',
+        category: AchievementCategory.bot,
+        targetValue: 1,
+        points: 20,
+      ),
+      Achievement(
+        id: 'bot_wins_10',
+        title: 'ach_bot_wins_10_title',
+        description: 'ach_bot_wins_10_desc',
+        icon: '⚙️',
+        category: AchievementCategory.bot,
+        targetValue: 10,
+        points: 50,
+      ),
+      Achievement(
+        id: 'bot_wins_25',
+        title: 'ach_bot_wins_25_title',
+        description: 'ach_bot_wins_25_desc',
+        icon: '🔩',
+        category: AchievementCategory.bot,
+        targetValue: 25,
+        points: 100,
+      ),
+      Achievement(
+        id: 'bot_expert',
+        title: 'ach_bot_expert_title',
+        description: 'ach_bot_expert_desc',
+        icon: '🧠',
+        category: AchievementCategory.bot,
+        targetValue: 1,
+        points: 100,
+      ),
+      Achievement(
+        id: 'bot_perfect',
+        title: 'ach_bot_perfect_title',
+        description: 'ach_bot_perfect_desc',
+        icon: '⭐',
+        category: AchievementCategory.bot,
+        targetValue: 1,
+        points: 50,
+      ),
+      Achievement(
+        id: 'bot_stars_25',
+        title: 'ach_bot_stars_25_title',
+        description: 'ach_bot_stars_25_desc',
+        icon: '🌟',
+        category: AchievementCategory.bot,
+        targetValue: 25,
+        points: 150,
+      ),
+      Achievement(
+        id: 'bot_defeat_all',
+        title: 'ach_bot_defeat_all_title',
+        description: 'ach_bot_defeat_all_desc',
+        icon: '📚',
+        category: AchievementCategory.bot,
+        targetValue: 17,
+        points: 200,
+      ),
+      Achievement(
+        id: 'bot_stars_all',
+        title: 'ach_bot_stars_all_title',
+        description: 'ach_bot_stars_all_desc',
+        icon: '🏆',
+        category: AchievementCategory.bot,
+        targetValue: 51, // 17 bots × 3 estrellas
+        points: 500,
+      ),
     ];
   }
 
@@ -626,6 +702,31 @@ class AchievementService {
     await setProgress('duel_streak', duelWinStreak.clamp(0, 3));
     await setProgress('duel_challenger', duelsCreated.clamp(0, 10));
     await setProgress('duel_master', duelWins.clamp(0, 25));
+  }
+
+  /// Evalúa los logros del modo vs BOT a partir del progreso agregado del
+  /// jugador (lo aportará el servicio de progreso de bots en la fase 2).
+  /// Llamar al terminar una partida contra un bot.
+  ///   [totalBotWins]      victorias totales contra bots (suma de partidas)
+  ///   [distinctDefeated]  nº de bots distintos derrotados (0..17)
+  ///   [totalStars]        estrellas totales acumuladas (0..51)
+  ///   [beatExpertBot]     ¿ha vencido alguna vez a un bot de nivel experto?
+  ///   [gotThreeStars]     ¿ha logrado alguna vez 3 estrellas contra un bot?
+  static Future<void> checkBotAchievements({
+    required int totalBotWins,
+    required int distinctDefeated,
+    required int totalStars,
+    required bool beatExpertBot,
+    required bool gotThreeStars,
+  }) async {
+    await setProgress('bot_first', totalBotWins >= 1 ? 1 : 0);
+    await setProgress('bot_wins_10', totalBotWins.clamp(0, 10));
+    await setProgress('bot_wins_25', totalBotWins.clamp(0, 25));
+    await setProgress('bot_expert', beatExpertBot ? 1 : 0);
+    await setProgress('bot_perfect', gotThreeStars ? 1 : 0);
+    await setProgress('bot_stars_25', totalStars.clamp(0, 25));
+    await setProgress('bot_defeat_all', distinctDefeated.clamp(0, 17));
+    await setProgress('bot_stars_all', totalStars.clamp(0, 51));
   }
 
   /// Cargar progreso de logros

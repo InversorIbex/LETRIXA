@@ -67,7 +67,23 @@ class MultiplayerMenuScreen extends StatelessWidget {
                     Navigator.pushNamed(context, '/join'); // 🔧 CORREGIDO
                   },
                 ),
-                
+
+                const SizedBox(height: 24),
+
+                // Botón Jugar contra BOT
+                _buildOptionCard(
+                  context,
+                  icon: Icons.smart_toy_rounded,
+                  title: 'Jugar contra BOT',
+                  subtitle: 'Reta a los maestros de las palabras',
+                  gradient: LinearGradient(
+                    colors: [Colors.purple.shade400, Colors.purple.shade700],
+                  ),
+                  onTap: () {
+                    Navigator.pushNamed(context, '/bots');
+                  },
+                ),
+
                 const Spacer(),
                 
                 // Información

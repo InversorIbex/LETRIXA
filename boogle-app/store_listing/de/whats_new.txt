@@ -1,6 +1,6 @@
 Neu:
-• Neuer Duell-Modus! Fordere einen Freund 1v1 heraus: Link teilen, gleiches Brett spielen, Punkte vergleichen.
-• Bis zu 6 Tage, um die Herausforderung anzunehmen.
-• Duell-Statistiken im Profil und neuer Erfolge-Tab.
-• Visuelle Verbesserungen und neue Motivationssprüche mit Maskottchen Letri.
-• Diverse Fehlerbehebungen und Performance-Verbesserungen.
+• NEUER Bot-Modus! Spiele solo gegen 17 Gegner mit eigenem Charakter, von Leicht bis Experte.
+• Steige mit jedem Bot im Level auf (1 bis 100), indem du Punkte gewinnst: Je mehr du spielst, desto höher.
+• Jeder Bot fordert dich mit eigenen Sprüchen vor, während und nach dem Spiel heraus.
+• Verdiene Sterne und schalte Erfolge frei, indem du sie besiegst.
+• Neu ausbalancierte Schwierigkeit und Performance-Verbesserungen.

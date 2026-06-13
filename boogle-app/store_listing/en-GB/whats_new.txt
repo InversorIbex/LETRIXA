@@ -1,6 +1,6 @@
 What's new:
-• New Duel Mode! Challenge a friend 1v1: share a link, play the same board and compare scores.
-• Up to 6 days to accept the challenge.
-• Duel stats in your profile and a new achievements tab.
-• Visual polish and new motivational quotes with Letri the mascot.
-• Various fixes and performance improvements.
+• NEW Bot Mode! Play solo against 17 rivals with their own personality, from Easy to Expert.
+• Level up (1 to 100) with each bot by winning points: the more you play, the higher you climb.
+• Every bot taunts you with its own lines before, during and after the match.
+• Earn stars and unlock achievements by beating them.
+• Rebalanced difficulty and performance improvements.

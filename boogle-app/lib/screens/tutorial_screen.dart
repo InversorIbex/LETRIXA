@@ -75,6 +75,18 @@ class _TutorialScreenState extends State<TutorialScreen> {
         customWidget: _buildModesAnimation(l10n),
       ),
       TutorialStep(
+        title: l10n.translate('tutorialDuelTitle'),
+        description: l10n.translate('tutorialDuelDesc'),
+        icon: Icons.bolt,
+        color: AppColors.accent,
+      ),
+      TutorialStep(
+        title: l10n.translate('tutorialBotTitle'),
+        description: l10n.translate('tutorialBotDesc'),
+        icon: Icons.smart_toy_rounded,
+        color: Colors.purple,
+      ),
+      TutorialStep(
         title: l10n.tutorialScoringTitle,
         description: l10n.tutorialScoringDesc,
         icon: Icons.stars_rounded,
@@ -87,6 +99,18 @@ class _TutorialScreenState extends State<TutorialScreen> {
         icon: Icons.leaderboard_rounded,
         color: Colors.purple,
         customWidget: _buildRankingsWidget(),
+      ),
+      TutorialStep(
+        title: l10n.translate('tutorialLeaguesTitle'),
+        description: l10n.translate('tutorialLeaguesDesc'),
+        icon: Icons.groups_rounded,
+        color: AppColors.primary,
+      ),
+      TutorialStep(
+        title: l10n.translate('tutorialPremiumTitle'),
+        description: l10n.translate('tutorialPremiumDesc'),
+        icon: Icons.workspace_premium_rounded,
+        color: const Color(0xFFFFD54F),
       ),
     ];
   }
@@ -422,10 +446,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
     return Column(
       children: [
         _buildModeCard(Icons.people, l10n.tutorialModeMultiplayer, AppColors.primary),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _buildModeCard(Icons.school, l10n.translate('tutorialModeIndividual'), AppColors.success),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _buildModeCard(Icons.emoji_events, l10n.tutorialModeDailyChallenge, Colors.orange),
+        const SizedBox(height: 10),
+        _buildModeCard(Icons.bolt, l10n.translate('tutorialModeDuel'), AppColors.accent),
+        const SizedBox(height: 10),
+        _buildModeCard(Icons.smart_toy_rounded, l10n.translate('tutorialModeBot'), Colors.purple),
       ],
     );
   }
@@ -690,12 +718,12 @@ class _TutorialScreenState extends State<TutorialScreen> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
           ),
-          child: Row(
+          child: const Row(
             children: [
-              const Icon(Icons.calendar_month_rounded,
+              Icon(Icons.calendar_month_rounded,
                   color: Colors.white, size: 16),
-              const SizedBox(width: 8),
-              const Expanded(
+              SizedBox(width: 8),
+              Expanded(
                 child: Text(
                   'Cada temporada dura 3 meses. Los mejores reciben '
                   'insignias exclusivas (míralas en Logros).',
