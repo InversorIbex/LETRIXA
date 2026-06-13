@@ -579,6 +579,14 @@
 
   "boardSize": "Board size",
   "availableWords": "Available words",
+  "boardWordsTitle": "Words on the board",
+  "minWordsAvailable": "Minimum available words",
+  "totalBoardWords": "Total words on the board",
+  "explorerFound": "Found",
+  "explorerMissingTarget": "Missing (target)",
+  "explorerExtra": "Extra on board",
+  "explorerTotal": "total",
+  "foundAllWords": "You found all the words!",
   "foundWords": "Found words",
 
   "exitGame": "Leave the game?",

@@ -580,6 +580,14 @@
 
   "boardSize": "Spielfeldgröße",
   "availableWords": "Verfügbare Wörter",
+  "boardWordsTitle": "Wörter im Feld",
+  "minWordsAvailable": "Mindestanzahl verfügbarer Wörter",
+  "totalBoardWords": "Wörter im Feld insgesamt",
+  "explorerFound": "Gefunden",
+  "explorerMissingTarget": "Fehlend (Ziel)",
+  "explorerExtra": "Extra im Feld",
+  "explorerTotal": "gesamt",
+  "foundAllWords": "Du hast alle Wörter gefunden!",
   "foundWords": "Gefundene Wörter",
 
   "exitGame": "Spiel verlassen?",
