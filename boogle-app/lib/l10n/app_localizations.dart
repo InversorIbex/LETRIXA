@@ -3242,6 +3242,54 @@ abstract class AppLocalizations {
   /// **'Available words'**
   String get availableWords;
 
+  /// No description provided for @boardWordsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words on the board'**
+  String get boardWordsTitle;
+
+  /// No description provided for @minWordsAvailable.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Minimum available words'**
+  String get minWordsAvailable;
+
+  /// No description provided for @totalBoardWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Total words on the board'**
+  String get totalBoardWords;
+
+  /// No description provided for @explorerFound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Found'**
+  String get explorerFound;
+
+  /// No description provided for @explorerMissingTarget.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Missing (target)'**
+  String get explorerMissingTarget;
+
+  /// No description provided for @explorerExtra.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Extra on board'**
+  String get explorerExtra;
+
+  /// No description provided for @explorerTotal.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'total'**
+  String get explorerTotal;
+
+  /// No description provided for @foundAllWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You found all the words!'**
+  String get foundAllWords;
+
   /// No description provided for @foundWords.
   ///
   /// In en_GB, this message translates to:

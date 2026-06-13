@@ -138,7 +138,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   Timer? _bonusRevealTimer;
   
   // ✅ Contador de palabras (modo explorador)
-  Map<int, int> _wordCountsByLength = {};      // Total disponibles por longitud
+  Map<int, int> _wordCountsByLength = {};      // TOTAL real de palabras por longitud
   Map<int, int> _wordsFoundByLength = {        // Encontradas por el jugador
     3: 0,
     4: 0,
@@ -147,6 +147,20 @@ class _PracticeScreenState extends State<PracticeScreen>
     7: 0,
   };
   Map<int, List<String>> _allPossibleWords = {};
+
+  // Objetivo MÍNIMO por longitud que el explorador pide encontrar (los tableros
+  // suelen tener muchas más; el total real se enseña al terminar). 7 = "7+".
+  static const Map<int, int> _minTargetByLength = {
+    3: 25, 4: 18, 5: 12, 6: 7, 7: 4,
+  };
+
+  /// Objetivo efectivo para una longitud: el mínimo pedido, pero nunca más
+  /// palabras de las que realmente hay en el tablero.
+  int _targetFor(int length) {
+    final total = _wordCountsByLength[length] ?? 0;
+    final min = _minTargetByLength[length] ?? 0;
+    return min < total ? min : total;
+  }
   
   // ✅ Loading para modo explorador
   bool _isCalculatingWords = false;
@@ -1176,7 +1190,7 @@ void _endGame() async {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                l10n.translate('availableWords'),
+                l10n.translate('boardWordsTitle'),
                 style: const TextStyle(fontSize: 18),
               ),
             ),
@@ -1231,7 +1245,9 @@ Future<void> _finishExplorerGame() async {
       timeSpent: 0,
     );
 
-    final totalPossible = _wordCountsByLength.values.fold(0, (s, v) => s + v);
+    // Para el bonus de ">80% completado" usamos la suma de OBJETIVOS mínimos
+    // (alcanzable), no el total real del tablero (que puede ser de cientos).
+    final totalPossible = [3, 4, 5, 6, 7].fold(0, (s, l) => s + _targetFor(l));
     final rankingScore = ScoreService.calculateSoloScore(
       words: foundWordsCopy,
       mode: GameMode.explorer,
@@ -1264,6 +1280,8 @@ Future<void> _finishExplorerGame() async {
   /// ✅ NUEVO: Construir lista de palabras encontradas y faltantes
   List<Widget> _buildFinishedWordsList() {
     final l10n = AppLocalizations.of(context);
+    final wf = l10n.translate('wordsFound');
+    final wfTitle = wf.isEmpty ? wf : '${wf[0].toUpperCase()}${wf.substring(1)}';
     List<Widget> widgets = [];
     
     // Título
@@ -1280,9 +1298,9 @@ Future<void> _finishExplorerGame() async {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '${l10n.translate('wordsFound')} / ${l10n.translate('availableWords')}',
+                '$wfTitle / ${l10n.translate('minWordsAvailable')} / ${l10n.translate('totalBoardWords')}',
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
@@ -1326,8 +1344,12 @@ Future<void> _finishExplorerGame() async {
         !_foundWords.contains(w.toLowerCase())
       ).toList();
       
+      final target = _targetFor(length);
+      final needToMin = (target - found) > 0 ? (target - found) : 0;
+      final missingToMin = missingWords.take(needToMin).toList();
+      final extra = missingWords.skip(needToMin).toList();
       final categoryName = length == 7 ? '7+' : '$length';
-      final isComplete = found == total;
+      final isComplete = found >= target;
       
       widgets.add(
         Container(
@@ -1354,7 +1376,7 @@ Future<void> _finishExplorerGame() async {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      '$categoryName letras',
+                      '$categoryName ${l10n.translate('letters')}',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -1364,7 +1386,7 @@ Future<void> _finishExplorerGame() async {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    '$found/$total',
+                    '$found/$target · ${l10n.translate('explorerTotal')} $total',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -1383,32 +1405,10 @@ Future<void> _finishExplorerGame() async {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  ...foundWords,
-                  ...missingWords,
-                ].map((word) {
-                  final isFound = foundWords.contains(word);
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isFound ? Colors.green.shade100 : Colors.grey.shade200,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: isFound ? Colors.green.shade400 : Colors.grey.shade400,
-                      ),
-                    ),
-                    child: Text(
-                      word.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: isFound ? FontWeight.bold : FontWeight.normal,
-                        color: isFound ? Colors.green.shade700 : Colors.grey.shade600,
-                        decoration: isFound ? TextDecoration.lineThrough : null,
-                        decorationColor: Colors.green.shade700,
-                        decorationThickness: 2,
-                      ),
-                    ),
-                  );
-                }).toList(),
+                  ...foundWords.map((w) => _wordChip(w, _revealFound)),
+                  ...missingToMin.map((w) => _wordChip(w, _revealMissing)),
+                  ...extra.map((w) => _wordChip(w, _revealExtra)),
+                ],
               ),
             ],
           ),
@@ -1645,12 +1645,12 @@ Future<void> _finishExplorerGame() async {
         if (_gameMode == PracticeMode.explorer) {
           final wordLength = word.length >= 7 ? 7 : word.length;
           _wordsFoundByLength[wordLength] = (_wordsFoundByLength[wordLength] ?? 0) + 1;
-          
-          // Verificar si completó categoría
-          final total = _wordCountsByLength[wordLength] ?? 0;
+
+          // Verificar si alcanzó el OBJETIVO mínimo de la categoría.
+          final target = _targetFor(wordLength);
           final found = _wordsFoundByLength[wordLength] ?? 0;
-          
-          if (total > 0 && found == total) {
+
+          if (target > 0 && found == target) {
             HapticService.success();
             
             if (!mounted) return;
@@ -2000,11 +2000,11 @@ Future<void> showExitDialog() async {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildWordCounter(3, _wordCountsByLength[3] ?? 0),
-                            _buildWordCounter(4, _wordCountsByLength[4] ?? 0),
-                            _buildWordCounter(5, _wordCountsByLength[5] ?? 0),
-                            _buildWordCounter(6, _wordCountsByLength[6] ?? 0),
-                            _buildWordCounter('7+', _wordCountsByLength[7] ?? 0),
+                            _buildWordCounter(3),
+                            _buildWordCounter(4),
+                            _buildWordCounter(5),
+                            _buildWordCounter(6),
+                            _buildWordCounter('7+'),
                           ],
                         ),
                       ],
@@ -2354,11 +2354,12 @@ Future<void> showExitDialog() async {
     );
   }
 
-  // ✅ Contador "14/15"
-  Widget _buildWordCounter(dynamic length, int total) {
+  // ✅ Contador "14/15" — el denominador es el OBJETIVO mínimo, no el total real.
+  Widget _buildWordCounter(dynamic length) {
     final lengthKey = length is int ? length : 7;
     final found = _wordsFoundByLength[lengthKey] ?? 0;
-    
+    final total = _targetFor(lengthKey);
+
     final isComplete = total > 0 && found >= total;
     final hasFound = found > 0;
     
@@ -2372,7 +2373,7 @@ Future<void> showExitDialog() async {
           ),
         ),
         Text(
-          '$found/$total',
+          '${total > 0 && found > total ? total : found}/$total',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
@@ -2383,23 +2384,80 @@ Future<void> showExitDialog() async {
     );
   }
 
-  // ✅ Palabras disponibles por categoría - Mejorado para dialog
+  // Colores del revelado del explorador.
+  static const Color _revealFound = Color(0xFF16A34A);    // verde: encontradas
+  static const Color _revealMissing = Color(0xFFEA580C);  // naranja: faltaban (mínimo)
+  static const Color _revealExtra = Color(0xFF2563EB);    // azul: extra del tablero
+
+  Widget _legendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 11, height: 11,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(label,
+            style: const TextStyle(
+                fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+      ],
+    );
+  }
+
+  Widget _wordChip(String word, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        word.toUpperCase(),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: color),
+      ),
+    );
+  }
+
+  // ✅ Palabras por categoría con 3 colores: encontradas (verde), las que
+  // faltaron para el mínimo (naranja) y las extra hasta el total real (azul).
   List<Widget> _buildAvailableWordsByCategory() {
-    List<Widget> widgets = [];
-    
-    for (int length in [3, 4, 5, 6, 7]) {
-      final allWords = _allPossibleWords[length] ?? [];
-      if (allWords.isEmpty) continue;
-      
-      // Palabras no encontradas aún
-      final missing = allWords.where((w) => 
-        !_foundWords.contains(w.toLowerCase())
-      ).toList();
-      
-      if (missing.isEmpty) continue;
-      
+    final l10n = AppLocalizations.of(context);
+    final List<Widget> widgets = [];
+
+    // Leyenda de colores.
+    widgets.add(
+      Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            _legendDot(_revealFound, l10n.translate('explorerFound')),
+            _legendDot(_revealMissing, l10n.translate('explorerMissingTarget')),
+            _legendDot(_revealExtra, l10n.translate('explorerExtra')),
+          ],
+        ),
+      ),
+    );
+
+    for (final length in [3, 4, 5, 6, 7]) {
+      final all = List<String>.from(_allPossibleWords[length] ?? [])..sort();
+      if (all.isEmpty) continue;
+
+      final found =
+          all.where((w) => _foundWords.contains(w.toLowerCase())).toList();
+      final missing =
+          all.where((w) => !_foundWords.contains(w.toLowerCase())).toList();
+      final target = _targetFor(length);
+      final needToMin =
+          (target - found.length) > 0 ? (target - found.length) : 0;
+      final missingToMin = missing.take(needToMin).toList();
+      final extra = missing.skip(needToMin).toList();
+
       final categoryName = length == 7 ? '7+' : '$length';
-      
+
       widgets.add(
         Container(
           margin: const EdgeInsets.only(bottom: 16),
@@ -2415,13 +2473,14 @@ Future<void> showExitDialog() async {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      '$categoryName letras',
+                      '$categoryName ${l10n.translate('letters')}',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -2430,12 +2489,13 @@ Future<void> showExitDialog() async {
                     ),
                   ),
                   const SizedBox(width: 8),
+                  // Encontradas / mínimo · total real del tablero.
                   Text(
-                    '${missing.length} ${missing.length == 1 ? 'palabra' : 'palabras'}',
+                    '${found.length}/$target · ${l10n.translate('explorerTotal')} ${all.length}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -2444,42 +2504,30 @@ Future<void> showExitDialog() async {
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: missing.map((word) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.blue.shade300),
-                    ),
-                    child: Text(
-                      word.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  );
-                }).toList(),
+                children: [
+                  ...found.map((w) => _wordChip(w, _revealFound)),
+                  ...missingToMin.map((w) => _wordChip(w, _revealMissing)),
+                  ...extra.map((w) => _wordChip(w, _revealExtra)),
+                ],
               ),
             ],
           ),
         ),
       );
     }
-    
-    if (widgets.isEmpty) {
+
+    if (widgets.length == 1) {
+      // Solo la leyenda → no había palabras (caso raro).
       widgets.add(
         Container(
           padding: const EdgeInsets.all(20),
-          child: const Column(
+          child: Column(
             children: [
-              Icon(Icons.check_circle, size: 64, color: Colors.green),
-              SizedBox(height: 16),
+              const Icon(Icons.check_circle, size: 64, color: Colors.green),
+              const SizedBox(height: 16),
               Text(
-                '¡Encontraste todas las palabras!',
-                style: TextStyle(
+                l10n.translate('foundAllWords'),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.green,
@@ -2491,7 +2539,7 @@ Future<void> showExitDialog() async {
         ),
       );
     }
-    
+
     return widgets;
   }
 

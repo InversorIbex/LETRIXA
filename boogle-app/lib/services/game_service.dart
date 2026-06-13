@@ -72,9 +72,28 @@ class GameService {
   ) async {
     final allWords = await DictionaryService.getAllWords(language);
 
-    final words4 = allWords.where((w) => w.length == 4).toList();
-    final words5 = allWords.where((w) => w.length == 5).toList();
-    final words6 = allWords.where((w) => w.length == 6).toList();
+    // Una sola pasada para separar por longitud (en vez de 3 `.where()` sobre
+    // ~131k palabras), y MUESTREO pequeño de cada longitud antes de pasar al
+    // isolate. El generador solo prueba ~200 combinaciones, así que no necesita
+    // las decenas de miles de palabras del diccionario; copiar todas esas
+    // strings al isolate era justo lo que hacía que crear el tablero tardara
+    // mucho en móviles flojos. Con unos cientos basta y sobra para la variedad.
+    final words4 = <String>[];
+    final words5 = <String>[];
+    final words6 = <String>[];
+    for (final w in allWords) {
+      switch (w.length) {
+        case 4:
+          words4.add(w);
+          break;
+        case 5:
+          words5.add(w);
+          break;
+        case 6:
+          words6.add(w);
+          break;
+      }
+    }
 
     if (words5.isEmpty || words6.isEmpty) {
       return {
@@ -84,6 +103,22 @@ class GameService {
         'hintWord': null,
       };
     }
+
+    // Muestra aleatoria de cada longitud (sin copiar la lista completa).
+    List<String> sample(List<String> src, int n) {
+      if (src.length <= n) return List<String>.from(src);
+      final seen = <int>{};
+      final out = <String>[];
+      while (out.length < n) {
+        final i = _random.nextInt(src.length);
+        if (seen.add(i)) out.add(src[i]);
+      }
+      return out;
+    }
+
+    final sample4 = sample(words4, 120);
+    final sample5 = sample(words5, 250);
+    final sample6 = sample(words6, 250);
 
     // Construir el pool de letras del idioma en el isolate principal y pasarlo.
     final letterPool = <String>[];
@@ -97,9 +132,9 @@ class GameService {
     return compute(_generateBoardWithBonusIsolate, <String, dynamic>{
       'size': size,
       'letterPool': letterPool,
-      'words4': words4,
-      'words5': words5,
-      'words6': words6,
+      'words4': sample4,
+      'words5': sample5,
+      'words6': sample6,
     });
   }
 
@@ -413,16 +448,31 @@ class GameService {
     List<List<String>> board,
     Set<String> dict,
   ) {
-    const Map<int, int> maxPerLen = {3: 15, 4: 10, 5: 7, 6: 4, 7: 3};
+    // Cuenta TODAS las palabras del tablero por longitud (3,4,5,6 y 7+). Ya no
+    // hay tope por longitud: gracias a la poda por prefijo el coste es de
+    // milisegundos, así que el modo explorador puede mostrar el total real.
     final Map<int, Set<String>> wordsByLength = {
       3: {}, 4: {}, 5: {}, 6: {}, 7: {},
     };
 
-    bool allFull() {
-      for (final e in maxPerLen.entries) {
-        if (wordsByLength[e.key]!.length < e.value) return false;
+    // PODA POR PREFIJO: lista ordenada del diccionario + búsqueda binaria. Sin
+    // ella, en tableros pobres en palabras (donde `allFull()` no se cumple
+    // nunca) el DFS explora TODOS los caminos hasta longitud 10 y explota
+    // combinatoriamente en 5x5/6x6 → era lo que hacía que el modo explorador
+    // "tardara mucho en crear el tablero" en móviles lentos. El orden se calcula
+    // aquí, dentro del isolate, así que no bloquea la UI.
+    final List<String> sorted = dict.toList()..sort();
+    bool isPrefix(String p) {
+      int lo = 0, hi = sorted.length;
+      while (lo < hi) {
+        final mid = (lo + hi) >> 1;
+        if (sorted[mid].compareTo(p) < 0) {
+          lo = mid + 1;
+        } else {
+          hi = mid;
+        }
       }
-      return true;
+      return lo < sorted.length && sorted[lo].startsWith(p);
     }
 
     void dfs(int row, int col, String currentWord, Set<String> visited) {
@@ -432,16 +482,15 @@ class GameService {
         return;
       }
       final newWord = currentWord + board[row][col];
+      // Si el camino formado ya no es prefijo de ninguna palabra, cortar la rama.
+      if (!isPrefix(newWord)) return;
       final newVisited = Set<String>.from(visited)..add('$row,$col');
 
       if (newWord.length >= 3 && dict.contains(newWord)) {
         final cat = newWord.length <= 6 ? newWord.length : 7;
-        if (wordsByLength[cat]!.length < maxPerLen[cat]!) {
-          wordsByLength[cat]!.add(newWord.toLowerCase());
-        }
+        wordsByLength[cat]!.add(newWord.toLowerCase());
       }
 
-      if (allFull()) return;
       if (newWord.length >= 10) return;
 
       for (int dr = -1; dr <= 1; dr++) {

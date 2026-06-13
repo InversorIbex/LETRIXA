@@ -580,6 +580,14 @@
 
   "boardSize": "Taille du plateau",
   "availableWords": "Mots disponibles",
+  "boardWordsTitle": "Mots du plateau",
+  "minWordsAvailable": "Mots minimum disponibles",
+  "totalBoardWords": "Total des mots du plateau",
+  "explorerFound": "Trouvés",
+  "explorerMissingTarget": "Manquants (objectif)",
+  "explorerExtra": "Bonus du plateau",
+  "explorerTotal": "total",
+  "foundAllWords": "Tu as trouvé tous les mots !",
   "foundWords": "Mots trouvés",
 
   "exitGame": "Quitter la partie ?",

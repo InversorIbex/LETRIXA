@@ -580,6 +580,14 @@
 
   "boardSize": "Tamanho do tabuleiro",
   "availableWords": "Palavras disponíveis",
+  "boardWordsTitle": "Palavras do tabuleiro",
+  "minWordsAvailable": "Palavras mínimas disponíveis",
+  "totalBoardWords": "Total de palavras do tabuleiro",
+  "explorerFound": "Encontradas",
+  "explorerMissingTarget": "Faltaram (mínimo)",
+  "explorerExtra": "Extras do tabuleiro",
+  "explorerTotal": "total",
+  "foundAllWords": "Encontraste todas as palavras!",
   "foundWords": "Palavras encontradas",
 
   "exitGame": "Sair do jogo?",
