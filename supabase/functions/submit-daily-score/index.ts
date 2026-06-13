@@ -56,6 +56,7 @@ interface SubmitBody {
   solo_pts?: number;
   multi_pts?: number;
   multi_wins?: number;
+  multi_losses?: number; // nº de partidas multi RT terminadas en último lugar
   challenge_pts?: number;
   challenge_attempt?: number;
   challenge_time_s?: number;
@@ -80,6 +81,7 @@ function inferMode(body: SubmitBody): Mode {
   // really only carry one mode's data, but legacy clients may batch.
   if ((body.challenge_pts ?? 0) > 0) return "challenge";
   if ((body.multi_pts     ?? 0) > 0) return "multi";
+  if ((body.multi_losses  ?? 0) > 0) return "multi";
   return "solo";
 }
 
@@ -121,6 +123,8 @@ function validateCoherence(mode: Mode, pts: number, body: SubmitBody): string | 
   if (mode === "multi") {
     const wins = body.multi_wins ?? 0;
     if (wins < 0 || wins > 1) return "multi_wins_out_of_range";
+    const losses = body.multi_losses ?? 0;
+    if (losses < 0 || losses > 20) return "multi_losses_out_of_range";
   }
 
   if (mode === "challenge") {
@@ -292,6 +296,24 @@ serve(async (req) => {
       } catch (e) {
         // Not fatal — the global league has already been updated.
         console.error("add_score_to_active_custom_leagues error:", e);
+      }
+    }
+
+    // Penalización competitiva por terminar ÚLTIMO en multijugador RT (-10 por
+    // partida), con SUELO de liga (perder nunca baja de liga). Se aplica aunque
+    // los puntos del envío sean 0. Solo afecta a season_score (no a leagues
+    // personalizadas ni al histórico global, que solo crece).
+    if (mode === "multi") {
+      const losses = body.multi_losses ?? 0;
+      if (losses > 0) {
+        try {
+          await supabase.rpc("apply_competitive_delta", {
+            p_player_id: player_id,
+            p_delta:     -10 * losses,
+          });
+        } catch (e) {
+          console.error("apply_competitive_delta (multi penalty) error:", e);
+        }
       }
     }
 

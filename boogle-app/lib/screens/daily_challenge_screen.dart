@@ -141,6 +141,22 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       }
     }
     
+    // Restaurar progreso EN CURSO si el usuario cerró la app a mitad de reto.
+    // Esto impide que se reinicien los intentos cerrando y reabriendo la app.
+    final progress = await DailyChallengeService.getProgress(_language);
+    if (progress != null && progress['challengeNumber'] == _challengeNumber) {
+      final statesEncoded = progress['statesEncoded'] as String?;
+      final attemptsEncoded = progress['attemptsEncoded'] as String?;
+      if (statesEncoded != null && statesEncoded.isNotEmpty) {
+        _attemptStates = _decodeAttemptStates(statesEncoded);
+      }
+      if (attemptsEncoded != null) {
+        _attemptWords = _decodeAttemptWords(attemptsEncoded);
+      }
+      _currentAttempt = (progress['currentAttempt'] as int).clamp(0, 5);
+      _updateEliminatedLetters();
+    }
+
     setState(() {
       _isLoading = false;
     });
@@ -606,6 +622,15 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
         }
       }());
     } else {
+      // Intento fallido pero quedan intentos: persistir el progreso para que
+      // no se reinicien los intentos si el usuario cierra la app.
+      unawaited(DailyChallengeService.saveProgress(
+        language: _language,
+        challengeNumber: _challengeNumber,
+        currentAttempt: _currentAttempt,
+        statesEncoded: _encodeAttemptStates(_attemptStates),
+        attemptsEncoded: _encodeAttemptWords(_attemptWords),
+      ));
       await AudioService.play('error');
       await HapticService.medium();
     }
@@ -1063,6 +1088,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       statesEncoded: _encodeAttemptStates(_attemptStates),
       attemptsEncoded: _encodeAttemptWords(_attemptWords),
     );
+
+    // Reto terminado: borrar el progreso parcial.
+    await DailyChallengeService.clearProgress(_language);
 
     debugPrint('💾 Resultado guardado para ${_language.displayName}: ${won ? "GANADO" : "PERDIDO"} en $attempts intentos');
 

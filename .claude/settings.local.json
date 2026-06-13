@@ -142,7 +142,29 @@
       "Bash(/mnt/c/Users/manul/AppData/Local/Android/Sdk/build-tools/35.0.0/aapt2.exe dump *)",
       "Bash(/mnt/c/Users/manul/AppData/Local/Android/Sdk/build-tools/35.0.0/aapt.exe dump *)",
       "Bash(ls -la _shared/)",
-      "Bash(ls -la get-my-duels/)"
+      "Bash(ls -la get-my-duels/)",
+      "Bash(sed -n '698,703p' lib/screens/achievements_screen.dart)",
+      "Bash(sed -n '4,8p' lib/screens/create_duel_screen.dart)",
+      "Bash(sed -n '58,62p' lib/screens/create_duel_screen.dart)",
+      "Bash(sed -n '527,531p' lib/screens/create_duel_screen.dart)",
+      "Bash(sed -n '4,8p' lib/screens/duel_inbox_screen.dart)",
+      "Bash(sed -n '950p' lib/screens/practice_screen.dart)",
+      "Bash(sed -n '1089p' lib/screens/practice_screen.dart)",
+      "Bash(sed -n '2246p' lib/screens/practice_screen.dart)",
+      "Bash(sed -n '1573,1577p' lib/screens/profile_screen.dart)",
+      "Bash(sed -n '428,442p' lib/screens/ranking_screen.dart)",
+      "Bash(sed -n '142,148p' lib/screens/create_duel_screen.dart)",
+      "Bash(sed -n '206,212p' lib/screens/create_duel_screen.dart)",
+      "Bash(sed -n '420,455p' lib/screens/ranking_screen.dart)",
+      "Bash(sed -n '582,600p' lib/screens/round_break_screen.dart)",
+      "Bash(sed -n '693,712p' lib/screens/tutorial_screen.dart)",
+      "Bash(grep -iE \"\\\\.\\(json|txt|dic\\)$\")",
+      "Bash(find . -name \"version.json\" -not -path \"*/node_modules/*\")",
+      "Bash(find . -name \"whats_new.txt\" -not -path \"*/node_modules/*\")",
+      "Bash(ls boogle-app/store_listing/)",
+      "Bash(sort -t' ' -k2 -n)",
+      "Bash(node -e \"console.log\\(Object.keys\\(require\\('./package.json'\\).scripts\\).join\\(', '\\)\\)\")",
+      "Bash(node -e \"let p=require\\('./package.json'\\);console.log\\('sync-version:',p.scripts['sync-version']\\);console.log\\('prebuild:',p.scripts['prebuild']\\)\")"
     ]
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../providers/auth_provider.dart';
+import '../services/ranking_service.dart';
 import '../services/tutorial_service.dart';
 import '../services/version_check_service.dart';
 import '../utils/constants.dart';
@@ -20,11 +21,29 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String _localVersion = '';
   String? _remoteVersionPendingBanner;
+  ActiveSeason? _endingSeason; // temporada activa si quedan ≤10 días
+  bool _seasonBannerDismissed = false;
 
   @override
   void initState() {
     super.initState();
     _loadVersionAndCheckUpdate();
+    _checkSeasonEnding();
+  }
+
+  /// Carga la temporada activa y muestra un aviso si quedan 10 días o menos
+  /// para que termine, animando al jugador a puntuar antes del cierre.
+  Future<void> _checkSeasonEnding() async {
+    final season = await RankingService.fetchActiveSeason();
+    if (!mounted || season == null) return;
+    final days = season.daysRemaining;
+    if (days >= 0 && days <= 10) {
+      setState(() => _endingSeason = season);
+    }
+  }
+
+  void _dismissSeasonBanner() {
+    setState(() => _seasonBannerDismissed = true);
   }
 
   Future<void> _loadVersionAndCheckUpdate() async {
@@ -92,6 +111,11 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 if (_remoteVersionPendingBanner != null) ...[
                   _buildUpdateBanner(l10n),
+                  const SizedBox(height: 12),
+                ],
+
+                if (_endingSeason != null && !_seasonBannerDismissed) ...[
+                  _buildSeasonEndingBanner(_endingSeason!),
                   const SizedBox(height: 12),
                 ],
 
@@ -177,11 +201,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
 
                 // Logo con frase motivacional
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -195,17 +219,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(
                         l10n.appTitle,
                         style: const TextStyle(
-                          fontSize: 48,
+                          fontSize: 34,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
-                          letterSpacing: 4,
+                          letterSpacing: 3,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         l10n.motivationalPhrase,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 13,
                           color: Colors.white,
                           fontWeight: FontWeight.w500,
                         ),
@@ -215,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
 
                 // Botones de juego
                 Flexible(
@@ -251,6 +275,22 @@ class _HomeScreenState extends State<HomeScreen> {
                             dark: [Colors.green.shade800, Colors.teal.shade900],
                           ),
                           onTap: () => Navigator.pushNamed(context, '/multiplayer-hub'),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Jugar contra BOT
+                        _buildGameModeButton(
+                          context: context,
+                          title: l10n.translate('botSelectTitle'),
+                          subtitle: l10n.translate('botSelectSubtitle'),
+                          icon: Icons.smart_toy_rounded,
+                          gradient: _modeGradient(
+                            context,
+                            light: [Colors.purple.shade400, Colors.pink.shade400],
+                            dark: [Colors.purple.shade800, Colors.pink.shade900],
+                          ),
+                          onTap: () => Navigator.pushNamed(context, '/bots'),
                         ),
 
                         const SizedBox(height: 8),
@@ -374,6 +414,73 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Aviso de fin de temporada (≤10 días). Anima a puntuar antes del cierre.
+  /// El descenso es suave: solo el 5% inferior baja de liga.
+  Widget _buildSeasonEndingBanner(ActiveSeason season) {
+    final days = season.daysRemaining;
+    final daysText = days <= 0
+        ? '¡La temporada termina hoy!'
+        : days == 1
+            ? '¡Queda 1 día de temporada!'
+            : 'Quedan $days días de temporada';
+
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.accent, AppColors.primary],
+          ),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.2),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.emoji_events, color: Colors.white, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    daysText,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                  Text(
+                    '¡Puntúa ahora para asegurar tu liga!',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: _dismissSeasonBanner,
+              icon: const Icon(Icons.close, color: Colors.white, size: 20),
+            ),
+          ],
         ),
       ),
     );

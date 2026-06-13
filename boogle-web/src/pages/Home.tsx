@@ -2,7 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef, useState } from 'react'
 import {
   Trophy, Users2, Calendar, Globe2, Crown, Award, Sparkles,
-  Zap, Heart, ChevronDown, Star, Smartphone,
+  Zap, Heart, ChevronDown, Star, Smartphone, Bot, Swords,
 } from 'lucide-react'
 
 // ─── Configuración ────────────────────────────────────────────────────────────
@@ -153,8 +153,8 @@ function Hero() {
               maxWidth: 520,
             }}>
               Juego de palabras estilo Boggle moderno con multijugador en tiempo real,
-              reto diario y ligas privadas. <strong style={{ color: C.text }}>7 idiomas</strong>,
-              <strong style={{ color: C.text }}> 58 logros</strong>, ranking global.
+              duelos 1v1, modo contra bots, reto diario y ligas privadas. <strong style={{ color: C.text }}>7 idiomas</strong>,
+              <strong style={{ color: C.text }}> 69 logros</strong>, ranking global.
             </p>
 
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
@@ -382,7 +382,7 @@ function Starfield() {
 function StatsBar() {
   const stats = [
     { value: '7',   label: 'idiomas' },
-    { value: '58',  label: 'logros' },
+    { value: '69',  label: 'logros' },
     { value: '15',  label: 'niveles' },
     { value: '∞',   label: 'palabras' },
   ]
@@ -435,7 +435,7 @@ function StatsBar() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-//   MODES — Tres modos de juego
+//   MODES — Modos de juego
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function Modes() {
@@ -448,6 +448,24 @@ function Modes() {
       tint: C.cyan,
       img: '/letri_excited.webp',
       features: ['Salas privadas con QR', '5 rondas sincronizadas', 'Ranking en tiempo real'],
+    },
+    {
+      icon: <Swords size={28} />,
+      tag: 'Reto asíncrono 1v1',
+      title: 'Duelo',
+      desc: 'Desafía a un amigo: comparte un enlace, jugáis el mismo tablero cuando queráis y se comparan las puntuaciones.',
+      tint: C.pink,
+      img: '/letri_excited.webp',
+      features: ['Comparte por enlace', 'Mismo tablero', 'Hasta 6 días para responder'],
+    },
+    {
+      icon: <Bot size={28} />,
+      tag: '17 rivales · 4 niveles',
+      title: 'Modo Bot',
+      desc: 'Juega en solitario contra 17 oponentes con personalidad propia, de Fácil a Experto. Sube de nivel (1 a 100) con cada bot ganando puntos.',
+      tint: C.amber,
+      img: '/letri_champion.webp',
+      features: ['De Fácil a Experto', 'Progresión por nivel', 'Estrellas y logros'],
     },
     {
       icon: <Calendar size={28} />,
@@ -476,12 +494,12 @@ function Modes() {
     }}>
       <SectionHeader
         kicker="Modos de juego"
-        title={<>Tres formas <span style={{
+        title={<>Cinco formas <span style={{
           background: `linear-gradient(135deg, ${C.cyan}, ${C.lime})`,
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
         }}>de jugar</span></>}
-        lead="Solo, contra el reloj o contra tus amigos. Tú eliges cómo competir."
+        lead="Solo, contra bots, contra el reloj o contra tus amigos. Tú eliges cómo competir."
       />
 
       <div style={{
@@ -880,7 +898,7 @@ function Features() {
     { icon: <Trophy size={22} />, title: 'Ranking global',     desc: 'Temporadas con ligas de bronce a maestro. Compite por la cima.',                           tint: C.lime },
     { icon: <Crown size={22} />,  title: 'Ligas privadas',     desc: 'Crea tu liga (premium) de 7, 14 o 30 días. Comparte el código con tu grupo.',          tint: C.purple },
     { icon: <Globe2 size={22} />, title: '7 idiomas',          desc: 'Español, inglés (US/UK), francés, alemán y portugués (BR/PT). Diccionarios reales.',     tint: C.cyan },
-    { icon: <Award size={22} />,  title: '58 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.',                            tint: C.pink },
+    { icon: <Award size={22} />,  title: '69 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.',                            tint: C.pink },
     { icon: <Zap size={22} />,    title: 'Sin login forzado',  desc: 'Empieza a jugar al instante. Crea cuenta solo si quieres sincronizar.',                   tint: C.amber },
     { icon: <Heart size={22} />,  title: 'Pago único premium', desc: 'No es suscripción. Un único pago elimina anuncios y desbloquea las ligas privadas.',     tint: C.cyan },
   ]
@@ -1053,7 +1071,7 @@ function FAQ() {
     },
     {
       q: '¿Funciona sin internet?',
-      a: 'El modo práctica y el reto diario funcionan offline una vez descargado el diccionario. El multijugador requiere conexión.',
+      a: 'El modo práctica, el reto diario y el modo contra bots funcionan offline una vez descargado el diccionario. El multijugador en tiempo real y los duelos requieren conexión.',
     },
     {
       q: '¿Tendrá versión para iPhone?',
@@ -1061,7 +1079,7 @@ function FAQ() {
     },
     {
       q: '¿Cómo se calcula la puntuación?',
-      a: 'Cada palabra suma puntos según su longitud: 3 letras = 1 pt, 4 letras = 2 pt, 5 letras = 3 pt, y así. Las palabras más largas multiplican.',
+      a: 'Cada palabra suma puntos según su longitud: 3 letras = 1 pt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 y 8 o más = 15 pts. Cuanto más larga, más puntúa.',
     },
   ]
 

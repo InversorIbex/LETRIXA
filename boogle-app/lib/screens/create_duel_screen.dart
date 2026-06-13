@@ -3,7 +3,6 @@
 // y al terminar se genera el reto + enlace para compartir.
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -57,7 +56,6 @@ class _CreateDuelScreenState extends State<CreateDuelScreen> {
   int _timeLimit = 90;
   bool _isPremium = false;
   List<List<String>> _board = const [];
-  String? _error;
 
   // Una frase por sesión para evitar parpadeos en rebuilds.
   late final String _quote = MotivationalQuotesService.getRandomQuote();
@@ -143,7 +141,6 @@ class _CreateDuelScreenState extends State<CreateDuelScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
         _phase = _Phase.pickConfig;
       });
     }
@@ -207,7 +204,6 @@ class _CreateDuelScreenState extends State<CreateDuelScreen> {
       debugPrint('[duel] create_duel FAILED at ${totalSw.elapsedMilliseconds}ms: ${e.code}');
       if (!mounted) return;
       setState(() {
-        _error = e.code;
         _phase = _Phase.playing; // permite reintentar el envío
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -526,7 +522,7 @@ class _CreateDuelScreenState extends State<CreateDuelScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    '${size}×$size',
+                    '$size×$size',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,

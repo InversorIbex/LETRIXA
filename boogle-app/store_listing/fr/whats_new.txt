@@ -1,6 +1,6 @@
 Nouveautés :
-• Nouveau Mode Duel ! Défiez un ami en 1v1 : partagez un lien, jouez sur la même grille et comparez les scores.
-• Jusqu'à 6 jours pour accepter le défi.
-• Statistiques de duel dans votre profil et nouvel onglet de succès.
-• Améliorations visuelles et nouvelles phrases motivantes avec la mascotte Letri.
-• Diverses corrections et améliorations de performance.
+• NOUVEAU Mode Bot ! Joue en solo contre 17 adversaires au caractère unique, de Facile à Expert.
+• Monte de niveau (1 à 100) avec chaque bot en gagnant des points : plus tu joues, plus tu progresses.
+• Chaque bot te provoque avec ses propres répliques avant, pendant et après la partie.
+• Gagne des étoiles et débloque des succès en les battant.
+• Difficulté rééquilibrée et améliorations de performances.

@@ -8,6 +8,7 @@ class DailyChallengeService {
   static const String _completedPrefix = 'daily_challenge_completed_';
   static const String _resultPrefix = 'daily_challenge_result_';
   static const String _statsPrefix = 'daily_challenge_stats_';
+  static const String _progressPrefix = 'daily_challenge_progress_';
 
   /// Obtiene la palabra del día para un idioma específico
   static Future<String> getDailyWord(GameLanguage language) async {
@@ -99,6 +100,57 @@ class DailyChallengeService {
 
     // Actualizar estadísticas POR IDIOMA
     await _updateStats(language, won, attempts);
+  }
+
+  /// Guarda el progreso EN CURSO del reto de hoy (intentos parciales antes de
+  /// terminar) PARA UN IDIOMA ESPECÍFICO. Esto evita que un usuario pueda
+  /// "reiniciar" sus intentos cerrando la app a mitad de reto.
+  ///
+  /// Solo debe llamarse cuando el reto NO está terminado todavía. El resultado
+  /// final se guarda con [saveChallengeResult].
+  static Future<void> saveProgress({
+    required GameLanguage language,
+    required int challengeNumber,
+    required int currentAttempt,
+    required String statesEncoded,
+    required String attemptsEncoded,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _getTodayKey();
+    final key = '$_progressPrefix${language.name}_$today';
+    // Formato: challengeNumber|currentAttempt|statesEncoded|attemptsEncoded
+    final value =
+        '$challengeNumber|$currentAttempt|$statesEncoded|$attemptsEncoded';
+    await prefs.setString(key, value);
+  }
+
+  /// Recupera el progreso EN CURSO del reto de hoy si existe (y corresponde al
+  /// reto de hoy). Devuelve null si no hay progreso parcial guardado.
+  static Future<Map<String, dynamic>?> getProgress(GameLanguage language) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _getTodayKey();
+    final key = '$_progressPrefix${language.name}_$today';
+    final raw = prefs.getString(key);
+    if (raw == null) return null;
+
+    final parts = raw.split('|');
+    if (parts.length < 4) return null;
+
+    return {
+      'challengeNumber': int.tryParse(parts[0]) ?? 0,
+      'currentAttempt': int.tryParse(parts[1]) ?? 0,
+      'statesEncoded': parts[2],
+      'attemptsEncoded': parts[3],
+    };
+  }
+
+  /// Borra el progreso en curso (se llama al terminar el reto, ya sea por
+  /// victoria o por agotar los 5 intentos).
+  static Future<void> clearProgress(GameLanguage language) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _getTodayKey();
+    final key = '$_progressPrefix${language.name}_$today';
+    await prefs.remove(key);
   }
 
   /// Obtiene el resultado del reto de hoy si existe PARA UN IDIOMA ESPECÍFICO

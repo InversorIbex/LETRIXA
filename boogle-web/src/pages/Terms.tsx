@@ -54,6 +54,8 @@ Estos términos constituyen un acuerdo legal entre tú (el "Usuario") y LETRIXA 
         body={`LETRIXA es un juego de palabras gratuito (con compras opcionales premium) que ofrece:
 - Modo Práctica individual
 - Modo Multijugador en tiempo real
+- Modo Duelo (reto asíncrono 1v1)
+- Modo contra Bots (un jugador, 17 oponentes)
 - Reto Diario
 - Ranking global y temporadas
 - Ligas personalizadas (premium)

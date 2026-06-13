@@ -1572,7 +1572,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                         : '4-8 caracteres. El sufijo $suffix no se puede cambiar.',
                     helperMaxLines: 2,
                     suffixText: isPremium ? null : suffix,
-                    suffixStyle: TextStyle(
+                    suffixStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),

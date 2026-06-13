@@ -37,6 +37,10 @@ import 'screens/premium_screen.dart';
 import 'screens/upgrade_screen.dart';
 import 'screens/round_break_screen.dart';
 import 'screens/multiplayer_hub_screen.dart';
+import 'screens/bot_select_screen.dart';
+import 'screens/bot_config_screen.dart';
+import 'screens/bot_game_screen.dart';
+import 'models/bot_player.dart';
 import 'screens/duel_inbox_screen.dart';
 import 'screens/create_duel_screen.dart';
 import 'screens/duel_share_screen.dart';
@@ -294,6 +298,36 @@ class _LetrixaAppState extends State<LetrixaApp> {
                     type: PageTransitionType.fade,
                     duration: const Duration(milliseconds: 300),
                     child: const MultiplayerMenuScreen(),
+                    settings: settings,
+                  );
+
+                case '/bots':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const BotSelectScreen(),
+                    settings: settings,
+                  );
+
+                case '/bot-config':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: BotConfigScreen(bot: settings.arguments as BotPlayer),
+                    settings: settings,
+                  );
+
+                case '/bot-game':
+                  final a = settings.arguments as Map<String, dynamic>;
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: BotGameScreen(
+                      bot: a['bot'] as BotPlayer,
+                      boardSize: a['boardSize'] as int,
+                      rounds: a['rounds'] as int,
+                      seconds: a['seconds'] as int,
+                    ),
                     settings: settings,
                   );
 

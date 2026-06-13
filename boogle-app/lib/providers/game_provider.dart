@@ -559,6 +559,32 @@ class GameProvider with ChangeNotifier {
     }
   }
 
+  /// Calcula la puntuación ACUMULADA por jugador sumando todas las rondas
+  /// jugadas hasta [upToRound] (incluida). Devuelve un mapa player_id -> total.
+  /// Se usa en la pantalla entre rondas para mostrar el marcador global.
+  Future<Map<String, int>> loadCumulativeScores(
+      String roomCode, int upToRound) async {
+    try {
+      final response = await _supabase
+          .from('player_words')
+          .select('player_id, word, round_number')
+          .eq('room_code', roomCode)
+          .lte('round_number', upToRound);
+
+      final Map<String, int> totalByPlayer = {};
+      for (final row in response as List) {
+        final playerId = row['player_id'] as String;
+        final word = row['word'] as String;
+        totalByPlayer[playerId] =
+            (totalByPlayer[playerId] ?? 0) + GameService.calculateScore(word);
+      }
+      return totalByPlayer;
+    } catch (e) {
+      debugPrint('❌ Error cargando stats acumuladas: $e');
+      return <String, int>{};
+    }
+  }
+
   /// Resincroniza el timer con el servidor (útil tras desbloqueo de pantalla)
   Future<void> resyncTimer(String roomCode) async {
     if (!_isGameActive || _isRoundBreak) return;

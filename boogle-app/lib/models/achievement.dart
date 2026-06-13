@@ -5,6 +5,7 @@ enum AchievementCategory {
   dailyChallenge, // Reto diario
   social,     // Multijugador
   duel,       // Modo Duelo (reto asíncrono 1v1)
+  bot,        // Multijugador vs BOT (campaña contra figuras literarias)
 }
 
 class Achievement {

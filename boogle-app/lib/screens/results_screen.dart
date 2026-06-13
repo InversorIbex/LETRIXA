@@ -158,6 +158,10 @@ class _ResultsScreenState extends State<ResultsScreen>
       );
 
       final isWinner = currentPlayer.id == _sortedPlayers.first.id;
+      // Último de la sala (penalización -10). Requiere ≥2 jugadores y no ser
+      // a la vez primero (sala de 1 no penaliza).
+      final isLast = _sortedPlayers.length > 1 &&
+          currentPlayer.id == _sortedPlayers.last.id;
 
       // Actualizar estadísticas locales
       await StatsService.updateMultiplayerStats(
@@ -184,13 +188,16 @@ class _ResultsScreenState extends State<ResultsScreen>
             score: PendingScore(
               multiPts: multiScore,
               multiWins: isWinner ? 1 : 0,
+              multiLosses: isLast ? 1 : 0,
             ),
           ));
         } else {
-          await ScoreService.addMultiScore(pts: multiScore, won: isWinner);
+          await ScoreService.addMultiScore(
+              pts: multiScore, won: isWinner, lost: isLast);
         }
       } else {
-        await ScoreService.addMultiScore(pts: multiScore, won: isWinner);
+        await ScoreService.addMultiScore(
+            pts: multiScore, won: isWinner, lost: isLast);
       }
       
       // Actualizar logros

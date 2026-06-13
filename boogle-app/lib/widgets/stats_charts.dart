@@ -465,7 +465,6 @@ class StreakCalendar extends StatelessWidget {
   }
 
   Widget _buildMiniCalendar() {
-    final today = DateTime.now();
 
     return Wrap(
       spacing: 4,

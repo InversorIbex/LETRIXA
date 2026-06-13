@@ -11,6 +11,7 @@ class PendingScore {
   final int soloPts;
   final int multiPts;
   final int multiWins;
+  final int multiLosses; // nº de partidas multi RT terminadas en ÚLTIMO lugar
   final int challengePts;
   final int? challengeAttempt; // 1-5
   final int? challengeTimeSec;
@@ -19,6 +20,7 @@ class PendingScore {
     this.soloPts = 0,
     this.multiPts = 0,
     this.multiWins = 0,
+    this.multiLosses = 0,
     this.challengePts = 0,
     this.challengeAttempt,
     this.challengeTimeSec,
@@ -28,6 +30,7 @@ class PendingScore {
     int? soloPts,
     int? multiPts,
     int? multiWins,
+    int? multiLosses,
     int? challengePts,
     int? challengeAttempt,
     int? challengeTimeSec,
@@ -35,6 +38,7 @@ class PendingScore {
     soloPts: soloPts ?? this.soloPts,
     multiPts: multiPts ?? this.multiPts,
     multiWins: multiWins ?? this.multiWins,
+    multiLosses: multiLosses ?? this.multiLosses,
     challengePts: challengePts ?? this.challengePts,
     challengeAttempt: challengeAttempt ?? this.challengeAttempt,
     challengeTimeSec: challengeTimeSec ?? this.challengeTimeSec,
@@ -44,6 +48,7 @@ class PendingScore {
     'solo_pts': soloPts,
     'multi_pts': multiPts,
     'multi_wins': multiWins,
+    'multi_losses': multiLosses,
     'challenge_pts': challengePts,
     'challenge_attempt': challengeAttempt,
     'challenge_time_s': challengeTimeSec,
@@ -53,13 +58,18 @@ class PendingScore {
     soloPts: j['solo_pts'] ?? 0,
     multiPts: j['multi_pts'] ?? 0,
     multiWins: j['multi_wins'] ?? 0,
+    multiLosses: j['multi_losses'] ?? 0,
     challengePts: j['challenge_pts'] ?? 0,
     challengeAttempt: j['challenge_attempt'],
     challengeTimeSec: j['challenge_time_s'],
   );
 
   bool get isEmpty =>
-      soloPts == 0 && multiPts == 0 && challengePts == 0 && multiWins == 0;
+      soloPts == 0 &&
+      multiPts == 0 &&
+      challengePts == 0 &&
+      multiWins == 0 &&
+      multiLosses == 0;
 
   static const empty = PendingScore();
 }
@@ -228,11 +238,17 @@ class ScoreService {
     ));
   }
 
-  /// Añade puntos multijugador al acumulado local
-  static Future<void> addMultiScore({required int pts, required bool won}) async {
+  /// Añade puntos multijugador al acumulado local.
+  /// [lost] = el jugador terminó en ÚLTIMO lugar de la sala (penalización).
+  static Future<void> addMultiScore({
+    required int pts,
+    required bool won,
+    bool lost = false,
+  }) async {
     await _modifyPending((p) => p.copyWith(
       multiPts: p.multiPts + pts,
       multiWins: p.multiWins + (won ? 1 : 0),
+      multiLosses: p.multiLosses + (lost ? 1 : 0),
     ));
   }
 

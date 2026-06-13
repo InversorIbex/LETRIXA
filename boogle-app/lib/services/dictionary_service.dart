@@ -9,7 +9,7 @@ class DictionaryService {
   static final Map<GameLanguage, Set<String>> _dictionaries = {};
   static final Map<GameLanguage, bool> _initialized = {};
   static GameLanguage? _currentLanguage;
-  
+
   // Versión del diccionario - incrementar cuando se actualice
   static const String _dictionaryVersion = '4.0'; // Versión 4.0 = 7 idiomas
 
@@ -26,7 +26,7 @@ class DictionaryService {
       final prefs = await SharedPreferences.getInstance();
       final cachedVersion = prefs.getString('dictionary_version_${_languageToString(language)}');
       final cached = prefs.getString('dictionary_cache_${_languageToString(language)}');
-      
+
       // Si la versión del caché coincide con la actual, usar caché
       if (cached != null && cachedVersion == _dictionaryVersion) {
         _dictionaries[language] = Set<String>.from(jsonDecode(cached));
@@ -34,8 +34,8 @@ class DictionaryService {
         _currentLanguage = language;
         return;
       }
-      
-      // 🔧 Si la versión no coincide o no hay caché, cargar desde assets
+
+      // Si la versión no coincide o no hay caché, cargar desde assets
       String assetPath;
       switch (language) {
         case GameLanguage.es:
@@ -62,7 +62,7 @@ class DictionaryService {
       final List<dynamic> words = jsonDecode(data);
       _dictionaries[language] = words.map((w) => w.toString().toUpperCase()).toSet();
 
-      // Guardar en cache con la nueva versión
+      // Guardar en cache con la versión actual
       await prefs.setString('dictionary_cache_${_languageToString(language)}', jsonEncode(_dictionaries[language]!.toList()));
       await prefs.setString('dictionary_version_${_languageToString(language)}', _dictionaryVersion);
       _initialized[language] = true;

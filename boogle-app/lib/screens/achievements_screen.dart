@@ -45,7 +45,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 7, vsync: this);
+    _tabController = TabController(length: 8, vsync: this);
     _loadAchievements();
     _loadPracticeStats();
     _loadStreakStats();
@@ -350,6 +350,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                         Tab(text: l10n.translate('social')),
                         Tab(text: l10n.translate('practice')),
                         Tab(text: l10n.translate('duel_hub_duel_title')),
+                        Tab(text: l10n.translate('achCategoryBot')),
                         Tab(text: l10n.translate('seasonBadgesTab')),
                       ],
                     ),
@@ -367,6 +368,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                           _buildAchievementsList(AchievementCategory.social, l10n),
                           _buildPracticeTab(l10n),
                           _buildDuelTab(l10n),
+                          _buildAchievementsList(AchievementCategory.bot, l10n),
                           _buildSeasonBadgesTab(l10n),
                         ],
                       ),
@@ -695,7 +697,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 colors: [AppColors.pink, AppColors.accent],
               ),
               borderRadius: BorderRadius.circular(20),

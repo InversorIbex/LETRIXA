@@ -231,7 +231,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final gameProvider = context.read<GameProvider>();
 
     if (!gameProvider.isGameActive || gameProvider.isRoundBreak ||
-        gameProvider.isGameFinished || _isValidating) return;
+        gameProvider.isGameFinished || _isValidating) {
+      return;
+    }
 
     final cellKey = '$row,$col';
 

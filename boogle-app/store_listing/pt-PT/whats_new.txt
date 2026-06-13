@@ -1,6 +1,6 @@
 Novidades:
-• Novo Modo Duelo! Desafia um amigo 1v1: partilha um link, jogam o mesmo tabuleiro e comparam as pontuações.
-• Até 6 dias para aceitar o desafio.
-• Estatísticas de duelo no teu perfil e novo separador de conquistas.
-• Melhorias visuais e novas frases motivadoras com a mascote Letri.
-• Diversas correções e melhorias de desempenho.
+• NOVO Modo Bot! Joga a solo contra 17 rivais com personalidade própria, do Fácil ao Especialista.
+• Sobe de nível (1 a 100) com cada bot ganhando pontos: quanto mais jogas, mais sobes.
+• Cada bot provoca-te com frases próprias antes, durante e no fim da partida.
+• Ganha estrelas e desbloqueia conquistas ao derrotá-los.
+• Dificuldade reequilibrada e melhorias de desempenho.

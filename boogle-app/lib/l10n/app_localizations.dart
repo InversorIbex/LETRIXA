@@ -536,6 +536,90 @@ abstract class AppLocalizations {
   /// **'General Statistics'**
   String get generalStats;
 
+  /// No description provided for @seasonBadgesTab.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Badges'**
+  String get seasonBadgesTab;
+
+  /// No description provided for @seasonBadgesIntro.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Each season lasts 3 months. When it ends, the top players of each language earn a badge.'**
+  String get seasonBadgesIntro;
+
+  /// No description provided for @seasonBadgesEmpty.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You have no badges yet. Climb the season ranking to earn one!'**
+  String get seasonBadgesEmpty;
+
+  /// No description provided for @seasonBadgesRank.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rank'**
+  String get seasonBadgesRank;
+
+  /// No description provided for @profileTotalGames.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Total games'**
+  String get profileTotalGames;
+
+  /// No description provided for @profileLongestWord.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Longest word'**
+  String get profileLongestWord;
+
+  /// No description provided for @profileMultiplayerTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Multiplayer'**
+  String get profileMultiplayerTitle;
+
+  /// No description provided for @profileMultiplayerSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Real-time matches'**
+  String get profileMultiplayerSubtitle;
+
+  /// No description provided for @profileMultiplayerEmpty.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play your first multiplayer match'**
+  String get profileMultiplayerEmpty;
+
+  /// No description provided for @profileMpPlayed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Played'**
+  String get profileMpPlayed;
+
+  /// No description provided for @profileMpWins.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Wins'**
+  String get profileMpWins;
+
+  /// No description provided for @profileMpWinRate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win rate'**
+  String get profileMpWinRate;
+
+  /// No description provided for @profileMpWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Words'**
+  String get profileMpWords;
+
+  /// No description provided for @profileMpPoints.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Points'**
+  String get profileMpPoints;
+
   /// No description provided for @wins.
   ///
   /// In en_GB, this message translates to:
@@ -1046,6 +1130,42 @@ abstract class AppLocalizations {
   /// **'Daily Challenge'**
   String get tutorialModeDailyChallenge;
 
+  /// No description provided for @tutorialModeDuel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'1v1 Duel'**
+  String get tutorialModeDuel;
+
+  /// No description provided for @tutorialModeBot.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Vs BOTs'**
+  String get tutorialModeBot;
+
+  /// No description provided for @tutorialDuelTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Duel Mode'**
+  String get tutorialDuelTitle;
+
+  /// No description provided for @tutorialDuelDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge a friend to a turn-based 1v1 duel: share a link or code, play the same board, and the higher score wins. Earn season points!'**
+  String get tutorialDuelDesc;
+
+  /// No description provided for @tutorialBotTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play vs BOTs'**
+  String get tutorialBotTitle;
+
+  /// No description provided for @tutorialBotDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Take on 17 bots, each with its own personality, from easy to expert. Beat them to earn up to 3 stars per bot and unlock achievements. Some are Premium-only.'**
+  String get tutorialBotDesc;
+
   /// No description provided for @tutorialScoringTitle.
   ///
   /// In en_GB, this message translates to:
@@ -1069,6 +1189,30 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Compete with players in your language. Climb the league every week.'**
   String get tutorialRankingsDesc;
+
+  /// No description provided for @tutorialLeaguesTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Private Leagues'**
+  String get tutorialLeaguesTitle;
+
+  /// No description provided for @tutorialLeaguesDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create a league with a code and compete with friends in your own ranking for a limited time. Show who rules the words!'**
+  String get tutorialLeaguesDesc;
+
+  /// No description provided for @tutorialPremiumTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go Premium'**
+  String get tutorialPremiumTitle;
+
+  /// No description provided for @tutorialPremiumDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'One-time purchase, no subscription: remove ads, unlock the exclusive bots and sync your score instantly. Support the game.'**
+  String get tutorialPremiumDesc;
 
   /// No description provided for @bottomHome.
   ///
@@ -3236,6 +3380,18 @@ abstract class AppLocalizations {
   /// **'pts season'**
   String get rankingsPtsSeason;
 
+  /// No description provided for @rankingsLeagueThresholdsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Points per league'**
+  String get rankingsLeagueThresholdsTitle;
+
+  /// No description provided for @rankingsPtsShort.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'pts'**
+  String get rankingsPtsShort;
+
   /// No description provided for @rankingsLeague.
   ///
   /// In en_GB, this message translates to:
@@ -3643,6 +3799,258 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Win 25 duels'**
   String get ach_duel_master_desc;
+
+  /// No description provided for @achCategoryBot.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bots'**
+  String get achCategoryBot;
+
+  /// No description provided for @ach_bot_first_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First Bot Down!'**
+  String get ach_bot_first_title;
+
+  /// No description provided for @ach_bot_first_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win your first game against a bot'**
+  String get ach_bot_first_desc;
+
+  /// No description provided for @ach_bot_wins_10_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bot Hunter'**
+  String get ach_bot_wins_10_title;
+
+  /// No description provided for @ach_bot_wins_10_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Beat bots 10 times'**
+  String get ach_bot_wins_10_desc;
+
+  /// No description provided for @ach_bot_wins_25_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Machine Tamer'**
+  String get ach_bot_wins_25_title;
+
+  /// No description provided for @ach_bot_wins_25_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Beat bots 25 times'**
+  String get ach_bot_wins_25_desc;
+
+  /// No description provided for @ach_bot_expert_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Brilliant Mind'**
+  String get ach_bot_expert_title;
+
+  /// No description provided for @ach_bot_expert_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Beat an expert-level bot'**
+  String get ach_bot_expert_desc;
+
+  /// No description provided for @ach_bot_perfect_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Three Stars!'**
+  String get ach_bot_perfect_title;
+
+  /// No description provided for @ach_bot_perfect_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Earn 3 stars against a bot'**
+  String get ach_bot_perfect_desc;
+
+  /// No description provided for @ach_bot_stars_25_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Star Collector'**
+  String get ach_bot_stars_25_title;
+
+  /// No description provided for @ach_bot_stars_25_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Collect 25 stars against bots'**
+  String get ach_bot_stars_25_desc;
+
+  /// No description provided for @ach_bot_defeat_all_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Full Library'**
+  String get ach_bot_defeat_all_title;
+
+  /// No description provided for @ach_bot_defeat_all_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Beat all 17 bots'**
+  String get ach_bot_defeat_all_desc;
+
+  /// No description provided for @ach_bot_stars_all_title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Master of Letters'**
+  String get ach_bot_stars_all_title;
+
+  /// No description provided for @ach_bot_stars_all_desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Earn all 3 stars on all 17 bots'**
+  String get ach_bot_stars_all_desc;
+
+  /// No description provided for @botSelectTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play vs BOT'**
+  String get botSelectTitle;
+
+  /// No description provided for @botSelectSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Choose your opponent'**
+  String get botSelectSubtitle;
+
+  /// No description provided for @botLevelEasy.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Easy'**
+  String get botLevelEasy;
+
+  /// No description provided for @botLevelMedium.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Medium'**
+  String get botLevelMedium;
+
+  /// No description provided for @botLevelHard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Advanced'**
+  String get botLevelHard;
+
+  /// No description provided for @botLevelExpert.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Expert'**
+  String get botLevelExpert;
+
+  /// No description provided for @botLockedMsg.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Available with Premium'**
+  String get botLockedMsg;
+
+  /// No description provided for @botComingSoon.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Coming very soon!'**
+  String get botComingSoon;
+
+  /// No description provided for @botRound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Round'**
+  String get botRound;
+
+  /// No description provided for @botStart.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start'**
+  String get botStart;
+
+  /// No description provided for @botNextRound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next round'**
+  String get botNextRound;
+
+  /// No description provided for @botYou.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You'**
+  String get botYou;
+
+  /// No description provided for @botYouWin.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You win!'**
+  String get botYouWin;
+
+  /// No description provided for @botYouLose.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You lose'**
+  String get botYouLose;
+
+  /// No description provided for @botDraw.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Draw!'**
+  String get botDraw;
+
+  /// No description provided for @botPlayAgain.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play again'**
+  String get botPlayAgain;
+
+  /// No description provided for @botExit.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Exit'**
+  String get botExit;
+
+  /// No description provided for @botRounds.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rounds'**
+  String get botRounds;
+
+  /// No description provided for @botMinutes.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Minutes per round'**
+  String get botMinutes;
+
+  /// No description provided for @botPlay.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play'**
+  String get botPlay;
+
+  /// No description provided for @botGamesPlayed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Played'**
+  String get botGamesPlayed;
+
+  /// No description provided for @botGamesWon.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Won'**
+  String get botGamesWon;
+
+  /// No description provided for @botLevel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Level'**
+  String get botLevel;
+
+  /// No description provided for @botMaxLevel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'MAX LEVEL'**
+  String get botMaxLevel;
+
+  /// No description provided for @botLevelUp.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LEVEL UP!'**
+  String get botLevelUp;
 
   /// No description provided for @duel_onb_1_title.
   ///
