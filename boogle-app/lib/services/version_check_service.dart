@@ -33,7 +33,11 @@ class VersionCheckService {
   static Future<String> getLocalVersion() async {
     if (_cachedLocalVersion != null) return _cachedLocalVersion!;
     final info = await PackageInfo.fromPlatform();
-    _cachedLocalVersion = info.version;
+    // Incluimos el número de build (versionCode) para que también se detecte una
+    // nueva subida que solo cambia el build sin cambiar el nombre de versión.
+    final build = info.buildNumber.trim();
+    _cachedLocalVersion =
+        build.isEmpty ? info.version : '${info.version}+$build';
     return _cachedLocalVersion!;
   }
 
@@ -79,20 +83,23 @@ class VersionCheckService {
   static bool _isNewer(String remote, String local) {
     final r = _parse(remote);
     final l = _parse(local);
-    for (var i = 0; i < 3; i++) {
+    // Compara [major, minor, patch, build].
+    for (var i = 0; i < 4; i++) {
       if (r[i] != l[i]) return r[i] > l[i];
     }
     return false;
   }
 
+  /// Convierte "1.1.0+9" en [1, 1, 0, 9]. El 4º componente es el build
+  /// (versionCode); si no viene, es 0. Soporta también sufijos tipo "-beta".
   static List<int> _parse(String version) {
-    final clean = version.split('+').first.split('-').first;
-    final parts = clean.split('.').map((p) {
-      return int.tryParse(p) ?? 0;
-    }).toList();
-    while (parts.length < 3) {
-      parts.add(0);
+    final noSuffix = version.split('-').first;
+    final plus = noSuffix.split('+');
+    final main = plus.first.split('.').map((p) => int.tryParse(p) ?? 0).toList();
+    while (main.length < 3) {
+      main.add(0);
     }
-    return parts;
+    final build = plus.length > 1 ? (int.tryParse(plus[1].trim()) ?? 0) : 0;
+    return [main[0], main[1], main[2], build];
   }
 }
