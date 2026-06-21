@@ -34,6 +34,13 @@ serve(async (req) => {
   }
 
   try {
+    // ⚠️ Backdoor de QA: deshabilitado salvo que el entorno tenga
+    // ALLOW_TEST_PROMO=true. En producción NO se debe definir esa variable,
+    // así esta función nunca concede premium sin compra verificada.
+    if (Deno.env.get("ALLOW_TEST_PROMO") !== "true") {
+      return bad("disabled", 403);
+    }
+
     const body = await req.json().catch(() => ({}));
     const promoCode = (body.promo_code ?? "").toString().trim().toUpperCase();
     const playerId  = (body.player_id ?? "").toString().trim();

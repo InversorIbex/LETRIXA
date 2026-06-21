@@ -98,6 +98,378 @@ abstract class AppLocalizations {
   /// **'LETRIXA'**
   String get appTitle;
 
+  /// No description provided for @achGames1.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'First game'**
+  String get achGames1;
+
+  /// No description provided for @achGames10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'10 games'**
+  String get achGames10;
+
+  /// No description provided for @achGames25.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'25 games'**
+  String get achGames25;
+
+  /// No description provided for @achGames50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'50 games'**
+  String get achGames50;
+
+  /// No description provided for @achGames100.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'100 games'**
+  String get achGames100;
+
+  /// No description provided for @achGames250.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'250 games'**
+  String get achGames250;
+
+  /// No description provided for @achGames500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'500 games'**
+  String get achGames500;
+
+  /// No description provided for @achGames1000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'1000 games'**
+  String get achGames1000;
+
+  /// No description provided for @achGames2500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'2500 games'**
+  String get achGames2500;
+
+  /// No description provided for @achBestStreak5.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'5-day streak'**
+  String get achBestStreak5;
+
+  /// No description provided for @achBestStreak15.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'15-day streak'**
+  String get achBestStreak15;
+
+  /// No description provided for @achBestStreak30.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'30-day streak'**
+  String get achBestStreak30;
+
+  /// No description provided for @achBestStreak60.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'60-day streak'**
+  String get achBestStreak60;
+
+  /// No description provided for @achBestStreak180.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'180-day streak'**
+  String get achBestStreak180;
+
+  /// No description provided for @achLongWord9.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'9-letter word'**
+  String get achLongWord9;
+
+  /// No description provided for @achLongWords109.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'10 9-letter words'**
+  String get achLongWords109;
+
+  /// No description provided for @achLongWords259.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'25 9-letter words'**
+  String get achLongWords259;
+
+  /// No description provided for @achLongWords509.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'50 9-letter words'**
+  String get achLongWords509;
+
+  /// No description provided for @achDailyTotal500.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'500 challenges'**
+  String get achDailyTotal500;
+
+  /// No description provided for @achDailyTotal1000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'1000 challenges'**
+  String get achDailyTotal1000;
+
+  /// No description provided for @achDailyStreak180.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'180-day streak'**
+  String get achDailyStreak180;
+
+  /// No description provided for @achMpGames50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'50 online games'**
+  String get achMpGames50;
+
+  /// No description provided for @achMpWins1000.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'1000 online wins'**
+  String get achMpWins1000;
+
+  /// No description provided for @achDuelPlayed10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'10 duels'**
+  String get achDuelPlayed10;
+
+  /// No description provided for @achDuelPlayed25.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'25 duels'**
+  String get achDuelPlayed25;
+
+  /// No description provided for @achDuelWins50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'50 duel wins'**
+  String get achDuelWins50;
+
+  /// No description provided for @achDuelStreak5.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'5 duel win streak'**
+  String get achDuelStreak5;
+
+  /// No description provided for @achBotWins50.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'50 bot wins'**
+  String get achBotWins50;
+
+  /// No description provided for @achBotWins100.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'100 bot wins'**
+  String get achBotWins100;
+
+  /// No description provided for @achBotDefeat10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'10 bots defeated'**
+  String get achBotDefeat10;
+
+  /// No description provided for @achBotStars40.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'40 stars'**
+  String get achBotStars40;
+
+  /// No description provided for @achGames1Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play your first game'**
+  String get achGames1Desc;
+
+  /// No description provided for @achGames10Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 10 games in total'**
+  String get achGames10Desc;
+
+  /// No description provided for @achGames25Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 25 games in total'**
+  String get achGames25Desc;
+
+  /// No description provided for @achGames50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 50 games in total'**
+  String get achGames50Desc;
+
+  /// No description provided for @achGames100Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 100 games in total'**
+  String get achGames100Desc;
+
+  /// No description provided for @achGames250Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 250 games in total'**
+  String get achGames250Desc;
+
+  /// No description provided for @achGames500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 500 games in total'**
+  String get achGames500Desc;
+
+  /// No description provided for @achGames1000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 1000 games in total'**
+  String get achGames1000Desc;
+
+  /// No description provided for @achGames2500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 2500 games in total'**
+  String get achGames2500Desc;
+
+  /// No description provided for @achBestStreak5Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reach a 5-day streak in the daily challenge'**
+  String get achBestStreak5Desc;
+
+  /// No description provided for @achBestStreak15Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reach a 15-day streak in the daily challenge'**
+  String get achBestStreak15Desc;
+
+  /// No description provided for @achBestStreak30Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reach a 30-day streak in the daily challenge'**
+  String get achBestStreak30Desc;
+
+  /// No description provided for @achBestStreak60Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reach a 60-day streak in the daily challenge'**
+  String get achBestStreak60Desc;
+
+  /// No description provided for @achBestStreak180Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reach a 180-day streak in the daily challenge'**
+  String get achBestStreak180Desc;
+
+  /// No description provided for @achLongWord9Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find a 9+ letter word'**
+  String get achLongWord9Desc;
+
+  /// No description provided for @achLongWords109Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 10 words of 9+ letters'**
+  String get achLongWords109Desc;
+
+  /// No description provided for @achLongWords259Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 25 words of 9+ letters'**
+  String get achLongWords259Desc;
+
+  /// No description provided for @achLongWords509Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find 50 words of 9+ letters'**
+  String get achLongWords509Desc;
+
+  /// No description provided for @achDailyTotal500Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 500 daily challenges'**
+  String get achDailyTotal500Desc;
+
+  /// No description provided for @achDailyTotal1000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Complete 1000 daily challenges'**
+  String get achDailyTotal1000Desc;
+
+  /// No description provided for @achDailyStreak180Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reach a 180-day streak in the daily challenge'**
+  String get achDailyStreak180Desc;
+
+  /// No description provided for @achMpGames50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 50 multiplayer games'**
+  String get achMpGames50Desc;
+
+  /// No description provided for @achMpWins1000Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 1000 multiplayer games'**
+  String get achMpWins1000Desc;
+
+  /// No description provided for @achDuelPlayed10Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 10 duels'**
+  String get achDuelPlayed10Desc;
+
+  /// No description provided for @achDuelPlayed25Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play 25 duels'**
+  String get achDuelPlayed25Desc;
+
+  /// No description provided for @achDuelWins50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 50 duels'**
+  String get achDuelWins50Desc;
+
+  /// No description provided for @achDuelStreak5Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 5 duels in a row'**
+  String get achDuelStreak5Desc;
+
+  /// No description provided for @achBotWins50Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 50 games against bots'**
+  String get achBotWins50Desc;
+
+  /// No description provided for @achBotWins100Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win 100 games against bots'**
+  String get achBotWins100Desc;
+
+  /// No description provided for @achBotDefeat10Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Defeat 10 different bots'**
+  String get achBotDefeat10Desc;
+
+  /// No description provided for @achBotStars40Desc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Earn 40 stars against bots'**
+  String get achBotStars40Desc;
+
   /// No description provided for @appSubtitle.
   ///
   /// In en_GB, this message translates to:
@@ -643,6 +1015,36 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Top 10 Words'**
   String get topWords;
+
+  /// No description provided for @botStatsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bot Mode'**
+  String get botStatsTitle;
+
+  /// No description provided for @topBotsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Most played bots'**
+  String get topBotsTitle;
+
+  /// No description provided for @reset.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @resetTopWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reset list'**
+  String get resetTopWords;
+
+  /// No description provided for @resetTopWordsConfirm.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Are you sure you want to clear your most-found words list? This cannot be undone.'**
+  String get resetTopWordsConfirm;
 
   /// No description provided for @noWords.
   ///

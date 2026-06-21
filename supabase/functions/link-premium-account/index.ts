@@ -71,20 +71,18 @@ serve(async (req) => {
       );
     }
 
-    // 2. Upsert en profiles (tabla existente para premium)
+    // 2. Upsert en profiles SOLO con identidad (contenedor de backup de datos).
+    //    ⚠️ NO se marca premium aquí: vincular cuenta NO concede premium. El
+    //    premium se concede únicamente con la compra verificada de Google Play
+    //    (validate-google-play-receipt → public_players.account_type).
     const { error: profileError } = await adminClient
       .from("profiles")
       .upsert({
-        id:                   user.id,
-        name:                 display_name,
-        avatar:               avatar ?? "avatar_1",
-        language:             language ?? "es",
-        is_premium:           true,
-        premium_purchased_at: new Date().toISOString(),
-        premium_expires_at:   new Date(
-          Date.now() + 5 * 365 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updated_at:           new Date().toISOString(),
+        id:         user.id,
+        name:       display_name,
+        avatar:     avatar ?? "avatar_1",
+        language:   language ?? "es",
+        updated_at: new Date().toISOString(),
       });
 
     if (profileError) {

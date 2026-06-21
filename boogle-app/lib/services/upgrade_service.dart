@@ -6,8 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'player_registration_service.dart';
 import 'score_service.dart';
 import 'score_sync_service.dart';
-import 'stats_service.dart';
-import 'achievement_service.dart';
+import 'sync_service.dart';
 
 /// Resultado de cada paso del proceso de upgrade
 enum UpgradeStep {
@@ -55,6 +54,15 @@ class UpgradeService {
         return const UpgradeResult(success: false, error: 'no_player_id_local');
       }
 
+      // ⚠️ El login/vinculación NO concede premium. Requiere una compra de
+      // Google Play ya verificada (is_premium local = true tras
+      // validate-google-play-receipt). Sin compra, vincular cuenta solo sirve
+      // para sincronizar datos, pero el usuario sigue siendo free.
+      final alreadyPremium = prefs.getBool('is_premium') ?? false;
+      if (!alreadyPremium) {
+        return const UpgradeResult(success: false, error: 'requires_purchase');
+      }
+
       // ── 1. Vincular public_player con auth_user_id ──────────────────────
       onStep(UpgradeStep.linking);
 
@@ -93,16 +101,17 @@ class UpgradeService {
       );
       await ScoreService.clearPendingScore();
 
-      // ── 3. Subir estadísticas locales ───────────────────────────────────
+      // ── 3. Sincronizar datos (stats + logros) con la nube ───────────────
+      // Servicio único de backup, keyed por la cuenta autenticada: descarga +
+      // merge ("gana el más alto") y luego sube el resultado.
       onStep(UpgradeStep.syncingStats);
-      await _syncStatsToSupabase(playerId, language);
-
-      // ── 4. Subir logros locales ─────────────────────────────────────────
+      await SyncService.downloadFromCloud();
       onStep(UpgradeStep.syncingAchievements);
-      await _syncAchievementsToSupabase(playerId);
+      await SyncService.uploadToCloud();
 
-      // ── 5. Marcar como premium localmente ──────────────────────────────
-      await prefs.setBool('is_premium', true);
+      // ── 4. Guardar el vínculo de cuenta ─────────────────────────────────
+      // El usuario YA es premium (compra verificada; comprobado arriba). Aquí
+      // solo guardamos auth_user_id para poder restaurar en otro dispositivo.
       await prefs.setString('auth_user_id', user.id);
 
       onStep(UpgradeStep.done);
@@ -114,58 +123,9 @@ class UpgradeService {
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Subir estadísticas locales a Supabase (snapshot en profiles)
-  // -------------------------------------------------------------------------
-  static Future<void> _syncStatsToSupabase(
-      String playerId, String language) async {
-    try {
-      final stats = await StatsService.getStats();
-      final authId = _supabase.auth.currentUser?.id;
-      if (authId == null) return;
-
-      await _supabase.from('profiles').update({
-        'total_points': stats['total_score'] ?? 0,
-        'wins':         stats['multiplayer_wins'] ?? 0,
-        'updated_at':   DateTime.now().toIso8601String(),
-      }).eq('id', authId);
-
-      debugPrint('✅ Stats sincronizadas');
-    } catch (e) {
-      debugPrint('_syncStatsToSupabase error (no crítico): $e');
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // Subir logros locales a Supabase (user_achievements)
-  // -------------------------------------------------------------------------
-  static Future<void> _syncAchievementsToSupabase(String playerId) async {
-    try {
-      final achievements = await AchievementService.loadAchievements();
-      final unlocked = achievements.where((a) => a.isUnlocked).toList();
-
-      if (unlocked.isEmpty) return;
-
-      final rows = unlocked.map((a) => {
-        'user_id':        playerId,
-        'achievement_id': a.id,
-        'category':       a.category.name,
-        'current_value':  a.currentValue,
-        'target_value':   a.targetValue,
-        'is_unlocked':    true,
-        'unlocked_at':    a.unlockedAt?.toIso8601String(),
-        'points':         a.points,
-      }).toList();
-
-      await _supabase
-          .from('user_achievements')
-          .upsert(rows, onConflict: 'user_id,achievement_id');
-
-      debugPrint('✅ ${unlocked.length} logros sincronizados');
-    } catch (e) {
-      debugPrint('_syncAchievementsToSupabase error (no crítico): $e');
-    }
-  }
+  // (Los antiguos _syncStatsToSupabase / _syncAchievementsToSupabase se
+  // eliminaron: el backup de datos ahora va por SyncService, keyed por la
+  // cuenta autenticada — fuente única de verdad.)
 
   // -------------------------------------------------------------------------
   // Verificar si el usuario actual es premium
@@ -188,18 +148,23 @@ class UpgradeService {
       // Buscar el public_player vinculado a este auth_user_id
       final player = await _supabase
           .from('public_players')
-          .select('id, display_name, language, global_score, season_score, current_league')
+          .select('id, display_name, language, global_score, season_score, current_league, account_type')
           .eq('auth_user_id', user.id)
           .maybeSingle();
 
       if (player == null) return false;
+
+      // ⚠️ Solo se restaura premium si el servidor confirma account_type
+      // 'premium' (que únicamente concede la compra verificada de Google Play).
+      // Una cuenta vinculada sin compra sigue siendo free.
+      final isPremiumVerified = player['account_type'] == 'premium';
 
       // Restaurar player_id y datos básicos
       await prefs.setString('player_id', player['id'] as String);
       await prefs.setString('player_display_name', player['display_name'] as String);
       await prefs.setString('player_name', player['display_name'] as String);
       await prefs.setString('player_language', (player['language'] as String?) ?? 'es');
-      await prefs.setBool('is_premium', true);
+      await prefs.setBool('is_premium', isPremiumVerified);
       await prefs.setString('auth_user_id', user.id);
 
       // Restaurar perfil (avatar, nombre)
@@ -212,6 +177,9 @@ class UpgradeService {
       if (profile != null && profile['avatar'] != null) {
         await prefs.setString('player_avatar', profile['avatar'] as String);
       }
+
+      // Restaurar stats + logros desde la nube (keyed por la cuenta).
+      await SyncService.downloadFromCloud();
 
       debugPrint('✅ Datos restaurados desde la nube');
       return true;

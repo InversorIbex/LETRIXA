@@ -479,10 +479,22 @@ class StatsService {
     }
   }
 
+  /// Vacía únicamente el historial de palabras (listado "más encontradas"),
+  /// sin tocar el resto de estadísticas.
+  static Future<void> clearWordsHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_wordsHistoryKey);
+      debugPrint('✅ Words history cleared');
+    } catch (e) {
+      debugPrint('❌ Error clearing words history: $e');
+    }
+  }
+
   // ============================================================================
   // MÉTODOS DE GUARDADO
   // ============================================================================
-  
+
   /// Guardar palabra en historial (formato Map<palabra, veces encontrada>)
   static Future<void> saveWordToHistory(String word) async {
     try {

@@ -4,9 +4,30 @@ import '../utils/constants.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_conditions_screen.dart';
 import '../utils/transitions.dart';
+import '../services/version_check_service.dart';
 
-class AboutScreen extends StatelessWidget {
+class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
+
+  @override
+  State<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends State<AboutScreen> {
+  // Versión leída del paquete (sin el +build), para no tener que tocarla a mano.
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    final v = await VersionCheckService.getLocalVersion();
+    if (!mounted) return;
+    setState(() => _version = v.split('+').first);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +92,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Versión 1.0.0',
+                        _version.isEmpty ? 'Versión' : 'Versión $_version',
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.grey.shade600,
@@ -273,7 +294,7 @@ class AboutScreen extends StatelessWidget {
               showLicensePage(
                 context: context,
                 applicationName: 'LETRIXA',
-                applicationVersion: '1.0.0',
+                applicationVersion: _version,
                 applicationIcon: Container(
                   width: 60,
                   height: 60,

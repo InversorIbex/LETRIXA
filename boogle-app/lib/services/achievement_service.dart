@@ -684,6 +684,65 @@ class AchievementService {
         targetValue: 51, // 17 bots × 3 estrellas
         points: 500,
       ),
+
+      // ============================================================================
+      // PARTIDAS JUGADAS (9 logros)
+      // ============================================================================
+      Achievement(id: 'games_1', title: 'achGames1', description: 'achGames1Desc', icon: '🎮', category: AchievementCategory.games, targetValue: 1, points: 10),
+      Achievement(id: 'games_10', title: 'achGames10', description: 'achGames10Desc', icon: '🕹️', category: AchievementCategory.games, targetValue: 10, points: 20),
+      Achievement(id: 'games_25', title: 'achGames25', description: 'achGames25Desc', icon: '🎲', category: AchievementCategory.games, targetValue: 25, points: 30),
+      Achievement(id: 'games_50', title: 'achGames50', description: 'achGames50Desc', icon: '🏅', category: AchievementCategory.games, targetValue: 50, points: 50),
+      Achievement(id: 'games_100', title: 'achGames100', description: 'achGames100Desc', icon: '🎯', category: AchievementCategory.games, targetValue: 100, points: 80),
+      Achievement(id: 'games_250', title: 'achGames250', description: 'achGames250Desc', icon: '🔥', category: AchievementCategory.games, targetValue: 250, points: 120),
+      Achievement(id: 'games_500', title: 'achGames500', description: 'achGames500Desc', icon: '💪', category: AchievementCategory.games, targetValue: 500, points: 200),
+      Achievement(id: 'games_1000', title: 'achGames1000', description: 'achGames1000Desc', icon: '👑', category: AchievementCategory.games, targetValue: 1000, points: 350),
+      Achievement(id: 'games_2500', title: 'achGames2500', description: 'achGames2500Desc', icon: '🌟', category: AchievementCategory.games, targetValue: 2500, points: 600),
+
+      // ============================================================================
+      // RACHAS (mejor racha del reto diario) (5 logros)
+      // ============================================================================
+      Achievement(id: 'best_streak_5', title: 'achBestStreak5', description: 'achBestStreak5Desc', icon: '🔥', category: AchievementCategory.streak, targetValue: 5, points: 30),
+      Achievement(id: 'best_streak_15', title: 'achBestStreak15', description: 'achBestStreak15Desc', icon: '⚡', category: AchievementCategory.streak, targetValue: 15, points: 60),
+      Achievement(id: 'best_streak_30', title: 'achBestStreak30', description: 'achBestStreak30Desc', icon: '🌶️', category: AchievementCategory.streak, targetValue: 30, points: 120),
+      Achievement(id: 'best_streak_60', title: 'achBestStreak60', description: 'achBestStreak60Desc', icon: '🏆', category: AchievementCategory.streak, targetValue: 60, points: 200),
+      Achievement(id: 'best_streak_180', title: 'achBestStreak180', description: 'achBestStreak180Desc', icon: '💎', category: AchievementCategory.streak, targetValue: 180, points: 400),
+
+      // ============================================================================
+      // PALABRAS LARGAS 9+ (4 logros)
+      // ============================================================================
+      Achievement(id: 'long_word_9', title: 'achLongWord9', description: 'achLongWord9Desc', icon: '📏', category: AchievementCategory.words, targetValue: 1, points: 40),
+      Achievement(id: 'long_words_10_9', title: 'achLongWords109', description: 'achLongWords109Desc', icon: '📐', category: AchievementCategory.words, targetValue: 10, points: 80),
+      Achievement(id: 'long_words_25_9', title: 'achLongWords259', description: 'achLongWords259Desc', icon: '🧠', category: AchievementCategory.words, targetValue: 25, points: 150),
+      Achievement(id: 'long_words_50_9', title: 'achLongWords509', description: 'achLongWords509Desc', icon: '🧙', category: AchievementCategory.words, targetValue: 50, points: 250),
+
+      // ============================================================================
+      // RETO DIARIO (extra) (3 logros)
+      // ============================================================================
+      Achievement(id: 'daily_total_500', title: 'achDailyTotal500', description: 'achDailyTotal500Desc', icon: '📅', category: AchievementCategory.dailyChallenge, targetValue: 500, points: 300),
+      Achievement(id: 'daily_total_1000', title: 'achDailyTotal1000', description: 'achDailyTotal1000Desc', icon: '🗓️', category: AchievementCategory.dailyChallenge, targetValue: 1000, points: 500),
+      Achievement(id: 'daily_streak_180', title: 'achDailyStreak180', description: 'achDailyStreak180Desc', icon: '🔥', category: AchievementCategory.dailyChallenge, targetValue: 180, points: 350),
+
+      // ============================================================================
+      // MULTIJUGADOR (extra) (2 logros)
+      // ============================================================================
+      Achievement(id: 'multiplayer_games_50', title: 'achMpGames50', description: 'achMpGames50Desc', icon: '🎮', category: AchievementCategory.social, targetValue: 50, points: 60),
+      Achievement(id: 'multiplayer_wins_1000', title: 'achMpWins1000', description: 'achMpWins1000Desc', icon: '👑', category: AchievementCategory.social, targetValue: 1000, points: 600),
+
+      // ============================================================================
+      // DUELO (extra) (4 logros)
+      // ============================================================================
+      Achievement(id: 'duel_played_10', title: 'achDuelPlayed10', description: 'achDuelPlayed10Desc', icon: '⚔️', category: AchievementCategory.duel, targetValue: 10, points: 40),
+      Achievement(id: 'duel_played_25', title: 'achDuelPlayed25', description: 'achDuelPlayed25Desc', icon: '🛡️', category: AchievementCategory.duel, targetValue: 25, points: 80),
+      Achievement(id: 'duel_wins_50', title: 'achDuelWins50', description: 'achDuelWins50Desc', icon: '🏆', category: AchievementCategory.duel, targetValue: 50, points: 200),
+      Achievement(id: 'duel_streak_5', title: 'achDuelStreak5', description: 'achDuelStreak5Desc', icon: '🔥', category: AchievementCategory.duel, targetValue: 5, points: 100),
+
+      // ============================================================================
+      // MODO BOT (extra) (4 logros)
+      // ============================================================================
+      Achievement(id: 'bot_wins_50', title: 'achBotWins50', description: 'achBotWins50Desc', icon: '🤖', category: AchievementCategory.bot, targetValue: 50, points: 150),
+      Achievement(id: 'bot_wins_100', title: 'achBotWins100', description: 'achBotWins100Desc', icon: '🦾', category: AchievementCategory.bot, targetValue: 100, points: 300),
+      Achievement(id: 'bot_defeat_10', title: 'achBotDefeat10', description: 'achBotDefeat10Desc', icon: '🎖️', category: AchievementCategory.bot, targetValue: 10, points: 120),
+      Achievement(id: 'bot_stars_40', title: 'achBotStars40', description: 'achBotStars40Desc', icon: '⭐', category: AchievementCategory.bot, targetValue: 40, points: 250),
     ];
   }
 
@@ -702,6 +761,10 @@ class AchievementService {
     await setProgress('duel_streak', duelWinStreak.clamp(0, 3));
     await setProgress('duel_challenger', duelsCreated.clamp(0, 10));
     await setProgress('duel_master', duelWins.clamp(0, 25));
+    await setProgress('duel_played_10', duelsPlayed.clamp(0, 10));
+    await setProgress('duel_played_25', duelsPlayed.clamp(0, 25));
+    await setProgress('duel_wins_50', duelWins.clamp(0, 50));
+    await setProgress('duel_streak_5', duelWinStreak.clamp(0, 5));
   }
 
   /// Evalúa los logros del modo vs BOT a partir del progreso agregado del
@@ -727,6 +790,10 @@ class AchievementService {
     await setProgress('bot_stars_25', totalStars.clamp(0, 25));
     await setProgress('bot_defeat_all', distinctDefeated.clamp(0, 17));
     await setProgress('bot_stars_all', totalStars.clamp(0, 51));
+    await setProgress('bot_wins_50', totalBotWins.clamp(0, 50));
+    await setProgress('bot_wins_100', totalBotWins.clamp(0, 100));
+    await setProgress('bot_defeat_10', distinctDefeated.clamp(0, 10));
+    await setProgress('bot_stars_40', totalStars.clamp(0, 40));
   }
 
   /// Cargar progreso de logros
@@ -939,6 +1006,12 @@ class AchievementService {
     final longWords6 = await _countLongWords(6);
     final longWords7 = await _countLongWords(7);
     final longWords8 = await _countLongWords(8);
+    final longWords9 = await _countLongWords(9);
+
+    final totalGames = await StatsService.getTotalGamesPlayed();
+    final bestStreak = dailyStats['maxStreak'] as int? ?? 0;
+    final allStats = await StatsService.getStats();
+    final multiplayerGames = (allStats['multiplayer_games'] ?? 0) as int;
     
     // Palabras encontradas
     await setProgress('first_word', totalWords >= 1 ? 1 : 0);
@@ -1008,13 +1081,43 @@ class AchievementService {
     await setProgress('daily_total_50', dailyTotal.clamp(0, 50));
     await setProgress('daily_total_100', dailyTotal.clamp(0, 100));
     await setProgress('daily_total_250', dailyTotal.clamp(0, 250));
+    await setProgress('daily_total_500', dailyTotal.clamp(0, 500));
+    await setProgress('daily_total_1000', dailyTotal.clamp(0, 1000));
+    await setProgress('daily_streak_180', currentStreak.clamp(0, 180));
 
-    // Si es premium, sincronizar logros en background (no bloquea el juego)
+    // Palabras largas 9+
+    await setProgress('long_word_9', longWords9 >= 1 ? 1 : 0);
+    await setProgress('long_words_10_9', longWords9.clamp(0, 10));
+    await setProgress('long_words_25_9', longWords9.clamp(0, 25));
+    await setProgress('long_words_50_9', longWords9.clamp(0, 50));
+
+    // Partidas jugadas (total)
+    await setProgress('games_1', totalGames >= 1 ? 1 : 0);
+    await setProgress('games_10', totalGames.clamp(0, 10));
+    await setProgress('games_25', totalGames.clamp(0, 25));
+    await setProgress('games_50', totalGames.clamp(0, 50));
+    await setProgress('games_100', totalGames.clamp(0, 100));
+    await setProgress('games_250', totalGames.clamp(0, 250));
+    await setProgress('games_500', totalGames.clamp(0, 500));
+    await setProgress('games_1000', totalGames.clamp(0, 1000));
+    await setProgress('games_2500', totalGames.clamp(0, 2500));
+
+    // Mejor racha del reto diario
+    await setProgress('best_streak_5', bestStreak.clamp(0, 5));
+    await setProgress('best_streak_15', bestStreak.clamp(0, 15));
+    await setProgress('best_streak_30', bestStreak.clamp(0, 30));
+    await setProgress('best_streak_60', bestStreak.clamp(0, 60));
+    await setProgress('best_streak_180', bestStreak.clamp(0, 180));
+
+    // Multijugador (extra)
+    await setProgress('multiplayer_games_50', multiplayerGames.clamp(0, 50));
+    await setProgress('multiplayer_wins_1000', multiplayerWins.clamp(0, 1000));
+
+    // Si es premium y hay sesión, sincronizar en background (no bloquea el
+    // juego). El backup va ligado a la cuenta autenticada; uploadToCloud se
+    // omite solo si no hay sesión.
     if (prefs.getBool('is_premium') == true) {
-      final playerId = prefs.getString('player_id');
-      if (playerId != null) {
-        unawaited(SyncService.uploadToCloud(playerId));
-      }
+      unawaited(SyncService.uploadToCloud());
     }
   }
 

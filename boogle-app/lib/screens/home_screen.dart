@@ -325,7 +325,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // Footer
                 Text(
-                  _localVersion.isEmpty ? '' : 'v$_localVersion',
+                  // Solo el nombre de versión (sin el +build interno).
+                  _localVersion.isEmpty ? '' : 'v${_localVersion.split('+').first}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.6),

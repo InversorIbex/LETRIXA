@@ -8,7 +8,6 @@
 //   active      → premium activo con fecha de expiración
 
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/constants.dart';
@@ -123,9 +122,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
         break;
       case BillingState.error:
         setState(() => _isPurchasing = false);
+        final msg = s.errorCode == 'device_limit_reached'
+            ? 'Esta compra ya está activa en el máximo de dispositivos permitidos.'
+            : 'Compra fallida: ${s.errorCode ?? "desconocido"}';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Compra fallida: ${s.errorCode ?? "desconocido"}'),
+            content: Text(msg),
             backgroundColor: AppColors.error,
           ),
         );
@@ -489,23 +491,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
             ),
           ),
         ),
-        // Sólo en debug: el código promocional para QA.
-        // En release no debe aparecer (los testers reales usan Play Store).
-        if (kDebugMode) ...[
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: _showPromoDialog,
-            child: const Text(
-              '¿Tienes un código promocional? (debug)',
-              style: TextStyle(
-                color: Colors.white54,
-                fontSize: 12,
-                decoration: TextDecoration.underline,
-                decorationColor: Colors.white54,
-              ),
-            ),
-          ),
-        ],
+        // Pantalla Premium: pago SOLO por Google Play (Comprar / Restaurar).
+        // El vincular cuenta para copia de datos vive en Ajustes (solo premium).
         const SizedBox(height: 4),
         Text(
           'El pago se procesa de forma segura a través de Google Play.',
@@ -896,6 +883,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
   }
 
+  // Conservado para una posible reactivación futura (vincular cuenta para
+  // datos). El pago va siempre por Google Play (_buildBotonComprar).
   // ignore: unused_element
   Widget _buildBotonEmail() {
     return SizedBox(
@@ -1090,13 +1079,27 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
     await authProvider.reloadPremiumStatus();
     if (mounted) {
+      // El login solo vincula la cuenta + sincroniza datos; NO concede premium.
+      // Si el usuario ya es premium (compra verificada), mostramos 'active';
+      // si no, informamos de que la cuenta quedó vinculada.
+      final isPremium = authProvider.isPremium;
       setState(() {
-        _step = 'active';
+        _step = isPremium ? 'active' : 'home';
         _isLoading = false;
       });
+      if (!isPremium) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Cuenta vinculada y datos sincronizados. El premium requiere compra en Google Play.',
+            ),
+          ),
+        );
+      }
     }
   }
 
+  // ignore: unused_element
   void _showPromoDialog() {
     final controller = TextEditingController();
     showDialog(

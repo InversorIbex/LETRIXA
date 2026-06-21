@@ -32,10 +32,19 @@ class SyncService {
   // SUBIDA: dispositivo → nube
   // ============================================================================
 
-  /// Subir datos locales a Supabase (device → cloud)
-  /// Llamar cuando: usuario activa premium, o al iniciar app si es premium
-  static Future<void> uploadToCloud(String playerId) async {
+  /// Subir datos locales a Supabase (device → cloud).
+  ///
+  /// El backup va SIEMPRE ligado a la cuenta autenticada (`auth.uid`), porque
+  /// el RLS de `profiles`/`user_achievements` solo permite al propietario. Sin
+  /// sesión iniciada no hay backup posible (se omite silenciosamente). El
+  /// `player_id` del juego (public_players) NO se usa como clave aquí.
+  static Future<void> uploadToCloud() async {
     try {
+      final uid = _client.auth.currentUser?.id;
+      if (uid == null) {
+        debugPrint('SyncService.uploadToCloud: sin sesión, backup omitido');
+        return;
+      }
       final prefs = await SharedPreferences.getInstance();
       final stats = await StatsService.getStats();
       final achievements = await AchievementService.loadAchievements();
@@ -61,9 +70,9 @@ class SyncService {
       final language    = prefs.getString('player_language') ?? 'es';
       final deviceId    = _getOrCreateDeviceId(prefs);
 
-      // Upsert del perfil completo
+      // Upsert del perfil completo (keyed por la cuenta autenticada).
       await _client.from('profiles').upsert({
-        'id':                        playerId,
+        'id':                        uid,
         'name':                      playerName,
         'avatar':                    playerAvatar,
         'language':                  language,
@@ -85,7 +94,7 @@ class SyncService {
       // Upsert de logros en lote
       if (achievements.isNotEmpty) {
         final rows = achievements.map((a) => {
-          'user_id':        playerId,
+          'user_id':        uid,
           'achievement_id': a.id,
           'category':       a.category.name,
           'current_value':  a.currentValue,
@@ -96,10 +105,12 @@ class SyncService {
           'updated_at':     DateTime.now().toIso8601String(),
         }).toList();
 
-        await _client.from('user_achievements').upsert(rows);
+        await _client
+            .from('user_achievements')
+            .upsert(rows, onConflict: 'user_id,achievement_id');
       }
 
-      debugPrint('✅ SyncService: datos subidos a la nube para $playerId');
+      debugPrint('✅ SyncService: datos subidos a la nube para cuenta $uid');
     } catch (e) {
       debugPrint('❌ SyncService.uploadToCloud: $e');
     }
@@ -109,21 +120,27 @@ class SyncService {
   // DESCARGA: nube → dispositivo
   // ============================================================================
 
-  /// Descargar datos de Supabase al dispositivo (cloud → device)
-  /// Llamar cuando: usuario reinstala app y activa premium
-  static Future<void> downloadFromCloud(String playerId) async {
+  /// Descargar datos de Supabase al dispositivo (cloud → device).
+  /// Keyed por la cuenta autenticada (`auth.uid`). Sin sesión no hace nada.
+  /// Llamar al iniciar sesión y al arrancar la app si hay sesión.
+  static Future<void> downloadFromCloud() async {
     try {
+      final uid = _client.auth.currentUser?.id;
+      if (uid == null) {
+        debugPrint('SyncService.downloadFromCloud: sin sesión, nada que restaurar');
+        return;
+      }
       final prefs = await SharedPreferences.getInstance();
 
       // Leer perfil de la nube
       final profileData = await _client
           .from('profiles')
           .select()
-          .eq('id', playerId)
+          .eq('id', uid)
           .maybeSingle();
 
       if (profileData == null) {
-        debugPrint('⚠️ SyncService: no se encontró perfil en la nube para $playerId');
+        debugPrint('⚠️ SyncService: no se encontró perfil en la nube para cuenta $uid');
         return;
       }
 
@@ -184,23 +201,23 @@ class SyncService {
       }
 
       // Descargar y mergear logros
-      await _downloadAndMergeAchievements(playerId, prefs);
+      await _downloadAndMergeAchievements(uid, prefs);
 
-      debugPrint('✅ SyncService: datos descargados de la nube para $playerId');
+      debugPrint('✅ SyncService: datos descargados de la nube para cuenta $uid');
     } catch (e) {
       debugPrint('❌ SyncService.downloadFromCloud: $e');
     }
   }
 
   static Future<void> _downloadAndMergeAchievements(
-    String playerId,
+    String authUid,
     SharedPreferences prefs,
   ) async {
     try {
       final cloudRows = await _client
           .from('user_achievements')
           .select()
-          .eq('user_id', playerId);
+          .eq('user_id', authUid);
 
       if (cloudRows.isEmpty) return;
 
@@ -279,60 +296,23 @@ class SyncService {
   // ============================================================================
 
   /// Sync incremental en background — solo sube datos si el usuario es premium
-  /// Llamar cada vez que se abre la app
+  /// y hay sesión iniciada (el backup requiere cuenta). Llamar al abrir la app.
   static Future<void> incrementalSync(String playerId) async {
     try {
       final premium = await isPremium(playerId);
       if (!premium) return;
 
-      await uploadToCloud(playerId);
+      await uploadToCloud();
       debugPrint('✅ SyncService: sync incremental completado');
     } catch (e) {
       debugPrint('❌ SyncService.incrementalSync: $e');
     }
   }
 
-  // ============================================================================
-  // ACTIVACIÓN DE PREMIUM
-  // ============================================================================
-
-  /// Activar premium para un usuario
-  /// - Guarda localmente primero (offline-first)
-  /// - Luego sincroniza con Supabase
-  /// - Finalmente sube todos los datos existentes
-  static Future<void> activatePremium({
-    required String playerId,
-    required String transactionId,
-  }) async {
-    try {
-      final prefs  = await SharedPreferences.getInstance();
-      final now    = DateTime.now();
-      final expires = now.add(const Duration(days: 365 * 5)); // 5 años
-
-      // 1. Guardar localmente
-      await prefs.setBool('is_premium', true);
-      await prefs.setString('premium_purchased_at', now.toIso8601String());
-      await prefs.setString('premium_expires_at', expires.toIso8601String());
-      await prefs.setString('premium_transaction_id', transactionId);
-
-      // 2. Actualizar en Supabase
-      await _client.from('profiles').upsert({
-        'id':                     playerId,
-        'is_premium':             true,
-        'premium_purchased_at':   now.toIso8601String(),
-        'premium_expires_at':     expires.toIso8601String(),
-        'premium_transaction_id': transactionId,
-        'updated_at':             now.toIso8601String(),
-      });
-
-      // 3. Sincronizar todos los datos existentes
-      await uploadToCloud(playerId);
-
-      debugPrint('✅ SyncService: premium activado para $playerId (expira: $expires)');
-    } catch (e) {
-      debugPrint('❌ SyncService.activatePremium: $e');
-    }
-  }
+  // NOTA: se eliminó `activatePremium()` (código muerto). El premium se concede
+  // ÚNICAMENTE con la compra verificada de Google Play
+  // (validate-google-play-receipt → public_players.account_type) y se mira por
+  // `is_premium` local. Ningún flujo debe marcar premium sin esa verificación.
 
   // ============================================================================
   // HELPERS PRIVADOS
