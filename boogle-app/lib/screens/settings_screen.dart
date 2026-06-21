@@ -128,28 +128,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   future: UpgradeService.isPremium(),
                   builder: (context, snapshot) {
                     if (snapshot.data == true) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: Colors.amber.withValues(alpha: 0.4)),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
+                      // Premium: badge + opción de vincular cuenta para guardar
+                      // los datos en la nube (copia para reinstalar/otro móvil).
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Icon(Icons.stars_rounded,
-                                color: Colors.amber, size: 18),
-                            SizedBox(width: 8),
-                            Text(
-                              'Premium activo',
-                              style: TextStyle(
-                                  color: Colors.amber,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.amber.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                    color: Colors.amber.withValues(alpha: 0.4)),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.stars_rounded,
+                                      color: Colors.amber, size: 18),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Premium activo',
+                                    style: TextStyle(
+                                        color: Colors.amber,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: () =>
+                                  Navigator.pushNamed(context, '/upgrade'),
+                              icon: const Icon(Icons.cloud_sync_rounded,
+                                  size: 18),
+                              label: const Text('Vincular cuenta (guardar datos)'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.amber,
+                                side: BorderSide(
+                                    color: Colors.amber.withValues(alpha: 0.5)),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
                             ),
                           ],
                         ),
@@ -160,8 +185,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
+                          // Comprar premium = pantalla de Google Play Billing.
                           onPressed: () =>
-                              Navigator.pushNamed(context, '/upgrade'),
+                              Navigator.pushNamed(context, '/premium'),
                           icon: const Icon(Icons.stars_rounded),
                           label: const Text('Activar Premium · 4,99 €'),
                           style: ElevatedButton.styleFrom(

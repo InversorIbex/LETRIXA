@@ -158,7 +158,7 @@ serve(async (req) => {
 
       const { data: player } = await supabase
         .from("public_players")
-        .select("current_league, language")
+        .select("current_league, language, season_score, rank_in_language")
         .eq("id", playerId)
         .maybeSingle();
 
@@ -186,6 +186,13 @@ serve(async (req) => {
           entries: data ?? [],
           my_league: player.current_league,
           my_position: myPos > 0 ? myPos : null,
+          // my_rank con la puntuación real de temporada para la cabecera
+          // "Tu posición" (antes caía a 0 al no venir este campo).
+          my_rank: {
+            season_score: player.season_score ?? 0,
+            current_league: player.current_league,
+            rank_in_language: player.rank_in_language ?? null,
+          },
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );

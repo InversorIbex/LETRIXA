@@ -32,6 +32,11 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Máximo de dispositivos distintos que pueden activar una misma compra.
+// Permite multi-dispositivo legítimo (móvil + tablet + alguno más) pero
+// bloquea repartir una sola compra entre mucha gente.
+const MAX_DEVICES = 5;
+
 function bad(error: string, status = 400) {
   return new Response(
     JSON.stringify({ ok: false, error }),
@@ -160,6 +165,34 @@ serve(async (req) => {
     if (!player)   return bad("player_not_found", 404);
     if (deviceId && player.device_id && player.device_id !== deviceId) {
       return bad("device_mismatch", 403);
+    }
+
+    // 3b. Límite de dispositivos por compra (anti reparto masivo).
+    // Clave estable de la compra = orderId de Google (corto y único). Cada
+    // dispositivo distinto ocupa un "slot"; al superar MAX_DEVICES se rechaza
+    // la activación en el dispositivo nuevo (los ya activos no se tocan).
+    const orderId = (playData.orderId ?? purchaseToken).toString();
+    const devKey  = (deviceId || player.device_id || playerId).toString();
+
+    const { data: deviceRows, error: devErr } = await admin
+      .from("premium_devices")
+      .select("device_id")
+      .eq("order_id", orderId);
+    if (devErr) throw devErr;
+
+    const alreadyRegistered =
+      (deviceRows ?? []).some((r) => r.device_id === devKey);
+
+    if (!alreadyRegistered) {
+      if ((deviceRows ?? []).length >= MAX_DEVICES) {
+        return bad("device_limit_reached", 403);
+      }
+      const { error: insErr } = await admin.from("premium_devices").insert({
+        order_id:  orderId,
+        device_id: devKey,
+        player_id: playerId,
+      });
+      if (insErr) throw insErr;
     }
 
     if (player.account_type !== "premium") {

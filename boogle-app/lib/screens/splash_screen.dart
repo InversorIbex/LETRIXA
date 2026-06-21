@@ -8,6 +8,7 @@ import '../services/initialization_service.dart';
 import '../services/notification_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/upgrade_service.dart';
+import '../services/sync_service.dart';
 import '../services/score_sync_service.dart';
 import '../services/tutorial_service.dart';
 import '../services/gdpr_service.dart';
@@ -123,6 +124,38 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         await UpgradeService.restoreFromCloud();
         await authProvider.loadPlayerInfo();
       }
+
+      // Restaurar PREMIUM por device_id (mismo dispositivo, sin login).
+      // account_type es la verdad del servidor y solo lo concede la compra
+      // verificada de Google Play, así que esto NO es un agujero: sobrevive a
+      // reinstalar la app sin tener que iniciar sesión ni restaurar la compra.
+      final recoveredPlayerId = prefs.getString('player_id');
+      if (recoveredPlayerId != null &&
+          recoveredPlayerId.isNotEmpty &&
+          (prefs.getBool('is_premium') ?? false) == false) {
+        try {
+          final row = await Supabase.instance.client
+              .from('public_players')
+              .select('account_type')
+              .eq('id', recoveredPlayerId)
+              .maybeSingle();
+          if (row != null && row['account_type'] == 'premium') {
+            await prefs.setBool('is_premium', true);
+            await authProvider.reloadPremiumStatus();
+            debugPrint('✅ Premium restaurado por device_id (account_type=premium)');
+          }
+        } catch (e) {
+          debugPrint('⚠️ restore premium by device error: $e');
+        }
+      }
+
+      // Si hay sesión iniciada, restaurar datos (stats + logros) de la nube.
+      // Keyed por la cuenta; merge "gana el más alto" (idempotente).
+      if (Supabase.instance.client.auth.currentUser != null) {
+        await SyncService.downloadFromCloud();
+        await authProvider.loadPlayerInfo();
+      }
+
       final playerId = prefs.getString('player_id');
       final deviceId = prefs.getString('player_device_id');
       final displayName = prefs.getString('player_display_name');

@@ -4,9 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../services/achievement_service.dart';
-import '../services/duel_service.dart';
-import '../services/stats_service.dart';
-import '../services/daily_challenge_service.dart';
 import '../services/season_badge_service.dart';
 import '../services/ranking_service.dart';
 import '../utils/app_localizations.dart';
@@ -26,18 +23,6 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   bool _isLoading = true;
   int _totalPoints = 0;
   double _progressPercentage = 0.0;
-  
-  // Estadísticas de práctica
-  Map<String, dynamic> _practiceStats = {};
-  bool _isLoadingPractice = true;
-  
-  // Estadísticas de streak
-  Map<String, dynamic> _streakStats = {};
-  bool _isLoadingStreak = true;
-
-  // Estadísticas del Modo Duelo (cacheadas desde getMyDuels).
-  DuelStats _duelStats = const DuelStats();
-
   // Insignias de fin de temporada (league_history vía edge function).
   List<SeasonBadge> _seasonBadges = [];
   bool _isLoadingBadges = true;
@@ -47,9 +32,6 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     super.initState();
     _tabController = TabController(length: 8, vsync: this);
     _loadAchievements();
-    _loadPracticeStats();
-    _loadStreakStats();
-    _loadDuelStats();
     _loadSeasonBadges();
   }
 
@@ -57,16 +39,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   void refreshAchievements() {
     AchievementService.invalidateCache();
     _loadAchievements();
-    _loadPracticeStats();
-    _loadStreakStats();
-    _loadDuelStats();
     _loadSeasonBadges();
-  }
-
-  Future<void> _loadDuelStats() async {
-    final stats = await DuelService.getCachedStats();
-    if (!mounted) return;
-    setState(() => _duelStats = stats);
   }
 
   Future<void> _loadSeasonBadges() async {
@@ -109,64 +82,6 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
         _totalPoints = 0;
         _progressPercentage = 0.0;
         _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _loadPracticeStats() async {
-    setState(() => _isLoadingPractice = true);
-    
-    try {
-      final stats4x4 = await StatsService.getPracticeStatsBySize(4);
-      final stats5x5 = await StatsService.getPracticeStatsBySize(5);
-      final stats6x6 = await StatsService.getPracticeStatsBySize(6);
-      
-      setState(() {
-        _practiceStats = {
-          '4x4': stats4x4,
-          '5x5': stats5x5,
-          '6x6': stats6x6,
-        };
-        _isLoadingPractice = false;
-      });
-    } catch (e) {
-      debugPrint('Error loading practice stats: $e');
-      setState(() {
-        _practiceStats = {
-          '4x4': {'gamesPlayed': 0, 'totalWords': 0, 'averageTime': 0},
-          '5x5': {'gamesPlayed': 0, 'totalWords': 0, 'averageTime': 0},
-          '6x6': {'gamesPlayed': 0, 'totalWords': 0, 'averageTime': 0},
-        };
-        _isLoadingPractice = false;
-      });
-    }
-  }
-
-  Future<void> _loadStreakStats() async {
-    setState(() => _isLoadingStreak = true);
-    
-    try {
-      final authProvider = context.read<AuthProvider>();
-      final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
-      final dailyStats = await DailyChallengeService.getStats(userLanguage);
-      
-      setState(() {
-        _streakStats = {
-          'currentStreak': dailyStats['currentStreak'] ?? 0,
-          'maxStreak': dailyStats['maxStreak'] ?? 0,
-          'totalDays': dailyStats['total'] ?? 0,
-        };
-        _isLoadingStreak = false;
-      });
-    } catch (e) {
-      debugPrint('Error loading streak stats: $e');
-      setState(() {
-        _streakStats = {
-          'currentStreak': 0,
-          'maxStreak': 0,
-          'totalDays': 0,
-        };
-        _isLoadingStreak = false;
       });
     }
   }
@@ -380,16 +295,20 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     );
   }
 
+  /// Ordena dejando los DESBLOQUEADOS arriba y preservando el orden de
+  /// definición (de menor a mayor dificultad) dentro de cada grupo.
+  /// Nota: List.sort de Dart NO es estable y barajaba los bloqueados.
+  List<Achievement> _orderedAchievements(Iterable<Achievement> items) {
+    final list = items.toList();
+    return [
+      ...list.where((a) => a.isUnlocked),
+      ...list.where((a) => !a.isUnlocked),
+    ];
+  }
+
   Widget _buildAchievementsList(AchievementCategory category, AppLocalizations l10n) {
-    final categoryAchievements = _achievements
-        .where((a) => a.category == category)
-        .toList()
-      // Ordenar: DESBLOQUEADOS ARRIBA, BLOQUEADOS ABAJO
-      ..sort((a, b) {
-        if (a.isUnlocked && !b.isUnlocked) return -1;
-        if (!a.isUnlocked && b.isUnlocked) return 1;
-        return 0;
-      });
+    final categoryAchievements =
+        _orderedAchievements(_achievements.where((a) => a.category == category));
 
     if (categoryAchievements.isEmpty) {
       return Center(
@@ -565,100 +484,19 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   }
 
   Widget _buildStreakTab(AppLocalizations l10n) {
-    if (_isLoadingStreak) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      );
-    }
-
-    // Filtrar logros de streak
-    final streakAchievements = _achievements
-        .where((a) => 
-          a.id.contains('streak') || 
-          (a.category == AchievementCategory.dailyChallenge && a.id.contains('daily_streak'))
-        )
-        .toList()
-      // DESBLOQUEADOS ARRIBA
-      ..sort((a, b) {
-        if (a.isUnlocked && !b.isUnlocked) return -1;
-        if (!a.isUnlocked && b.isUnlocked) return 1;
-        return 0;
-      });
+    // Solo logros de rachas (sin cuadro de estadísticas).
+    final streakAchievements = _orderedAchievements(_achievements.where((a) =>
+        a.id.contains('streak') ||
+        (a.category == AchievementCategory.dailyChallenge &&
+            a.id.contains('daily_streak'))));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          // Card de estadísticas
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.orange.shade400, Colors.deepOrange.shade600],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.orange.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.local_fire_department, color: Colors.white, size: 32),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.translate('streakStats'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStreakStatCard(
-                        l10n.translate('currentStreak'),
-                        '${_streakStats['currentStreak']}',
-                        Icons.local_fire_department,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildStreakStatCard(
-                        l10n.translate('maxStreak'),
-                        '${_streakStats['maxStreak']}',
-                        Icons.emoji_events,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _buildStreakStatCard(
-                  l10n.translate('totalDailyChallenges'),
-                  '${_streakStats['totalDays']}',
-                  Icons.calendar_today,
-                ),
-              ],
-            ),
-          ),
-          
-          const SizedBox(height: 20),
-          
-          // Logros de rachas
           if (streakAchievements.isNotEmpty)
-            ...streakAchievements.map((achievement) => _buildAchievementCard(achievement, l10n))
+            ...streakAchievements
+                .map((achievement) => _buildAchievementCard(achievement, l10n))
           else
             Center(
               child: Padding(
@@ -679,138 +517,15 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
 
   /// Pestaña Duelo: card con stats agregadas + logros de la categoría.
   Widget _buildDuelTab(AppLocalizations l10n) {
-    final s = _duelStats;
-    final duelAchievements = _achievements
-        .where((a) => a.category == AchievementCategory.duel)
-        .toList()
-      ..sort((a, b) {
-        if (a.isUnlocked && !b.isUnlocked) return -1;
-        if (!a.isUnlocked && b.isUnlocked) return 1;
-        return 0;
-      });
+    final duelAchievements =
+        _orderedAchievements(_achievements.where((a) => a.category == AchievementCategory.duel));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          // ── Card de stats ────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.pink, AppColors.accent],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.pink.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.sports_kabaddi_rounded,
-                        color: Colors.white, size: 32),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.translate('duel_hub_duel_title'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    if (s.duelsPlayed > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '${s.winRate.toStringAsFixed(0)}%',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _duelStreakCard(
-                        l10n.translate('duel_stats_played'),
-                        '${s.duelsPlayed}',
-                        Icons.sports_esports,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _duelStreakCard(
-                        l10n.translate('duel_stats_wins'),
-                        '${s.duelWins}',
-                        Icons.emoji_events,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _duelStreakCard(
-                        l10n.translate('duel_stats_losses'),
-                        '${s.duelLosses}',
-                        Icons.close_rounded,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _duelStreakCard(
-                        l10n.translate('duel_stats_draws'),
-                        '${s.duelDraws}',
-                        Icons.handshake,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _duelStreakCard(
-                        l10n.translate('duel_stats_current_streak'),
-                        '${s.duelWinStreak}',
-                        Icons.local_fire_department,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _duelStreakCard(
-                        l10n.translate('duel_stats_best_streak'),
-                        '${s.duelBestStreak}',
-                        Icons.workspace_premium,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
           // ── Logros de duelo ──────────────────────────────────────────
+          // (El cuadro de resultados de Duelo se muestra en Perfil.)
           if (duelAchievements.isNotEmpty)
             ...duelAchievements
                 .map((a) => _buildAchievementCard(a, l10n))
@@ -827,42 +542,6 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  /// Tile reutilizado por la pestaña de Duelo. Mismo look que streak.
-  Widget _duelStreakCard(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: Colors.white, size: 22),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.9),
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
         ],
       ),
     );
@@ -1031,109 +710,19 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     );
   }
 
-  Widget _buildStreakStatCard(String label, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: Colors.white, size: 24),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.9),
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPracticeTab(AppLocalizations l10n) {
-    if (_isLoadingPractice) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      );
-    }
-
-    // ✅ NUEVO: Filtrar logros relacionados con palabras (aplican a modo individual)
-    final practiceAchievements = _achievements
-        .where((a) => a.category == AchievementCategory.words)
-        .toList()
-      // DESBLOQUEADOS ARRIBA
-      ..sort((a, b) {
-        if (a.isUnlocked && !b.isUnlocked) return -1;
-        if (!a.isUnlocked && b.isUnlocked) return 1;
-        return 0;
-      });
+    // Solo logros (palabras + partidas jugadas), sin cuadro de estadísticas.
+    final practiceAchievements = _orderedAchievements(_achievements.where((a) =>
+        a.category == AchievementCategory.words ||
+        a.category == AchievementCategory.games));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          // ============================================================
-          // ESTADÍSTICAS POR TAMAÑO DE TABLERO
-          // ============================================================
-          Text(
-            l10n.translate('practiceStats'),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          
-          _buildPracticeModeCardSimple('4x4', _practiceStats['4x4'] ?? {}, l10n, Colors.green),
-          const SizedBox(height: 14),
-          _buildPracticeModeCardSimple('5x5', _practiceStats['5x5'] ?? {}, l10n, Colors.blue),
-          const SizedBox(height: 14),
-          _buildPracticeModeCardSimple('6x6', _practiceStats['6x6'] ?? {}, l10n, Colors.purple),
-          
-          const SizedBox(height: 30),
-          
-          // ============================================================
-          // LOGROS DE PALABRAS (aplican a modo individual)
-          // ============================================================
-          Text(
-            l10n.translate('wordAchievements'),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          
-          Text(
-            l10n.translate('wordAchievementsDesc'),
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.8),
-              fontSize: 13,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          
-          const SizedBox(height: 16),
-          
-          // Logros de palabras
           if (practiceAchievements.isNotEmpty)
-            ...practiceAchievements.map((achievement) => _buildAchievementCard(achievement, l10n))
+            ...practiceAchievements
+                .map((achievement) => _buildAchievementCard(achievement, l10n))
           else
             Center(
               child: Padding(
@@ -1152,131 +741,4 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     );
   }
   
-  Widget _buildPracticeModeCardSimple(
-    String mode,
-    Map<String, dynamic> stats,
-    AppLocalizations l10n,
-    MaterialColor color,
-  ) {
-    final gamesPlayed = stats['gamesPlayed'] ?? 0;
-    final totalWords = stats['totalWords'] ?? 0;
-    final avgWords = gamesPlayed > 0 ? (totalWords / gamesPlayed).toStringAsFixed(1) : '0.0';
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color.shade400, color.shade600],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  mode,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.translate('practiceMode'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          
-          // Solo 3 estadísticas
-          Row(
-            children: [
-              Expanded(
-                child: _buildSimpleStat(
-                  Icons.games,
-                  '$gamesPlayed',
-                  l10n.translate('gamesPlayed'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildSimpleStat(
-                  Icons.text_fields,
-                  '$totalWords',
-                  l10n.translate('totalWords'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildSimpleStat(
-                  Icons.analytics,
-                  avgWords,
-                  l10n.translate('avgWords'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSimpleStat(IconData icon, String value, String label) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: Colors.white, size: 22),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 9,
-              color: Colors.white.withValues(alpha: 0.9),
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
 }

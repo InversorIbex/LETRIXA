@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/duel_service.dart';
+import '../services/bot_progress_service.dart';
+import '../utils/bot_names.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
 import '../services/player_registration_service.dart';
@@ -26,9 +28,14 @@ class ProfileScreen extends StatefulWidget {
 
 class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
   double _multiplayerWinRate = 0.0;
-  // Puntuación local multijugador acumulada — se usa para inferir la liga
-  // (mismos umbrales que `get_league_for_score` en BD).
+  // Puntuación local multijugador acumulada — se usa como fallback para
+  // inferir la liga (mismos umbrales que `get_league_for_score` en BD).
   int _multiplayerScore = 0;
+  // Puntuación de temporada del SERVIDOR (misma fuente que Rankings). Cuando
+  // está disponible, manda sobre la local para que la liga del perfil coincida
+  // exactamente con la del ranking. -1 = aún no cargada / jugador no registrado.
+  int _seasonScore = -1;
+  int _seasonLeagueLevel = 0;
   int _multiplayerGames = 0;
   int _multiplayerWins = 0;
   int _multiplayerWords = 0;
@@ -46,6 +53,12 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
 
   // Stats del Modo Duelo (cacheadas localmente desde el último getMyDuels).
   DuelStats _duelStats = const DuelStats();
+
+  // Stats de Modo Bot (multijugador vs BOT).
+  int _botGamesPlayed = 0;
+  int _botWins = 0;
+  // botId → partidas jugadas (orden desc), para el top 3.
+  List<MapEntry<String, int>> _topBots = [];
   
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -93,13 +106,45 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     final dailyResults = await DailyChallengeService.getRecentResults(userLanguage);
     // Stats de duelo: cacheadas (la bandeja las refresca cuando se abre).
     final duelStats = await DuelService.getCachedStats();
-    
+
+    // Stats de Modo Bot.
+    final botPlayed = await BotProgressService.getPlayed();
+    final botWinsBy = await BotProgressService.getWinsByBot();
+    final botGamesPlayed = botPlayed.values.fold<int>(0, (a, b) => a + b);
+    final botWins = botWinsBy.values.fold<int>(0, (a, b) => a + b);
+    final topBots = botPlayed.entries.where((e) => e.value > 0).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    // Puntuación de temporada del servidor (misma fuente que Rankings) para
+    // que la insignia de liga del perfil coincida con la del ranking.
+    int seasonScore = -1;
+    int seasonLeague = 0;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final playerId = prefs.getString('player_id');
+      final rankLang = prefs.getString('player_language') ?? userLanguage.localeCode;
+      if (playerId != null && playerId.isNotEmpty) {
+        final ranking = await RankingService.fetchGlobal(
+          language: rankLang,
+          playerId: playerId,
+        );
+        if (ranking?.myRank != null) {
+          seasonScore = ranking!.myRank!.score;
+          seasonLeague = ranking.myRank!.leagueLevel;
+        }
+      }
+    } catch (e) {
+      debugPrint('Profile: no se pudo cargar season_score: $e');
+    }
+
     debugPrint('📊 Daily stats: $dailyChallengeStats');
     debugPrint('📊 Total words: $totalWords, Top words: ${topWords.length}');
 
     setState(() {
       _multiplayerWinRate = multiplayerStats['win_rate'] ?? 0.0;
       _multiplayerScore   = (multiplayerStats['total_score'] ?? 0) as int;
+      _seasonScore        = seasonScore;
+      _seasonLeagueLevel  = seasonLeague;
       _multiplayerGames   = (multiplayerStats['total_games'] ?? 0) as int;
       _multiplayerWins    = (multiplayerStats['total_wins'] ?? 0) as int;
       _multiplayerWords   = (multiplayerStats['total_words'] ?? 0) as int;
@@ -112,6 +157,9 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       _dailyChallengeStats = dailyChallengeStats;
       _dailyResults = dailyResults;
       _duelStats = duelStats;
+      _botGamesPlayed = botGamesPlayed;
+      _botWins = botWins;
+      _topBots = topBots.take(3).toList();
       _isLoading = false;
       _isLoadingDailyChallenge = false;
     });
@@ -142,10 +190,93 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     return 'Leyenda';
   }
 
+  static const String _shareUrl = 'https://letrixa.vercel.app';
+
+  /// Botón pequeño de compartir para la cabecera de cada sección de stats.
+  Widget _sectionShareButton(VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Icon(
+          Icons.share_rounded,
+          size: 18,
+          color: Colors.white.withValues(alpha: 0.55),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shareGeneralStats(AppLocalizations l10n) async {
+    final text = '🔤 LETRIXA — ${l10n.translate('generalStats')}\n'
+        '${l10n.translate('profileTotalGames')}: $_totalGames\n'
+        '${l10n.translate('totalWords')}: $_totalWords\n'
+        '${l10n.translate('profileLongestWord')}: '
+        '${_longestWord.isEmpty ? '—' : _longestWord}\n\n$_shareUrl';
+    await Share.share(text);
+  }
+
+  Future<void> _shareWordsByLength(AppLocalizations l10n) async {
+    final buf = StringBuffer('🔤 LETRIXA — ${l10n.translate('wordsByLength')}\n');
+    final sorted = _wordsPercentageByLength.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    for (final e in sorted) {
+      buf.writeln('${e.key}: ${e.value.toStringAsFixed(0)}%');
+    }
+    buf.write('\n$_shareUrl');
+    await Share.share(buf.toString());
+  }
+
+  Future<void> _shareDailyChallenge(AppLocalizations l10n) async {
+    final s = _dailyChallengeStats;
+    final text = '📅 LETRIXA — ${l10n.translate('dailyChallenge')}\n'
+        '${l10n.translate('games')}: ${s['total'] ?? 0}\n'
+        '${l10n.translate('wins')}: ${s['won'] ?? 0}\n'
+        '${l10n.translate('currentStreak')}: ${s['currentStreak'] ?? 0}\n'
+        '${l10n.translate('maxStreak')}: ${s['maxStreak'] ?? 0}\n\n$_shareUrl';
+    await Share.share(text);
+  }
+
+  Future<void> _shareMultiplayer(AppLocalizations l10n) async {
+    final score = _seasonScore >= 0 ? _seasonScore : _multiplayerScore;
+    final text = '🎮 LETRIXA — ${l10n.translate('profileMultiplayerTitle')}\n'
+        '${l10n.translate('profileMpPlayed')}: $_multiplayerGames\n'
+        '${l10n.translate('profileMpWins')}: $_multiplayerWins\n'
+        '${l10n.translate('profileMpWinRate')}: '
+        '${_multiplayerWinRate.toStringAsFixed(0)}%\n'
+        '${l10n.translate('profileMpPoints')}: $score\n\n$_shareUrl';
+    await Share.share(text);
+  }
+
+  Future<void> _shareDuel(AppLocalizations l10n) async {
+    final s = _duelStats;
+    final text = '⚔️ LETRIXA — ${l10n.translate('duel_hub_duel_title')}\n'
+        '${l10n.translate('duel_stats_played')}: ${s.duelsPlayed}\n'
+        '${l10n.translate('duel_stats_wins')}: ${s.duelWins}\n'
+        '${l10n.translate('duel_stats_best_streak')}: ${s.duelBestStreak}\n\n$_shareUrl';
+    await Share.share(text);
+  }
+
+  Future<void> _shareBots(AppLocalizations l10n, GameLanguage lang) async {
+    final buf = StringBuffer('🤖 LETRIXA — ${l10n.translate('botStatsTitle')}\n');
+    buf.writeln('${l10n.translate('profileMpPlayed')}: $_botGamesPlayed');
+    buf.writeln('${l10n.translate('profileMpWins')}: $_botWins');
+    if (_topBots.isNotEmpty) {
+      buf.writeln('${l10n.translate('topBotsTitle')}:');
+      for (final e in _topBots) {
+        buf.writeln('• ${BotNames.of(e.key, lang)} (${e.value})');
+      }
+    }
+    buf.write('\n$_shareUrl');
+    await Share.share(buf.toString());
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final l10n = AppLocalizations.of(context);
+    final lang = authProvider.language ?? authProvider.getLanguageOrDetect();
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -212,6 +343,8 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                         _buildMultiplayerStats(l10n),
                         const SizedBox(height: 24),
                         _buildDuelStats(l10n),
+                        const SizedBox(height: 24),
+                        _buildBotsStats(l10n, lang),
                         const SizedBox(height: 24),
                         _buildTopWords(l10n),
                         const SizedBox(height: 24),
@@ -468,7 +601,14 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   /// Supabase, por lo que la insignia local refleja el mismo tier que
   /// vería el jugador al ir premium y subir su season_score.
   Widget _buildLeagueBadge() {
-    final level = _leagueLevelFromScore(_multiplayerScore);
+    // Si tenemos la puntuación de temporada del servidor (misma fuente que
+    // Rankings) la usamos para que liga y puntos coincidan con el ranking.
+    // Si no, caemos a la puntuación local como fallback.
+    final hasSeason = _seasonScore >= 0;
+    final score = hasSeason ? _seasonScore : _multiplayerScore;
+    final level = hasSeason && _seasonLeagueLevel > 0
+        ? _seasonLeagueLevel.clamp(1, RankingService.leagueNames.length - 1)
+        : _leagueLevelFromScore(score);
     final name = RankingService.leagueNames[level];
     final color = Color(RankingService.leagueColors[level]);
 
@@ -495,7 +635,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
           ),
           const SizedBox(width: 6),
           Text(
-            '· $_multiplayerScore pts',
+            '· $score pts',
             style: TextStyle(
               color: color.withValues(alpha: 0.8),
               fontSize: 11,
@@ -884,6 +1024,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     required String title,
     required Widget content,
     String? subtitle,
+    Widget? trailing,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -963,21 +1104,24 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                         ],
                       ),
                     ),
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.6),
-                            blurRadius: 6,
-                            spreadRadius: 1,
-                          ),
-                        ],
+                    if (trailing != null)
+                      trailing
+                    else
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.6),
+                              blurRadius: 6,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
                 Padding(
@@ -1009,6 +1153,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       color: AppColors.primary,
       icon: Icons.bar_chart_rounded,
       title: l10n.translate('generalStats').toUpperCase(),
+      trailing: _sectionShareButton(() => _shareGeneralStats(l10n)),
       content: Row(
         children: [
           Expanded(
@@ -1089,6 +1234,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       color: AppColors.accent,
       icon: Icons.format_size_rounded,
       title: l10n.translate('wordsByLength').toUpperCase(),
+      trailing: _sectionShareButton(() => _shareWordsByLength(l10n)),
       content: WordsLengthChart(wordsPercentage: _wordsPercentageByLength),
     );
   }
@@ -1098,6 +1244,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       color: AppColors.warning,
       icon: Icons.calendar_today_rounded,
       title: l10n.translate('dailyChallenge').toUpperCase(),
+      trailing: _sectionShareButton(() => _shareDailyChallenge(l10n)),
       content: _isLoadingDailyChallenge
           ? const Center(
               child: SizedBox(
@@ -1201,6 +1348,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       color: AppColors.primary,
       icon: Icons.groups_rounded,
       title: l10n.translate('profileMultiplayerTitle').toUpperCase(),
+      trailing: _sectionShareButton(() => _shareMultiplayer(l10n)),
       subtitle: hasData
           ? l10n.translate('profileMultiplayerSubtitle')
           : l10n.translate('profileMultiplayerEmpty'),
@@ -1251,7 +1399,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
               Expanded(
                 child: _duelStatTile(
                   Icons.stars_rounded,
-                  '$_multiplayerScore',
+                  '${_seasonScore >= 0 ? _seasonScore : _multiplayerScore}',
                   l10n.translate('profileMpPoints'),
                   AppColors.secondary,
                 ),
@@ -1272,6 +1420,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       color: AppColors.pink,
       icon: Icons.sports_kabaddi_rounded,
       title: l10n.translate('duel_hub_duel_title').toUpperCase(),
+      trailing: _sectionShareButton(() => _shareDuel(l10n)),
       subtitle: s.duelsPlayed == 0
           ? l10n.translate('duel_stats_empty_hint')
           : l10n
@@ -1403,6 +1552,113 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     );
   }
 
+  /// Sección de Modo Bot en el perfil: partidas jugadas/ganadas contra bots
+  /// y top 3 de bots contra los que más se ha jugado.
+  Widget _buildBotsStats(AppLocalizations l10n, GameLanguage lang) {
+    final medalColors = [
+      Colors.amber.shade300,
+      Colors.blueGrey.shade300,
+      const Color(0xFFCD7F32),
+    ];
+    return _buildSectionCard(
+      color: AppColors.accent,
+      icon: Icons.smart_toy_rounded,
+      title: l10n.translate('botStatsTitle').toUpperCase(),
+      trailing: _sectionShareButton(() => _shareBots(l10n, lang)),
+      content: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _duelStatTile(
+                  Icons.sports_esports,
+                  '$_botGamesPlayed',
+                  l10n.translate('profileMpPlayed'),
+                  AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _duelStatTile(
+                  Icons.emoji_events,
+                  '$_botWins',
+                  l10n.translate('profileMpWins'),
+                  AppColors.success,
+                ),
+              ),
+            ],
+          ),
+          if (_topBots.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                l10n.translate('topBotsTitle'),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            ..._topBots.asMap().entries.map((entry) {
+              final index = entry.key;
+              final botId = entry.value.key;
+              final played = entry.value.value;
+              final medalColor = medalColors[index.clamp(0, 2)];
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: medalColor.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: medalColor.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.emoji_events_rounded,
+                        color: medalColor, size: 24),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        BotNames.of(botId, lang),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                            color: AppColors.accent.withValues(alpha: 0.3)),
+                      ),
+                      child: Text(
+                        '$played×',
+                        style: const TextStyle(
+                          color: AppColors.accent,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildTopWords(AppLocalizations l10n) {
     final medalColors = [
       Colors.amber.shade300,
@@ -1414,7 +1670,10 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
       color: AppColors.secondary,
       icon: Icons.star_rounded,
       title: l10n.translate('topWords').toUpperCase(),
-      content: _topWords.isEmpty
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _topWords.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -1501,7 +1760,70 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                 );
               }).toList(),
             ),
+          if (_topWords.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _confirmResetTopWords,
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white.withValues(alpha: 0.6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 32),
+                ),
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: Text(
+                  l10n.translate('resetTopWords'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
+  }
+
+  /// Confirma y vacía el listado de palabras más encontradas.
+  Future<void> _confirmResetTopWords() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          l10n.translate('resetTopWords'),
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          l10n.translate('resetTopWordsConfirm'),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              l10n.translate('cancel'),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.pink),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.translate('reset')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    await StatsService.clearWordsHistory();
+    if (!mounted) return;
+    setState(() => _topWords = []);
   }
 
   Future<void> _changeNameAndAvatar() async {

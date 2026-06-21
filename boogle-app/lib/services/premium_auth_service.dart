@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'sync_service.dart';
+import 'upgrade_service.dart';
 import 'player_registration_service.dart';
 
 class PremiumAuthService {
@@ -23,6 +24,9 @@ class PremiumAuthService {
   /// (p.ej. create-custom-league) rechazan al jugador con 'not_premium'.
   /// Devuelve true si el código es válido.
   static Future<bool> activateTestPremium(String promoCode) async {
+    // Backdoor de QA: solo en debug. En release el premium va siempre por la
+    // compra verificada de Google Play.
+    if (!kDebugMode) return false;
     if (promoCode.trim().toUpperCase() != _testPromoCode) return false;
 
     final prefs = await SharedPreferences.getInstance();
@@ -115,8 +119,10 @@ class PremiumAuthService {
   // ============================================================================
 
   /// Llamar después de cualquier autenticación exitosa (Google o Email OTP).
-  /// Vincula el player_id local con el UUID de Supabase Auth,
-  /// activa premium y sube todos los datos locales.
+  /// VINCULA la cuenta para sincronizar datos. NO concede premium (eso lo hace
+  /// solo la compra verificada de Google Play). El `player_id` del juego
+  /// (public_players) NO cambia: se enlaza con `auth_user_id` para poder
+  /// recuperarlo en otro dispositivo.
   static Future<void> onAuthSuccess({
     required String localPlayerId,
     required String displayName,
@@ -127,36 +133,41 @@ class PremiumAuthService {
     final user = _supabase.auth.currentUser;
     if (user == null) throw Exception('No hay sesión autenticada');
 
-    final prefs = await SharedPreferences.getInstance();
+    // 1. ¿La cuenta YA estaba vinculada a un jugador? (reinstalación con login
+    //    previo, o login en OTRO dispositivo). Si es así, ADOPTAMOS ese jugador
+    //    original (player_id + premium + datos) en lugar de enlazar el nuevo.
+    final adopted = await UpgradeService.restoreFromCloud();
+    if (adopted) {
+      // restoreFromCloud ya restauró identidad, premium (si account_type) y
+      // descargó stats/logros. Re-subimos el merge para dejar todo consistente.
+      await SyncService.uploadToCloud();
+      debugPrint('✅ PremiumAuthService: cuenta existente adoptada para ${user.id}');
+      return;
+    }
 
-    // 1. Actualizar el player_id local al UUID de Supabase Auth
-    await prefs.setString('player_id', user.id);
-    await prefs.setString('old_player_id', localPlayerId);
+    // 2. Primera vinculación de esta cuenta: enlazar el player_id ACTUAL con
+    //    la cuenta (auth_user_id). El player_id NO cambia (rankings/duelos).
+    //    `link-premium-account` hace `public_players.auth_user_id = uid`.
+    final deviceId = await PlayerRegistrationService.getDeviceId();
+    if (localPlayerId.isNotEmpty) {
+      try {
+        await _supabase.functions.invoke('link-premium-account', body: {
+          'player_id':    localPlayerId,
+          'device_id':    deviceId,
+          'display_name': displayName,
+          'avatar':       avatar,
+          'language':     language,
+        });
+      } catch (e) {
+        debugPrint('⚠️ link-premium-account falló (no fatal): $e');
+      }
+    }
 
-    // 2. Upsert del perfil en Supabase con datos del usuario
-    final now = DateTime.now();
-    final expires = now.add(const Duration(days: 365 * 5));
-    await _supabase.from('profiles').upsert({
-      'id':                     user.id,
-      'name':                   displayName,
-      'avatar':                 avatar,
-      'language':               language,
-      'is_premium':             true,
-      'premium_purchased_at':   now.toIso8601String(),
-      'premium_expires_at':     expires.toIso8601String(),
-      'premium_transaction_id': transactionId,
-      'updated_at':             now.toIso8601String(),
-    });
+    // 3. Sincronizar datos (download+merge, luego upload). Keyed por cuenta.
+    await SyncService.downloadFromCloud();
+    await SyncService.uploadToCloud();
 
-    // 3. Marcar como premium localmente
-    await prefs.setBool('is_premium', true);
-    await prefs.setString('premium_transaction_id', transactionId);
-    await prefs.setString('premium_expires_at', expires.toIso8601String());
-
-    // 4. Subir todos los datos locales a la nube
-    await SyncService.uploadToCloud(user.id);
-
-    debugPrint('✅ PremiumAuthService: premium activado para ${user.id}');
+    debugPrint('✅ PremiumAuthService: cuenta vinculada y datos sincronizados para ${user.id}');
   }
 
   // ============================================================================

@@ -704,7 +704,16 @@ class RankingScreenState extends State<RankingScreen>
 
   Widget _buildMyPositionCard(RankingResult result, String type, AppLocalizations l10n) {
     final rank   = result.myLeaguePosition ?? result.myRank?.rank;
-    final score  = result.myRank?.score ?? 0;
+    // En "Mi Liga" la Edge Function no rellena my_rank.score, así que cae a 0.
+    // Recuperamos la puntuación de temporada de la propia fila del jugador
+    // dentro de la lista (posición = myLeaguePosition).
+    var score = result.myRank?.score ?? 0;
+    if (score == 0 && result.myLeaguePosition != null) {
+      final idx = result.myLeaguePosition! - 1;
+      if (idx >= 0 && idx < result.entries.length) {
+        score = result.entries[idx].score;
+      }
+    }
     final league = (result.myRank?.leagueLevel ?? result.myLeague ?? 1)
         .clamp(0, RankingService.leagueColors.length - 1);
     final leagueColor = Color(RankingService.leagueColors[league]);
