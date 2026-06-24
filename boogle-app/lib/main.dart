@@ -63,6 +63,16 @@ void main() async {
     DeviceOrientation.portraitUp,
   ]);
 
+  // Dibujar de borde a borde y hacer transparentes las barras del sistema.
+  // Sin esto, la barra de navegación inferior aparece como una franja blanca
+  // bajo el gradiente (no se veía el fondo cubriendo toda la pantalla).
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+  ));
+
   // Validar configuración al inicio
   AppConfig.validateConfig();
 
@@ -162,8 +172,13 @@ class _LetrixaAppState extends State<LetrixaApp> {
               Locale('en', 'GB'),     // English (UK)
               Locale('fr'),           // Français
               Locale('de'),           // Deutsch
+              Locale('it'),           // Italiano
               Locale('pt', 'BR'),     // Português (BR)
               Locale('pt', 'PT'),     // Português (PT)
+              Locale('nl'),           // Nederlands
+              Locale('id'),           // Bahasa Indonesia
+              Locale('tr'),           // Türkçe
+              Locale('pl'),           // Polski
             ],
             localeResolutionCallback: (locale, supportedLocales) {
               if (locale == null) {

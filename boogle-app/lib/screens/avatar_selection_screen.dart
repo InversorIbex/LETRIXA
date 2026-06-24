@@ -16,18 +16,7 @@ class AvatarSelectionScreen extends StatefulWidget {
 class _AvatarSelectionScreenState extends State<AvatarSelectionScreen> {
   late String _selectedAvatar;
 
-  final List<String> _avatars = [
-     'assets/images/avatars/Avatar_1.webp',
-    'assets/images/avatars/Avatar_2.webp',
-    'assets/images/avatars/Avatar_3.webp',
-    'assets/images/avatars/Avatar_4.webp',
-    'assets/images/avatars/Avatar_5.webp',
-    'assets/images/avatars/Avatar_6.webp',
-    'assets/images/avatars/Avatar_7.webp',
-    'assets/images/avatars/Avatar_8.webp',
-    'assets/images/avatars/Avatar_9.webp',
-    'assets/images/avatars/Avatar_10.webp',
-  ];
+  final List<String> _avatars = AppAssets.avatars;
 
   @override
   void initState() {

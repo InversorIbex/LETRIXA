@@ -159,6 +159,33 @@ enum SelectionMode {
   drag, // Arrastrar sobre las letras
 }
 
+/// Rutas de los assets de la app. Fuente única para evitar duplicar listas.
+class AppAssets {
+  /// Avatares disponibles para el jugador (Avatar_1..Avatar_20).
+  static const List<String> avatars = [
+    'assets/images/avatars/Avatar_1.webp',
+    'assets/images/avatars/Avatar_2.webp',
+    'assets/images/avatars/Avatar_3.webp',
+    'assets/images/avatars/Avatar_4.webp',
+    'assets/images/avatars/Avatar_5.webp',
+    'assets/images/avatars/Avatar_6.webp',
+    'assets/images/avatars/Avatar_7.webp',
+    'assets/images/avatars/Avatar_8.webp',
+    'assets/images/avatars/Avatar_9.webp',
+    'assets/images/avatars/Avatar_10.webp',
+    'assets/images/avatars/Avatar_11.webp',
+    'assets/images/avatars/Avatar_12.webp',
+    'assets/images/avatars/Avatar_13.webp',
+    'assets/images/avatars/Avatar_14.webp',
+    'assets/images/avatars/Avatar_15.webp',
+    'assets/images/avatars/Avatar_16.webp',
+    'assets/images/avatars/Avatar_17.webp',
+    'assets/images/avatars/Avatar_18.webp',
+    'assets/images/avatars/Avatar_19.webp',
+    'assets/images/avatars/Avatar_20.webp',
+  ];
+}
+
 class LetterDistribution {
   // Distribución española (frecuencia aproximada)
   static const Map<String, int> _es = {
@@ -191,12 +218,50 @@ class LetterDistribution {
     'Ü': 1, 'Ö': 1, 'Ä': 1,
   };
 
+  // Distribución italiana (sin J, K, W, X, Y — ausentes en italiano nativo)
+  static const Map<String, int> _it = {
+    'A': 12, 'E': 12, 'I': 11, 'O': 10, 'N': 7, 'R': 7, 'T': 6, 'L': 6,
+    'S': 5, 'C': 5, 'D': 4, 'U': 4, 'M': 4, 'P': 3, 'V': 3, 'G': 2,
+    'B': 2, 'F': 2, 'Z': 2, 'H': 1, 'Q': 1,
+  };
+
   // Distribución portuguesa (pt_BR / pt_PT — con Ã, Ç, Õ)
   static const Map<String, int> _pt = {
     'A': 15, 'E': 13, 'O': 11, 'S': 8, 'I': 7, 'R': 7, 'N': 6, 'T': 6,
     'M': 5, 'D': 5, 'U': 5, 'L': 4, 'C': 4, 'P': 3, 'V': 2, 'F': 2,
     'Ã': 2, 'Ç': 1, 'Õ': 1, 'H': 1, 'G': 1, 'B': 1, 'J': 1, 'Z': 1,
     'Q': 1,
+  };
+
+  // Distribución neerlandesa (A–Z; sin acentos en juego)
+  static const Map<String, int> _nl = {
+    'E': 18, 'N': 10, 'A': 7, 'T': 7, 'I': 6, 'R': 6, 'O': 6, 'D': 6,
+    'S': 4, 'L': 4, 'G': 3, 'V': 3, 'H': 2, 'K': 2, 'M': 2, 'U': 2,
+    'B': 2, 'P': 2, 'W': 2, 'J': 1, 'Z': 1, 'C': 1, 'F': 1, 'Q': 1,
+    'X': 1, 'Y': 1,
+  };
+
+  // Distribución indonesia (A–Z puro)
+  static const Map<String, int> _id = {
+    'A': 19, 'N': 9, 'E': 8, 'I': 7, 'T': 5, 'R': 5, 'K': 5, 'S': 4,
+    'M': 4, 'U': 4, 'G': 4, 'D': 4, 'P': 3, 'L': 3, 'B': 3, 'H': 3,
+    'O': 3, 'Y': 1, 'J': 1, 'C': 1, 'W': 1, 'F': 1, 'V': 1, 'Z': 1,
+  };
+
+  // Distribución turca (29 letras; I sin punto e İ con punto son distintas; sin Q W X)
+  static const Map<String, int> _tr = {
+    'A': 12, 'E': 9, 'İ': 9, 'N': 7, 'R': 7, 'L': 6, 'I': 5, 'K': 5,
+    'D': 5, 'M': 4, 'Y': 3, 'U': 3, 'T': 3, 'S': 3, 'B': 3, 'O': 3,
+    'Ü': 2, 'Ş': 2, 'Z': 2, 'G': 1, 'Ç': 1, 'H': 1, 'Ğ': 1, 'V': 1,
+    'C': 1, 'Ö': 1, 'P': 1, 'F': 1, 'J': 1,
+  };
+
+  // Distribución polaca (+Ą Ć Ę Ł Ń Ó Ś Ź Ż; sin Q V X)
+  static const Map<String, int> _pl = {
+    'A': 9, 'I': 8, 'O': 8, 'E': 8, 'Z': 6, 'N': 6, 'R': 5, 'W': 5,
+    'S': 4, 'T': 4, 'C': 4, 'Y': 4, 'K': 4, 'D': 3, 'P': 3, 'M': 3,
+    'U': 3, 'J': 2, 'L': 2, 'Ł': 2, 'B': 2, 'G': 1, 'H': 1, 'F': 1,
+    'Ą': 1, 'Ę': 1, 'Ó': 1, 'Ś': 1, 'Ć': 1, 'Ń': 1, 'Ż': 1, 'Ź': 1,
   };
 
   /// Devuelve la distribución de letras correspondiente al idioma del juego.
@@ -211,9 +276,19 @@ class LetterDistribution {
         return _fr;
       case GameLanguage.de:
         return _de;
+      case GameLanguage.it:
+        return _it;
       case GameLanguage.ptBR:
       case GameLanguage.ptPT:
         return _pt;
+      case GameLanguage.nl:
+        return _nl;
+      case GameLanguage.id:
+        return _id;
+      case GameLanguage.tr:
+        return _tr;
+      case GameLanguage.pl:
+        return _pl;
     }
   }
 

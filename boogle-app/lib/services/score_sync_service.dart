@@ -23,10 +23,14 @@ class ScoreSyncService {
 
       if (lastSync == today) return;
 
-      // Leer sin filtro de fecha: el acumulado puede ser de ayer o de varios días atrás
-      final pending = await ScoreService.getPendingScoreRaw();
+      // Leer sin filtro de fecha (puede ser de ayer o de varios días atrás).
+      // El acumulado va por idioma: cada bucket se envía bajo SU idioma. El
+      // idioma del perfil solo se usa como respaldo para datos en formato viejo.
+      final buckets =
+          await ScoreService.getPendingByLanguage(legacyFallback: language);
+      final hasPending = buckets.values.any((p) => !p.isEmpty);
 
-      if (pending.isEmpty) {
+      if (!hasPending) {
         await prefs.setString(_keyLastSyncDate, today);
         // Reportar actividad aunque no haya puntuación
         await PlayerRegistrationService.reportDailyActivity(
@@ -44,12 +48,15 @@ class ScoreSyncService {
           .substring(0, 10);
       final submitDate = pendingDate ?? yesterday;
 
-      await _submitScore(
-        playerId: playerId,
-        date: submitDate,
-        language: language,
-        pending: pending,
-      );
+      for (final entry in buckets.entries) {
+        if (entry.value.isEmpty) continue;
+        await _submitScore(
+          playerId: playerId,
+          date: submitDate,
+          language: entry.key,
+          pending: entry.value,
+        );
+      }
 
       await ScoreService.clearPendingScore();
       await prefs.setString(_keyLastSyncDate, today);
@@ -77,12 +84,15 @@ class ScoreSyncService {
     } catch (e) {
       debugPrint('ScoreSyncService.syncImmediately error: $e');
       // Si falla, acumular localmente como fallback (se enviará en el sync diario)
-      if (score.soloPts > 0) await ScoreService.addSoloScore(score.soloPts);
+      if (score.soloPts > 0) {
+        await ScoreService.addSoloScore(score.soloPts, language: language);
+      }
       if (score.multiPts > 0 || score.multiLosses > 0) {
         await ScoreService.addMultiScore(
           pts: score.multiPts,
           won: score.multiWins > 0,
           lost: score.multiLosses > 0,
+          language: language,
         );
       }
       if (score.challengePts > 0) {
@@ -90,6 +100,7 @@ class ScoreSyncService {
           pts: score.challengePts,
           attempt: score.challengeAttempt ?? 0,
           timeSec: score.challengeTimeSec ?? 0,
+          language: language,
         );
       }
     }

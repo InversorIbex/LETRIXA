@@ -18,6 +18,7 @@ import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/stats_charts.dart';
+import '../widgets/language_picker_sheet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -183,11 +184,12 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   }
 
   String _getPlayerLevel() {
-    if (_totalWords < 50) return 'Principiante';
-    if (_totalWords < 150) return 'Aficionado';
-    if (_totalWords < 300) return 'Experto';
-    if (_totalWords < 500) return 'Maestro';
-    return 'Leyenda';
+    final l10n = AppLocalizations.of(context);
+    if (_totalWords < 50) return l10n.translate('simpleLevelBeginner');
+    if (_totalWords < 150) return l10n.translate('simpleLevelAmateur');
+    if (_totalWords < 300) return l10n.translate('simpleLevelExpert');
+    if (_totalWords < 500) return l10n.translate('simpleLevelMaster');
+    return l10n.translate('simpleLevelLegend');
   }
 
   static const String _shareUrl = 'https://letrixa.vercel.app';
@@ -604,12 +606,13 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     // Si tenemos la puntuación de temporada del servidor (misma fuente que
     // Rankings) la usamos para que liga y puntos coincidan con el ranking.
     // Si no, caemos a la puntuación local como fallback.
+    final l10n = AppLocalizations.of(context);
     final hasSeason = _seasonScore >= 0;
     final score = hasSeason ? _seasonScore : _multiplayerScore;
     final level = hasSeason && _seasonLeagueLevel > 0
         ? _seasonLeagueLevel.clamp(1, RankingService.leagueNames.length - 1)
         : _leagueLevelFromScore(score);
-    final name = RankingService.leagueNames[level];
+    final name = l10n.translate('leagueTier$level');
     final color = Color(RankingService.leagueColors[level]);
 
     return Container(
@@ -625,7 +628,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
           Icon(Icons.shield, size: 16, color: color),
           const SizedBox(width: 6),
           Text(
-            'Liga $name',
+            '${l10n.translate('leagueLabel')} $name',
             style: TextStyle(
               color: color,
               fontSize: 12,
@@ -651,11 +654,11 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     final l10n = AppLocalizations.of(context);
     
     final levels = [
-      {'name': 'Principiante', 'min': 0, 'max': 50, 'icon': '🌱'},
-      {'name': 'Aficionado', 'min': 50, 'max': 150, 'icon': '📚'},
-      {'name': 'Experto', 'min': 150, 'max': 300, 'icon': '🎯'},
-      {'name': 'Maestro', 'min': 300, 'max': 500, 'icon': '🏆'},
-      {'name': 'Leyenda', 'min': 500, 'max': 999999, 'icon': '👑'},
+      {'name': l10n.translate('simpleLevelBeginner'), 'min': 0, 'max': 50, 'icon': '🌱'},
+      {'name': l10n.translate('simpleLevelAmateur'), 'min': 50, 'max': 150, 'icon': '📚'},
+      {'name': l10n.translate('simpleLevelExpert'), 'min': 150, 'max': 300, 'icon': '🎯'},
+      {'name': l10n.translate('simpleLevelMaster'), 'min': 300, 'max': 500, 'icon': '🏆'},
+      {'name': l10n.translate('simpleLevelLegend'), 'min': 500, 'max': 999999, 'icon': '👑'},
     ];
     
     Map<String, dynamic>? currentLevel;
@@ -755,14 +758,17 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
               if (nextLevel != null)
                 Flexible(
                   child: Text(
-                    'Faltan $wordsRemaining para ${nextLevel['name']}',
+                    l10n
+                        .translate('remainingForLevel')
+                        .replaceAll('{count}', '$wordsRemaining')
+                        .replaceAll('{level}', '${nextLevel['name']}'),
                     style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
                     overflow: TextOverflow.ellipsis,
                   ),
                 )
               else
                 Text(
-                  '¡Nivel máximo!',
+                  l10n.translate('maxLevelReached'),
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.amber.shade600),
                 ),
             ],
@@ -855,25 +861,66 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
             ],
           ),
           const SizedBox(height: 20),
-          
-          // 🔧 SELECTOR CON 7 IDIOMAS
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: GameLanguage.values.map((language) {
-              return _buildModernLanguageOption(
-                language,
-                language.flag,
-                language.displayName,
-                language.localeCode,
-                authProvider.language ?? authProvider.getLanguageOrDetect(),
-                _getLanguageColor(language),
-              );
-            }).toList(),
-          ),
+
+          // Tarjeta del idioma actual → abre el selector "molón"
+          _buildCurrentLanguageTile(authProvider, l10n, isDark),
         ],
       ),
     );
+  }
+
+  Widget _buildCurrentLanguageTile(
+    AuthProvider authProvider,
+    AppLocalizations l10n,
+    bool isDark,
+  ) {
+    final current = authProvider.language ?? authProvider.getLanguageOrDetect();
+    final tileBg = isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade50;
+    final tileBorder = isDark ? Colors.white.withValues(alpha: 0.15) : Colors.grey.shade200;
+    final textColor = isDark ? AppColors.darkTextPrimary : const Color(0xFF2D3748);
+    final accent = _getLanguageColor(current);
+
+    return InkWell(
+      onTap: () => _openLanguagePicker(authProvider),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: tileBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: tileBorder, width: 1.5),
+        ),
+        child: Row(
+          children: [
+            Text(
+              current.isMultiRegion ? '🌐' : current.flag,
+              style: const TextStyle(fontSize: 28),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                current.displayName,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
+            ),
+            Icon(Icons.unfold_more_rounded, color: accent),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openLanguagePicker(AuthProvider authProvider) async {
+    final current = authProvider.language ?? authProvider.getLanguageOrDetect();
+    final picked = await LanguagePickerSheet.show(context, current: current);
+    if (picked != null && picked != current) {
+      await authProvider.setLanguage(picked);
+      if (mounted) _loadStats();
+    }
   }
 
   Color _getLanguageColor(GameLanguage language) {
@@ -888,135 +935,23 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
         return const Color(0xFF95E1D3);
       case GameLanguage.de:
         return const Color(0xFFFFA07A);
+      case GameLanguage.it:
+        return const Color(0xFF6AAB64);
       case GameLanguage.ptBR:
         return const Color(0xFF98D8C8);
       case GameLanguage.ptPT:
         return const Color(0xFF6BCB77);
+      case GameLanguage.nl:
+        return const Color(0xFFFF9F1C);
+      case GameLanguage.id:
+        return const Color(0xFFE63946);
+      case GameLanguage.tr:
+        return const Color(0xFFE71D36);
+      case GameLanguage.pl:
+        return const Color(0xFFD81E5B);
     }
   }
 
-  Widget _buildModernLanguageOption(
-    GameLanguage language,
-    String flag,
-    String name,
-    String code,
-    GameLanguage currentLanguage,
-    Color accentColor,
-  ) {
-    final isSelected = language == currentLanguage;
-    final authProvider = context.read<AuthProvider>();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final chipBg = isDark
-        ? Colors.white.withValues(alpha: 0.06)
-        : Colors.grey.shade50;
-    final chipBorder = isDark
-        ? Colors.white.withValues(alpha: 0.15)
-        : Colors.grey.shade200;
-    final chipText = isDark
-        ? AppColors.darkTextPrimary
-        : const Color(0xFF2D3748);
-
-    return InkWell(
-      onTap: () async {
-        if (language != currentLanguage) {
-          await authProvider.setLanguage(language);
-          if (mounted) {
-            _loadStats();
-          }
-        }
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-        width: 90,
-        decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    accentColor,
-                    accentColor.withValues(alpha: 0.8),
-                  ],
-                )
-              : null,
-          color: isSelected ? null : chipBg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : chipBorder,
-            width: 2,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.4),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                    spreadRadius: 1,
-                  ),
-                ]
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.25)
-                    : Colors.transparent,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                flag,
-                style: TextStyle(
-                  fontSize: isSelected ? 36 : 32,
-                  height: 1,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : chipText,
-                letterSpacing: 0.3,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (isSelected) ...[
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: 12,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildSectionCard({
     required Color color,
@@ -1853,12 +1788,13 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     String? validate(String value) {
       final v = value.trim().toUpperCase();
       if (isPremium) {
-        // Premium: nombre completo, 6-12 chars, A-Z y 0-9, empieza por letra
-        if (v.length < 6) return 'Mínimo 6 caracteres';
-        if (v.length > 12) return 'Máximo 12 caracteres';
-        if (!RegExp(r'^[A-Z]').hasMatch(v)) return 'Debe empezar por letra';
+        // Premium: nombre completo, 6-12 chars, A-Z y 0-9, empieza por letra.
+        // Devolvemos CLAVES de localización (se traducen en errorText).
+        if (v.length < 6) return 'editNameMin6';
+        if (v.length > 12) return 'editNameMax12';
+        if (!RegExp(r'^[A-Z]').hasMatch(v)) return 'nameMustStartLetter';
         if (!RegExp(r'^[A-Z][A-Z0-9]*$').hasMatch(v)) {
-          return 'Solo letras y números';
+          return 'editNameOnlyAlnum';
         }
       } else {
         // Free: solo la parte base; sufijo se mantiene
@@ -1888,17 +1824,22 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                   onChanged: (v) =>
                       setDialogState(() => errorText = validate(v)),
                   decoration: InputDecoration(
-                    labelText: isPremium ? 'Nombre completo' : 'Tu nombre',
+                    labelText: isPremium
+                        ? l10n.translate('fullName')
+                        : l10n.translate('yourName'),
                     helperText: isPremium
-                        ? '6-12 caracteres, letras y números, empieza por letra'
-                        : '4-8 caracteres. El sufijo $suffix no se puede cambiar.',
+                        ? l10n.translate('editNameRule')
+                        : l10n
+                            .translate('nameFreeSuffixHint')
+                            .replaceAll('{suffix}', suffix),
                     helperMaxLines: 2,
                     suffixText: isPremium ? null : suffix,
                     suffixStyle: const TextStyle(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
-                    errorText: errorText,
+                    errorText:
+                        errorText != null ? l10n.translate(errorText!) : null,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1914,18 +1855,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                   spacing: 10,
                   runSpacing: 10,
                   alignment: WrapAlignment.center,
-                  children: [
-                    'assets/images/avatars/Avatar_1.webp',
-                    'assets/images/avatars/Avatar_2.webp',
-                    'assets/images/avatars/Avatar_3.webp',
-                    'assets/images/avatars/Avatar_4.webp',
-                    'assets/images/avatars/Avatar_5.webp',
-                    'assets/images/avatars/Avatar_6.webp',
-                    'assets/images/avatars/Avatar_7.webp',
-                    'assets/images/avatars/Avatar_8.webp',
-                    'assets/images/avatars/Avatar_9.webp',
-                    'assets/images/avatars/Avatar_10.webp',
-                  ].map((avatar) {
+                  children: AppAssets.avatars.map((avatar) {
                     return GestureDetector(
                       onTap: () => setDialogState(() => selectedAvatar = avatar),
                       child: Container(
@@ -2053,16 +1983,16 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
         if (response.status != 200) {
           final err = (response.data as Map?)?['error']?.toString() ?? 'unknown';
           debugPrint('⚠️ update-display-name HTTP ${response.status} err=$err data=${response.data}');
-          if (err == 'name_taken') return 'Ese nombre ya está en uso';
+          if (err == 'name_taken') return 'editNameTaken';
           if (err == 'invalid_base_format' || err == 'invalid_name_format') {
-            return 'Formato de nombre no válido';
+            return 'editNameInvalidFormat';
           }
           // En caso de otro error, revertimos el nombre local
           await authProvider.setPlayerInfo(
             previousName, avatar,
             language: authProvider.language,
           );
-          return 'No se pudo guardar el nombre ($err)';
+          return 'saveNameFailedGeneric';
         }
 
         // Server pudo haber normalizado el nombre — usar el devuelto
@@ -2085,7 +2015,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
           previousName, avatar,
           language: authProvider.language,
         );
-        return 'Sin conexión, no se pudo actualizar el nombre';
+        return 'editNameNoConnection';
       }
     }
 

@@ -91,14 +91,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
         description: l10n.tutorialScoringDesc,
         icon: Icons.stars_rounded,
         color: Colors.amber,
-        customWidget: _buildScoringWidget(),
+        customWidget: _buildScoringWidget(l10n),
       ),
       TutorialStep(
         title: l10n.tutorialRankingsTitle,
         description: l10n.tutorialRankingsDesc,
         icon: Icons.leaderboard_rounded,
         color: Colors.purple,
-        customWidget: _buildRankingsWidget(),
+        customWidget: _buildRankingsWidget(l10n),
       ),
       TutorialStep(
         title: l10n.translate('tutorialLeaguesTitle'),
@@ -489,7 +489,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   // -------------------------------------------------------------------------
 
   // TODO(i18n): extraer cadenas de scoring widget a AppLocalizations
-  static Widget _buildScoringWidget() {
+  static Widget _buildScoringWidget(AppLocalizations l10n) {
     // Para mejorar contraste sobre el gradiente claro del tutorial:
     //  - Tarjetas con fondo NEGRO semi-transparente (no white-alpha que se
     //    confunde con el verde lima de fondo).
@@ -497,13 +497,14 @@ class _TutorialScreenState extends State<TutorialScreen> {
     //  - Los chips de puntos llevan fill colorido sólido + texto negro
     //    (las pastel de antes daban "amarillo sobre amarillo" ilegible).
     // Valores reales de la tabla oficial (ScoreService.pointsForWord).
+    final letters = l10n.translate('lettersLower');
     final rows = [
-      ('3 letras',  1,  const Color(0xFFBDBDBD)),
-      ('4 letras',  3,  const Color(0xFFBDBDBD)),
-      ('5 letras',  5,  const Color(0xFF90CAF9)),
-      ('6 letras',  7,  const Color(0xFF90CAF9)),
-      ('7 letras',  10, const Color(0xFFFFD54F)),
-      ('8+ letras', 15, const Color(0xFFFFB74D)),
+      ('3 $letters',  1,  const Color(0xFFBDBDBD)),
+      ('4 $letters',  3,  const Color(0xFFBDBDBD)),
+      ('5 $letters',  5,  const Color(0xFF90CAF9)),
+      ('6 $letters',  7,  const Color(0xFF90CAF9)),
+      ('7 $letters',  10, const Color(0xFFFFD54F)),
+      ('8+ $letters', 15, const Color(0xFFFFB74D)),
     ];
 
     return Column(
@@ -572,22 +573,22 @@ class _TutorialScreenState extends State<TutorialScreen> {
             children: [
               _bonusPill(
                 icon: Icons.emoji_events_rounded,
-                label: 'Reto diario',
-                sub: 'hasta 120 pts',
+                label: l10n.translate('dailyChallenge'),
+                sub: l10n.translate('tutBonusDailySub'),
                 color: const Color(0xFFFFD54F),
               ),
               const SizedBox(width: 8),
               _bonusPill(
                 icon: Icons.people_rounded,
-                label: 'Ganar partida',
-                sub: '+30 a +40 pts',
+                label: l10n.translate('tutBonusWinLabel'),
+                sub: l10n.translate('tutBonusWinSub'),
                 color: const Color(0xFFE1BEE7),
               ),
               const SizedBox(width: 8),
               _bonusPill(
                 icon: Icons.bolt_rounded,
-                label: 'Velocidad',
-                sub: '+20% en clásico',
+                label: l10n.translate('tutBonusSpeedLabel'),
+                sub: l10n.translate('tutBonusSpeedSub'),
                 color: const Color(0xFFBBDEFB),
               ),
             ],
@@ -647,15 +648,16 @@ class _TutorialScreenState extends State<TutorialScreen> {
   // -------------------------------------------------------------------------
 
   // TODO(i18n): extraer cadenas de rankings widget a AppLocalizations
-  static Widget _buildRankingsWidget() {
+  static Widget _buildRankingsWidget(AppLocalizations l10n) {
+    final lg = l10n.translate('leagueLabel');
     // (nombre, color, umbral de puntos). Umbrales = get_league_for_score (BD).
     final leagues = [
-      ('Maestro LETRIXA ★', const Color(0xFFCE93D8), '50.000+'), // purple.shade300
-      ('Liga Zafiro',        const Color(0xFF90CAF9), '20.000+'), // blue.shade300
-      ('Liga Oro',           const Color(0xFFFFD54F), '8.000+'),  // amber.shade400
-      ('Liga Plata',         const Color(0xFFBDBDBD), '3.000+'),  // grey.shade400
-      ('Liga Bronce',        const Color(0xFFFFB74D), '800+'),    // orange.shade400
-      ('Liga Arcilla',       const Color(0xFFEF9A9A), '0+'),      // red.shade300
+      ('${l10n.translate('leagueTier6')} ★', const Color(0xFFCE93D8), '50.000+'), // purple.shade300
+      ('$lg ${l10n.translate('leagueTier5')}', const Color(0xFF90CAF9), '20.000+'), // blue.shade300
+      ('$lg ${l10n.translate('leagueTier4')}', const Color(0xFFFFD54F), '8.000+'),  // amber.shade400
+      ('$lg ${l10n.translate('leagueTier3')}', const Color(0xFFBDBDBD), '3.000+'),  // grey.shade400
+      ('$lg ${l10n.translate('leagueTier2')}', const Color(0xFFFFB74D), '800+'),    // orange.shade400
+      ('$lg ${l10n.translate('leagueTier1')}', const Color(0xFFEF9A9A), '0+'),      // red.shade300
     ];
 
     return Column(
@@ -699,13 +701,13 @@ class _TutorialScreenState extends State<TutorialScreen> {
           children: [
             _infoChip(
               icon: Icons.public_rounded,
-              text: 'Ranking global\npor idioma',
+              text: l10n.translate('tutRankGlobal'),
               color: const Color(0xFFCE93D8),
             ),
             const SizedBox(width: 10),
             _infoChip(
               icon: Icons.today_rounded,
-              text: 'Ranking del\nreto diario',
+              text: l10n.translate('tutRankDaily'),
               color: const Color(0xFFFFD54F),
             ),
           ],
@@ -718,16 +720,15 @@ class _TutorialScreenState extends State<TutorialScreen> {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.calendar_month_rounded,
+              const Icon(Icons.calendar_month_rounded,
                   color: Colors.white, size: 16),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Cada temporada dura 3 meses. Los mejores reciben '
-                  'insignias exclusivas (míralas en Logros).',
-                  style: TextStyle(
+                  l10n.translate('tutSeasonInfo'),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,

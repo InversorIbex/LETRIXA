@@ -18,9 +18,19 @@ class BotNames {
         return 'fr';
       case GameLanguage.de:
         return 'de';
+      case GameLanguage.it:
+        return 'it';
       case GameLanguage.ptBR:
       case GameLanguage.ptPT:
         return 'pt';
+      case GameLanguage.nl:
+        return 'nl';
+      case GameLanguage.id:
+        return 'id';
+      case GameLanguage.tr:
+        return 'tr';
+      case GameLanguage.pl:
+        return 'pl';
     }
   }
 
@@ -107,6 +117,25 @@ class BotNames {
       'bot_expert_2': 'Goethe',
       'bot_expert_3': 'Die Muse',
     },
+    'it': {
+      'bot_easy_1': 'Scarabocchio',
+      'bot_easy_2': 'Letterino',
+      'bot_easy_3': 'Eco',
+      'bot_easy_4': 'Jane',
+      'bot_easy_5': 'Twain',
+      'bot_medium_1': 'Lexar',
+      'bot_medium_2': 'Palabria',
+      'bot_medium_3': 'Pennino',
+      'bot_medium_4': 'Il Tessitore',
+      'bot_medium_5': 'Narrus',
+      'bot_hard_1': 'Poe',
+      'bot_hard_2': 'L\'Aleph',
+      'bot_hard_3': 'Lord Quill',
+      'bot_hard_4': 'Versaria',
+      'bot_expert_1': 'Il Pellegrino',
+      'bot_expert_2': 'Goethe',
+      'bot_expert_3': 'La Musa',
+    },
     'pt': {
       'bot_easy_1': 'Rabisco',
       'bot_easy_2': 'Letril',
@@ -125,6 +154,82 @@ class BotNames {
       'bot_expert_1': 'O Peregrino',
       'bot_expert_2': 'Goethe',
       'bot_expert_3': 'A Musa',
+    },
+    'nl': {
+      'bot_easy_1': 'Krabbel',
+      'bot_easy_2': 'Lettertje',
+      'bot_easy_3': 'Echo',
+      'bot_easy_4': 'Jane',
+      'bot_easy_5': 'Twain',
+      'bot_medium_1': 'Lexar',
+      'bot_medium_2': 'Palabria',
+      'bot_medium_3': 'Veerpen',
+      'bot_medium_4': 'De Wever',
+      'bot_medium_5': 'Narrus',
+      'bot_hard_1': 'Poe',
+      'bot_hard_2': 'De Aleph',
+      'bot_hard_3': 'Lord Quill',
+      'bot_hard_4': 'Versaria',
+      'bot_expert_1': 'De Pelgrim',
+      'bot_expert_2': 'Goethe',
+      'bot_expert_3': 'De Muze',
+    },
+    'id': {
+      'bot_easy_1': 'Coretan',
+      'bot_easy_2': 'Si Huruf',
+      'bot_easy_3': 'Gema',
+      'bot_easy_4': 'Jane',
+      'bot_easy_5': 'Twain',
+      'bot_medium_1': 'Lexar',
+      'bot_medium_2': 'Palabria',
+      'bot_medium_3': 'Pena',
+      'bot_medium_4': 'Sang Penenun',
+      'bot_medium_5': 'Narrus',
+      'bot_hard_1': 'Poe',
+      'bot_hard_2': 'Sang Aleph',
+      'bot_hard_3': 'Lord Quill',
+      'bot_hard_4': 'Versaria',
+      'bot_expert_1': 'Sang Peziarah',
+      'bot_expert_2': 'Goethe',
+      'bot_expert_3': 'Sang Muse',
+    },
+    'tr': {
+      'bot_easy_1': 'Karalama',
+      'bot_easy_2': 'Harfçik',
+      'bot_easy_3': 'Eko',
+      'bot_easy_4': 'Jane',
+      'bot_easy_5': 'Twain',
+      'bot_medium_1': 'Lexar',
+      'bot_medium_2': 'Palabria',
+      'bot_medium_3': 'Tüy Kalem',
+      'bot_medium_4': 'Dokumacı',
+      'bot_medium_5': 'Narrus',
+      'bot_hard_1': 'Poe',
+      'bot_hard_2': 'Aleph',
+      'bot_hard_3': 'Lord Quill',
+      'bot_hard_4': 'Versaria',
+      'bot_expert_1': 'Yolcu',
+      'bot_expert_2': 'Goethe',
+      'bot_expert_3': 'İlham Perisi',
+    },
+    'pl': {
+      'bot_easy_1': 'Bazgroł',
+      'bot_easy_2': 'Literek',
+      'bot_easy_3': 'Echo',
+      'bot_easy_4': 'Jane',
+      'bot_easy_5': 'Twain',
+      'bot_medium_1': 'Lexar',
+      'bot_medium_2': 'Palabria',
+      'bot_medium_3': 'Pióro',
+      'bot_medium_4': 'Tkacz',
+      'bot_medium_5': 'Narrus',
+      'bot_hard_1': 'Poe',
+      'bot_hard_2': 'Alef',
+      'bot_hard_3': 'Lord Quill',
+      'bot_hard_4': 'Versaria',
+      'bot_expert_1': 'Pielgrzym',
+      'bot_expert_2': 'Goethe',
+      'bot_expert_3': 'Muza',
     },
   };
 }

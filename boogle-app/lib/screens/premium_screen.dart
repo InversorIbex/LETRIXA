@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../services/billing_service.dart';
 import '../services/premium_auth_service.dart';
@@ -37,60 +38,48 @@ class _PremiumScreenState extends State<PremiumScreen> {
   StreamSubscription<BillingStatus>? _billingSub;
   bool _isPurchasing = false;
 
+  // Beneficios: se guardan las CLAVES de localización; el texto se resuelve en
+  // _BeneficioCard con AppLocalizations según el idioma elegido.
   static const _beneficios = [
     _Beneficio(
       icono: Icons.shield,
-      titulo: 'Crea ligas personalizadas',
-      descripcion:
-          'Liga privada por invitación con tu propio leaderboard. '
-          'Tus amigos se unen con un código de 6 caracteres aunque sean free.',
+      tituloKey: 'premBenefitLeaguesTitle',
+      descKey: 'premBenefitLeaguesDesc',
     ),
     _Beneficio(
       icono: Icons.groups_rounded,
-      titulo: 'Multijugador hasta 10 jugadores',
-      descripcion:
-          'Las salas que creas tienen capacidad de hasta 10 jugadores '
-          '(los free crean salas de 4).',
+      tituloKey: 'premBenefitMultiTitle',
+      descKey: 'premBenefitMultiDesc',
     ),
     _Beneficio(
       icono: Icons.edit_rounded,
-      titulo: 'Cambia tu nombre completo',
-      descripcion:
-          'Edita tu nombre en el perfil sin el sufijo aleatorio (-XYZ). '
-          '6-12 caracteres a tu gusto.',
+      tituloKey: 'premBenefitNameTitle',
+      descKey: 'premBenefitNameDesc',
     ),
     _Beneficio(
       icono: Icons.all_inclusive,
-      titulo: 'Partidas multijugador ilimitadas',
-      descripcion:
-          'Sin límite diario. Juega todas las partidas que quieras cada día.',
+      tituloKey: 'premBenefitUnlimitedTitle',
+      descKey: 'premBenefitUnlimitedDesc',
     ),
     _Beneficio(
       icono: Icons.cloud_sync,
-      titulo: 'Sincronización en la nube',
-      descripcion:
-          'Tu progreso, logros y estadísticas se guardan en la nube. '
-          'Nunca perderás tu historial aunque cambies de móvil.',
+      tituloKey: 'premBenefitCloudTitle',
+      descKey: 'premBenefitCloudDesc',
     ),
     _Beneficio(
       icono: Icons.block,
-      titulo: 'Sin anuncios',
-      descripcion:
-          'Disfruta del juego sin interrupciones. Sin banners, sin intersticiales.',
+      tituloKey: 'premBenefitNoAdsTitle',
+      descKey: 'premBenefitNoAdsDesc',
     ),
     _Beneficio(
       icono: Icons.devices,
-      titulo: 'Restauración entre dispositivos',
-      descripcion:
-          'Al reinstalar la app o cambiar de teléfono, recupera todo '
-          'tu progreso con un solo toque.',
+      tituloKey: 'premBenefitRestoreTitle',
+      descKey: 'premBenefitRestoreDesc',
     ),
     _Beneficio(
       icono: Icons.emoji_events,
-      titulo: 'Pago único — 5 años de validez',
-      descripcion:
-          'Sin suscripciones. Pagas una sola vez y disfrutas del '
-          'servicio durante 5 años completos.',
+      tituloKey: 'premBenefitOneTimeTitle',
+      descKey: 'premBenefitOneTimeDesc',
     ),
   ];
 
@@ -122,9 +111,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
         break;
       case BillingState.error:
         setState(() => _isPurchasing = false);
+        final l10n = AppLocalizations.of(context);
         final msg = s.errorCode == 'device_limit_reached'
-            ? 'Esta compra ya está activa en el máximo de dispositivos permitidos.'
-            : 'Compra fallida: ${s.errorCode ?? "desconocido"}';
+            ? l10n.translate('premErrDeviceLimit')
+            : l10n
+                .translate('premErrPurchaseFailed')
+                .replaceAll('{code}', s.errorCode ?? '?');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(msg),
@@ -178,6 +170,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   /// cambiar su nombre completo desde el perfil.
   Future<void> _showPremiumWelcomeDialog() async {
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     final screenH = MediaQuery.of(context).size.height;
     await showDialog<void>(
       context: context,
@@ -221,9 +214,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       const Icon(Icons.workspace_premium,
                           color: Colors.amber, size: 56),
                       const SizedBox(height: 12),
-                      const Text(
-                        '¡Bienvenido a Premium!',
-                        style: TextStyle(
+                      Text(
+                        l10n.translate('premWelcomeTitle'),
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -232,7 +225,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Estas son tus nuevas ventajas',
+                        l10n.translate('premWelcomeSubtitle'),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 13,
@@ -251,34 +244,33 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       children: [
                         _premiumPerk(
                           icon: Icons.groups_rounded,
-                          title: 'Multijugador hasta 10 jugadores',
-                          desc: 'Crea salas grandes para jugar con tus amigos.',
+                          title: l10n.translate('premBenefitMultiTitle'),
+                          desc: l10n.translate('premWelcomeMultiDesc'),
                         ),
                         const SizedBox(height: 10),
                         _premiumPerk(
                           icon: Icons.shield,
-                          title: 'Crea ligas personalizadas',
-                          desc: 'Liga privada por invitación, con su propio leaderboard.',
+                          title: l10n.translate('premBenefitLeaguesTitle'),
+                          desc: l10n.translate('premWelcomeLeaguesDesc'),
                         ),
                         const SizedBox(height: 10),
                         _premiumPerk(
                           icon: Icons.edit_rounded,
-                          title: 'Cambia tu nombre completo',
-                          desc: 'Puedes editar tu nombre sin el sufijo aleatorio. '
-                                'Ve a Perfil → toca el lápiz junto a tu avatar.',
+                          title: l10n.translate('premBenefitNameTitle'),
+                          desc: l10n.translate('premWelcomeNameDesc'),
                           highlight: true,
                         ),
                         const SizedBox(height: 10),
                         _premiumPerk(
                           icon: Icons.block,
-                          title: 'Sin anuncios',
-                          desc: 'Adiós a los banners y a los intersticiales.',
+                          title: l10n.translate('premBenefitNoAdsTitle'),
+                          desc: l10n.translate('premWelcomeNoAdsDesc'),
                         ),
                         const SizedBox(height: 10),
                         _premiumPerk(
                           icon: Icons.cloud_sync,
-                          title: 'Sincronización al instante',
-                          desc: 'Tus puntos suben al ranking nada más acabar la partida.',
+                          title: l10n.translate('premWelcomeSyncTitle'),
+                          desc: l10n.translate('premWelcomeSyncDesc'),
                         ),
                       ],
                     ),
@@ -300,9 +292,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        '¡A jugar!',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      child: Text(
+                        l10n.translate('premPlayNow'),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                     ),
                   ),
@@ -468,6 +460,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   // ============================================================================
 
   Widget _buildHomeView() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: const ValueKey('home'),
       children: [
@@ -484,7 +477,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           onPressed: _isPurchasing ? null : _onRestorePressed,
           icon: const Icon(Icons.restore, color: Colors.white70, size: 18),
           label: Text(
-            'Restaurar compra',
+            l10n.translate('premRestore'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: _isPurchasing ? 0.4 : 0.85),
               fontSize: 13,
@@ -495,7 +488,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         // El vincular cuenta para copia de datos vive en Ajustes (solo premium).
         const SizedBox(height: 4),
         Text(
-          'El pago se procesa de forma segura a través de Google Play.',
+          l10n.translate('premSecurePayment'),
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.45),
             fontSize: 11,
@@ -508,6 +501,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   }
 
   Widget _buildBotonComprar() {
+    final l10n = AppLocalizations.of(context);
     final product = _billing.premiumProduct;
     final priceLabel = product?.price ?? '€4,99';
     final available = _billing.isAvailable && product != null;
@@ -528,10 +522,12 @@ class _PremiumScreenState extends State<PremiumScreen> {
             : const Icon(Icons.shopping_bag_rounded, size: 22),
         label: Text(
           _isPurchasing
-              ? 'Procesando...'
+              ? l10n.translate('premProcessing')
               : (available
-                  ? 'Hacerme Premium · $priceLabel'
-                  : 'Premium no disponible'),
+                  ? l10n
+                      .translate('premBuyCta')
+                      .replaceAll('{price}', priceLabel)
+                  : l10n.translate('premUnavailable')),
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -554,6 +550,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   // ============================================================================
 
   Widget _buildEmailInputView() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: const ValueKey('email_input'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -561,9 +558,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
         const SizedBox(height: 24),
         const Icon(Icons.email_outlined, color: Colors.white, size: 64),
         const SizedBox(height: 16),
-        const Text(
-          'Introduce tu email',
-          style: TextStyle(
+        Text(
+          l10n.translate('premEmailTitle'),
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -572,7 +569,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Te enviaremos un código de 6 dígitos para verificar tu identidad.',
+          l10n.translate('premEmailSubtitle'),
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.8),
             fontSize: 14,
@@ -592,7 +589,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ],
         const SizedBox(height: 20),
         _buildBotonPrimario(
-          texto: 'Enviar código',
+          texto: l10n.translate('premSendCode'),
           icono: Icons.send_rounded,
           onPressed: _isLoading ? null : _sendEmailOTP,
         ),
@@ -606,6 +603,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   // ============================================================================
 
   Widget _buildOTPInputView() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: const ValueKey('otp_input'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -613,9 +611,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
         const SizedBox(height: 24),
         const Icon(Icons.lock_open_rounded, color: Colors.white, size: 64),
         const SizedBox(height: 16),
-        const Text(
-          'Código de verificación',
-          style: TextStyle(
+        Text(
+          l10n.translate('premOtpTitle'),
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -624,7 +622,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Introduce el código de 6 dígitos que enviamos a $_email.',
+          l10n.translate('premOtpSubtitle').replaceAll('{email}', _email),
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.8),
             fontSize: 14,
@@ -645,16 +643,16 @@ class _PremiumScreenState extends State<PremiumScreen> {
         ],
         const SizedBox(height: 20),
         _buildBotonPrimario(
-          texto: 'Verificar código',
+          texto: l10n.translate('premVerifyCode'),
           icono: Icons.check_circle_outline,
           onPressed: _isLoading ? null : _verifyOTP,
         ),
         const SizedBox(height: 12),
         TextButton(
           onPressed: _isLoading ? null : _sendEmailOTP,
-          child: const Text(
-            'Reenviar código',
-            style: TextStyle(color: Colors.white70),
+          child: Text(
+            l10n.translate('premResendCode'),
+            style: const TextStyle(color: Colors.white70),
           ),
         ),
         const SizedBox(height: 24),
@@ -667,6 +665,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   // ============================================================================
 
   Widget _buildActiveView() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       key: const ValueKey('active'),
       children: [
@@ -685,8 +684,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14)),
           ),
-          child: const Text('¡A jugar!',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          child: Text(l10n.translate('premPlayNow'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ),
         const SizedBox(height: 24),
       ],
@@ -698,6 +697,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   // ============================================================================
 
   Widget _buildHero(bool yaEsPremium) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
@@ -737,8 +737,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
           const SizedBox(height: 20),
           Text(
             yaEsPremium
-                ? '¡Ya eres Premium!'
-                : 'Lleva tu progreso a todas partes',
+                ? l10n.translate('premAlreadyTitle')
+                : l10n.translate('premHeroTitle'),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 22,
@@ -749,9 +749,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
           const SizedBox(height: 10),
           Text(
             yaEsPremium
-                ? 'Tu progreso está sincronizado y protegido en la nube. Sin anuncios. Sin límites.'
-                : 'Con LETRIXA Premium, tu progreso, logros y estadísticas '
-                    'nunca se pierden aunque cambies de móvil o reinstales la app.',
+                ? l10n.translate('premAlreadySubtitle')
+                : l10n.translate('premHeroSubtitle'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.85),
               fontSize: 14,
@@ -765,14 +764,15 @@ class _PremiumScreenState extends State<PremiumScreen> {
   }
 
   Widget _buildBeneficios() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 4, bottom: 16),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 16),
           child: Text(
-            '¿Qué incluye Premium?',
-            style: TextStyle(
+            l10n.translate('premWhatsIncluded'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -803,9 +803,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
       ),
       child: Column(
         children: [
-          const Text(
-            'Pago único',
-            style: TextStyle(color: Colors.white70, fontSize: 14),
+          Text(
+            AppLocalizations.of(context).translate('premOneTimePayment'),
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -819,7 +819,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Validez de 5 años · Sin suscripción',
+            AppLocalizations.of(context).translate('premValidityNote'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.75),
               fontSize: 13,
@@ -839,14 +839,14 @@ class _PremiumScreenState extends State<PremiumScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.secondary, width: 2),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_circle_rounded, color: AppColors.secondary, size: 28),
-          SizedBox(width: 12),
+          const Icon(Icons.check_circle_rounded, color: AppColors.secondary, size: 28),
+          const SizedBox(width: 12),
           Text(
-            'Premium activo',
-            style: TextStyle(
+            AppLocalizations.of(context).translate('premActiveBadge'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -1040,7 +1040,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Error enviando código. Comprueba el email e inténtalo de nuevo.';
+          _error = AppLocalizations.of(context).translate('premErrSendCode');
           _isLoading = false;
         });
       }
@@ -1061,7 +1061,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Código incorrecto o expirado. Inténtalo de nuevo.';
+          _error = AppLocalizations.of(context).translate('premErrInvalidCode');
           _isLoading = false;
         });
       }
@@ -1089,9 +1089,9 @@ class _PremiumScreenState extends State<PremiumScreen> {
       });
       if (!isPremium) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Cuenta vinculada y datos sincronizados. El premium requiere compra en Google Play.',
+              AppLocalizations.of(context).translate('premAccountLinked'),
             ),
           ),
         );
@@ -1180,13 +1180,13 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
 class _Beneficio {
   final IconData icono;
-  final String titulo;
-  final String descripcion;
+  final String tituloKey;
+  final String descKey;
 
   const _Beneficio({
     required this.icono,
-    required this.titulo,
-    required this.descripcion,
+    required this.tituloKey,
+    required this.descKey,
   });
 }
 
@@ -1197,6 +1197,7 @@ class _BeneficioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -1225,7 +1226,7 @@ class _BeneficioCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  beneficio.titulo,
+                  l10n.translate(beneficio.tituloKey),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -1234,7 +1235,7 @@ class _BeneficioCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  beneficio.descripcion,
+                  l10n.translate(beneficio.descKey),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.75),
                     fontSize: 13,

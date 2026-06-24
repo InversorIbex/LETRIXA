@@ -193,11 +193,13 @@ class _ResultsScreenState extends State<ResultsScreen>
           ));
         } else {
           await ScoreService.addMultiScore(
-              pts: multiScore, won: isWinner, lost: isLast);
+              pts: multiScore, won: isWinner, lost: isLast, language: language);
         }
       } else {
+        final prefs = await SharedPreferences.getInstance();
+        final language = prefs.getString('player_language') ?? 'es';
         await ScoreService.addMultiScore(
-            pts: multiScore, won: isWinner, lost: isLast);
+            pts: multiScore, won: isWinner, lost: isLast, language: language);
       }
       
       // Actualizar logros

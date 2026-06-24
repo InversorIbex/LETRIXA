@@ -45,7 +45,12 @@ enum MascotMood {
   germany,    // LETRI_GERMANY.webp - Alemania
   brazil,     // LETRI_BRAZIL.webp - Brasil
   portugal,   // LETRI_PORTUGAL.webp - Portugal
-  
+  italy,        // LETRI_ITALIA.webp - Italia
+  netherlands,  // LETRI_PAISESBAJOS.webp - Países Bajos
+  indonesia,    // LETRI_INDONESIA.webp - Indonesia
+  turkey,       // LETRI_TURQUIA.webp - Turquía
+  poland,       // LETRI_POLONIA.webp - Polonia
+
   // === ESTACIONES/FECHAS ===
   spring,     // LETRI_SPRING.webp - Primavera
   summer,     // LETRI_SUMMER.webp - Verano
@@ -150,6 +155,16 @@ class MascotWidget extends StatelessWidget {
         return 'assets/images/letri/LETRI_BRAZIL.webp';
       case MascotMood.portugal:
         return 'assets/images/letri/LETRI_PORTUGAL.webp';
+      case MascotMood.italy:
+        return 'assets/images/letri/LETRI_ITALIA.webp';
+      case MascotMood.netherlands:
+        return 'assets/images/letri/LETRI_PAISESBAJOS.webp';
+      case MascotMood.indonesia:
+        return 'assets/images/letri/LETRI_INDONESIA.webp';
+      case MascotMood.turkey:
+        return 'assets/images/letri/LETRI_TURQUIA.webp';
+      case MascotMood.poland:
+        return 'assets/images/letri/LETRI_POLONIA.webp';
       
       // Estaciones/fechas
       case MascotMood.spring:

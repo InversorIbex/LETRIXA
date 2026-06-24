@@ -1158,10 +1158,12 @@ void _endGame() async {
           score: PendingScore(soloPts: rankingScore),
         ));
       } else {
-        await ScoreService.addSoloScore(rankingScore);
+        await ScoreService.addSoloScore(rankingScore, language: language);
       }
     } else {
-      await ScoreService.addSoloScore(rankingScore);
+      final prefs = await SharedPreferences.getInstance();
+      final language = prefs.getString('player_language') ?? 'es';
+      await ScoreService.addSoloScore(rankingScore, language: language);
     }
     debugPrint('📊 Solo score: $rankingScore pts (premium=$isPremium)');
   }
@@ -1266,10 +1268,12 @@ Future<void> _finishExplorerGame() async {
           score: PendingScore(soloPts: rankingScore),
         ));
       } else {
-        await ScoreService.addSoloScore(rankingScore);
+        await ScoreService.addSoloScore(rankingScore, language: language);
       }
     } else {
-      await ScoreService.addSoloScore(rankingScore);
+      final prefs = await SharedPreferences.getInstance();
+      final language = prefs.getString('player_language') ?? 'es';
+      await ScoreService.addSoloScore(rankingScore, language: language);
     }
 
     await AchievementService.checkAchievements();
@@ -1831,10 +1835,12 @@ Future<void> showExitDialog() async {
               score: PendingScore(soloPts: rankingScore),
             ));
           } else {
-            await ScoreService.addSoloScore(rankingScore);
+            await ScoreService.addSoloScore(rankingScore, language: language);
           }
         } else {
-          await ScoreService.addSoloScore(rankingScore);
+          final prefs = await SharedPreferences.getInstance();
+          final language = prefs.getString('player_language') ?? 'es';
+          await ScoreService.addSoloScore(rankingScore, language: language);
         }
       }
 

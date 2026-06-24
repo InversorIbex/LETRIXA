@@ -164,7 +164,11 @@
       "Bash(ls boogle-app/store_listing/)",
       "Bash(sort -t' ' -k2 -n)",
       "Bash(node -e \"console.log\\(Object.keys\\(require\\('./package.json'\\).scripts\\).join\\(', '\\)\\)\")",
-      "Bash(node -e \"let p=require\\('./package.json'\\);console.log\\('sync-version:',p.scripts['sync-version']\\);console.log\\('prebuild:',p.scripts['prebuild']\\)\")"
+      "Bash(node -e \"let p=require\\('./package.json'\\);console.log\\('sync-version:',p.scripts['sync-version']\\);console.log\\('prebuild:',p.scripts['prebuild']\\)\")",
+      "Bash(ls -1 supabase/migrations/)",
+      "Bash(ls -1 supabase/functions/)",
+      "Bash(ls -1 supabase/)",
+      "Bash(grep -nB2 -A4 \"syncDailyIfNeeded\\\\|syncImmediately\" lib/screens/splash_screen.dart lib/screens/results_screen.dart lib/screens/practice_screen.dart)"
     ]
   }
 }
