@@ -6,6 +6,7 @@ import '../services/ranking_service.dart';
 import '../services/tutorial_service.dart';
 import '../services/version_check_service.dart';
 import '../utils/constants.dart';
+import '../utils/daily_phrases.dart';
 import '../widgets/avatar_widget.dart';
 import '../utils/app_localizations.dart';
 import 'main_screen.dart';
@@ -227,7 +228,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        l10n.motivationalPhrase,
+                        authProvider.language != null
+                            ? DailyPhrases.getDailyPhrase(authProvider.language!)
+                            : l10n.motivationalPhrase,
                         style: const TextStyle(
                           fontSize: 13,
                           color: Colors.white,
@@ -423,12 +426,13 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Aviso de fin de temporada (≤10 días). Anima a puntuar antes del cierre.
   /// El descenso es suave: solo el 5% inferior baja de liga.
   Widget _buildSeasonEndingBanner(ActiveSeason season) {
+    final l10n = AppLocalizations.of(context);
     final days = season.daysRemaining;
     final daysText = days <= 0
-        ? '¡La temporada termina hoy!'
+        ? l10n.translate('seasonEndsToday')
         : days == 1
-            ? '¡Queda 1 día de temporada!'
-            : 'Quedan $days días de temporada';
+            ? l10n.translate('seasonEndsOneDay')
+            : l10n.translate('seasonEndsDays').replaceAll('{days}', '$days');
 
     return Material(
       color: Colors.transparent,
@@ -465,7 +469,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   Text(
-                    '¡Puntúa ahora para asegurar tu liga!',
+                    l10n.translate('seasonScoreNow'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 11,

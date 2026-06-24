@@ -192,10 +192,20 @@ class MascotService {
         return MascotMood.france;
       case GameLanguage.de:
         return MascotMood.germany;
+      case GameLanguage.it:
+        return MascotMood.italy;
       case GameLanguage.ptBR:
         return MascotMood.brazil;
       case GameLanguage.ptPT:
         return MascotMood.portugal;
+      case GameLanguage.nl:
+        return MascotMood.netherlands;
+      case GameLanguage.id:
+        return MascotMood.indonesia;
+      case GameLanguage.tr:
+        return MascotMood.turkey;
+      case GameLanguage.pl:
+        return MascotMood.poland;
     }
   }
 

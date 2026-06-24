@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../utils/app_localizations.dart';
 
 /// Gráfico de barras para palabras por longitud
 class WordsLengthChart extends StatelessWidget {
@@ -146,11 +147,14 @@ class AttemptsDistributionChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: List.generate(6, (index) {
         final count = index < attempts.length ? attempts[index] : 0;
         final percentage = total > 0 ? (count / total * 100) : 0.0;
-        final label = index < 5 ? 'Intento ${index + 1}' : 'Fallido';
+        final label = index < 5
+            ? l10n.translate('attemptN').replaceAll('{n}', '${index + 1}')
+            : l10n.translate('attemptMissed');
         final color = index < 5 ? Colors.green.shade300 : Colors.red.shade300;
         
         return Padding(
@@ -356,6 +360,7 @@ class StreakCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -369,7 +374,7 @@ class StreakCalendar extends StatelessWidget {
             children: [
               _buildStreakStat(
                 icon: Icons.local_fire_department,
-                label: 'Racha actual',
+                label: l10n.translate('currentStreak'),
                 value: '$currentStreak',
                 color: Colors.orange.shade400,
               ),
@@ -380,7 +385,7 @@ class StreakCalendar extends StatelessWidget {
               ),
               _buildStreakStat(
                 icon: Icons.emoji_events,
-                label: 'Mejor racha',
+                label: l10n.translate('maxStreak'),
                 value: '$maxStreak',
                 color: Colors.amber.shade400,
               ),
@@ -389,13 +394,13 @@ class StreakCalendar extends StatelessWidget {
           const SizedBox(height: 16),
           _buildMiniCalendar(),
           const SizedBox(height: 12),
-          _buildLegend(),
+          _buildLegend(l10n),
         ],
       ),
     );
   }
 
-  Widget _buildLegend() {
+  Widget _buildLegend(AppLocalizations l10n) {
     Widget item(Color color, String text) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -427,9 +432,9 @@ class StreakCalendar extends StatelessWidget {
       runSpacing: 6,
       alignment: WrapAlignment.center,
       children: [
-        item(Colors.green.shade400, 'Resuelto'),
-        item(Colors.red.shade400, 'Fallado'),
-        item(Colors.white.withValues(alpha: 0.15), 'Sin jugar'),
+        item(Colors.green.shade400, l10n.translate('dailySolved')),
+        item(Colors.red.shade400, l10n.translate('dailyFailed')),
+        item(Colors.white.withValues(alpha: 0.15), l10n.translate('dailyNotPlayed')),
       ],
     );
   }

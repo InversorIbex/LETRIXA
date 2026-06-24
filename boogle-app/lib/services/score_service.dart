@@ -218,67 +218,55 @@ class ScoreService {
 
   // -------------------------------------------------------------------------
   // ACUMULACIÓN LOCAL DE PUNTOS PENDIENTES DE ENVÍO
+  //
+  // El pendiente se guarda por IDIOMA: { "es": {...}, "fr": {...} }. Cada
+  // partida acumula en el bucket del idioma en que se jugó, y el sync envía
+  // cada bucket bajo SU idioma (antes todo se atribuía al idioma del perfil
+  // en el momento del sync, lo que falseaba las stats por idioma al cambiar
+  // de idioma entre jugar y sincronizar).
   // -------------------------------------------------------------------------
 
-  /// Añade puntos de una partida individual al acumulado diario local
-  static Future<void> addSoloScore(int pts) async {
-    await _modifyPending((p) => p.copyWith(soloPts: p.soloPts + pts));
+  /// Añade puntos de una partida individual al acumulado del idioma jugado.
+  static Future<void> addSoloScore(int pts, {required String language}) async {
+    await _modifyBucket(language, (p) => p.copyWith(soloPts: p.soloPts + pts));
   }
 
-  /// Añade puntos de reto diario al acumulado local
+  /// Añade puntos de reto diario al acumulado del idioma jugado.
   static Future<void> addChallengeScore({
     required int pts,
     required int attempt,
     required int timeSec,
+    required String language,
   }) async {
-    await _modifyPending((p) => p.copyWith(
+    await _modifyBucket(language, (p) => p.copyWith(
       challengePts: pts,
       challengeAttempt: attempt,
       challengeTimeSec: timeSec,
     ));
   }
 
-  /// Añade puntos multijugador al acumulado local.
+  /// Añade puntos multijugador al acumulado del idioma jugado.
   /// [lost] = el jugador terminó en ÚLTIMO lugar de la sala (penalización).
   static Future<void> addMultiScore({
     required int pts,
     required bool won,
     bool lost = false,
+    required String language,
   }) async {
-    await _modifyPending((p) => p.copyWith(
+    await _modifyBucket(language, (p) => p.copyWith(
       multiPts: p.multiPts + pts,
       multiWins: p.multiWins + (won ? 1 : 0),
       multiLosses: p.multiLosses + (lost ? 1 : 0),
     ));
   }
 
-  /// Lee el acumulado pendiente del día actual
-  static Future<PendingScore> getPendingScore() async {
-    final prefs = await SharedPreferences.getInstance();
-    final today = _today();
-    final savedDate = prefs.getString(_keyPendingDate);
-
-    if (savedDate != today) return PendingScore.empty;
-
-    final json = prefs.getString(_keyPending);
-    if (json == null) return PendingScore.empty;
-    try {
-      return PendingScore.fromJson(jsonDecode(json));
-    } catch (_) {
-      return PendingScore.empty;
-    }
-  }
-
-  /// Lee el acumulado pendiente SIN filtro de fecha (para el sync del día anterior)
-  static Future<PendingScore> getPendingScoreRaw() async {
-    final prefs = await SharedPreferences.getInstance();
-    final json = prefs.getString(_keyPending);
-    if (json == null) return PendingScore.empty;
-    try {
-      return PendingScore.fromJson(jsonDecode(json));
-    } catch (_) {
-      return PendingScore.empty;
-    }
+  /// Devuelve el acumulado pendiente por idioma SIN filtro de fecha (para el
+  /// sync del día anterior). Si encuentra el formato plano antiguo, lo migra a
+  /// un único bucket bajo [legacyFallback].
+  static Future<Map<String, PendingScore>> getPendingByLanguage({
+    String? legacyFallback,
+  }) async {
+    return _readBuckets(legacyFallback: legacyFallback);
   }
 
   /// Devuelve la fecha en que se guardó el acumulado pendiente (puede ser de otro día)
@@ -301,26 +289,52 @@ class ScoreService {
   static String _today() =>
       DateTime.now().toIso8601String().substring(0, 10);
 
-  static Future<void> _modifyPending(
+  /// Lee el mapa { idioma: PendingScore } de SharedPreferences. Acepta el
+  /// formato antiguo plano ({ "solo_pts": ... }) y lo migra a un bucket bajo
+  /// [legacyFallback] (o "es") para no perder puntos al actualizar la app.
+  static Future<Map<String, PendingScore>> _readBuckets({
+    String? legacyFallback,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final json = prefs.getString(_keyPending);
+    if (json == null) return {};
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is Map<String, dynamic>) {
+        final isLegacyFlat = decoded.containsKey('solo_pts') ||
+            decoded.containsKey('multi_pts') ||
+            decoded.containsKey('challenge_pts');
+        if (isLegacyFlat) {
+          return {(legacyFallback ?? 'es'): PendingScore.fromJson(decoded)};
+        }
+        return decoded.map((k, v) =>
+            MapEntry(k, PendingScore.fromJson(v as Map<String, dynamic>)));
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  static Future<void> _modifyBucket(
+    String language,
     PendingScore Function(PendingScore) transform,
   ) async {
     final prefs = await SharedPreferences.getInstance();
     final today = _today();
 
     final savedDate = prefs.getString(_keyPendingDate);
-    PendingScore current;
+    Map<String, PendingScore> buckets;
     if (savedDate == today) {
-      final json = prefs.getString(_keyPending);
-      current = json != null
-          ? PendingScore.fromJson(jsonDecode(json))
-          : PendingScore.empty;
+      buckets = await _readBuckets(legacyFallback: language);
     } else {
-      current = PendingScore.empty;
+      buckets = {};
       await prefs.setString(_keyPendingDate, today);
     }
 
-    final updated = transform(current);
-    await prefs.setString(_keyPending, jsonEncode(updated.toJson()));
-    debugPrint('📊 ScoreService: pendiente → ${updated.toJson()}');
+    final current = buckets[language] ?? PendingScore.empty;
+    buckets[language] = transform(current);
+
+    final encoded = buckets.map((k, v) => MapEntry(k, v.toJson()));
+    await prefs.setString(_keyPending, jsonEncode(encoded));
+    debugPrint('📊 ScoreService: pendiente[$language] → ${buckets[language]!.toJson()}');
   }
 }

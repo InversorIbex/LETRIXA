@@ -121,12 +121,27 @@ class WordDefinitionService {
         
       case GameLanguage.de:
         return 'Wort des Tages: ${word.toUpperCase()}';
-        
+
+      case GameLanguage.it:
+        return 'Parola del giorno: ${word.toUpperCase()}';
+
       case GameLanguage.ptBR:
         return 'Palavra do dia: ${word.toUpperCase()}';
-        
+
       case GameLanguage.ptPT:
         return 'Palavra do dia: ${word.toUpperCase()}';
+
+      case GameLanguage.nl:
+        return 'Woord van de dag: ${word.toUpperCase()}';
+
+      case GameLanguage.id:
+        return 'Kata hari ini: ${word.toUpperCase()}';
+
+      case GameLanguage.tr:
+        return 'Günün kelimesi: ${word.toUpperCase()}';
+
+      case GameLanguage.pl:
+        return 'Słowo dnia: ${word.toUpperCase()}';
     }
   }
   

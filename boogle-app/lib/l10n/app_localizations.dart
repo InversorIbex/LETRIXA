@@ -896,6 +896,54 @@ abstract class AppLocalizations {
   /// **'Change language'**
   String get changeLanguage;
 
+  /// No description provided for @chooseYourLanguage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Choose your language'**
+  String get chooseYourLanguage;
+
+  /// No description provided for @searchLanguagePlaceholder.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Search language...'**
+  String get searchLanguagePlaceholder;
+
+  /// No description provided for @languageMultiRegion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'several regions'**
+  String get languageMultiRegion;
+
+  /// No description provided for @requestLanguageCta.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Missing your language? Request it'**
+  String get requestLanguageCta;
+
+  /// No description provided for @requestLanguageTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Which language is missing?'**
+  String get requestLanguageTitle;
+
+  /// No description provided for @requestLanguageHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Type the language you want'**
+  String get requestLanguageHint;
+
+  /// No description provided for @requestLanguageSent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Thanks! We\'ll consider your request'**
+  String get requestLanguageSent;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Send'**
+  String get sendRequest;
+
   /// No description provided for @selectPreferredLanguage.
   ///
   /// In en_GB, this message translates to:
@@ -3863,7 +3911,7 @@ abstract class AppLocalizations {
   /// No description provided for @rankingsDaily7d.
   ///
   /// In en_GB, this message translates to:
-  /// **'Challenge · 7 days'**
+  /// **'Daily Challenge'**
   String get rankingsDaily7d;
 
   /// No description provided for @leagueClay.
@@ -4633,6 +4681,624 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Tap to update'**
   String get tapToUpdate;
+
+  /// No description provided for @nameFieldHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your name (4-8 characters)'**
+  String get nameFieldHint;
+
+  /// No description provided for @nameRankingCodeInfo.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your ranking name will have a unique code at the end'**
+  String get nameRankingCodeInfo;
+
+  /// No description provided for @checkAvailability.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Check availability'**
+  String get checkAvailability;
+
+  /// No description provided for @retry.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @nameValidCheckIt.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Valid name! Check if it\'s available'**
+  String get nameValidCheckIt;
+
+  /// No description provided for @checkingNameAvailability.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Checking that your name doesn\'t exist...'**
+  String get checkingNameAvailability;
+
+  /// No description provided for @nameAvailablePrefix.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Available! Your username:'**
+  String get nameAvailablePrefix;
+
+  /// No description provided for @nameCheckNoConnection.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t check. Is there a connection?'**
+  String get nameCheckNoConnection;
+
+  /// No description provided for @chooseConfirmUsername.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Choose and confirm your username'**
+  String get chooseConfirmUsername;
+
+  /// No description provided for @simpleLevelBeginner.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Beginner'**
+  String get simpleLevelBeginner;
+
+  /// No description provided for @simpleLevelAmateur.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Amateur'**
+  String get simpleLevelAmateur;
+
+  /// No description provided for @simpleLevelExpert.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Expert'**
+  String get simpleLevelExpert;
+
+  /// No description provided for @simpleLevelMaster.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Master'**
+  String get simpleLevelMaster;
+
+  /// No description provided for @simpleLevelLegend.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Legend'**
+  String get simpleLevelLegend;
+
+  /// No description provided for @leagueLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'League'**
+  String get leagueLabel;
+
+  /// No description provided for @remainingForLevel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{count} to go for {level}'**
+  String get remainingForLevel;
+
+  /// No description provided for @dailySolved.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Solved'**
+  String get dailySolved;
+
+  /// No description provided for @dailyFailed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Failed'**
+  String get dailyFailed;
+
+  /// No description provided for @dailyNotPlayed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Not played'**
+  String get dailyNotPlayed;
+
+  /// No description provided for @attemptN.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Attempt {n}'**
+  String get attemptN;
+
+  /// No description provided for @attemptMissed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Missed'**
+  String get attemptMissed;
+
+  /// No description provided for @editNameMin6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Minimum 6 characters'**
+  String get editNameMin6;
+
+  /// No description provided for @editNameMax12.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Maximum 12 characters'**
+  String get editNameMax12;
+
+  /// No description provided for @editNameOnlyAlnum.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Only letters and numbers'**
+  String get editNameOnlyAlnum;
+
+  /// No description provided for @editNameRule.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'6-12 characters, letters and numbers, starts with a letter'**
+  String get editNameRule;
+
+  /// No description provided for @editNameTaken.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'That name is already taken'**
+  String get editNameTaken;
+
+  /// No description provided for @editNameInvalidFormat.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invalid name format'**
+  String get editNameInvalidFormat;
+
+  /// No description provided for @editNameNoConnection.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No connection, couldn\'t update the name'**
+  String get editNameNoConnection;
+
+  /// No description provided for @leagueTier1.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Clay'**
+  String get leagueTier1;
+
+  /// No description provided for @leagueTier2.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Bronze'**
+  String get leagueTier2;
+
+  /// No description provided for @leagueTier3.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Silver'**
+  String get leagueTier3;
+
+  /// No description provided for @leagueTier4.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Gold'**
+  String get leagueTier4;
+
+  /// No description provided for @leagueTier5.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Sapphire'**
+  String get leagueTier5;
+
+  /// No description provided for @leagueTier6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA Master'**
+  String get leagueTier6;
+
+  /// No description provided for @nameMin4Chars.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Minimum 4 characters'**
+  String get nameMin4Chars;
+
+  /// No description provided for @nameMax8Chars.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Maximum 8 characters'**
+  String get nameMax8Chars;
+
+  /// No description provided for @nameMustStartLetter.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Must start with a letter'**
+  String get nameMustStartLetter;
+
+  /// No description provided for @saveNameFailedGeneric.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t save the name'**
+  String get saveNameFailedGeneric;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @nameFreeSuffixHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'4-8 characters. The suffix {suffix} can\'t be changed.'**
+  String get nameFreeSuffixHint;
+
+  /// No description provided for @premBenefitLeaguesTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create custom leagues'**
+  String get premBenefitLeaguesTitle;
+
+  /// No description provided for @premBenefitLeaguesDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'A private invite-only league with your own leaderboard. Your friends join with a 6-character code even if they\'re free.'**
+  String get premBenefitLeaguesDesc;
+
+  /// No description provided for @premBenefitMultiTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Multiplayer up to 10 players'**
+  String get premBenefitMultiTitle;
+
+  /// No description provided for @premBenefitMultiDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The rooms you create hold up to 10 players (free users create rooms of 4).'**
+  String get premBenefitMultiDesc;
+
+  /// No description provided for @premBenefitNameTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Change your full name'**
+  String get premBenefitNameTitle;
+
+  /// No description provided for @premBenefitNameDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Edit your profile name without the random suffix (-XYZ). 6-12 characters as you like.'**
+  String get premBenefitNameDesc;
+
+  /// No description provided for @premBenefitUnlimitedTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Unlimited multiplayer games'**
+  String get premBenefitUnlimitedTitle;
+
+  /// No description provided for @premBenefitUnlimitedDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No daily limit. Play as many games as you want every day.'**
+  String get premBenefitUnlimitedDesc;
+
+  /// No description provided for @premBenefitCloudTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Cloud sync'**
+  String get premBenefitCloudTitle;
+
+  /// No description provided for @premBenefitCloudDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your progress, achievements and stats are saved in the cloud. You\'ll never lose your history even if you change phones.'**
+  String get premBenefitCloudDesc;
+
+  /// No description provided for @premBenefitNoAdsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No ads'**
+  String get premBenefitNoAdsTitle;
+
+  /// No description provided for @premBenefitNoAdsDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enjoy the game without interruptions. No banners, no interstitials.'**
+  String get premBenefitNoAdsDesc;
+
+  /// No description provided for @premBenefitRestoreTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Restore across devices'**
+  String get premBenefitRestoreTitle;
+
+  /// No description provided for @premBenefitRestoreDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'When you reinstall the app or switch phones, restore all your progress with a single tap.'**
+  String get premBenefitRestoreDesc;
+
+  /// No description provided for @premBenefitOneTimeTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'One-time payment — 5 years valid'**
+  String get premBenefitOneTimeTitle;
+
+  /// No description provided for @premBenefitOneTimeDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No subscriptions. Pay once and enjoy the service for 5 full years.'**
+  String get premBenefitOneTimeDesc;
+
+  /// No description provided for @premWelcomeTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Welcome to Premium!'**
+  String get premWelcomeTitle;
+
+  /// No description provided for @premWelcomeSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'These are your new perks'**
+  String get premWelcomeSubtitle;
+
+  /// No description provided for @premWelcomeMultiDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create big rooms to play with your friends.'**
+  String get premWelcomeMultiDesc;
+
+  /// No description provided for @premWelcomeLeaguesDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'A private invite-only league with its own leaderboard.'**
+  String get premWelcomeLeaguesDesc;
+
+  /// No description provided for @premWelcomeNameDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You can edit your name without the random suffix. Go to Profile → tap the pencil next to your avatar.'**
+  String get premWelcomeNameDesc;
+
+  /// No description provided for @premWelcomeNoAdsDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Goodbye to banners and interstitials.'**
+  String get premWelcomeNoAdsDesc;
+
+  /// No description provided for @premWelcomeSyncTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Instant sync'**
+  String get premWelcomeSyncTitle;
+
+  /// No description provided for @premWelcomeSyncDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your points go up the ranking as soon as the game ends.'**
+  String get premWelcomeSyncDesc;
+
+  /// No description provided for @premPlayNow.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Let\'s play!'**
+  String get premPlayNow;
+
+  /// No description provided for @premErrDeviceLimit.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This purchase is already active on the maximum number of allowed devices.'**
+  String get premErrDeviceLimit;
+
+  /// No description provided for @premErrPurchaseFailed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Purchase failed: {code}'**
+  String get premErrPurchaseFailed;
+
+  /// No description provided for @premProcessing.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Processing...'**
+  String get premProcessing;
+
+  /// No description provided for @premBuyCta.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go Premium · {price}'**
+  String get premBuyCta;
+
+  /// No description provided for @premUnavailable.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Premium unavailable'**
+  String get premUnavailable;
+
+  /// No description provided for @premRestore.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Restore purchase'**
+  String get premRestore;
+
+  /// No description provided for @premSecurePayment.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Payment is processed securely through Google Play.'**
+  String get premSecurePayment;
+
+  /// No description provided for @premEmailTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enter your email'**
+  String get premEmailTitle;
+
+  /// No description provided for @premEmailSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We\'ll send you a 6-digit code to verify your identity.'**
+  String get premEmailSubtitle;
+
+  /// No description provided for @premSendCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Send code'**
+  String get premSendCode;
+
+  /// No description provided for @premOtpTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Verification code'**
+  String get premOtpTitle;
+
+  /// No description provided for @premOtpSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enter the 6-digit code we sent to {email}.'**
+  String get premOtpSubtitle;
+
+  /// No description provided for @premVerifyCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Verify code'**
+  String get premVerifyCode;
+
+  /// No description provided for @premResendCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Resend code'**
+  String get premResendCode;
+
+  /// No description provided for @premAlreadyTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You\'re already Premium!'**
+  String get premAlreadyTitle;
+
+  /// No description provided for @premAlreadySubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your progress is synced and protected in the cloud. No ads. No limits.'**
+  String get premAlreadySubtitle;
+
+  /// No description provided for @premHeroTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Take your progress everywhere'**
+  String get premHeroTitle;
+
+  /// No description provided for @premHeroSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'With LETRIXA Premium, your progress, achievements and stats are never lost even if you change phones or reinstall the app.'**
+  String get premHeroSubtitle;
+
+  /// No description provided for @premWhatsIncluded.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'What\'s included in Premium?'**
+  String get premWhatsIncluded;
+
+  /// No description provided for @premOneTimePayment.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'One-time payment'**
+  String get premOneTimePayment;
+
+  /// No description provided for @premValidityNote.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Valid for 5 years · No subscription'**
+  String get premValidityNote;
+
+  /// No description provided for @premActiveBadge.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Premium active'**
+  String get premActiveBadge;
+
+  /// No description provided for @premErrSendCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error sending the code. Check the email and try again.'**
+  String get premErrSendCode;
+
+  /// No description provided for @premErrInvalidCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Incorrect or expired code. Try again.'**
+  String get premErrInvalidCode;
+
+  /// No description provided for @premAccountLinked.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Account linked and data synced. Premium requires a purchase on Google Play.'**
+  String get premAccountLinked;
+
+  /// No description provided for @lettersLower.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'letters'**
+  String get lettersLower;
+
+  /// No description provided for @tutBonusDailySub.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'up to 120 pts'**
+  String get tutBonusDailySub;
+
+  /// No description provided for @tutBonusWinLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Win a game'**
+  String get tutBonusWinLabel;
+
+  /// No description provided for @tutBonusWinSub.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'+30 to +40 pts'**
+  String get tutBonusWinSub;
+
+  /// No description provided for @tutBonusSpeedLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Speed'**
+  String get tutBonusSpeedLabel;
+
+  /// No description provided for @tutBonusSpeedSub.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'+20% in classic'**
+  String get tutBonusSpeedSub;
+
+  /// No description provided for @tutRankGlobal.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Global ranking\nby language'**
+  String get tutRankGlobal;
+
+  /// No description provided for @tutRankDaily.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily challenge\nranking'**
+  String get tutRankDaily;
+
+  /// No description provided for @tutSeasonInfo.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Each season lasts 3 months. The best players get exclusive badges (see them in Achievements).'**
+  String get tutSeasonInfo;
+
+  /// No description provided for @seasonEndsToday.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The season ends today!'**
+  String get seasonEndsToday;
+
+  /// No description provided for @seasonEndsOneDay.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'1 day left in the season!'**
+  String get seasonEndsOneDay;
+
+  /// No description provided for @seasonEndsDays.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{days} days left in the season'**
+  String get seasonEndsDays;
+
+  /// No description provided for @seasonScoreNow.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Score now to lock in your league!'**
+  String get seasonScoreNow;
 }
 
 class _AppLocalizationsDelegate

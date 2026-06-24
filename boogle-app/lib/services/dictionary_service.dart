@@ -11,7 +11,7 @@ class DictionaryService {
   static GameLanguage? _currentLanguage;
 
   // Versión del diccionario - incrementar cuando se actualice
-  static const String _dictionaryVersion = '4.0'; // Versión 4.0 = 7 idiomas
+  static const String _dictionaryVersion = '6.0'; // Versión 6.0 = 12 idiomas (+ nl/id/tr/pl)
 
   static Future<void> initialize() async {
     // Inicializar idioma por defecto
@@ -51,9 +51,24 @@ class DictionaryService {
         case GameLanguage.de:
           assetPath = 'assets/dictionary/german_words.json';
           break;
+        case GameLanguage.it:
+          assetPath = 'assets/dictionary/italian_words.json';
+          break;
         case GameLanguage.ptBR:
         case GameLanguage.ptPT:
           assetPath = 'assets/dictionary/portuguese_words.json';
+          break;
+        case GameLanguage.nl:
+          assetPath = 'assets/dictionary/dutch_words.json';
+          break;
+        case GameLanguage.id:
+          assetPath = 'assets/dictionary/indonesian_words.json';
+          break;
+        case GameLanguage.tr:
+          assetPath = 'assets/dictionary/turkish_words.json';
+          break;
+        case GameLanguage.pl:
+          assetPath = 'assets/dictionary/polish_words.json';
           break;
       }
 
@@ -132,10 +147,20 @@ class DictionaryService {
         return 'fr';
       case GameLanguage.de:
         return 'de';
+      case GameLanguage.it:
+        return 'it';
       case GameLanguage.ptBR:
         return 'pt_BR';
       case GameLanguage.ptPT:
         return 'pt_PT';
+      case GameLanguage.nl:
+        return 'nl';
+      case GameLanguage.id:
+        return 'id';
+      case GameLanguage.tr:
+        return 'tr';
+      case GameLanguage.pl:
+        return 'pl';
     }
   }
 
@@ -227,6 +252,27 @@ class DictionaryService {
           'ACHT', 'NEUN', 'ZEHN', 'HUNDERT', 'TAUSEND', 'MILLION',
         };
         
+      case GameLanguage.it:
+        // Dizionario minimo con parole italiane comuni
+        return {
+          'CASA', 'TAVOLO', 'SEDIA', 'CANE', 'GATTO', 'ACQUA', 'FUOCO', 'TERRA',
+          'ARIA', 'SOLE', 'LUNA', 'STELLA', 'ALBERO', 'FIORE', 'FOGLIA', 'RADICE',
+          'PAROLA', 'LETTERA', 'TESTO', 'LIBRO', 'CARTA', 'MATITA', 'PENNA',
+          'AUTO', 'MACCHINA', 'STRADA', 'VIA', 'CITTA', 'PAESE', 'MONDO',
+          'AMORE', 'VITA', 'TEMPO', 'ORA', 'GIORNO', 'NOTTE', 'MATTINA', 'SERA',
+          'CIBO', 'PANE', 'LATTE', 'UOVO', 'CARNE', 'PESCE', 'FRUTTA',
+          'MELA', 'ARANCIA', 'BANANA', 'UVA', 'FRAGOLA', 'CILIEGIA',
+          'FAMIGLIA', 'PADRE', 'MADRE', 'FRATELLO', 'SORELLA', 'FIGLIO', 'FIGLIA',
+          'AMICO', 'AMICA', 'PERSONA', 'GENTE', 'UOMO', 'DONNA', 'BAMBINO',
+          'SCUOLA', 'CLASSE', 'MAESTRO', 'STUDENTE', 'STUDIARE', 'IMPARARE',
+          'LAVORO', 'UFFICIO', 'IMPIEGO', 'DENARO', 'COMPRARE', 'VENDERE',
+          'MUSICA', 'CANZONE', 'BALLARE', 'CANTARE', 'SUONARE', 'STRUMENTO',
+          'SPORT', 'CALCIO', 'PALLACANESTRO', 'TENNIS', 'NUOTO', 'CORRERE',
+          'COLORE', 'ROSSO', 'BLU', 'VERDE', 'GIALLO', 'NERO', 'BIANCO',
+          'NUMERO', 'UNO', 'DUE', 'TRE', 'QUATTRO', 'CINQUE', 'SEI', 'SETTE',
+          'OTTO', 'NOVE', 'DIECI', 'CENTO', 'MILLE', 'MILIONE',
+        };
+
       case GameLanguage.ptBR:
       case GameLanguage.ptPT:
         // Dicionário mínimo com palavras portuguesas comuns
@@ -247,6 +293,73 @@ class DictionaryService {
           'COR', 'VERMELHO', 'AZUL', 'VERDE', 'AMARELO', 'PRETO', 'BRANCO',
           'NUMERO', 'UM', 'DOIS', 'TRES', 'QUATRO', 'CINCO', 'SEIS', 'SETE',
           'OITO', 'NOVE', 'DEZ', 'CEM', 'MIL', 'MILHAO',
+        };
+
+      case GameLanguage.nl:
+        // Minimaal woordenboek met veelvoorkomende Nederlandse woorden
+        return {
+          'HUIS', 'TAFEL', 'STOEL', 'HOND', 'KAT', 'WATER', 'VUUR', 'AARDE',
+          'LUCHT', 'ZON', 'MAAN', 'STER', 'BOOM', 'BLOEM', 'BLAD', 'WORTEL',
+          'WOORD', 'LETTER', 'TEKST', 'BOEK', 'PAPIER', 'POTLOOD', 'PEN',
+          'AUTO', 'WEG', 'STRAAT', 'STAD', 'LAND', 'WERELD', 'LIEFDE', 'LEVEN',
+          'TIJD', 'UUR', 'DAG', 'NACHT', 'MORGEN', 'AVOND', 'ETEN', 'BROOD',
+          'MELK', 'EI', 'VLEES', 'VIS', 'FRUIT', 'APPEL', 'BANAAN', 'DRUIF',
+          'GEZIN', 'VADER', 'MOEDER', 'BROER', 'ZUS', 'ZOON', 'DOCHTER',
+          'VRIEND', 'MENS', 'MAN', 'VROUW', 'KIND', 'SCHOOL', 'KLAS', 'LEREN',
+          'WERK', 'GELD', 'KOPEN', 'MUZIEK', 'LIED', 'DANSEN', 'ZINGEN',
+          'KLEUR', 'ROOD', 'BLAUW', 'GROEN', 'GEEL', 'ZWART', 'WIT',
+          'EEN', 'TWEE', 'DRIE', 'VIER', 'VIJF', 'ZES', 'ZEVEN', 'ACHT',
+          'NEGEN', 'TIEN', 'HONDERD', 'DUIZEND',
+        };
+
+      case GameLanguage.id:
+        // Kamus minimal dengan kata-kata umum bahasa Indonesia
+        return {
+          'RUMAH', 'MEJA', 'KURSI', 'ANJING', 'KUCING', 'AIR', 'API', 'BUMI',
+          'UDARA', 'MATAHARI', 'BULAN', 'BINTANG', 'POHON', 'BUNGA', 'DAUN',
+          'AKAR', 'KATA', 'HURUF', 'TEKS', 'BUKU', 'KERTAS', 'PENA',
+          'MOBIL', 'JALAN', 'KOTA', 'NEGARA', 'DUNIA', 'CINTA', 'HIDUP',
+          'WAKTU', 'JAM', 'HARI', 'MALAM', 'PAGI', 'SORE', 'MAKAN', 'ROTI',
+          'SUSU', 'TELUR', 'DAGING', 'IKAN', 'BUAH', 'APEL', 'PISANG',
+          'KELUARGA', 'AYAH', 'IBU', 'KAKAK', 'ADIK', 'ANAK', 'TEMAN',
+          'ORANG', 'PRIA', 'WANITA', 'SEKOLAH', 'KELAS', 'BELAJAR', 'KERJA',
+          'UANG', 'BELI', 'MUSIK', 'LAGU', 'MENARI', 'WARNA', 'MERAH',
+          'BIRU', 'HIJAU', 'KUNING', 'HITAM', 'PUTIH', 'SATU', 'DUA',
+          'TIGA', 'EMPAT', 'LIMA', 'ENAM', 'TUJUH', 'DELAPAN', 'SEMBILAN',
+          'SEPULUH', 'SERATUS', 'SERIBU',
+        };
+
+      case GameLanguage.tr:
+        // Yaygın Türkçe kelimelerle minimal sözlük (İ ve I ayrı harflerdir)
+        return {
+          'EV', 'MASA', 'SANDALYE', 'KÖPEK', 'KEDİ', 'SU', 'ATEŞ', 'TOPRAK',
+          'HAVA', 'GÜNEŞ', 'AY', 'YILDIZ', 'AĞAÇ', 'ÇİÇEK', 'YAPRAK', 'KÖK',
+          'KELİME', 'HARF', 'METİN', 'KİTAP', 'KÂĞIT', 'KALEM', 'ARABA',
+          'YOL', 'ŞEHİR', 'ÜLKE', 'DÜNYA', 'AŞK', 'HAYAT', 'ZAMAN', 'SAAT',
+          'GÜN', 'GECE', 'SABAH', 'AKŞAM', 'YEMEK', 'EKMEK', 'SÜT', 'YUMURTA',
+          'ET', 'BALIK', 'MEYVE', 'ELMA', 'MUZ', 'ÜZÜM', 'AİLE', 'BABA',
+          'ANNE', 'KARDEŞ', 'OĞUL', 'KIZ', 'ARKADAŞ', 'İNSAN', 'ERKEK',
+          'KADIN', 'ÇOCUK', 'OKUL', 'SINIF', 'ÖĞRENMEK', 'İŞ', 'PARA',
+          'MÜZİK', 'ŞARKI', 'RENK', 'KIRMIZI', 'MAVİ', 'YEŞİL', 'SARI',
+          'SİYAH', 'BEYAZ', 'BİR', 'İKİ', 'ÜÇ', 'DÖRT', 'BEŞ', 'ALTI',
+          'YEDİ', 'SEKİZ', 'DOKUZ', 'ON', 'YÜZ', 'BİN',
+        };
+
+      case GameLanguage.pl:
+        // Minimalny słownik z popularnymi polskimi słowami
+        return {
+          'DOM', 'STÓŁ', 'KRZESŁO', 'PIES', 'KOT', 'WODA', 'OGIEŃ', 'ZIEMIA',
+          'POWIETRZE', 'SŁOŃCE', 'KSIĘŻYC', 'GWIAZDA', 'DRZEWO', 'KWIAT',
+          'LIŚĆ', 'KORZEŃ', 'SŁOWO', 'LITERA', 'TEKST', 'KSIĄŻKA', 'PAPIER',
+          'OŁÓWEK', 'PIÓRO', 'SAMOCHÓD', 'DROGA', 'MIASTO', 'KRAJ', 'ŚWIAT',
+          'MIŁOŚĆ', 'ŻYCIE', 'CZAS', 'GODZINA', 'DZIEŃ', 'NOC', 'RANO',
+          'WIECZÓR', 'JEDZENIE', 'CHLEB', 'MLEKO', 'JAJKO', 'MIĘSO', 'RYBA',
+          'OWOC', 'JABŁKO', 'BANAN', 'RODZINA', 'OJCIEC', 'MATKA', 'BRAT',
+          'SIOSTRA', 'SYN', 'CÓRKA', 'PRZYJACIEL', 'CZŁOWIEK', 'KOBIETA',
+          'DZIECKO', 'SZKOŁA', 'KLASA', 'UCZYĆ', 'PRACA', 'PIENIĄDZE',
+          'MUZYKA', 'KOLOR', 'CZERWONY', 'NIEBIESKI', 'ZIELONY', 'ŻÓŁTY',
+          'CZARNY', 'BIAŁY', 'JEDEN', 'DWA', 'TRZY', 'CZTERY', 'PIĘĆ',
+          'SZEŚĆ', 'SIEDEM', 'OSIEM', 'DZIEWIĘĆ', 'DZIESIĘĆ', 'STO', 'TYSIĄC',
         };
     }
   }

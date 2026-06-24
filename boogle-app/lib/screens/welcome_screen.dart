@@ -125,7 +125,7 @@ class _UsernameFieldState extends State<_UsernameField> {
             fontWeight: FontWeight.w600,
           ),
           decoration: InputDecoration(
-            hintText: 'Tu nombre (4-8 caracteres)',
+            hintText: AppLocalizations.of(context).translate('nameFieldHint'),
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
             counterText: '',
             filled: true,
@@ -172,8 +172,8 @@ class _UsernameFieldState extends State<_UsernameField> {
               ),
               child: Text(
                 _state == _UsernameState.networkError
-                    ? 'Reintentar'
-                    : 'Comprobar disponibilidad',
+                    ? AppLocalizations.of(context).translate('retry')
+                    : AppLocalizations.of(context).translate('checkAvailability'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -183,10 +183,11 @@ class _UsernameFieldState extends State<_UsernameField> {
   }
 
   Widget _buildFeedback() {
+    final l10n = AppLocalizations.of(context);
     switch (_state) {
       case _UsernameState.idle:
         return Text(
-          'Tu nombre en el ranking tendrá un código único al final',
+          l10n.translate('nameRankingCodeInfo'),
           style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
         );
 
@@ -197,7 +198,7 @@ class _UsernameFieldState extends State<_UsernameField> {
             const SizedBox(width: 4),
             Expanded(
               child: Text(
-                _errorText ?? '',
+                _errorText != null ? l10n.translate(_errorText!) : '',
                 style: TextStyle(color: Colors.red.shade400, fontSize: 12),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -207,7 +208,7 @@ class _UsernameFieldState extends State<_UsernameField> {
 
       case _UsernameState.readyToCheck:
         return Text(
-          '¡Nombre válido! Comprueba si está disponible',
+          l10n.translate('nameValidCheckIt'),
           style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12),
         );
 
@@ -227,7 +228,7 @@ class _UsernameFieldState extends State<_UsernameField> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Comprobando que tu nombre no existe...',
+                l10n.translate('checkingNameAvailability'),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 12,
@@ -245,7 +246,7 @@ class _UsernameFieldState extends State<_UsernameField> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                '¡Disponible! Tu usuario: ${_confirmedDisplayName ?? ""}',
+                '${l10n.translate('nameAvailablePrefix')} ${_confirmedDisplayName ?? ""}',
                 style: TextStyle(
                   color: Colors.green.shade400,
                   fontSize: 13,
@@ -264,7 +265,7 @@ class _UsernameFieldState extends State<_UsernameField> {
             const SizedBox(width: 4),
             Expanded(
               child: Text(
-                'No se pudo comprobar. ¿Hay conexión?',
+                l10n.translate('nameCheckNoConnection'),
                 style: TextStyle(color: Colors.orange.shade300, fontSize: 12),
               ),
             ),
@@ -289,26 +290,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   String? _selectedAvatar;
   String? _confirmedDisplayName;
 
-  final List<String> _avatars = [
-    'assets/images/avatars/Avatar_1.webp',
-    'assets/images/avatars/Avatar_2.webp',
-    'assets/images/avatars/Avatar_3.webp',
-    'assets/images/avatars/Avatar_4.webp',
-    'assets/images/avatars/Avatar_5.webp',
-    'assets/images/avatars/Avatar_6.webp',
-    'assets/images/avatars/Avatar_7.webp',
-    'assets/images/avatars/Avatar_8.webp',
-    'assets/images/avatars/Avatar_9.webp',
-    'assets/images/avatars/Avatar_10.webp',
-  ];
+  final List<String> _avatars = AppAssets.avatars;
 
   Future<void> _continue() async {
     final localizations = AppLocalizations.of(context);
 
     if (_confirmedDisplayName == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Elige y confirma tu nombre de usuario'),
+        SnackBar(
+          content: Text(localizations.translate('chooseConfirmUsername')),
           backgroundColor: AppColors.error,
         ),
       );

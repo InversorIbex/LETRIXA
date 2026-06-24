@@ -41,18 +41,20 @@ class PlayerRegistrationService {
   // -------------------------------------------------------------------------
   // Validación local del nombre base (sin sufijo)
   // Reglas: 4-8 chars, empieza por letra, solo a-z A-Z 0-9
+  // Devuelve una CLAVE de localización (no el texto) o null si es válido. La UI
+  // la resuelve con AppLocalizations.translate() para respetar el idioma.
   // -------------------------------------------------------------------------
   static String? validateBaseName(String input) {
     final trimmed = input.trim();
     if (trimmed.isEmpty) return null; // vacío, no error aún
 
-    if (trimmed.length < 4) return 'Mínimo 4 caracteres';
-    if (trimmed.length > 8) return 'Máximo 8 caracteres';
+    if (trimmed.length < 4) return 'nameMin4Chars';
+    if (trimmed.length > 8) return 'nameMax8Chars';
     if (!RegExp(r'^[a-zA-Z]').hasMatch(trimmed)) {
-      return 'Debe empezar por una letra';
+      return 'nameMustStartLetter';
     }
     if (!RegExp(r'^[a-zA-Z][a-zA-Z0-9]*$').hasMatch(trimmed)) {
-      return 'Solo letras y números';
+      return 'editNameOnlyAlnum';
     }
     return null; // válido
   }

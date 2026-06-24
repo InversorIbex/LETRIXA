@@ -93,12 +93,16 @@ class UpgradeService {
       // ── 2. Subir puntuación acumulada pendiente ─────────────────────────
       onStep(UpgradeStep.syncingScore);
 
-      final pending = await ScoreService.getPendingScore();
-      await ScoreSyncService.syncImmediately(
-        playerId: playerId,
-        language: language,
-        score: pending,
-      );
+      final pendingByLang =
+          await ScoreService.getPendingByLanguage(legacyFallback: language);
+      for (final entry in pendingByLang.entries) {
+        if (entry.value.isEmpty) continue;
+        await ScoreSyncService.syncImmediately(
+          playerId: playerId,
+          language: entry.key,
+          score: entry.value,
+        );
+      }
       await ScoreService.clearPendingScore();
 
       // ── 3. Sincronizar datos (stats + logros) con la nube ───────────────

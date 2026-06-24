@@ -628,7 +628,9 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     final leagueIdx =
         badge.finalLeague.clamp(0, RankingService.leagueColors.length - 1);
     final leagueColor = Color(RankingService.leagueColors[leagueIdx]);
-    final leagueName = RankingService.leagueNames[leagueIdx];
+    final leagueName = leagueIdx > 0
+        ? l10n.translate('leagueTier$leagueIdx')
+        : RankingService.leagueNames[leagueIdx];
 
     Color badgeColor;
     switch (badge.badge) {

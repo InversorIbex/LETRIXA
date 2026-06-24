@@ -156,9 +156,12 @@ serve(async (req) => {
         );
       }
 
+      // OJO: `rank_in_language` NO es columna de public_players, vive en la vista
+      // ranking_global. Pedirla aquí hacía fallar el select → player=null → 404
+      // para TODOS los jugadores (regresión de "Mi Liga"). Se obtiene aparte.
       const { data: player } = await supabase
         .from("public_players")
-        .select("current_league, language, season_score, rank_in_language")
+        .select("current_league, language, season_score")
         .eq("id", playerId)
         .maybeSingle();
 
@@ -168,6 +171,14 @@ serve(async (req) => {
           { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 404 },
         );
       }
+
+      // Rango del jugador dentro de su idioma (mismo origen que el ranking global).
+      const { data: myGlobal } = await supabase
+        .from("ranking_global")
+        .select("rank_in_language")
+        .eq("player_id", playerId)
+        .maybeSingle();
+      const myRankInLanguage = myGlobal?.rank_in_language ?? null;
 
       const { data, error } = await supabase
         .from("public_players")
@@ -191,7 +202,7 @@ serve(async (req) => {
           my_rank: {
             season_score: player.season_score ?? 0,
             current_league: player.current_league,
-            rank_in_language: player.rank_in_language ?? null,
+            rank_in_language: myRankInLanguage,
           },
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },

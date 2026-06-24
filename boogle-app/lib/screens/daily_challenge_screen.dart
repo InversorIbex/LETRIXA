@@ -1135,6 +1135,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
         pts: scoreResult.total,
         attempt: won ? attempts : 0,
         timeSec: elapsed,
+        language: language,
       );
     }
   }

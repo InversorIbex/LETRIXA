@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
-import '../models/game_room.dart';
 import '../utils/constants.dart';
+import '../widgets/language_picker_sheet.dart';
 
 
 class LanguageSelectionScreen extends StatelessWidget {
@@ -23,22 +23,26 @@ class LanguageSelectionScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 40),
-                  
-                  // Logo
-                  const Text(
-                    'LETRIXA',
-                    style: TextStyle(
-                      fontSize: 56,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 4,
-                    ),
-                    textAlign: TextAlign.center,
+                  const SizedBox(height: 48),
+
+                  // Logo de marca
+                  Image.asset(
+                    'assets/images/letrixa_logo.png',
+                    height: 96,
+                    fit: BoxFit.contain,
                   ),
-                  
-                  const SizedBox(height: 32),
-                  
+
+                  const SizedBox(height: 8),
+
+                  // Mascota Letri (sustituye al icono del mundo)
+                  Image.asset(
+                    'assets/images/letri/LETRI_HAPPY.webp',
+                    height: 110,
+                    fit: BoxFit.contain,
+                  ),
+
+                  const SizedBox(height: 28),
+
                   // Instrucción multiidioma
                   Column(
                     children: [
@@ -46,17 +50,21 @@ class LanguageSelectionScreen extends StatelessWidget {
                       _buildInstructionText('Elige tu idioma', 16),
                       _buildInstructionText('Choisissez votre langue', 14),
                       _buildInstructionText('Wählen Sie Ihre Sprache', 14),
+                      _buildInstructionText('Scegli la tua lingua', 14),
                       _buildInstructionText('Escolha seu idioma', 14),
+                      _buildInstructionText('Wybierz swój język', 14),
+                      _buildInstructionText('Dilini seç', 14),
+                      _buildInstructionText('Pilih bahasamu', 14),
                     ],
                   ),
-                  
+
                   const SizedBox(height: 40),
-                  
-                  // Selector de idiomas
-                  _buildLanguageOptions(context),
-                  
-                  const SizedBox(height: 40),
-                  
+
+                  // Botón que abre el selector "molón"
+                  _buildPickerButton(context),
+
+                  const SizedBox(height: 32),
+
                   // Footer info
                   Text(
                     'You can change this later in settings\nPuedes cambiarlo después en ajustes',
@@ -66,7 +74,7 @@ class LanguageSelectionScreen extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  
+
                   const SizedBox(height: 24),
                 ],
               ),
@@ -92,107 +100,51 @@ class LanguageSelectionScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLanguageOptions(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      alignment: WrapAlignment.center,
-      children: GameLanguage.values.map((language) {
-        return _buildLanguageCard(context, language);
-      }).toList(),
-    );
-  }
-
-  Widget _buildLanguageCard(BuildContext context, GameLanguage language) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () async {
-          // DEBUG: Ver qué está pasando
-          if (kDebugMode) {
-            debugPrint('🌍 Idioma seleccionado: ${language.displayName}');
-          }
-          
-          // Capturar authProvider ANTES del async
-          final authProvider = context.read<AuthProvider>();
-          
-          // Guardar idioma seleccionado
-          await authProvider.setLanguage(language);
-          
-          if (kDebugMode) {
-            debugPrint('✅ Idioma guardado en AuthProvider: ${authProvider.language?.displayName}');
-            debugPrint('➡️ Navegando a GDPR Screen (/gdpr)');  // 🔧 CORREGIDO
-          }
-          
-          // 🔧 CORREGIDO: Navegar a GDPR (NO directamente a welcome)
-          if (context.mounted) {
-            Navigator.pushReplacementNamed(context, '/gdpr');  // ← CAMBIO AQUÍ
-          }
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: 100,
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.25),
-                Colors.white.withValues(alpha: 0.15),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.4),
-              width: 2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Bandera
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  language.flag,
-                  style: const TextStyle(
-                    fontSize: 40,
-                    height: 1,
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 12),
-              
-              // Nombre del idioma
-              Text(
-                language.displayName,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: 0.3,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+  Widget _buildPickerButton(BuildContext context) {
+    return ElevatedButton.icon(
+      onPressed: () => _openPicker(context),
+      icon: const Icon(Icons.translate_rounded, size: 24),
+      label: const Text(
+        'Choose · Elige',
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.3,
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: AppColors.accent,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
     );
+  }
+
+  Future<void> _openPicker(BuildContext context) async {
+    final authProvider = context.read<AuthProvider>();
+    final picked = await LanguagePickerSheet.show(
+      context,
+      current: authProvider.language,
+    );
+
+    if (picked == null) return;
+
+    if (kDebugMode) {
+      debugPrint('🌍 Idioma seleccionado: ${picked.displayName}');
+    }
+
+    await authProvider.setLanguage(picked);
+
+    if (kDebugMode) {
+      debugPrint('✅ Idioma guardado: ${picked.displayName} → navegando a /gdpr');
+    }
+
+    if (context.mounted) {
+      Navigator.pushReplacementNamed(context, '/gdpr');
+    }
   }
 }

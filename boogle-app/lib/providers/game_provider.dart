@@ -953,8 +953,13 @@ class GameProvider with ChangeNotifier {
       case GameLanguage.enGB: return 'en_GB';
       case GameLanguage.fr: return 'fr';
       case GameLanguage.de: return 'de';
+      case GameLanguage.it: return 'it';
       case GameLanguage.ptBR: return 'pt_BR';
       case GameLanguage.ptPT: return 'pt_PT';
+      case GameLanguage.nl: return 'nl';
+      case GameLanguage.id: return 'id';
+      case GameLanguage.tr: return 'tr';
+      case GameLanguage.pl: return 'pl';
     }
   }
 

@@ -9,9 +9,14 @@ enum GameLanguage {
   enGB,    // English (UK)
   fr,      // Français
   de,      // Deutsch
+  it,      // Italiano
   ptBR,    // Português (Brasil)
-  ptPT;    // Português (Portugal)
-  
+  ptPT,    // Português (Portugal)
+  nl,      // Nederlands
+  id,      // Bahasa Indonesia
+  tr,      // Türkçe
+  pl;      // Polski
+
   // Nombre para mostrar en UI
   String get displayName {
     switch (this) {
@@ -25,10 +30,20 @@ enum GameLanguage {
         return 'Français';
       case GameLanguage.de:
         return 'Deutsch';
+      case GameLanguage.it:
+        return 'Italiano';
       case GameLanguage.ptBR:
         return 'Português (BR)';
       case GameLanguage.ptPT:
         return 'Português (PT)';
+      case GameLanguage.nl:
+        return 'Nederlands';
+      case GameLanguage.id:
+        return 'Bahasa Indonesia';
+      case GameLanguage.tr:
+        return 'Türkçe';
+      case GameLanguage.pl:
+        return 'Polski';
     }
   }
   
@@ -45,13 +60,32 @@ enum GameLanguage {
         return '🇫🇷';
       case GameLanguage.de:
         return '🇩🇪';
+      case GameLanguage.it:
+        return '🇮🇹';
       case GameLanguage.ptBR:
         return '🇧🇷';
       case GameLanguage.ptPT:
         return '🇵🇹';
+      case GameLanguage.nl:
+        return '🇳🇱';
+      case GameLanguage.id:
+        return '🇮🇩';
+      case GameLanguage.tr:
+        return '🇹🇷';
+      case GameLanguage.pl:
+        return '🇵🇱';
     }
   }
-  
+
+  // Idiomas hablados en varias regiones (mismo idioma, distinta bandera/variante).
+  // Sirve para mostrar un distintivo "varias regiones" en el selector.
+  bool get isMultiRegion =>
+      this == GameLanguage.es ||
+      this == GameLanguage.enUS ||
+      this == GameLanguage.enGB ||
+      this == GameLanguage.ptBR ||
+      this == GameLanguage.ptPT;
+
   // Código de locale para Flutter
   String get localeCode {
     switch (this) {
@@ -65,13 +99,23 @@ enum GameLanguage {
         return 'fr';
       case GameLanguage.de:
         return 'de';
+      case GameLanguage.it:
+        return 'it';
       case GameLanguage.ptBR:
         return 'pt_BR';
       case GameLanguage.ptPT:
         return 'pt_PT';
+      case GameLanguage.nl:
+        return 'nl';
+      case GameLanguage.id:
+        return 'id';
+      case GameLanguage.tr:
+        return 'tr';
+      case GameLanguage.pl:
+        return 'pl';
     }
   }
-  
+
   // Para diccionario de palabras del juego
   String get dictionaryName {
     switch (this) {
@@ -84,9 +128,19 @@ enum GameLanguage {
         return 'french';
       case GameLanguage.de:
         return 'deutsch';
+      case GameLanguage.it:
+        return 'italian';
       case GameLanguage.ptBR:
       case GameLanguage.ptPT:
         return 'portuguese';
+      case GameLanguage.nl:
+        return 'dutch';
+      case GameLanguage.id:
+        return 'indonesian';
+      case GameLanguage.tr:
+        return 'turkish';
+      case GameLanguage.pl:
+        return 'polish';
     }
   }
   
@@ -107,11 +161,21 @@ enum GameLanguage {
         return GameLanguage.fr;
       case 'de':
         return GameLanguage.de;
+      case 'it':
+        return GameLanguage.it;
       case 'pt':
         if (countryCode == 'BR') {
           return GameLanguage.ptBR;
         }
         return GameLanguage.ptPT;
+      case 'nl':
+        return GameLanguage.nl;
+      case 'id':
+        return GameLanguage.id;
+      case 'tr':
+        return GameLanguage.tr;
+      case 'pl':
+        return GameLanguage.pl;
       default:
         return GameLanguage.enGB; // Fallback a inglés británico
     }
@@ -130,10 +194,20 @@ enum GameLanguage {
         return const Locale('fr');
       case GameLanguage.de:
         return const Locale('de');
+      case GameLanguage.it:
+        return const Locale('it');
       case GameLanguage.ptBR:
         return const Locale('pt', 'BR');
       case GameLanguage.ptPT:
         return const Locale('pt', 'PT');
+      case GameLanguage.nl:
+        return const Locale('nl');
+      case GameLanguage.id:
+        return const Locale('id');
+      case GameLanguage.tr:
+        return const Locale('tr');
+      case GameLanguage.pl:
+        return const Locale('pl');
     }
   }
 }
@@ -206,11 +280,21 @@ class GameRoom {
         return GameLanguage.fr;
       case 'de':
         return GameLanguage.de;
+      case 'it':
+        return GameLanguage.it;
       case 'pt_BR':
         return GameLanguage.ptBR;
       case 'pt_PT':
       case 'pt': // Retrocompatibilidad
         return GameLanguage.ptPT;
+      case 'nl':
+        return GameLanguage.nl;
+      case 'id':
+        return GameLanguage.id;
+      case 'tr':
+        return GameLanguage.tr;
+      case 'pl':
+        return GameLanguage.pl;
       default:
         return GameLanguage.enGB; // Fallback a inglés británico
     }
@@ -229,10 +313,20 @@ class GameRoom {
         return 'fr';
       case GameLanguage.de:
         return 'de';
+      case GameLanguage.it:
+        return 'it';
       case GameLanguage.ptBR:
         return 'pt_BR';
       case GameLanguage.ptPT:
         return 'pt_PT';
+      case GameLanguage.nl:
+        return 'nl';
+      case GameLanguage.id:
+        return 'id';
+      case GameLanguage.tr:
+        return 'tr';
+      case GameLanguage.pl:
+        return 'pl';
     }
   }
 

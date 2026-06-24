@@ -27,6 +27,18 @@ function generateSuffix(): string {
   return parts.join("");
 }
 
+// Máximo de CREACIONES de cuenta nuevas por IP y hora (anti-spam). La
+// recuperación de un registro existente por device_id no cuenta. Generoso para
+// no bloquear NAT de operadora.
+const MAX_REGISTRATIONS_PER_HOUR = 20;
+
+async function sha256Hex(input: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -92,6 +104,28 @@ serve(async (req) => {
         .delete()
         .eq("id", existing.id);
     }
+
+    // ---- Rate-limit por IP: solo creaciones nuevas (la recuperación ya salió
+    //      antes con un return). Cuenta los intentos de la última hora. ----
+    const fwd = req.headers.get("x-forwarded-for") ?? "";
+    const clientIp = fwd.split(",")[0].trim() || "unknown";
+    const ipHash = await sha256Hex(clientIp);
+    const sinceIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+
+    const { count: recentCount } = await supabase
+      .from("registration_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("ip_hash", ipHash)
+      .gte("created_at", sinceIso);
+
+    if ((recentCount ?? 0) >= MAX_REGISTRATIONS_PER_HOUR) {
+      return new Response(
+        JSON.stringify({ error: "rate_limited", reason: "too_many_registrations" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 429 }
+      );
+    }
+
+    await supabase.from("registration_attempts").insert({ ip_hash: ipHash });
 
     // Generar display_name único con sufijo (hasta 10 intentos)
     let display_name = "";

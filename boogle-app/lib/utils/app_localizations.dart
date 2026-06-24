@@ -442,7 +442,11 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
 
   @override
   bool isSupported(Locale locale) {
-    return ['es', 'en', 'fr', 'de', 'pt'].contains(locale.languageCode);
+    // Debe incluir TODOS los idiomas soportados. Si falta uno (p. ej. 'tr'),
+    // el delegate no carga y AppLocalizations.of(context)! revienta con
+    // "Null check operator used on a null value" al navegar tras elegirlo.
+    return const ['es', 'en', 'fr', 'de', 'pt', 'it', 'nl', 'id', 'tr', 'pl']
+        .contains(locale.languageCode);
   }
 
   @override
