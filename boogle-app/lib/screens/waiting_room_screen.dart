@@ -8,6 +8,7 @@ import '../providers/auth_provider.dart';
 import '../services/reconnection_service.dart';
 import '../services/room_cleanup_service.dart';
 import '../widgets/animated_player_card.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 
 class WaitingRoomScreen extends StatefulWidget {
@@ -49,7 +50,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     final roomCode = gameProvider.currentRoom?.code;
 
     if (roomCode == null) {
-      _showError('No hay sala activa');
+      _showError(AppLocalizations.of(context).translate('noActiveRoom'));
       Navigator.pop(context);
       return;
     }
@@ -82,7 +83,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
       if (e.toString().contains('expirado')) {
         _showExpiredDialog();
       } else {
-        _showError('Error al validar sala: $e');
+        _showError('${AppLocalizations.of(context).translate('errorValidatingRoom')}: $e');
         Navigator.pop(context);
       }
     }
@@ -192,7 +193,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     } catch (e) {
       debugPrint('❌ Error navegando al juego: $e');
       if (mounted) {
-        _showError('Error al cargar la partida');
+        _showError(AppLocalizations.of(context).translate('errorLoadingGame'));
       }
     }
   }
@@ -225,19 +226,20 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
   Future<void> _startGame() async {
     if (!mounted) return;
-    
+
+    final l10n = AppLocalizations.of(context);
     final gameProvider = context.read<GameProvider>();
     final authProvider = context.read<AuthProvider>();
 
     // Verificar que es el host
     if (gameProvider.currentRoom?.hostId != authProvider.playerId) {
-      _showError('Solo el anfitrión puede iniciar la partida');
+      _showError(l10n.translate('onlyHostCanStart'));
       return;
     }
 
     // Verificar que hay al menos 2 jugadores
     if (gameProvider.players.length < 2) {
-      _showError('Se necesitan al menos 2 jugadores');
+      _showError(l10n.translate('needTwoPlayers'));
       return;
     }
 
@@ -246,28 +248,29 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
       // La navegación se maneja automáticamente por Realtime
     } catch (e) {
       if (mounted) {
-        _showError('Error al iniciar partida: $e');
+        _showError('${l10n.translate('errorStartingGame')}: $e');
       }
     }
   }
 
   void _showExpiredDialog() {
     if (!mounted) return;
-    
+
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
-            SizedBox(width: 12),
-            Text('Sala Expirada'),
+            const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 32),
+            const SizedBox(width: 12),
+            Text(l10n.translate('roomExpiredTitle')),
           ],
         ),
-        content: const Text(
-          'Esta sala ha expirado por inactividad (más de 24 horas). Por favor, crea una nueva sala.',
+        content: Text(
+          l10n.translate('roomExpiredBody'),
         ),
         actions: [
           ElevatedButton(
@@ -279,7 +282,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Entendido'),
+            child: Text(l10n.translate('understood')),
           ),
         ],
       ),
@@ -306,6 +309,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
   }
 
   Future<bool> _showExitDialog() async {
+    final l10n = AppLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -313,12 +317,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         icon: const Icon(Icons.warning_amber_rounded,
             color: Colors.orange, size: 36),
-        title: const Text(
-          '¿Salir de la sala?',
+        title: Text(
+          l10n.translate('leaveRoomQuestion'),
           textAlign: TextAlign.center,
         ),
-        content: const Text(
-          'Si sales ahora, serás eliminado de la partida.',
+        content: Text(
+          l10n.translate('leaveRoomWarning'),
           textAlign: TextAlign.center,
         ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
@@ -326,12 +330,12 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Salir'),
+            child: Text(l10n.translate('leave')),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(context, false),
             icon: const Icon(Icons.sports_esports_rounded, size: 20),
-            label: const Text('Quedarse'),
+            label: Text(l10n.translate('stay')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -361,6 +365,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -374,7 +379,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
       child: Scaffold(
         backgroundColor: AppColors.primary,
         appBar: AppBar(
-          title: const Text('Sala de Espera'),
+          title: Text(l10n.translate('waitingRoomTitle')),
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           leading: IconButton(
@@ -422,9 +427,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                       ),
                       child: Column(
                         children: [
-                          const Text(
-                            'Código de Sala',
-                            style: TextStyle(
+                          Text(
+                            l10n.translate('roomCode'),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -442,7 +447,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Tablero: ${room.boardSize}x${room.boardSize}',
+                            l10n.translate('boardSizeLabel').replaceAll('{size}', '${room.boardSize}'),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 14,
@@ -465,10 +470,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                             width: 1,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(
@@ -476,10 +481,10 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                                 strokeWidth: 2,
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
-                              'Reconectando...',
-                              style: TextStyle(
+                              l10n.translate('reconnecting'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -502,9 +507,9 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Jugadores',
-                                style: TextStyle(
+                              Text(
+                                l10n.translate('playersTitle'),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -552,8 +557,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                                 icon: const Icon(Icons.play_arrow_rounded, size: 24),
                                 label: Text(
                                   players.length < 2
-                                      ? 'Esperando jugadores...'
-                                      : 'Iniciar Partida (${players.length})',
+                                      ? l10n.translate('waitingForPlayers')
+                                      : l10n.translate('startGameCount').replaceAll('{count}', '${players.length}'),
                                   style: const TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
@@ -601,7 +606,7 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    'Esperando al anfitrión...',
+                                    l10n.translate('waitingForHost'),
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.95),
                                       fontSize: 15,

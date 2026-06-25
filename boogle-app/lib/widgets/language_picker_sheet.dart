@@ -381,9 +381,17 @@ class _LanguageCardState extends State<_LanguageCard>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          lang.flag,
-                          style: const TextStyle(fontSize: 34, height: 1),
+                        // Bandera centrada con caja de altura fija para que
+                        // todas queden alineadas pese a emojis de distinto alto.
+                        SizedBox(
+                          height: 38,
+                          child: Center(
+                            child: Text(
+                              lang.flag,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 32, height: 1),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -397,20 +405,26 @@ class _LanguageCardState extends State<_LanguageCard>
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (lang.isMultiRegion) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.translate('languageMultiRegion'),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                        const SizedBox(height: 2),
+                        // Reservamos siempre la línea del subtítulo para que la
+                        // altura del contenido sea idéntica en todas las
+                        // tarjetas (multi-región o no) y las banderas se alineen.
+                        SizedBox(
+                          height: 13,
+                          child: lang.isMultiRegion
+                              ? Text(
+                                  l10n.translate('languageMultiRegion'),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                )
+                              : null,
+                        ),
                       ],
                     ),
                   ),

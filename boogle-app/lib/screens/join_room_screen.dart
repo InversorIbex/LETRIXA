@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/room_cleanup_service.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../utils/error_messages.dart';
 
@@ -31,10 +32,11 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.primary,
       appBar: AppBar(
-        title: const Text('Unirse a Sala'),
+        title: Text(l10n.translate('joinRoom')),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -48,6 +50,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   }
 
  Widget _buildCodeInput() {
+  final l10n = AppLocalizations.of(context);
   return SafeArea(
     child: SingleChildScrollView( // 🔧 AÑADIDO SingleChildScrollView
       padding: const EdgeInsets.all(24.0),
@@ -72,20 +75,20 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
           
           const SizedBox(height: 32),
           
-          const Text(
-            'Introduce el código',
-            style: TextStyle(
+          Text(
+            l10n.translate('enterCode'),
+            style: const TextStyle(
               fontSize: 26,
               color: Colors.white,
               fontWeight: FontWeight.bold,
             ),
             textAlign: TextAlign.center,
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           Text(
-            'Pide el código a quien creó la sala',
+            l10n.translate('askCodeFromHost'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.8),
               fontSize: 14,
@@ -183,9 +186,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text(
-                      'Unirse',
-                      style: TextStyle(
+                  : Text(
+                      l10n.translate('join'),
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -204,7 +207,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'O',
+                  l10n.translate('or'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.bold,
@@ -228,9 +231,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                 setState(() => _isScanning = true);
               },
               icon: const Icon(Icons.qr_code_scanner, size: 24),
-              label: const Text(
-                'Escanear código QR',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              label: Text(
+                l10n.translate('scanQR'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
@@ -266,7 +269,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Los códigos expiran después de 24 horas sin actividad',
+                    l10n.translate('codesExpire'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.8),
                       fontSize: 12,
@@ -285,8 +288,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 }
 
   Widget _buildScanner() {
+    final l10n = AppLocalizations.of(context);
     _scannerController = MobileScannerController();
-    
+
     return Stack(
       children: [
         MobileScanner(
@@ -335,9 +339,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               color: AppColors.primary,
               child: Column(
                 children: [
-                  const Text(
-                    'Centra el código QR en el recuadro',
-                    style: TextStyle(
+                  Text(
+                    l10n.translate('scanQRHint'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -361,9 +365,9 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        'Cancelar',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.translate('cancel'),
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -381,10 +385,11 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
   // 🔧 MÉTODO CORREGIDO - Sin errores de BuildContext
   Future<void> _joinRoom() async {
+    final l10n = AppLocalizations.of(context);
     final code = _codeController.text.toUpperCase().trim();
 
     if (code.isEmpty || code.length != 6) {
-      _showError('El código debe tener 6 caracteres');
+      _showError(l10n.translate('codeMustBe6'));
       return;
     }
 
@@ -440,16 +445,16 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
       setState(() => _isJoining = false);
       
       String errorMessage = ErrorMessages.getFriendlyMessage(e);
-      
+
       // Mensajes personalizados para errores específicos
       if (e.toString().contains('expirado')) {
-        errorMessage = 'Esta sala ha expirado (más de 24h sin actividad). Pide un nuevo código.';
+        errorMessage = l10n.translate('roomExpiredError');
       } else if (e.toString().contains('no encontrada')) {
-        errorMessage = 'Sala no encontrada. Verifica el código.';
+        errorMessage = l10n.translate('roomNotFoundError');
       } else if (e.toString().contains('en curso')) {
-        errorMessage = 'Esta partida ya comenzó. No puedes unirte.';
+        errorMessage = l10n.translate('roomInProgressError');
       }
-      
+
       _showError(errorMessage);
     }
   }
@@ -457,21 +462,23 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   /// Diálogo de confirmación cuando la sala está en un idioma distinto al
   /// del jugador. Devuelve true si el jugador acepta unirse igualmente.
   Future<bool> _confirmDifferentLanguage(String roomLang, String myLang) async {
+    final l10n = AppLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Idioma diferente'),
+        title: Text(l10n.translate('differentLanguageTitle')),
         content: Text(
-          'Esta sala juega en "${_friendlyLanguage(roomLang)}" pero tu idioma '
-          'configurado es "${_friendlyLanguage(myLang)}".\n\n'
-          'La partida se jugará en el idioma de la sala. ¿Quieres unirte?',
+          l10n
+              .translate('differentLanguageBody')
+              .replaceAll('{room}', _friendlyLanguage(roomLang))
+              .replaceAll('{mine}', _friendlyLanguage(myLang)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -479,7 +486,7 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Unirse'),
+            child: Text(l10n.translate('join')),
           ),
         ],
       ),

@@ -1,7 +1,9 @@
 import { Outlet, Link } from 'react-router-dom'
 import { Header } from './Header'
+import { useT } from '../../i18n/LanguageContext'
 
 export function Layout() {
+  const t = useT()
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
@@ -18,16 +20,16 @@ export function Layout() {
       >
         <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginBottom: 12, flexWrap: 'wrap' }}>
           <Link to="/privacy" style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}>
-            Política de privacidad
+            {t.footer.privacy}
           </Link>
           <Link to="/terms" style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}>
-            Términos
+            {t.footer.terms}
           </Link>
           <a
             href="mailto:letrixagame@gmail.com"
             style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}
           >
-            Contacto
+            {t.footer.contact}
           </a>
         </div>
         <div style={{ fontSize: 11, color: 'rgba(238,240,248,0.25)' }}>

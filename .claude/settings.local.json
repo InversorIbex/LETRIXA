@@ -168,7 +168,8 @@
       "Bash(ls -1 supabase/migrations/)",
       "Bash(ls -1 supabase/functions/)",
       "Bash(ls -1 supabase/)",
-      "Bash(grep -nB2 -A4 \"syncDailyIfNeeded\\\\|syncImmediately\" lib/screens/splash_screen.dart lib/screens/results_screen.dart lib/screens/practice_screen.dart)"
+      "Bash(grep -nB2 -A4 \"syncDailyIfNeeded\\\\|syncImmediately\" lib/screens/splash_screen.dart lib/screens/results_screen.dart lib/screens/practice_screen.dart)",
+      "Bash(grep -rnE \"const [A-Za-z]+\\\\\\([^\\)]*l10n\\\\.translate|const Text\\\\\\(\\\\s*$\" lib/screens/multiplayer_menu_screen.dart lib/screens/join_room_screen.dart lib/screens/create_room_screen.dart lib/screens/round_break_screen.dart lib/screens/results_screen.dart)"
     ]
   }
 }

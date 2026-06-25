@@ -145,7 +145,11 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                               return Padding(
                                 padding: const EdgeInsets.only(top: 10),
                                 child: Text(
-                                  'Partidas hoy: $used/${GameLimitService.freeLimit}',
+                                  l10n
+                                      .translate('gamesTodayCount')
+                                      .replaceAll('{used}', '$used')
+                                      .replaceAll('{limit}',
+                                          '${GameLimitService.freeLimit}'),
                                   style: TextStyle(
                                     color: remaining <= 2
                                         ? Colors.orange.shade200
@@ -679,25 +683,26 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   }
 
   void _showLimitDialog() {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Límite diario alcanzado'),
+        title: Text(l10n.translate('dailyLimitReached')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.lock_clock, size: 64, color: Colors.orange),
             const SizedBox(height: 16),
-            const Text(
-              'Los usuarios gratuitos pueden crear '
-              '${GameLimitService.freeLimit} partidas multijugador por día.',
+            Text(
+              l10n.translate('dailyLimitBody').replaceAll(
+                  '{limit}', '${GameLimitService.freeLimit}'),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              'Mañana se restablece tu límite, o activa PREMIUM para partidas ilimitadas.',
+              l10n.translate('dailyLimitHint'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
             ),
@@ -706,7 +711,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Mañana'),
+            child: Text(l10n.translate('tomorrow')),
           ),
           ElevatedButton(
             onPressed: () {
@@ -717,7 +722,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
               backgroundColor: AppColors.secondary,
               foregroundColor: AppColors.background,
             ),
-            child: const Text('Ver PREMIUM'),
+            child: Text(l10n.translate('seePremium')),
           ),
         ],
       ),

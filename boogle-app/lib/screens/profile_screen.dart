@@ -893,7 +893,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
         child: Row(
           children: [
             Text(
-              current.isMultiRegion ? '🌐' : current.flag,
+              current.flag,
               style: const TextStyle(fontSize: 28),
             ),
             const SizedBox(width: 14),

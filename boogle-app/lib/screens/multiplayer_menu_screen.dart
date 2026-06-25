@@ -1,5 +1,6 @@
 // screens/multiplayer_menu_screen.dart - VERSIÓN CORREGIDA
 import 'package:flutter/material.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 
 class MultiplayerMenuScreen extends StatelessWidget {
@@ -7,9 +8,11 @@ class MultiplayerMenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Modo Multijugador'),
+        title: Text(l10n.translate('multiplayerButton')),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -27,7 +30,7 @@ class MultiplayerMenuScreen extends StatelessWidget {
                 
                 // Título
                 Text(
-                  '¿Qué quieres hacer?',
+                  l10n.translate('mpWhatToDo'),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -42,8 +45,8 @@ class MultiplayerMenuScreen extends StatelessWidget {
                 _buildOptionCard(
                   context,
                   icon: Icons.add_circle_outline,
-                  title: 'Crear Sala',
-                  subtitle: 'Inicia una nueva partida',
+                  title: l10n.translate('createRoom'),
+                  subtitle: l10n.translate('mpCreateRoomSubtitle'),
                   gradient: LinearGradient(
                     colors: [Colors.blue.shade400, Colors.blue.shade700],
                   ),
@@ -51,36 +54,20 @@ class MultiplayerMenuScreen extends StatelessWidget {
                     Navigator.pushNamed(context, '/create'); // 🔧 CORREGIDO
                   },
                 ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // Botón Unirse a Sala
                 _buildOptionCard(
                   context,
                   icon: Icons.login,
-                  title: 'Unirse a Sala',
-                  subtitle: 'Escanea QR o introduce código',
+                  title: l10n.translate('joinRoom'),
+                  subtitle: l10n.translate('mpJoinRoomSubtitle'),
                   gradient: LinearGradient(
                     colors: [Colors.green.shade400, Colors.green.shade700],
                   ),
                   onTap: () {
                     Navigator.pushNamed(context, '/join'); // 🔧 CORREGIDO
-                  },
-                ),
-
-                const SizedBox(height: 24),
-
-                // Botón Jugar contra BOT
-                _buildOptionCard(
-                  context,
-                  icon: Icons.smart_toy_rounded,
-                  title: 'Jugar contra BOT',
-                  subtitle: 'Reta a los maestros de las palabras',
-                  gradient: LinearGradient(
-                    colors: [Colors.purple.shade400, Colors.purple.shade700],
-                  ),
-                  onTap: () {
-                    Navigator.pushNamed(context, '/bots');
                   },
                 ),
 
@@ -107,7 +94,7 @@ class MultiplayerMenuScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Las salas sin actividad se eliminan después de 24 horas',
+                          l10n.translate('codesExpire'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.8), // 🔧 CORREGIDO
                             fontSize: 12,

@@ -1,0 +1,348 @@
+import type { Translations } from '../types'
+
+export const id: Translations = {
+  nav: { privacy: 'Privasi', terms: 'Ketentuan', download: 'Unduh' },
+  footer: { privacy: 'Kebijakan privasi', terms: 'Ketentuan', contact: 'Kontak' },
+  hero: {
+    badge: 'Tersedia di Google Play',
+    titleLine1: 'Temukan kata.',
+    titleLine2: 'Bersaing dengan teman.',
+    desc: 'Game kata modern bergaya Boggle dengan multipemain waktu nyata, duel 1v1, mode lawan bot, tantangan harian, dan liga privat. 12 bahasa, 69 pencapaian, peringkat global.',
+    ctaSecondary: 'Selengkapnya',
+    scrollCue: 'Geser',
+  },
+  playStore: { label: 'DAPATKAN DI', googlePlay: 'Google Play' },
+  stats: { languages: 'bahasa', achievements: 'pencapaian', levels: 'level', words: 'kata' },
+  modes: {
+    kicker: 'Mode permainan',
+    titleStart: 'Lima cara ',
+    titleHighlight: 'bermain',
+    lead: 'Sendiri, melawan bot, melawan waktu, atau melawan temanmu. Kamu yang memilih cara bersaing.',
+    list: [
+      {
+        tag: 'Hingga 8 pemain',
+        title: 'Multipemain',
+        desc: 'Buat ruangan dengan kode QR. Bagikan ke temanmu dan bersainglah dalam 5 ronde dengan papan bersama dan peringkat langsung.',
+        features: ['Ruangan privat dengan QR', '5 ronde tersinkron', 'Peringkat waktu nyata'],
+      },
+      {
+        tag: 'Tantangan asinkron 1v1',
+        title: 'Duel',
+        desc: 'Tantang seorang teman: bagikan tautan, mainkan papan yang sama kapan pun kalian mau, dan skor dibandingkan.',
+        features: ['Bagikan lewat tautan', 'Papan yang sama', 'Hingga 6 hari untuk membalas'],
+      },
+      {
+        tag: '17 lawan · 4 level',
+        title: 'Mode Bot',
+        desc: 'Main sendiri melawan 17 lawan berkepribadian sendiri, dari Mudah hingga Ahli. Naik level (1 sampai 100) dengan mengumpulkan poin melawan tiap bot.',
+        features: ['Dari Mudah hingga Ahli', 'Progres per level', 'Bintang dan pencapaian'],
+      },
+      {
+        tag: 'Satu kata per hari',
+        title: 'Tantangan harian',
+        desc: 'Satu kata tersembunyi 7 huruf. 5 percobaan untuk menebaknya. Pertahankan rentetan harianmu dan bagikan hasilmu.',
+        features: ['Tantangan global yang sama', 'Rentetan harian', 'Bagikan hasil'],
+      },
+      {
+        tag: 'Berlatih sendiri',
+        title: 'Mode solo',
+        desc: 'Papan 4×4, 5×5, dan 6×6 dalam mode klasik, tak terbatas, atau penjelajah. Sesuai kecepatanmu, tingkatkan statistikmu.',
+        features: ['3 mode · 3 ukuran', 'Tanpa tekanan waktu', 'Petunjuk dan kata bonus'],
+      },
+    ],
+  },
+  showcase: {
+    badge: 'Dirancang untuk ponsel',
+    titleStart: 'Desain modern, ',
+    titleHighlight: 'kontrol intuitif',
+    desc: 'Seret untuk menghubungkan huruf atau ketuk satu per satu. Maskot khusus, efek suara, haptik, animasi yang rapi. Pengalaman yang halus dan menghargai waktumu.',
+    items: [
+      'Waktu muat sangat cepat',
+      'Tanpa login wajib — langsung mulai',
+      'Pembayaran sekali premium opsional (bukan langganan)',
+    ],
+  },
+  features: {
+    kicker: 'Fitur',
+    titleLine1: 'Semua yang kamu butuhkan',
+    titleLine2: 'tanpa yang berlebihan',
+    lead: 'Tanpa basa-basi. Tanpa trik. Hanya kata, kompetisi, dan keseruan.',
+    list: [
+      { title: 'Peringkat global', desc: 'Musim dengan liga dari perunggu hingga master. Bersainglah menuju puncak.' },
+      { title: 'Liga privat', desc: 'Buat ligamu (premium) selama 7, 14, atau 30 hari. Bagikan kodenya ke grupmu.' },
+      { title: '12 bahasa', desc: 'Spanyol, Inggris (US/UK), Prancis, Jerman, Italia, Portugis (BR/PT), Belanda, Indonesia, Turki, dan Polandia. Kamus asli.' },
+      { title: '69 pencapaian · 15 lvl', desc: 'Sistem progres yang menghargai tiap kata yang kamu temukan.' },
+      { title: 'Tanpa login paksa', desc: 'Langsung main. Buat akun hanya jika ingin sinkronisasi.' },
+      { title: 'Premium bayar sekali', desc: 'Bukan langganan. Satu pembayaran menghapus iklan dan membuka liga privat.' },
+    ],
+  },
+  premium: {
+    badge: 'Bayar sekali · Bukan langganan',
+    titleLine1: 'Tanpa iklan.',
+    titleLine2: 'Buat ligamu sendiri.',
+    desc: 'Satu pembayaran menghapus iklan selamanya dan membuka pembuatan liga privat 7, 14, atau 30 hari untuk menantang grup temanmu.',
+  },
+  faq: {
+    kicker: 'Pertanyaan',
+    title: 'Pertanyaan umum',
+    lead: 'Kalau ada lagi, tulis ke kami.',
+    items: [
+      { q: 'Apakah gratis?', a: 'Ya. Aplikasinya gratis dengan iklan. Paket premium adalah pembayaran sekali (bukan langganan) dan menghapus iklan + membuka liga privat.' },
+      { q: 'Perlu buat akun?', a: 'Tidak. Langsung main. Jika ingin menyinkronkan statistik antarperangkat atau naik di peringkat global, kamu bisa mendaftar.' },
+      { q: 'Tersedia dalam bahasa apa?', a: 'Spanyol, Inggris (US dan UK), Prancis, Jerman, Italia, Portugis (Brasil dan Portugal), Belanda, Indonesia, Turki, dan Polandia. Tiap bahasa punya kamus sendiri.' },
+      { q: 'Apakah berfungsi tanpa internet?', a: 'Mode latihan, tantangan harian, dan mode lawan bot berfungsi offline setelah kamus diunduh. Multipemain waktu nyata dan duel membutuhkan koneksi.' },
+      { q: 'Akan ada versi iPhone?', a: 'Untuk saat ini hanya Android. iOS sedang dievaluasi untuk versi mendatang.' },
+      { q: 'Bagaimana skor dihitung?', a: 'Tiap kata memberi poin sesuai panjangnya: 3 huruf = 1 poin, 4 = 3, 5 = 5, 6 = 7, 7 = 10, dan 8 atau lebih = 15 poin. Makin panjang katanya, makin banyak poinnya.' },
+    ],
+  },
+  finalCta: {
+    titleStart: 'Siap ',
+    titleHighlight: 'menemukan kata?',
+    desc: 'Unduh LETRIXA gratis di Android-mu. Tanpa login, tanpa menunggu, tanpa basa-basi.',
+    releaseNote: 'Sudah tersedia di Google Play.',
+  },
+  notFound: {
+    title: 'Halaman tidak ditemukan',
+    desc: 'Sepertinya halaman ini tersesat di papan...',
+    button: 'Kembali ke beranda →',
+  },
+  duel: {
+    title: 'Kamu ditantang di LETRIXA',
+    descAndroid: 'Membuka tantangan… Jika LETRIXA belum terpasang, kami arahkan kamu ke Google Play.',
+    descDesktop: 'Buka tantangan ini dari aplikasi LETRIXA di ponsel Android-mu untuk memainkan papan yang sama.',
+    download: 'Unduh LETRIXA',
+    challengeLabel: 'Tantangan:',
+  },
+  legal: {
+    back: '← Kembali ke beranda',
+    lastUpdated: 'Terakhir diperbarui: 1 Januari 2026 · Versi 1.0.0',
+    privacy: {
+      title: 'Kebijakan Privasi',
+      sections: [
+        {
+          title: '1. Informasi yang kami kumpulkan',
+          body: `LETRIXA adalah game kata yang menghormati privasimu. Kami hanya mengumpulkan informasi minimum yang diperlukan agar game berfungsi dengan baik.
+
+Informasi yang disimpan secara lokal di perangkatmu:
+- Nama pemain dan avatar yang dipilih
+- Statistik permainan (kata ditemukan, skor, rentetan)
+- Pencapaian yang terbuka
+- Preferensi bahasa, audio, dan konfigurasi
+- Progres tutorial
+- Hasil tantangan harian
+
+Informasi yang diproses di server (Supabase):
+- ID pemain dan nama publik (diperlukan untuk multipemain dan peringkat)
+- Keanggotaan di ruangan dan liga aktif
+- Skor harian dan per musim
+- Jika kamu menautkan akun premium: email yang terkait dengan Google Sign-In dan status pembelian premium
+
+Kami TIDAK mengumpulkan:
+- Nomor telepon
+- Lokasi GPS
+- Data kontak
+- Informasi pengenal pribadi lainnya`,
+        },
+        {
+          title: '2. Cara kami menggunakan informasimu',
+          body: `Kami menggunakan informasi yang dikumpulkan hanya untuk:
+- Menyediakan fungsi game (menyimpan progres, statistik)
+- Memungkinkan pertandingan multipemain waktu nyata
+- Menghitung peringkat, musim, dan liga khusus
+- Memvalidasi langganan premium melalui Google Play Billing
+- Menampilkan iklan non-personal (Google AdMob) kepada pengguna non-premium
+
+Kami TIDAK menggunakan informasimu untuk:
+- Iklan personal tanpa persetujuan eksplisitmu
+- Penjualan ke pihak ketiga
+- Pembuatan profil perilaku di luar game
+- Pemasaran lewat email`,
+        },
+        {
+          title: '3. Penyimpanan data',
+          body: `Penyimpanan lokal: nama, avatar, statistik, pencapaian, dan preferensi disimpan di perangkatmu. Jika kamu menghapus aplikasi, data itu dihapus.
+
+Penyimpanan server (Supabase, UE/AS):
+- Ruangan dan ronde aktif: dihapus setelah 24 jam tidak aktif
+- Pemain gratis: jika tidak bermain selama 100 hari berturut-turut, dihapus
+- Pemain premium: disimpan selama langganan aktif
+- Skor harian/musim: diagregasi; nama publikmu terlihat di peringkat`,
+        },
+        {
+          title: '4. Berbagi informasi',
+          body: `Kami TIDAK menjual atau menyewakan informasi pribadimu ke pihak ketiga.
+
+Nama publik yang kamu pilih memang terlihat oleh pemain lain di:
+- Ruangan multipemain yang kamu ikuti
+- Peringkat global dan per musim
+- Liga khusus tempat kamu terdaftar
+
+Membagikan hasil ke media sosial (tombol "Bagikan") bersifat sukarela dan dikendalikan olehmu.`,
+        },
+        {
+          title: '5. Layanan pihak ketiga',
+          body: `LETRIXA menggunakan layanan berikut:
+
+Supabase (backend, autentikasi premium, multipemain, peringkat):
+- https://supabase.com/privacy
+
+Google Sign-In (hanya untuk menautkan akun premium):
+- https://policies.google.com/privacy
+
+Google Play Billing (pembelian premium):
+- https://policies.google.com/privacy
+
+Google AdMob (iklan non-personal untuk pengguna non-premium):
+- https://policies.google.com/privacy
+
+Notifikasi lokal: dibuat di perangkatmu, kami tidak mengirim data ke server eksternal.`,
+        },
+        {
+          title: '6. Hak pengguna (GDPR)',
+          body: `Jika kamu berada di Uni Eropa, kamu memiliki hak berikut:
+- Akses: melihat datamu di bagian Profil
+- Perbaikan: mengubah nama/avatar di Profil
+- Penghapusan: menghapus aplikasi akan menghapus data lokal; untuk menghapus data di server tulis ke letrixagame@gmail.com
+- Portabilitas: mengekspor statistik dari Profil
+- Keberatan: menonaktifkan notifikasi di Pengaturan; menolak iklan personal di dialog GDPR
+
+Untuk menggunakan hak ini: letrixagame@gmail.com`,
+        },
+        {
+          title: '7. Keamanan',
+          body: `Kami mengambil langkah wajar untuk melindungi informasimu:
+- Koneksi HTTPS dengan semua layanan
+- Data lokal dilindungi sistem keamanan perangkatmu
+- Token sesi dirotasi secara berkala
+- Tabel dengan Row Level Security (RLS) di Supabase`,
+        },
+        {
+          title: '8. Pengguna di bawah umur',
+          body: `LETRIXA cocok untuk semua usia. Kami tidak sengaja mengumpulkan informasi pribadi dari anak di bawah 13 tahun (16 di beberapa negara UE).
+
+Jika kamu orang tua/wali dan yakin anakmu memberi kami informasi pribadi, hubungi kami di letrixagame@gmail.com untuk menghapusnya.`,
+        },
+        {
+          title: '9. Perubahan kebijakan ini',
+          body: `Kami dapat memperbarui Kebijakan Privasi ini sesekali. Kami akan memberi tahu perubahan penting melalui pemberitahuan di aplikasi dan, jika memengaruhi hakmu, permintaan persetujuan baru.`,
+        },
+        {
+          title: '10. Kontak',
+          body: `Jika ada pertanyaan tentang Kebijakan Privasi ini atau cara kami menangani datamu:
+
+Email: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
+
+Pengembang: Manuel López
+Lokasi: Ponferrada, Spanyol`,
+        },
+      ],
+    },
+    terms: {
+      title: 'Syarat dan Ketentuan',
+      sections: [
+        {
+          title: '1. Penerimaan ketentuan',
+          body: `Dengan mengunduh, memasang, atau menggunakan LETRIXA, kamu menerima Syarat dan Ketentuan ini. Jika tidak setuju, jangan gunakan aplikasi.
+
+Ketentuan ini merupakan perjanjian hukum antara kamu ("Pengguna") dan LETRIXA ("Aplikasi").`,
+        },
+        {
+          title: '2. Deskripsi layanan',
+          body: `LETRIXA adalah game kata gratis (dengan pembelian premium opsional) yang menawarkan:
+- Mode Latihan solo
+- Mode Multipemain waktu nyata
+- Mode Duel (tantangan asinkron 1v1)
+- Mode lawan Bot (satu pemain, 17 lawan)
+- Tantangan Harian
+- Peringkat global dan musim
+- Liga khusus (premium)
+- Sistem pencapaian dan statistik
+- Dukungan untuk 12 bahasa
+
+Aplikasi disediakan "apa adanya" dan kami berhak mengubah, menangguhkan, atau menghentikan aspek apa pun dari layanan kapan saja.`,
+        },
+        {
+          title: '3. Penggunaan yang diizinkan',
+          body: `Diizinkan:
+- Bermain sendiri atau dengan teman
+- Membagikan hasilmu ke media sosial
+- Menggunakan aplikasi di beberapa perangkat
+- Mengikuti tantangan harian dan peringkat global
+
+TIDAK diizinkan:
+- Menggunakan bot atau alat otomatis
+- Mencoba meretas atau mengeksploitasi kerentanan
+- Membagikan konten ofensif
+- Menyamar sebagai pemain lain
+- Menjual atau mengalihkan akun atau datamu`,
+        },
+        {
+          title: '4. Pembelian premium',
+          body: `LETRIXA menawarkan pembelian premium melalui Google Play Billing:
+- Tanpa iklan
+- Akses membuat liga khusus
+- Fitur premium lain yang diumumkan di aplikasi
+
+Pembelian diproses oleh Google Play dan diatur oleh ketentuan Google Play. Pengembalian dana mengikuti kebijakan Google Play.`,
+        },
+        {
+          title: '5. Kekayaan intelektual',
+          body: `Semua hak atas LETRIXA — desain, kode, logo, grafik, nama, dan mekanik — milik pengembang (Manuel López) dan dilindungi undang-undang kekayaan intelektual.
+
+Kamus kata: berasal dari sumber publik dan sumber terbuka.`,
+        },
+        {
+          title: '6. Konten pengguna',
+          body: `Hasil yang dibagikan: dengan membagikan hasil Tantangan Harianmu, kamu tetap memiliki semua hak atas kontenmu dan memberi kami izin menampilkan statistik anonim. Kamu bertanggung jawab atas konten yang kamu bagikan.
+
+Kami tidak bertanggung jawab atas cara jejaring sosial menggunakan kontenmu yang dibagikan.`,
+        },
+        {
+          title: '7. Mode Multipemain dan liga',
+          body: `Hormati pemain lain. Jangan gunakan nama ofensif. Ruangan kedaluwarsa setelah 24 jam tidak aktif. Kami tidak menjamin ketersediaan server 100%.
+
+Perilaku terlarang: bahasa ofensif, upaya mengganggu pertandingan, penggunaan eksploit atau peretasan. Pelanggaran dapat berakibat pencabutan akses multipemainmu.`,
+        },
+        {
+          title: '8. Pembatasan tanggung jawab',
+          body: `LETRIXA disediakan "APA ADANYA" tanpa jaminan apa pun.
+
+Kami TIDAK bertanggung jawab atas kehilangan data akibat penghapusan aplikasi, gangguan layanan multipemain, ketidakcocokan perangkat, kehilangan rentetan atau statistik karena kesalahan teknis, maupun kerugian tidak langsung atau konsekuensial.`,
+        },
+        {
+          title: '9. Privasi',
+          body: `Privasimu penting. Baca Kebijakan Privasi kami untuk memahami data apa yang kami kumpulkan, cara kami menggunakannya, dan hakmu di bawah GDPR. Kebijakan Privasi adalah bagian tak terpisahkan dari Ketentuan ini: https://letrixa.vercel.app/privacy`,
+        },
+        {
+          title: '10. Perubahan',
+          body: `Kami berhak mengubah Ketentuan ini kapan saja. Kami akan memberi tahu perubahan penting melalui pemberitahuan di aplikasi dan pembaruan tanggal "Terakhir diperbarui". Penggunaan berkelanjutan setelah perubahan merupakan penerimaan ketentuan baru.`,
+        },
+        {
+          title: '11. Pengakhiran',
+          body: `Kamu dapat berhenti menggunakan LETRIXA kapan saja dengan menghapus aplikasi. Kami dapat menangguhkan aksesmu jika kamu melanggar ketentuan ini, atau menghentikan layanan dengan pemberitahuan sebelumnya.
+
+Penghapusan aplikasi akan menghapus semua data lokalmu. Untuk menghapus juga data terkait di server, tulis ke letrixagame@gmail.com.`,
+        },
+        {
+          title: '12. Penyelesaian sengketa',
+          body: `Ketentuan ini diatur oleh hukum Spanyol. Setiap sengketa diselesaikan di pengadilan Ponferrada, Spanyol. Sebelum ke pengadilan, kami akan berupaya menyelesaikan sengketa melalui mediasi dengan iktikad baik.`,
+        },
+        {
+          title: '13. Keterpisahan',
+          body: `Jika ada bagian Ketentuan ini yang dianggap tidak sah atau tidak dapat dilaksanakan, sisanya tetap berlaku sepenuhnya.`,
+        },
+        {
+          title: '14. Kontak',
+          body: `Untuk pertanyaan tentang Syarat dan Ketentuan ini:
+
+Email: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
+
+Pengembang: Manuel López
+Lokasi: Ponferrada, Spanyol`,
+        },
+      ],
+    },
+  },
+}

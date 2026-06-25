@@ -1,10 +1,13 @@
 import { Link, useLocation } from 'react-router-dom'
+import { useT } from '../../i18n/LanguageContext'
+import { LanguageSelector } from '../LanguageSelector'
 
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.letrixa.app'
 
 export function Header() {
   const location = useLocation()
   const isLanding = location.pathname === '/'
+  const t = useT()
 
   return (
     <header
@@ -50,7 +53,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        <nav style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
           <Link
             to="/privacy"
             style={{
@@ -59,7 +62,7 @@ export function Header() {
               textDecoration: 'none',
             }}
           >
-            Privacidad
+            {t.nav.privacy}
           </Link>
           <Link
             to="/terms"
@@ -69,8 +72,9 @@ export function Header() {
               textDecoration: 'none',
             }}
           >
-            Términos
+            {t.nav.terms}
           </Link>
+          <LanguageSelector />
           <a
             href={PLAY_URL}
             target="_blank"
@@ -86,7 +90,7 @@ export function Header() {
               letterSpacing: 0.4,
             }}
           >
-            Descargar
+            {t.nav.download}
           </a>
         </nav>
       </div>

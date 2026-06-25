@@ -4,10 +4,11 @@ import {
   Trophy, Users2, Calendar, Globe2, Crown, Award, Sparkles,
   Zap, Heart, ChevronDown, Star, Smartphone, Bot, Swords,
 } from 'lucide-react'
+import { useT } from '../i18n/LanguageContext'
 
 // ─── Configuración ────────────────────────────────────────────────────────────
-const PLAY_URL = '#'   // TODO: cuando se publique → https://play.google.com/store/apps/details?id=com.letrixa.app
-const RELEASE_SOON = true
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.letrixa.app'
+const RELEASE_SOON = false
 
 const C = {
   bg:     '#0F172A',
@@ -26,6 +27,7 @@ const C = {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function Hero() {
+  const t = useT()
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [0, 150])
@@ -108,7 +110,7 @@ function Hero() {
               }}
             >
               <Sparkles size={14} />
-              {RELEASE_SOON ? 'Próximamente en Google Play' : 'Disponible en Android'}
+              {t.hero.badge}
             </motion.div>
 
             <h1 style={{
@@ -137,12 +139,12 @@ function Hero() {
               marginTop: 22,
               marginBottom: 18,
             }}>
-              Encuentra palabras.<br />
+              {t.hero.titleLine1}<br />
               <span style={{
                 background: `linear-gradient(135deg, ${C.lime}, ${C.cyan})`,
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
-              }}>Compite con amigos.</span>
+              }}>{t.hero.titleLine2}</span>
             </p>
 
             <p style={{
@@ -152,9 +154,7 @@ function Hero() {
               marginBottom: 40,
               maxWidth: 520,
             }}>
-              Juego de palabras estilo Boggle moderno con multijugador en tiempo real,
-              duelos 1v1, modo contra bots, reto diario y ligas privadas. <strong style={{ color: C.text }}>7 idiomas</strong>,
-              <strong style={{ color: C.text }}> 69 logros</strong>, ranking global.
+              {t.hero.desc}
             </p>
 
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
@@ -182,7 +182,7 @@ function Hero() {
                   e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'
                 }}
               >
-                Descubrir más
+                {t.hero.ctaSecondary}
                 <ChevronDown size={18} />
               </a>
             </div>
@@ -204,7 +204,7 @@ function Hero() {
           zIndex: 2,
         }}
       >
-        Desliza<br />
+        {t.hero.scrollCue}<br />
         <ChevronDown size={16} style={{ marginTop: 4 }} />
       </motion.div>
     </section>
@@ -300,6 +300,7 @@ function HeroBoard() {
 
 // Botón Play Store reutilizable
 function PlayStoreButton({ primary = false, size = 'md' }: { primary?: boolean; size?: 'md' | 'lg' }) {
+  const t = useT()
   const big = size === 'lg'
   const disabled = RELEASE_SOON
 
@@ -337,9 +338,9 @@ function PlayStoreButton({ primary = false, size = 'md' }: { primary?: boolean; 
       </svg>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.1 }}>
         <span style={{ fontSize: 11, opacity: 0.75, fontWeight: 600 }}>
-          {disabled ? 'PRÓXIMAMENTE EN' : 'DESCARGA EN'}
+          {t.playStore.label}
         </span>
-        <span style={{ fontSize: big ? 20 : 17 }}>Google Play</span>
+        <span style={{ fontSize: big ? 20 : 17 }}>{t.playStore.googlePlay}</span>
       </div>
     </a>
   )
@@ -380,11 +381,12 @@ function Starfield() {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function StatsBar() {
+  const t = useT()
   const stats = [
-    { value: '7',   label: 'idiomas' },
-    { value: '69',  label: 'logros' },
-    { value: '15',  label: 'niveles' },
-    { value: '∞',   label: 'palabras' },
+    { value: '12',  label: t.stats.languages },
+    { value: '69',  label: t.stats.achievements },
+    { value: '15',  label: t.stats.levels },
+    { value: '∞',   label: t.stats.words },
   ]
   return (
     <section style={{
@@ -439,53 +441,15 @@ function StatsBar() {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function Modes() {
-  const modes = [
-    {
-      icon: <Users2 size={28} />,
-      tag: 'Hasta 8 jugadores',
-      title: 'Multijugador',
-      desc: 'Crea una sala con código QR. Comparte con tus amigos y compite en 5 rondas con tablero compartido y ranking en vivo.',
-      tint: C.cyan,
-      img: '/letri_excited.webp',
-      features: ['Salas privadas con QR', '5 rondas sincronizadas', 'Ranking en tiempo real'],
-    },
-    {
-      icon: <Swords size={28} />,
-      tag: 'Reto asíncrono 1v1',
-      title: 'Duelo',
-      desc: 'Desafía a un amigo: comparte un enlace, jugáis el mismo tablero cuando queráis y se comparan las puntuaciones.',
-      tint: C.pink,
-      img: '/letri_excited.webp',
-      features: ['Comparte por enlace', 'Mismo tablero', 'Hasta 6 días para responder'],
-    },
-    {
-      icon: <Bot size={28} />,
-      tag: '17 rivales · 4 niveles',
-      title: 'Modo Bot',
-      desc: 'Juega en solitario contra 17 oponentes con personalidad propia, de Fácil a Experto. Sube de nivel (1 a 100) con cada bot ganando puntos.',
-      tint: C.amber,
-      img: '/letri_champion.webp',
-      features: ['De Fácil a Experto', 'Progresión por nivel', 'Estrellas y logros'],
-    },
-    {
-      icon: <Calendar size={28} />,
-      tag: 'Una palabra al día',
-      title: 'Reto diario',
-      desc: 'Una palabra oculta de 7 letras. 5 intentos para acertarla. Mantén tu racha diaria y comparte tu resultado.',
-      tint: C.purple,
-      img: '/letri_thinking.webp',
-      features: ['Mismo reto global', 'Racha diaria', 'Compartir resultado'],
-    },
-    {
-      icon: <Trophy size={28} />,
-      tag: 'Practica solo',
-      title: 'Modo solitario',
-      desc: 'Tableros de 4×4, 5×5 y 6×6 en modo clásico, infinito o explorador. A tu ritmo, mejora tus stats.',
-      tint: C.lime,
-      img: '/letri_happy.webp',
-      features: ['3 modos · 3 tamaños', 'Sin presión de tiempo', 'Pistas y bonus words'],
-    },
+  const t = useT()
+  const visuals = [
+    { icon: <Users2 size={28} />,   tint: C.cyan,   img: '/letri_excited.webp' },
+    { icon: <Swords size={28} />,   tint: C.pink,   img: '/letri_excited.webp' },
+    { icon: <Bot size={28} />,      tint: C.amber,  img: '/letri_champion.webp' },
+    { icon: <Calendar size={28} />, tint: C.purple, img: '/letri_thinking.webp' },
+    { icon: <Trophy size={28} />,   tint: C.lime,   img: '/letri_happy.webp' },
   ]
+  const modes = t.modes.list.map((m, i) => ({ ...m, ...visuals[i] }))
 
   return (
     <section id="modos" style={{
@@ -493,13 +457,13 @@ function Modes() {
       maxWidth: 1280, margin: '0 auto',
     }}>
       <SectionHeader
-        kicker="Modos de juego"
-        title={<>Cinco formas <span style={{
+        kicker={t.modes.kicker}
+        title={<>{t.modes.titleStart}<span style={{
           background: `linear-gradient(135deg, ${C.cyan}, ${C.lime})`,
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
-        }}>de jugar</span></>}
-        lead="Solo, contra bots, contra el reloj o contra tus amigos. Tú eliges cómo competir."
+        }}>{t.modes.titleHighlight}</span></>}
+        lead={t.modes.lead}
       />
 
       <div style={{
@@ -608,6 +572,7 @@ function Modes() {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function Showcase() {
+  const t = useT()
   return (
     <section style={{
       padding: '80px 24px',
@@ -651,7 +616,7 @@ function Showcase() {
             letterSpacing: 2, textTransform: 'uppercase',
             marginBottom: 20,
           }}>
-            <Smartphone size={12} /> Diseñado para móvil
+            <Smartphone size={12} /> {t.showcase.badge}
           </div>
           <h2 style={{
             fontSize: 'clamp(34px, 5vw, 52px)',
@@ -661,27 +626,25 @@ function Showcase() {
             letterSpacing: -0.5,
             marginBottom: 22,
           }}>
-            Diseño moderno,<br />
+            {t.showcase.titleStart}<br />
             <span style={{
               background: `linear-gradient(135deg, ${C.cyan}, ${C.purple})`,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-            }}>controles intuitivos</span>
+            }}>{t.showcase.titleHighlight}</span>
           </h2>
           <p style={{
             fontSize: 17, color: C.muted, lineHeight: 1.65,
             marginBottom: 28, maxWidth: 480,
           }}>
-            Arrastra para conectar letras o tócalas una a una. Mascota personalizada,
-            efectos de sonido, hápticos, animaciones cuidadas. Una experiencia pulida
-            que respeta tu tiempo.
+            {t.showcase.desc}
           </p>
 
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {[
-              { icon: <Zap size={18} />, text: 'Tiempos de carga ultra rápidos' },
-              { icon: <Heart size={18} />, text: 'Sin login obligatorio — empieza al instante' },
-              { icon: <Star size={18} />, text: 'Pago único opcional para premium (no suscripción)' },
+              { icon: <Zap size={18} />, text: t.showcase.items[0] },
+              { icon: <Heart size={18} />, text: t.showcase.items[1] },
+              { icon: <Star size={18} />, text: t.showcase.items[2] },
             ].map(item => (
               <li key={item.text} style={{
                 display: 'flex', alignItems: 'center', gap: 14,
@@ -894,23 +857,25 @@ function PhoneMockup() {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function Features() {
-  const features = [
-    { icon: <Trophy size={22} />, title: 'Ranking global',     desc: 'Temporadas con ligas de bronce a maestro. Compite por la cima.',                           tint: C.lime },
-    { icon: <Crown size={22} />,  title: 'Ligas privadas',     desc: 'Crea tu liga (premium) de 7, 14 o 30 días. Comparte el código con tu grupo.',          tint: C.purple },
-    { icon: <Globe2 size={22} />, title: '7 idiomas',          desc: 'Español, inglés (US/UK), francés, alemán y portugués (BR/PT). Diccionarios reales.',     tint: C.cyan },
-    { icon: <Award size={22} />,  title: '69 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.',                            tint: C.pink },
-    { icon: <Zap size={22} />,    title: 'Sin login forzado',  desc: 'Empieza a jugar al instante. Crea cuenta solo si quieres sincronizar.',                   tint: C.amber },
-    { icon: <Heart size={22} />,  title: 'Pago único premium', desc: 'No es suscripción. Un único pago elimina anuncios y desbloquea las ligas privadas.',     tint: C.cyan },
+  const t = useT()
+  const visuals = [
+    { icon: <Trophy size={22} />, tint: C.lime },
+    { icon: <Crown size={22} />,  tint: C.purple },
+    { icon: <Globe2 size={22} />, tint: C.cyan },
+    { icon: <Award size={22} />,  tint: C.pink },
+    { icon: <Zap size={22} />,    tint: C.amber },
+    { icon: <Heart size={22} />,  tint: C.cyan },
   ]
+  const features = t.features.list.map((f, i) => ({ ...f, ...visuals[i] }))
   return (
     <section style={{
       padding: '60px 24px 100px',
       maxWidth: 1280, margin: '0 auto',
     }}>
       <SectionHeader
-        kicker="Características"
-        title={<>Todo lo que necesitas<br />y nada de lo que sobra</>}
-        lead="Sin tonterías. Sin trucos. Solo palabras, competición y diversión."
+        kicker={t.features.kicker}
+        title={<>{t.features.titleLine1}<br />{t.features.titleLine2}</>}
+        lead={t.features.lead}
       />
 
       <div style={{
@@ -972,6 +937,7 @@ function Features() {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function Premium() {
+  const t = useT()
   return (
     <section style={{
       padding: '60px 24px 100px',
@@ -1024,7 +990,7 @@ function Premium() {
           letterSpacing: 2, textTransform: 'uppercase',
           marginBottom: 20,
         }}>
-          Pago único · No es suscripción
+          {t.premium.badge}
         </div>
 
         <h2 style={{
@@ -1035,14 +1001,13 @@ function Premium() {
           marginBottom: 18,
           letterSpacing: -0.5,
         }}>
-          Sin anuncios.<br />Crea tus propias ligas.
+          {t.premium.titleLine1}<br />{t.premium.titleLine2}
         </h2>
         <p style={{
           fontSize: 17, color: C.muted, lineHeight: 1.6,
           maxWidth: 580, margin: '0 auto 36px',
         }}>
-          Un único pago elimina los anuncios para siempre y desbloquea la creación de ligas privadas
-          de 7, 14 o 30 días para retar a tu grupo de amigos.
+          {t.premium.desc}
         </p>
 
         <PlayStoreButton primary size="lg" />
@@ -1056,32 +1021,8 @@ function Premium() {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function FAQ() {
-  const faqs = [
-    {
-      q: '¿Es gratis?',
-      a: 'Sí. La app es gratis con anuncios. El plan premium es un único pago (no suscripción) y elimina los anuncios + desbloquea ligas privadas.',
-    },
-    {
-      q: '¿Necesito crear cuenta?',
-      a: 'No. Empieza a jugar al instante. Si quieres sincronizar tus stats entre dispositivos o subir al ranking global, puedes registrarte.',
-    },
-    {
-      q: '¿En qué idiomas está?',
-      a: 'Español, inglés (US y UK), francés, alemán y portugués (Brasil y Portugal). Cada idioma tiene su propio diccionario.',
-    },
-    {
-      q: '¿Funciona sin internet?',
-      a: 'El modo práctica, el reto diario y el modo contra bots funcionan offline una vez descargado el diccionario. El multijugador en tiempo real y los duelos requieren conexión.',
-    },
-    {
-      q: '¿Tendrá versión para iPhone?',
-      a: 'De momento solo Android. iOS está en evaluación para futuras versiones.',
-    },
-    {
-      q: '¿Cómo se calcula la puntuación?',
-      a: 'Cada palabra suma puntos según su longitud: 3 letras = 1 pt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 y 8 o más = 15 pts. Cuanto más larga, más puntúa.',
-    },
-  ]
+  const t = useT()
+  const faqs = t.faq.items
 
   return (
     <section style={{
@@ -1089,9 +1030,9 @@ function FAQ() {
       maxWidth: 900, margin: '0 auto',
     }}>
       <SectionHeader
-        kicker="Preguntas"
-        title="Preguntas frecuentes"
-        lead="Si tienes alguna más, escríbenos."
+        kicker={t.faq.kicker}
+        title={t.faq.title}
+        lead={t.faq.lead}
       />
 
       <div style={{ marginTop: 48 }}>
@@ -1170,6 +1111,7 @@ function FaqItem({ q, a, index }: { q: string; a: string; index: number }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 function FinalCTA() {
+  const t = useT()
   return (
     <section style={{
       position: 'relative',
@@ -1219,12 +1161,12 @@ function FinalCTA() {
             marginBottom: 24,
           }}
         >
-          ¿Listo para<br />
+          {t.finalCta.titleStart}<br />
           <span style={{
             background: `linear-gradient(135deg, ${C.cyan} 0%, ${C.lime} 50%, ${C.purple} 100%)`,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
-          }}>encontrar palabras?</span>
+          }}>{t.finalCta.titleHighlight}</span>
         </motion.h2>
 
         <motion.p
@@ -1238,7 +1180,7 @@ function FinalCTA() {
             maxWidth: 560, margin: '0 auto 40px',
           }}
         >
-          Descarga LETRIXA gratis en tu Android. Sin login, sin esperas, sin tonterías.
+          {t.finalCta.desc}
         </motion.p>
 
         <motion.div

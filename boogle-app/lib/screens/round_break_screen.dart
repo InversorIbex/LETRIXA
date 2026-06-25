@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/player.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 
@@ -108,6 +109,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
 
   /// Sale de la sala (host o non-host) con confirmación.
   Future<bool> _confirmAndLeaveRoom() async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -115,12 +117,12 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         icon: const Icon(Icons.warning_amber_rounded,
             color: Colors.orange, size: 36),
-        title: const Text(
-          '¿Salir de la partida?',
+        title: Text(
+          l10n.translate('leaveGameQuestion'),
           textAlign: TextAlign.center,
         ),
-        content: const Text(
-          'Si sales ahora abandonarás la partida y no se guardarán los resultados de las rondas jugadas.',
+        content: Text(
+          l10n.translate('leaveGameWarning'),
           textAlign: TextAlign.center,
         ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
@@ -128,12 +130,12 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Salir'),
+            child: Text(l10n.translate('leave')),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(ctx, false),
             icon: const Icon(Icons.sports_esports_rounded, size: 20),
-            label: const Text('Quedarse'),
+            label: Text(l10n.translate('stay')),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -185,13 +187,14 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
 
   Future<void> _continueToNextRound() async {
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     final gp = context.read<GameProvider>();
     try {
       await gp.continueToNextRound();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al iniciar siguiente ronda: $e'),
+          SnackBar(content: Text('${l10n.translate('errorStartingNextRound')}: $e'),
               backgroundColor: AppColors.error),
         );
       }
@@ -199,22 +202,23 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
   }
 
   Future<void> _endGameEarly() async {
+    final l10n = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('¿Finalizar partida?'),
-        content: const Text('Se mostrarán los resultados finales con las rondas jugadas hasta ahora.'),
+        title: Text(l10n.translate('endGameQuestion')),
+        content: Text(l10n.translate('endGamePartialWarning')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error, foregroundColor: Colors.white),
-            child: const Text('Finalizar'),
+            child: Text(l10n.translate('finish')),
           ),
         ],
       ),
@@ -244,6 +248,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final gp = context.watch<GameProvider>();
     final auth = context.watch<AuthProvider>();
     final isHost = gp.isHost;
@@ -296,7 +301,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Ronda $currentRound finalizada',
+                      l10n.translate('roundFinished').replaceAll('{round}', '$currentRound'),
                       style: const TextStyle(
                         color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold,
                       ),
@@ -304,8 +309,8 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                     const SizedBox(height: 4),
                     Text(
                       isHost
-                          ? 'Decide cuándo continuar'
-                          : 'Esperando al anfitrión...',
+                          ? l10n.translate('decideWhenContinue')
+                          : l10n.translate('waitingForHost'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.8), fontSize: 14,
                       ),
@@ -322,7 +327,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                     const Icon(Icons.leaderboard, color: Colors.white70, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Puntuación ronda $currentRound',
+                      l10n.translate('roundScore').replaceAll('{round}', '$currentRound'),
                       style: const TextStyle(
                         color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600,
                       ),
@@ -334,13 +339,13 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
               // Lista de jugadores con puntuaciones
               Expanded(
                 child: _isLoading
-                    ? const Center(
+                    ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            CircularProgressIndicator(color: Colors.white),
-                            SizedBox(height: 12),
-                            Text('Calculando puntuaciones...', style: TextStyle(color: Colors.white70)),
+                            const CircularProgressIndicator(color: Colors.white),
+                            const SizedBox(height: 12),
+                            Text(l10n.translate('calculatingScores'), style: const TextStyle(color: Colors.white70)),
                           ],
                         ),
                       )
@@ -433,8 +438,8 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                                   color: AppColors.primary,
                                                   borderRadius: BorderRadius.circular(6),
                                                 ),
-                                                child: const Text('TÚ',
-                                                    style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                                                child: Text(l10n.translate('you'),
+                                                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
                                               ),
                                             ],
                                             if (player.isHost) ...[
@@ -449,7 +454,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                             Icon(Icons.article_outlined, color: Colors.white.withValues(alpha: 0.6), size: 13),
                                             const SizedBox(width: 4),
                                             Text(
-                                              '${words.length} palabras',
+                                              l10n.translate('wordsCount').replaceAll('{count}', '${words.length}'),
                                               style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                                             ),
                                           ],
@@ -481,7 +486,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                           ),
                                         ),
                                         Text(
-                                          'pts totales',
+                                          l10n.translate('totalPts'),
                                           style: TextStyle(
                                             color: Colors.white.withValues(alpha: 0.8), fontSize: 9,
                                           ),
@@ -489,7 +494,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                         const SizedBox(height: 2),
                                         // Aportación de ESTA ronda
                                         Text(
-                                          '+$score esta ronda',
+                                          l10n.translate('thisRoundPts').replaceAll('{score}', '$score'),
                                           style: TextStyle(
                                             color: Colors.white.withValues(alpha: 0.85),
                                             fontSize: 10,
@@ -523,8 +528,11 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
                           currentRound < gp.totalRounds
-                              ? 'Ronda ${currentRound + 1} de ${gp.totalRounds}'
-                              : 'Última ronda completada',
+                              ? l10n
+                                  .translate('roundXofY')
+                                  .replaceAll('{current}', '${currentRound + 1}')
+                                  .replaceAll('{total}', '${gp.totalRounds}')
+                              : l10n.translate('lastRoundCompleted'),
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                         ),
                       ),
@@ -535,7 +543,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                           child: ElevatedButton.icon(
                             onPressed: _continueToNextRound,
                             icon: const Icon(Icons.play_arrow_rounded),
-                            label: Text('Iniciar Ronda ${currentRound + 1}'),
+                            label: Text(l10n.translate('startRoundX').replaceAll('{round}', '${currentRound + 1}')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Theme.of(context).brightness == Brightness.dark
                                   ? AppColors.primary
@@ -558,7 +566,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                         child: OutlinedButton.icon(
                           onPressed: _endGameEarly,
                           icon: const Icon(Icons.stop_circle_outlined),
-                          label: const Text('Finalizar Partida'),
+                          label: Text(l10n.translate('endGameButton')),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white.withValues(alpha: 0.85),
                             side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
@@ -579,14 +587,14 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                         ),
                         child: Column(
                           children: [
-                            const Row(
+                            Row(
                               children: [
-                                Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
-                                SizedBox(width: 10),
+                                const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 22),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'El anfitrión parece desconectado',
-                                    style: TextStyle(
+                                    l10n.translate('hostDisconnected'),
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 15, fontWeight: FontWeight.w600,
                                     ),
@@ -600,7 +608,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                               child: ElevatedButton.icon(
                                 onPressed: _endGameLocally,
                                 icon: const Icon(Icons.flag),
-                                label: const Text('Ver resultados parciales'),
+                                label: Text(l10n.translate('viewPartialResults')),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Theme.of(context).brightness == Brightness.dark
                                       ? AppColors.primary
@@ -623,7 +631,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                                   if (left && mounted) navigator.pop();
                                 },
                                 icon: const Icon(Icons.exit_to_app),
-                                label: const Text('Salir de la partida'),
+                                label: Text(l10n.translate('leaveGameButton')),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white.withValues(alpha: 0.9),
                                   side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
@@ -656,7 +664,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              'Esperando al anfitrión...',
+                              l10n.translate('waitingForHost'),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.9),
                                 fontSize: 16, fontWeight: FontWeight.w600,
