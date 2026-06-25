@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { useT } from '../i18n/LanguageContext'
 
 // Página de aterrizaje de un duelo: https://letrixa.vercel.app/duel/<id>
 //
@@ -15,6 +16,7 @@ const PLAY_URL =
 export default function Duel() {
   const { id } = useParams<{ id: string }>()
   const [isAndroid, setIsAndroid] = useState(false)
+  const t = useT()
 
   useEffect(() => {
     const android = /android/i.test(navigator.userAgent)
@@ -33,21 +35,19 @@ export default function Duel() {
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
       <div className="mb-6 text-6xl">⚔️</div>
       <h1 className="mb-3 text-2xl font-bold text-white">
-        Te han retado en LETRIXA
+        {t.duel.title}
       </h1>
       <p className="mb-8 max-w-md text-white/70">
-        {isAndroid
-          ? 'Abriendo el reto… Si no tienes LETRIXA instalada, te llevamos a Google Play.'
-          : 'Abre este reto desde la app LETRIXA en tu móvil Android para jugar el mismo tablero.'}
+        {isAndroid ? t.duel.descAndroid : t.duel.descDesktop}
       </p>
       <a
         href={PLAY_URL}
         className="rounded-xl bg-purple-500 px-6 py-3 font-semibold text-white transition hover:bg-purple-400"
       >
-        Descargar LETRIXA
+        {t.duel.download}
       </a>
       {id && (
-        <p className="mt-6 text-xs text-white/40">Reto: {id}</p>
+        <p className="mt-6 text-xs text-white/40">{t.duel.challengeLabel} {id}</p>
       )}
     </div>
   )

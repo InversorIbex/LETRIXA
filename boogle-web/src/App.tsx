@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { Layout } from './components/layout/Layout'
+import { LanguageProvider } from './i18n/LanguageContext'
 import Home from './pages/Home'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
@@ -13,6 +14,7 @@ const queryClient = new QueryClient()
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -34,6 +36,7 @@ export default function App() {
           }}
         />
       </BrowserRouter>
+      </LanguageProvider>
     </QueryClientProvider>
   )
 }

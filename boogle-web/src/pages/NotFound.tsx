@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
+import { useT } from '../i18n/LanguageContext'
 
 export default function NotFound() {
   const navigate = useNavigate()
+  const t = useT()
 
   return (
     <div style={{
@@ -23,10 +25,10 @@ export default function NotFound() {
         404
       </div>
       <h1 style={{ fontFamily: 'Righteous, cursive', fontSize: 28, margin: 0, color: 'var(--c-text)' }}>
-        Página no encontrada
+        {t.notFound.title}
       </h1>
       <p style={{ color: 'var(--c-muted)', maxWidth: 360, margin: 0, fontSize: 15, lineHeight: 1.6 }}>
-        Parece que esta página se perdió en el tablero...
+        {t.notFound.desc}
       </p>
       <button
         onClick={() => navigate('/')}
@@ -38,7 +40,7 @@ export default function NotFound() {
           boxShadow: '0 4px 20px rgba(46,196,182,0.4)',
         }}
       >
-        Volver al inicio →
+        {t.notFound.button}
       </button>
     </div>
   )
