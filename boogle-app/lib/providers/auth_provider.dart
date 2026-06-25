@@ -51,17 +51,42 @@ class AuthProvider with ChangeNotifier {
     _isPremium  = prefs.getBool('is_premium') == true;
 
     final languageStr = prefs.getString('player_language');
-    if (languageStr != null) {
-      try {
-        _language = GameLanguage.values.firstWhere(
-          (e) => e.name == languageStr,
-        );
-      } catch (_) {
-        _language = null;
+    if (languageStr != null && languageStr.isNotEmpty) {
+      final parsed = _parseStoredLanguage(languageStr);
+      _language = parsed;
+      // Normalizar a enum.name si venía en formato antiguo (código de locale
+      // como 'en_GB'/'pt_BR' o 'en'/'pt'). Así un usuario que actualiza la app
+      // conserva su idioma elegido en lugar de caer a inglés por no parsear.
+      if (parsed != null && parsed.name != languageStr) {
+        await prefs.setString('player_language', parsed.name);
       }
     }
 
     notifyListeners();
+  }
+
+  /// Convierte el valor guardado en `player_language` a [GameLanguage].
+  /// Acepta el formato actual (nombre del enum: 'es', 'enUS', 'enGB', ...),
+  /// el código de locale de versiones anteriores ('en_US', 'pt_BR', ...) y
+  /// los códigos cortos heredados ('en' → UK, 'pt' → PT). Devuelve null solo
+  /// si no se reconoce el idioma (primera instalación mostrará el selector).
+  static GameLanguage? _parseStoredLanguage(String value) {
+    // 1) Nombre del enum (formato actual)
+    for (final lang in GameLanguage.values) {
+      if (lang.name == value) return lang;
+    }
+    // 2) Código de locale / formato antiguo
+    switch (value) {
+      case 'en':
+        return GameLanguage.enGB;
+      case 'pt':
+        return GameLanguage.ptPT;
+    }
+    final normalized = value.replaceAll('-', '_');
+    for (final lang in GameLanguage.values) {
+      if (lang.localeCode == normalized) return lang;
+    }
+    return null;
   }
 
   /// Guardar información del jugador (nombre, avatar, idioma)

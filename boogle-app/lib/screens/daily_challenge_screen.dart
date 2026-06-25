@@ -74,10 +74,21 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
 
   Future<void> _initializeChallenge() async {
     final authProvider = context.read<AuthProvider>();
-    
+
     final userLanguage = authProvider.language ?? authProvider.getLanguageOrDetect();
     _language = userLanguage;
-    
+
+    // Resetear estado de finalización ANTES de cargar el reto del idioma
+    // actual. Si no, al cambiar de idioma tras haber completado el reto en
+    // otro, el nuevo reto aparecería como "ya completado" y no dejaría jugar.
+    _isCompleted = false;
+    _isWon = false;
+    _currentAttempt = 0;
+    _showConfetti = false;
+    _currentPath = [];
+    _visitedCells = {};
+    _currentWord = null;
+
     debugPrint('🎯 Inicializando desafío diario para idioma: ${_language.displayName}');
     
     final word = await DailyChallengeService.getDailyWord(_language);

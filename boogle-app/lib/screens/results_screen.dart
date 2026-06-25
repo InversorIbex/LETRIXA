@@ -13,6 +13,7 @@ import '../services/achievement_service.dart';
 import '../services/stats_service.dart';
 import '../services/score_service.dart';
 import '../services/score_sync_service.dart';
+import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/confetti_animation.dart';
@@ -91,7 +92,10 @@ class _ResultsScreenState extends State<ResultsScreen>
       ..sort(_comparePlayersForRanking);
 
     // Detectar si hubo empate en el primer puesto y por qué se rompió.
-    _tiebreakReason = _detectTiebreakReason(_sortedPlayers);
+    if (mounted) {
+      _tiebreakReason =
+          _detectTiebreakReason(_sortedPlayers, AppLocalizations.of(context));
+    }
 
     setState(() {});
 
@@ -255,21 +259,23 @@ class _ResultsScreenState extends State<ResultsScreen>
 
   /// Si los dos primeros jugadores estaban empatados a puntos, devuelve un
   /// texto explicando por qué se decidió el ganador. Null si no hubo empate.
-  static String? _detectTiebreakReason(List<Player> sorted) {
+  static String? _detectTiebreakReason(List<Player> sorted, AppLocalizations l10n) {
     if (sorted.length < 2) return null;
     final first = sorted[0];
     final second = sorted[1];
     if (first.score != second.score) return null;
 
     if (first.wordsFound.length != second.wordsFound.length) {
-      return 'Empate a puntos resuelto por menos palabras (palabras más largas)';
+      return l10n.translate('tiebreakWords');
     }
     final firstMax = _longestWordLength(first.wordsFound);
     final secondMax = _longestWordLength(second.wordsFound);
     if (firstMax != secondMax) {
-      return 'Empate a puntos y palabras resuelto por palabra más larga ($firstMax letras)';
+      return l10n
+          .translate('tiebreakLongest')
+          .replaceAll('{letters}', '$firstMax');
     }
-    return 'Empate total — gana el primero por orden de unión a la sala';
+    return l10n.translate('tiebreakTotal');
   }
 
   @override
@@ -328,7 +334,8 @@ class _ResultsScreenState extends State<ResultsScreen>
     if (_sortedPlayers.isEmpty) {
       return const SizedBox.shrink();
     }
-    
+
+    final l10n = AppLocalizations.of(context);
     final winner = _sortedPlayers.first;
     final isCurrentPlayerWinner = winner.id == _currentPlayerId;
     
@@ -360,7 +367,9 @@ class _ResultsScreenState extends State<ResultsScreen>
             ),
             const SizedBox(height: 12),
             Text(
-              isCurrentPlayerWinner ? '¡VICTORIA!' : 'PARTIDA FINALIZADA',
+              isCurrentPlayerWinner
+                  ? l10n.translate('victory')
+                  : l10n.translate('gameFinished'),
               style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -371,8 +380,8 @@ class _ResultsScreenState extends State<ResultsScreen>
             const SizedBox(height: 8),
             Text(
               isCurrentPlayerWinner
-                  ? '¡Felicidades, has ganado!'
-                  : 'Ganador: ${winner.name}',
+                  ? l10n.translate('congratsYouWon')
+                  : l10n.translate('winnerName').replaceAll('{name}', winner.name),
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.white.withValues(alpha:0.9),
@@ -592,14 +601,15 @@ class _ResultsScreenState extends State<ResultsScreen>
   }
 
   Widget _buildPlayersList() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 8, bottom: 16),
+        Padding(
+          padding: const EdgeInsets.only(left: 8, bottom: 16),
           child: Text(
-            'Clasificación Completa',
-            style: TextStyle(
+            l10n.translate('fullRanking'),
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -710,9 +720,9 @@ class _ResultsScreenState extends State<ResultsScreen>
                                   color: AppColors.primary,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Text(
-                                  'TÚ',
-                                  style: TextStyle(
+                                child: Text(
+                                  l10n.translate('you'),
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -724,7 +734,7 @@ class _ResultsScreenState extends State<ResultsScreen>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${player.wordsFound.length} palabras',
+                          l10n.translate('wordsCount').replaceAll('{count}', '${player.wordsFound.length}'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.white.withValues(alpha:0.7),
@@ -776,11 +786,12 @@ class _ResultsScreenState extends State<ResultsScreen>
   }
 
   Widget _buildGameStats(GameProvider gameProvider) {
+    final l10n = AppLocalizations.of(context);
     final currentPlayer = _sortedPlayers.firstWhere(
       (p) => p.id == _currentPlayerId,
       orElse: () => _sortedPlayers.first,
     );
-    
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -794,13 +805,13 @@ class _ResultsScreenState extends State<ResultsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.analytics, color: Colors.white, size: 24),
-              SizedBox(width: 12),
+              const Icon(Icons.analytics, color: Colors.white, size: 24),
+              const SizedBox(width: 12),
               Text(
-                'Tus Estadísticas',
-                style: TextStyle(
+                l10n.translate('yourStats'),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -816,7 +827,7 @@ class _ResultsScreenState extends State<ResultsScreen>
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.emoji_events,
-                  label: 'Puntos',
+                  label: l10n.translate('points'),
                   value: '${currentPlayer.score}',
                   color: Colors.amber,
                 ),
@@ -825,7 +836,7 @@ class _ResultsScreenState extends State<ResultsScreen>
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.article,
-                  label: 'Palabras',
+                  label: l10n.translate('words'),
                   value: '${currentPlayer.wordsFound.length}',
                   color: Colors.blue,
                 ),
@@ -840,7 +851,7 @@ class _ResultsScreenState extends State<ResultsScreen>
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.trending_up,
-                  label: 'Mejor palabra',
+                  label: l10n.translate('bestWord'),
                   value: _getBestWord(currentPlayer),
                   color: Colors.green,
                   isText: true,
@@ -850,7 +861,7 @@ class _ResultsScreenState extends State<ResultsScreen>
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.grid_4x4,
-                  label: 'Tablero',
+                  label: l10n.translate('board'),
                   value: '${gameProvider.currentRoom?.boardSize ?? 4}x${gameProvider.currentRoom?.boardSize ?? 4}',
                   color: Colors.purple,
                   isText: true,
@@ -919,19 +930,25 @@ class _ResultsScreenState extends State<ResultsScreen>
   }
 
   Future<void> _shareResult() async {
+    final l10n = AppLocalizations.of(context);
     final currentPlayer = _sortedPlayers.firstWhere(
       (p) => p.id == _currentPlayerId,
       orElse: () => _sortedPlayers.first,
     );
     final isWinner = currentPlayer.id == _sortedPlayers.first.id;
-    final text = '🏆 LETRIXA Multijugador\n'
-        '${isWinner ? '🥇 ¡Gané la partida!' : '🎮 ¡Qué partida!'}\n'
-        '📝 ${currentPlayer.wordsFound.length} palabras · ⭐ ${currentPlayer.score} puntos\n'
-        '¡Reta a tus amigos en LETRIXA!';
-    await Share.share(text, subject: 'Mi resultado en LETRIXA');
+    final statsLine = l10n
+        .translate('shareMultiStats')
+        .replaceAll('{words}', '${currentPlayer.wordsFound.length}')
+        .replaceAll('{score}', '${currentPlayer.score}');
+    final text = '🏆 ${l10n.translate('shareMultiTitle')}\n'
+        '${isWinner ? '🥇 ${l10n.translate('shareMultiWon')}' : '🎮 ${l10n.translate('shareMultiPlayed')}'}\n'
+        '📝 $statsLine\n'
+        '${l10n.translate('shareMultiCta')}';
+    await Share.share(text, subject: l10n.translate('shareMultiSubject'));
   }
 
   Widget _buildActions() {
+    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         // Botón compartir
@@ -940,7 +957,7 @@ class _ResultsScreenState extends State<ResultsScreen>
           child: OutlinedButton.icon(
             onPressed: _shareResult,
             icon: const Icon(Icons.share_rounded),
-            label: const Text('Compartir Resultado'),
+            label: Text(l10n.translate('shareResults')),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
               side: const BorderSide(color: Colors.white, width: 2),
@@ -966,7 +983,7 @@ class _ResultsScreenState extends State<ResultsScreen>
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
             icon: const Icon(Icons.home),
-            label: const Text('Volver al Inicio'),
+            label: Text(l10n.translate('backToHome')),
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).brightness == Brightness.dark
                   ? AppColors.primary
@@ -994,7 +1011,7 @@ class _ResultsScreenState extends State<ResultsScreen>
               Navigator.pushNamed(context, '/multiplayer-menu');
             },
             icon: const Icon(Icons.refresh),
-            label: const Text('Nueva Partida'),
+            label: Text(l10n.translate('newGame')),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.white,
               side: const BorderSide(color: Colors.white, width: 2),

@@ -1,6 +1,5 @@
 {
   "@@locale": "de",
-  
   "appTitle": "LETRIXA",
   "achGames1": "Erstes Spiel",
   "achGames10": "10 Spiele",
@@ -66,54 +65,41 @@
   "achBotStars40Desc": "Verdiene 40 Sterne gegen Bots",
   "appSubtitle": "Verbessern Sie Ihren Wortschatz beim Spielen",
   "findWords": "Finden Sie die Wörter",
-  
   "loading": "Laden...",
   "loadingDictionaries": "Wörterbücher werden geladen...",
   "preparingEverything": "Alles wird für Sie vorbereitet...",
   "ready": "Bereit!",
-  
   "privacyMatters": "Ihre Privatsphäre ist wichtig",
   "privacyDescription": "LETRIXA respektiert Ihre Privatsphäre. Wir sammeln nur minimale Daten, die für die Funktion des Spiels notwendig sind.",
-  
   "dataOnDevice": "Daten auf Ihrem Gerät",
   "dataOnDeviceDesc": "Ihre Statistiken, Erfolge und Einstellungen werden nur auf Ihrem Telefon gespeichert.",
-  
   "multiplayerMode": "Mehrspieler-Modus",
   "multiplayerModeDesc": "Wir speichern Spieldaten nur vorübergehend (werden nach 24 Std. gelöscht).",
-  
   "noAds": "Keine Werbung",
   "noAdsDesc": "Wir teilen, verkaufen oder verwenden Ihre Daten nicht für Werbung.",
-  
   "customizeExperience": "Passen Sie Ihr Erlebnis an:",
   "usageStats": "Nutzungsstatistiken",
   "usageStatsDesc": "Helfen Sie uns, die App zu verbessern (völlig anonym)",
-  
   "newsNotifications": "Neuigkeiten-Benachrichtigungen",
   "newsNotificationsDesc": "Erhalten Sie Benachrichtigungen über neue Funktionen",
-  
   "byContinuing": "Mit der Fortsetzung akzeptieren Sie unsere ",
   "privacyPolicy": "Datenschutzrichtlinie",
   "and": " und unsere ",
   "termsConditions": "Allgemeinen Geschäftsbedingungen",
-  
   "reject": "Ablehnen",
   "acceptContinue": "Akzeptieren und fortfahren",
-  
   "consentRequired": "Zustimmung erforderlich",
   "consentRequiredDesc": "Um LETRIXA zu verwenden, müssen Sie unsere Datenschutzrichtlinie und Nutzungsbedingungen akzeptieren.",
   "essentialDataOnly": "Wir speichern nur wesentliche Daten auf Ihrem Gerät, damit das Spiel funktioniert.",
   "exit": "Beenden",
   "reviewAgain": "Erneut überprüfen",
-  
   "whatsYourName": "Wie heißen Sie?",
   "yourName": "Ihr Name",
   "chooseAvatar": "Wählen Sie Ihren Avatar",
   "selectLanguage": "Wählen Sie Ihre Sprache",
   "continueButton": "Fortfahren",
-  
   "enterNamePlease": "Bitte geben Sie Ihren Namen ein",
   "nameTooShort": "Der Name muss mindestens 2 Zeichen lang sein",
-  
   "createRoom": "Raum Erstellen",
   "joinRoom": "Raum Beitreten",
   "enterCode": "Code eingeben",
@@ -122,36 +108,29 @@
   "or": "Oder",
   "scanQR": "QR-Code scannen",
   "codesExpire": "Codes verfallen nach 24 Stunden Inaktivität",
-  
   "dailyChallenge": "Tägliche Herausforderung",
   "challenge": "Herausforderung",
   "challengeCompleted": "Herausforderung abgeschlossen",
   "congratulations": "Glückwunsch!",
   "gameOver": "Spiel Beendet",
-  
   "correctIn": "Richtig in",
   "attempt": "Versuch",
   "attempts": "Versuchen",
   "notCorrect": "Falsch (5/5 Versuche)",
-  
   "completedIn": "Abgeschlossen in",
   "comeTomorrow": "Kommen Sie morgen für eine neue Herausforderung zurück!",
   "tryOtherLanguage": "💡 Wechseln Sie die Sprache, um heute eine andere Herausforderung zu versuchen",
-  
   "find7Letters": "Finden Sie das 7-Buchstaben-Wort",
   "tapLetters": "Tippen Sie auf Buchstaben, um ein 7-Buchstaben-Wort zu bilden",
   "must7Letters": "Sie müssen ein 7-Buchstaben-Wort bilden",
-  
   "wordWas": "Das Wort war",
   "didntFind": "Sie haben das Wort nicht in 5 Versuchen gefunden.",
   "keepTrying": "Versuchen Sie es morgen weiter!",
-  
   "submit": "SENDEN",
   "close": "Schließen",
   "share": "Teilen",
   "canYouDoBetter": "Können Sie es besser? Laden Sie LETRIXA herunter!",
   "errorSharing": "Fehler beim Teilen",
-
   "profile": "Profil",
   "wordsFound": "Wörter gefunden",
   "changeLanguage": "Sprache ändern",
@@ -195,7 +174,6 @@
   "name": "Name",
   "cancel": "Abbrechen",
   "save": "Speichern",
-
   "practiceResults": "Übungsergebnisse",
   "timeUp": "🎉 Zeit ist abgelaufen! 🎉",
   "points": "Punkte",
@@ -208,7 +186,6 @@
   "home": "Startseite",
   "playAgain": "Nochmal Spielen",
   "letters": "Buchstaben",
-
   "chooseBoardSize": "Wählen Sie die Brettgröße",
   "numberOfRounds": "Anzahl der Runden",
   "oneMinute": "1 Minute",
@@ -225,14 +202,12 @@
   "codeCopied": "Code in Zwischenablage kopiert",
   "joinMyGame": "Tritt meinem LETRIXA-Spiel bei! 🎮\n\nCode: {code}\n\nLade LETRIXA herunter und benutze diesen Code, um mit mir zu spielen.",
   "letrixaInvitation": "LETRIXA-Einladung",
-  
   "cancelRoom": "Raum Abbrechen",
   "cancelRoomWarning": "Es befinden sich andere Spieler im Raum. Wenn Sie abbrechen, werden sie getrennt.",
   "stayInRoom": "Bleiben",
   "cancelRoomConfirm": "Raum Abbrechen",
   "roomCancelled": "Raum abgebrochen",
   "errorCancellingRoom": "Fehler beim Abbrechen des Raums",
-  
   "howToPlay": "Wie Man Spielt",
   "gameRules": "Spielregeln",
   "objective": "Ziel",
@@ -246,7 +221,6 @@
   "tips": "Tipps",
   "tipsDescription": "• Suchen Sie nach gängigen Präfixen und Suffixen\n• Versuchen Sie, mit Vokalen zu beginnen\n• Vergessen Sie nicht diagonale Verbindungen\n• Längere Wörter geben mehr Punkte",
   "gotIt": "Verstanden!",
-  
   "hello": "Hallo",
   "player": "Spieler",
   "selectGameMode": "Wählen Sie einen Spielmodus",
@@ -257,7 +231,6 @@
   "dailyChallengeButton": "Tägliche Herausforderung",
   "dailyChallengeDesc": "Jeden Tag eine neue Herausforderung",
   "motivationalPhrase": "Trainieren Sie Ihren Geist beim Spielen",
-
   "tutorialSkip": "Überspringen",
   "tutorialNext": "Weiter",
   "tutorialStart": "Starten!",
@@ -289,12 +262,10 @@
   "tutorialLeaguesDesc": "Erstelle mit einem Code eine Liga und tritt mit Freunden in einer eigenen Rangliste für begrenzte Zeit an. Zeigt, wer die Wörter beherrscht!",
   "tutorialPremiumTitle": "Hol dir Premium",
   "tutorialPremiumDesc": "Einmalkauf, kein Abo: Entferne Werbung, schalte die exklusiven Bots frei und synchronisiere deine Punkte sofort. Unterstütze das Spiel.",
-
   "bottomHome": "Startseite",
   "bottomAchievements": "Erfolge",
   "bottomProfile": "Profil",
   "bottomSettings": "Einstellungen",
-  
   "settings": "Einstellungen",
   "sounds": "Töne",
   "masterVolume": "Hauptlautstärke",
@@ -312,7 +283,6 @@
   "information": "Informationen",
   "aboutLetrixa": "Über LETRIXA",
   "versionLegalInfo": "Version, rechtliche Informationen",
-  
   "achievements": "Erfolge",
   "unlocked": "Freigeschaltet",
   "totalProgress": "Gesamtfortschritt",
@@ -329,7 +299,6 @@
   "levelProgress": "Level-Fortschritt",
   "maxLevelReached": "Max. Level Erreicht!",
   "viewLevels": "Level Ansehen",
-  
   "levelApprentice": "Buchstaben-Lehrling",
   "levelWordHunter": "Wort-Jäger",
   "levelNoviceScribe": "Schreiber-Novize",
@@ -345,7 +314,6 @@
   "levelWordMagician": "Wort-Magier",
   "levelSyntaxEmperor": "Syntax-Kaiser",
   "levelLexicalLegend": "Lexikalische Legende",
-  
   "achFirstWord": "Erstes Wort!",
   "achFirstWordDesc": "Finden Sie Ihr erstes Wort",
   "achWordCollector10": "Sammler",
@@ -376,7 +344,6 @@
   "achWordCollector50000Desc": "Finden Sie 50000 Wörter",
   "achWordCollector100000": "Ewige Legende",
   "achWordCollector100000Desc": "Finden Sie 100000 Wörter",
-  
   "achLongWord6": "Langes Wort",
   "achLongWord6Desc": "Finden Sie ein Wort mit 6+ Buchstaben",
   "achLongWords10_6": "Langer Sucher",
@@ -387,7 +354,6 @@
   "achLongWords100_6Desc": "Finden Sie 100 Wörter mit 6+ Buchstaben",
   "achLongWords250_6": "Langer Sammler",
   "achLongWords250_6Desc": "Finden Sie 250 Wörter mit 6+ Buchstaben",
-  
   "achLongWord7": "Sehr Langes Wort",
   "achLongWord7Desc": "Finden Sie ein Wort mit 7+ Buchstaben",
   "achLongWords10_7": "Riesen-Jäger",
@@ -400,7 +366,6 @@
   "achLongWords100_7Desc": "Finden Sie 100 Wörter mit 7+ Buchstaben",
   "achLongWords250_7": "Riesen-Legende",
   "achLongWords250_7Desc": "Finden Sie 250 Wörter mit 7+ Buchstaben",
-  
   "achLongWord8": "Episches Wort",
   "achLongWord8Desc": "Finden Sie ein Wort mit 8+ Buchstaben",
   "achLongWords5_8": "Epischer Sucher",
@@ -415,7 +380,6 @@
   "achLongWords100_8Desc": "Finden Sie 100 Wörter mit 8+ Buchstaben",
   "achLongWords250_8": "Epische Legende",
   "achLongWords250_8Desc": "Finden Sie 250 Wörter mit 8+ Buchstaben",
-  
   "achMultiplayerFirst": "Sozial",
   "achMultiplayerFirstDesc": "Spielen Sie Ihr erstes Mehrspieler-Spiel",
   "achMultiplayerWin": "Mehrspieler-Champion",
@@ -434,7 +398,6 @@
   "achMultiplayerWins250Desc": "Gewinnen Sie 250 Mehrspieler-Spiele",
   "achMultiplayerWins500": "PvP-Gott",
   "achMultiplayerWins500Desc": "Gewinnen Sie 500 Mehrspieler-Spiele",
-  
   "achDailyStreak3": "3-Tage-Serie",
   "achDailyStreak3Desc": "Schließen Sie die tägliche Herausforderung 3 Tage hintereinander ab",
   "achDailyStreak7": "Perfekte Woche",
@@ -449,7 +412,6 @@
   "achDailyStreak100Desc": "Schließen Sie die tägliche Herausforderung 100 Tage hintereinander ab",
   "achDailyStreak365": "Volles Jahr",
   "achDailyStreak365Desc": "Schließen Sie die tägliche Herausforderung 365 Tage hintereinander ab",
-  
   "achDailyFirst": "Erste Herausforderung",
   "achDailyFirstDesc": "Schließen Sie Ihre erste tägliche Herausforderung ab",
   "achDailyTotal10": "Engagiert",
@@ -462,16 +424,13 @@
   "achDailyTotal100Desc": "Schließen Sie 100 tägliche Herausforderungen ab",
   "achDailyTotal250": "Täglicher Meister",
   "achDailyTotal250Desc": "Schließen Sie 250 tägliche Herausforderungen ab",
-  
   "achDailyFirstTry": "Erster Versuch",
   "achDailyFirstTryDesc": "Schließen Sie die tägliche Herausforderung beim ersten Versuch ab",
-  
   "streaks": "Serien",
   "social": "Sozial",
   "noAchievementsInCategory": "Keine Erfolge in dieser Kategorie",
   "unlockedOn": "Freigeschaltet am",
-
-    "selectBoardSize": "Wählen Sie die Größe",
+  "selectBoardSize": "Wählen Sie die Größe",
   "easyOneMinute": "Einfach - 1 Minute",
   "mediumOneHalfMinutes": "Mittel - 1,5 Minuten",
   "hardTwoMinutes": "Schwer - 2 Minuten",
@@ -487,7 +446,6 @@
   "wordAlreadyFound": "Wort bereits gefunden",
   "wordInvalid": "Ungültiges Wort",
   "wordTooShort": "Wort zu kurz (mindestens 3 Buchstaben)",
-
   "practice": "Übung",
   "streakStats": "Serien-Statistiken",
   "currentStreak": "Aktuelle Serie",
@@ -495,7 +453,6 @@
   "totalDailyChallenges": "Abgeschlossene Herausforderungen",
   "streakAchievements": "Serien-Erfolge",
   "noAchievementsYet": "Noch keine Erfolge freigeschaltet",
-  
   "gridSize": "{size} Raster",
   "gamesPlayed": "Spiele",
   "gamesWon": "Gewonnen",
@@ -503,16 +460,13 @@
   "totalWords": "Wörter",
   "bestTime": "Beste Zeit",
   "averageTime": "Ø Zeit",
-
   "streak": "Serien",
   "avgWords": "Ø Wörter",
-  
   "hints": "Hinweise",
   "hint": "Hinweis",
   "noHintsAvailable": "Keine Hinweise verfügbar",
   "hintWordNoPoints": "Dieses Wort war der Hinweis und zählt nicht für Punkte",
   "searchingHint": "Hinweis wird gesucht...",
-
   "motivationSuccess1": "Unglaublich! Du bist ein Wort-Genie! 🎉",
   "motivationSuccess2": "Fantastisch! Weiter so Champion! 🏆",
   "motivationSuccess3": "Großartig! Du brennst! 🔥",
@@ -563,7 +517,6 @@
   "motivationSuccess48": "Was für Fortschritte! Beeindruckend! 📈",
   "motivationSuccess49": "Jede Leistung zählt! Glückwunsch! 🎊",
   "motivationSuccess50": "Du lernst super! Mach weiter! 📖",
-
   "motivationFailure1": "Ruhig! Große scheitern auch! 💪",
   "motivationFailure2": "Keine Sorge! Versuche es weiter! 🌟",
   "motivationFailure3": "Kopf hoch! Das nächste wird besser! 🌈",
@@ -614,9 +567,7 @@
   "motivationFailure48": "Atme! Organisiere! Greife an! 🎯",
   "motivationFailure49": "Das ist nur eine Delle! Weiter! 🛣️",
   "motivationFailure50": "Dein Moment wird kommen! Hab Vertrauen! 🙏",
-
   "selectAvatar": "Bitte wählen Sie einen Avatar",
-
   "singlePlayerMode": "Einzelspieler",
   "chooseSinglePlayerMode": "Wähle deinen Einzelspieler-Modus",
   "classicMode": "Klassisch",
@@ -626,33 +577,27 @@
   "explorerMode": "Erforscher",
   "explorerModeDesc": "Finde alle möglichen Wörter",
   "bonusWords": "Bonuswörter",
-
   "singlePlayerDesc": "Spiele alleine mit verschiedenen Herausforderungen",
   "bonusWordFound": "Bonuswort!",
   "noTimeLimit": "Keine Zeitbegrenzung",
   "newBoard": "Neues Brett",
   "wordsAvailable": "Verfügbare Wörter",
   "totalScore": "Gesamtpunktzahl",
-
   "exitWarningWithSave": "Beenden? Dein Fortschritt wird in den Statistiken gespeichert.",
   "categoryComplete": "Kategorie vollständig!",
-
   "preparingBoard": "Brett wird vorbereitet...",
   "analyzingWords": "Mögliche Wörter werden analysiert",
-
   "finishGame": "Spiel beenden",
   "allAvailableWords": "Alle verfügbaren Wörter",
   "awesome": "Toll!",
   "practiceStats": "Übungsstatistiken",
   "wordAchievements": "Wort-Erfolge",
   "wordAchievementsDesc": "Diese Erfolge werden durch das Finden von Wörtern im Übungsmodus freigeschaltet",
-
   "finish": "Beenden",
   "finishGameConfirm": "Möchten Sie das Spiel beenden und die fehlenden Wörter sehen?",
   "viewMissingWords": "Fehlende Wörter Anzeigen",
   "missingWords": "Fehlende Wörter",
   "wordsOfLength": "Wörter der Länge",
-
   "boardSize": "Spielfeldgröße",
   "availableWords": "Verfügbare Wörter",
   "boardWordsTitle": "Wörter im Feld",
@@ -664,7 +609,6 @@
   "explorerTotal": "gesamt",
   "foundAllWords": "Du hast alle Wörter gefunden!",
   "foundWords": "Gefundene Wörter",
-
   "exitGame": "Spiel verlassen?",
   "exitGameWarning": "Wenn du jetzt gehst, verlässt du das Spiel.",
   "allWordsFound": "Du hast alle Wörter gefunden!",
@@ -673,7 +617,6 @@
   "nextRoundSoon": "Nächste Runde in wenigen Sekunden...",
   "roundNumber": "Runde",
   "playerIdError": "Fehler: Ungültige Spieler-ID",
-
   "rankingsTitle": "Ranglisten",
   "rankingsGlobal": "Global",
   "rankingsDaily": "Tagesrätsel",
@@ -924,5 +867,78 @@
   "seasonEndsToday": "Die Saison endet heute!",
   "seasonEndsOneDay": "Noch 1 Tag in der Saison!",
   "seasonEndsDays": "Noch {days} Tage in der Saison",
-  "seasonScoreNow": "Punkte jetzt, um deine Liga zu sichern!"
+  "seasonScoreNow": "Punkte jetzt, um deine Liga zu sichern!",
+  "mpWhatToDo": "Was möchtest du tun?",
+  "mpCreateRoomSubtitle": "Starte ein neues Spiel",
+  "mpJoinRoomSubtitle": "QR scannen oder Code eingeben",
+  "scanQRHint": "Zentriere den QR-Code im Rahmen",
+  "codeMustBe6": "Der Code muss 6 Zeichen haben",
+  "roomExpiredError": "Dieser Raum ist abgelaufen (über 24h inaktiv). Frag nach einem neuen Code.",
+  "roomNotFoundError": "Raum nicht gefunden. Überprüfe den Code.",
+  "roomInProgressError": "Dieses Spiel hat schon begonnen. Du kannst nicht beitreten.",
+  "differentLanguageTitle": "Andere Sprache",
+  "differentLanguageBody": "Dieser Raum spielt auf „{room}“, aber deine Sprache ist „{mine}“.\n\nDas Spiel wird in der Sprache des Raums gespielt. Möchtest du beitreten?",
+  "gamesTodayCount": "Spiele heute: {used}/{limit}",
+  "dailyLimitReached": "Tageslimit erreicht",
+  "dailyLimitBody": "Kostenlose Nutzer können {limit} Mehrspieler-Spiele pro Tag erstellen.",
+  "dailyLimitHint": "Dein Limit wird morgen zurückgesetzt, oder hol dir PREMIUM für unbegrenzte Spiele.",
+  "tomorrow": "Morgen",
+  "seePremium": "PREMIUM ansehen",
+  "leaveGameQuestion": "Spiel verlassen?",
+  "leaveGameWarning": "Wenn du jetzt gehst, verlässt du das Spiel und die Ergebnisse der gespielten Runden werden nicht gespeichert.",
+  "leave": "Verlassen",
+  "stay": "Bleiben",
+  "errorStartingNextRound": "Fehler beim Starten der nächsten Runde",
+  "endGameQuestion": "Spiel beenden?",
+  "endGamePartialWarning": "Die Endergebnisse zeigen die bisher gespielten Runden.",
+  "roundFinished": "Runde {round} beendet",
+  "decideWhenContinue": "Entscheide, wann es weitergeht",
+  "waitingForHost": "Warte auf den Gastgeber...",
+  "roundScore": "Punkte Runde {round}",
+  "calculatingScores": "Punkte werden berechnet...",
+  "wordsCount": "{count} Wörter",
+  "totalPts": "Pkt. gesamt",
+  "thisRoundPts": "+{score} diese Runde",
+  "roundXofY": "Runde {current} von {total}",
+  "lastRoundCompleted": "Letzte Runde abgeschlossen",
+  "startRoundX": "Runde {round} starten",
+  "endGameButton": "Spiel beenden",
+  "hostDisconnected": "Der Gastgeber scheint getrennt",
+  "viewPartialResults": "Teilergebnisse ansehen",
+  "leaveGameButton": "Spiel verlassen",
+  "you": "DU",
+  "victory": "SIEG!",
+  "gameFinished": "SPIEL BEENDET",
+  "congratsYouWon": "Glückwunsch, du hast gewonnen!",
+  "winnerName": "Gewinner: {name}",
+  "tiebreakWords": "Punktegleichstand durch weniger Wörter entschieden (längere Wörter)",
+  "tiebreakLongest": "Punkte- und Wörtergleichstand durch längstes Wort entschieden ({letters} Buchstaben)",
+  "tiebreakTotal": "Komplettes Unentschieden — wer zuerst dem Raum beitrat, gewinnt",
+  "fullRanking": "Gesamtrangliste",
+  "yourStats": "Deine Statistiken",
+  "bestWord": "Bestes Wort",
+  "backToHome": "Zur Startseite",
+  "newGame": "Neues Spiel",
+  "shareMultiTitle": "LETRIXA Mehrspieler",
+  "shareMultiWon": "Ich habe das Spiel gewonnen!",
+  "shareMultiPlayed": "Was für ein Spiel!",
+  "shareMultiStats": "{words} Wörter · {score} Punkte",
+  "shareMultiCta": "Fordere deine Freunde bei LETRIXA heraus!",
+  "shareMultiSubject": "Mein Ergebnis bei LETRIXA",
+  "noActiveRoom": "Kein aktiver Raum",
+  "errorValidatingRoom": "Fehler bei der Raumvalidierung",
+  "roomExpiredTitle": "Raum abgelaufen",
+  "roomExpiredBody": "Dieser Raum ist wegen Inaktivität abgelaufen (über 24 Stunden). Bitte erstelle einen neuen Raum.",
+  "understood": "Verstanden",
+  "errorLoadingGame": "Fehler beim Laden des Spiels",
+  "onlyHostCanStart": "Nur der Gastgeber kann das Spiel starten",
+  "needTwoPlayers": "Es werden mindestens 2 Spieler benötigt",
+  "errorStartingGame": "Fehler beim Starten des Spiels",
+  "leaveRoomQuestion": "Raum verlassen?",
+  "leaveRoomWarning": "Wenn du jetzt gehst, wirst du aus dem Spiel entfernt.",
+  "waitingRoomTitle": "Warteraum",
+  "reconnecting": "Verbinde erneut...",
+  "boardSizeLabel": "Spielfeld: {size}x{size}",
+  "playersTitle": "Spieler",
+  "startGameCount": "Spiel starten ({count})"
 }
