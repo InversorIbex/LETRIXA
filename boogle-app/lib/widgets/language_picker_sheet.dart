@@ -153,7 +153,10 @@ class _LanguagePickerSheetState extends State<LanguagePickerSheet> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.55,
+                  // 1.5 (antes 1.55) da unos px más de alto a cada tarjeta para
+                  // que el contenido (bandera + nombre + línea de subtítulo
+                  // reservada) no desborde en pantallas estrechas.
+                  childAspectRatio: 1.5,
                 ),
                 itemCount: results.length,
                 itemBuilder: (context, index) {

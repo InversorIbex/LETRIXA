@@ -7,6 +7,8 @@ import '../services/ranking_service.dart';
 import '../services/score_sync_service.dart';
 import '../services/custom_league_service.dart';
 import '../providers/auth_provider.dart';
+import '../models/game_room.dart';
+import '../widgets/language_picker_sheet.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 
@@ -33,6 +35,15 @@ class RankingScreenState extends State<RankingScreen>
   String? _playerId;
   String  _language = 'es';
 
+  /// `true` cuando el usuario elige un idioma desde el selector de esta
+  /// pantalla. Mientras lo esté, `refresh()` NO sobreescribe `_language` con
+  /// el idioma del perfil, para que la selección manual de ranking persista.
+  /// Se resetea si el idioma del perfil cambia (el perfil tiene prioridad).
+  bool _languageManuallySelected = false;
+
+  /// Último idioma de perfil visto, para detectar cambios hechos en Perfil.
+  String? _lastProfileLang;
+
   /// Keys de traducción para los nombres de ligas (índice 0-6)
   static const _leagueNameKeys = [
     '',
@@ -49,7 +60,12 @@ class RankingScreenState extends State<RankingScreen>
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
     _tabs.addListener(() {
-      if (!_tabs.indexIsChanging) _loadCurrentTab();
+      if (!_tabs.indexIsChanging) {
+        _loadCurrentTab();
+        // Rebuild para mostrar/ocultar el selector de idioma según el tab:
+        // en "Mi Liga" no aplica (siempre es tu liga de tu idioma).
+        if (mounted) setState(() {});
+      }
     });
     _init();
   }
@@ -58,6 +74,7 @@ class RankingScreenState extends State<RankingScreen>
     final prefs = await SharedPreferences.getInstance();
     _playerId = prefs.getString('player_id');
     _language = prefs.getString('player_language') ?? 'es';
+    _lastProfileLang = _language;
     debugPrint('🏆 RankingScreen _playerId=$_playerId, lang=$_language');
 
     // Sincronizar puntuaciones pendientes antes de cargar rankings
@@ -90,6 +107,7 @@ class RankingScreenState extends State<RankingScreen>
       language: _language,
       playerId: _playerId,
     );
+    debugPrint('🏆 global[$_language] → ${result?.entries.length ?? 'null'} entradas');
     if (mounted) setState(() { _globalData = result; _loadingGlobal = false; });
   }
 
@@ -100,6 +118,7 @@ class RankingScreenState extends State<RankingScreen>
       language: _language,
       playerId: _playerId,
     );
+    debugPrint('🏆 daily[$_language] → ${result?.entries.length ?? 'null'} entradas');
     if (mounted) setState(() { _dailyData = result; _loadingDaily = false; });
   }
 
@@ -113,8 +132,77 @@ class RankingScreenState extends State<RankingScreen>
     if (mounted) setState(() { _leagueData = result; _loadingLeague = false; });
   }
 
-  /// Recarga datos del tab actual cuando la pestaña se hace visible
-  void refresh() {
+  /// Recarga datos del tab actual cuando la pestaña se hace visible.
+  ///
+  /// Relee `player_language` (y `player_id`) de SharedPreferences por si el
+  /// usuario cambió el idioma en Perfil: la pantalla vive dentro de un
+  /// IndexedStack y se mantiene viva, así que `_language` se quedaba con el
+  /// valor leído en `_init()` y los rankings seguían consultando el idioma
+  /// antiguo. Si cambió, invalidamos la caché de los tres tabs para que se
+  /// recarguen con el idioma nuevo.
+  Future<void> refresh() async {
+    final prefs = await SharedPreferences.getInstance();
+    final profileLang = prefs.getString('player_language') ?? 'es';
+    final newPlayerId = prefs.getString('player_id');
+
+    // Si el idioma del perfil cambió desde la última vez, el perfil manda:
+    // se descarta cualquier override manual hecho en el selector del ranking.
+    if (_lastProfileLang != null && profileLang != _lastProfileLang) {
+      _languageManuallySelected = false;
+    }
+    _lastProfileLang = profileLang;
+
+    // Si el usuario no ha forzado un idioma en el selector de esta pantalla,
+    // el ranking sigue el idioma del perfil (que pudo cambiar en Perfil).
+    final newLang = _languageManuallySelected ? _language : profileLang;
+
+    if (newLang != _language || newPlayerId != _playerId) {
+      debugPrint('🏆 RankingScreen idioma: $_language → $newLang');
+      _language = newLang;
+      _playerId = newPlayerId;
+      if (mounted) {
+        setState(() {
+          _globalData = null;
+          _dailyData = null;
+          _leagueData = null;
+        });
+      } else {
+        _globalData = null;
+        _dailyData = null;
+        _leagueData = null;
+      }
+    }
+    _loadCurrentTab();
+  }
+
+  /// [GameLanguage] correspondiente al idioma de ranking actual (`_language`).
+  /// Tolera tanto el nombre del enum ('enUS') como el código de locale
+  /// ('en_US') por compatibilidad. Cae a español si no reconoce el valor.
+  GameLanguage get _currentLanguage {
+    for (final l in GameLanguage.values) {
+      if (l.name == _language) return l;
+    }
+    final norm = _language.replaceAll('-', '_');
+    for (final l in GameLanguage.values) {
+      if (l.localeCode == norm) return l;
+    }
+    return GameLanguage.es;
+  }
+
+  /// Abre el selector de idioma para VER el ranking de otro idioma sin cambiar
+  /// el idioma de juego del perfil. Invalida la caché de los tres tabs y
+  /// recarga el visible con el idioma elegido.
+  Future<void> _openLanguagePicker() async {
+    final picked = await LanguagePickerSheet.show(context, current: _currentLanguage);
+    if (picked == null || !mounted) return;
+    if (picked.name == _language) return;
+    setState(() {
+      _language = picked.name;
+      _languageManuallySelected = true;
+      _globalData = null;
+      _dailyData = null;
+      _leagueData = null;
+    });
     _loadCurrentTab();
   }
 
@@ -518,6 +606,15 @@ class RankingScreenState extends State<RankingScreen>
                   ),
                 ),
               ),
+              // Selector de idioma del ranking (banderas). Permite ver el
+              // ranking de cualquier idioma sin cambiar el idioma de juego.
+              // NO se muestra en "Mi Liga" (tab 2): esa pestaña siempre es la
+              // liga del jugador en SU idioma, así que el servidor ignora el
+              // idioma seleccionado y el chip no tendría ningún efecto.
+              if (_tabs.index != 2) ...[
+                _buildLanguageChip(),
+                const SizedBox(width: 8),
+              ],
               // Liga personalizada — entry point discreto a la derecha del título.
               // No molesta visualmente y deja claro que es una feature aparte.
               Material(
@@ -569,6 +666,33 @@ class RankingScreenState extends State<RankingScreen>
           if (_activeSeason != null) _buildSeasonCountdown(_activeSeason!),
           const SizedBox(height: 12),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLanguageChip() {
+    final lang = _currentLanguage;
+    return Material(
+      color: Colors.white.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: _openLanguagePicker,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(lang.flag, style: const TextStyle(fontSize: 16)),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.arrow_drop_down_rounded,
+                color: Colors.white.withValues(alpha: 0.8),
+                size: 20,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

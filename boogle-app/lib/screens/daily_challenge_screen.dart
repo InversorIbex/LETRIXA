@@ -1,6 +1,7 @@
 // screens/daily_challenge_screen.dart - VERSIÓN CON LETRI
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -30,9 +31,13 @@ class DailyChallengeScreen extends StatefulWidget {
 }
 
 class _DailyChallengeScreenState extends State<DailyChallengeScreen>
-    with AchievementCheckerMixin {
+    with AchievementCheckerMixin, WidgetsBindingObserver {
   static bool _completionShownThisSession = false;
   bool _hasInitialized = false;
+
+  /// Puntuación máxima posible del reto: acierto al 1.er intento e instante 0
+  /// (base 100 + bonus de tiempo 35). Ver [ScoreService.calculateChallengeScore].
+  static const int _maxChallengePoints = 135;
 
   final GlobalKey _screenshotKey = GlobalKey();
   final GlobalKey _boardKey = GlobalKey();
@@ -57,9 +62,19 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   // Timer interno para desempate en ranking (no se muestra al usuario)
   DateTime? _startTime;
 
+  // Cabecera de progreso del reto: contador de tiempo + barra de puntos.
+  Timer? _scoreTimer;
+  int _elapsedSeconds = 0;
+  // Puntos AÚN alcanzables si se acierta en el próximo intento ahora mismo.
+  // Empieza en el máximo y baja con el tiempo y con cada intento fallido.
+  int _potentialPoints = _maxChallengePoints;
+  // Puntos REALMENTE obtenidos al terminar (0 si no se supera el reto).
+  int _earnedPoints = 0;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (!_hasInitialized) {
       _hasInitialized = true;
       _initializeChallenge();
@@ -68,8 +83,28 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scoreTimer?.cancel();
     AudioService.stopAll();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // Si la app pasó tiempo en segundo plano (p. ej. toda la noche) y ya ha
+    // cambiado el día, el reto cargado es el de AYER y la pantalla mostraría
+    // "ya completado" sin dejar jugar el de hoy. Reinicializamos para que el
+    // usuario no tenga que cerrar y reabrir la app manualmente.
+    final todayChallenge = DailyChallengeService.getChallengeNumber();
+    if (!_isLoading && todayChallenge != _challengeNumber) {
+      debugPrint('🔄 Cambio de día detectado al volver del background: '
+          'reto $_challengeNumber → $todayChallenge. Reinicializando.');
+      _completionShownThisSession = false;
+      _scoreTimer?.cancel();
+      setState(() => _isLoading = true);
+      _initializeChallenge();
+    }
   }
 
   Future<void> _initializeChallenge() async {
@@ -172,8 +207,52 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       _isLoading = false;
     });
 
-    // Iniciar timer interno (solo para desempate en ranking, no se muestra)
-    _startTime = DateTime.now();
+    // Iniciar timer interno (desempate en ranking + cabecera de progreso).
+    // El instante de inicio se PERSISTE: si el usuario cierra y reabre la app a
+    // mitad de reto, el cronómetro y los puntos continúan donde estaban en vez
+    // de reiniciarse a 0 / al máximo.
+    _startTime = await DailyChallengeService.getOrCreateStartTime(_language);
+    _startScoreTimer();
+  }
+
+  /// Arranca el cronómetro de 1 s que actualiza el tiempo transcurrido y los
+  /// puntos aún alcanzables (la barra de la cabecera). Se detiene solo al
+  /// terminar el reto.
+  void _startScoreTimer() {
+    _scoreTimer?.cancel();
+    // _elapsedSeconds se calcula a partir de _startTime (persistido), no se
+    // reinicia a 0.
+    _updatePotentialPoints();
+    _scoreTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _isCompleted) {
+        _scoreTimer?.cancel();
+        return;
+      }
+      _updatePotentialPoints();
+    });
+  }
+
+  /// Recalcula el tiempo transcurrido y los puntos que se obtendrían si se
+  /// acierta en el PRÓXIMO intento en este preciso instante.
+  void _updatePotentialPoints() {
+    if (_startTime == null) return;
+    final elapsed = DateTime.now().difference(_startTime!).inSeconds;
+    final nextAttempt = _currentAttempt + 1; // 1-based
+    final score = ScoreService.calculateChallengeScore(
+      attempt: nextAttempt <= 5 ? nextAttempt : null,
+      elapsedSeconds: elapsed,
+    );
+    if (!mounted) return;
+    setState(() {
+      _elapsedSeconds = elapsed;
+      _potentialPoints = score.total;
+    });
+  }
+
+  String _formatElapsed(int seconds) {
+    final m = (seconds ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   void _returnToHome() {
@@ -570,6 +649,18 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     _updateEliminatedLetters();
 
     if (isWinner) {
+      // Puntos obtenidos: se calculan AQUÍ (mismo instante que ve el usuario)
+      // para mostrarlos en el bocadillo de Letri. _currentAttempt ya está
+      // incrementado, así que coincide con el intento en que se acertó.
+      final elapsed = _startTime != null
+          ? DateTime.now().difference(_startTime!).inSeconds
+          : 0;
+      _earnedPoints = ScoreService.calculateChallengeScore(
+        attempt: _currentAttempt,
+        elapsedSeconds: elapsed,
+      ).total;
+      _scoreTimer?.cancel();
+
       setState(() {
         _isWon = true;
         _isCompleted = true;
@@ -612,6 +703,9 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
         }
       }());
     } else if (_currentAttempt >= 5) {
+      // No superó el reto: 0 puntos.
+      _earnedPoints = 0;
+      _scoreTimer?.cancel();
       setState(() {
         _isCompleted = true;
       });
@@ -644,6 +738,8 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       ));
       await AudioService.play('error');
       await HapticService.medium();
+      // Tras fallar, los puntos base alcanzables bajan: refrescar la barra.
+      _updatePotentialPoints();
     }
   }
 
@@ -691,10 +787,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 🎨 LETRI ANIMADO CON FRASE
+              // 🎨 LETRI ANIMADO CON FRASE + PUNTOS OBTENIDOS
               AnimatedMascot(
                 mood: mascotData.mood,
-                phrase: mascotData.phrase,
+                phrase:
+                    '${mascotData.phrase}\n\n🏆 +$_earnedPoints ${localizations.translate('points')}',
                 size: 140,
               ),
               
@@ -817,10 +914,11 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 🎨 LETRI TRISTE CON FRASE MOTIVADORA
+              // 🎨 LETRI TRISTE CON FRASE MOTIVADORA + 0 PUNTOS
               AnimatedMascot(
                 mood: mascotData.mood,
-                phrase: mascotData.phrase,
+                phrase:
+                    '${mascotData.phrase}\n\n🏆 $_earnedPoints ${localizations.translate('points')}',
                 size: 140,
               ),
               
@@ -971,6 +1069,111 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     'Prueba en inglés, francés o alemán para un nuevo desafío',
     'El modo multijugador te espera para competir en tiempo real',
   ];
+
+  /// Cabecera compacta del reto en curso: cronómetro a la izquierda y puntos
+  /// "en juego" a la derecha, con una barra que va de 0 al máximo (135) y baja
+  /// progresivamente con el tiempo y con cada intento fallido.
+  Widget _buildScoreHeader(
+    bool isDark,
+    AppLocalizations localizations,
+    Color cardTextPrimary,
+  ) {
+    final fraction =
+        (_potentialPoints / _maxChallengePoints).clamp(0.0, 1.0).toDouble();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.timer_outlined,
+                      size: 18, color: AppColors.primary),
+                  const SizedBox(width: 6),
+                  Text(
+                    _formatElapsed(_elapsedSeconds),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: cardTextPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(Icons.emoji_events,
+                      size: 18, color: Colors.amber),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$_potentialPoints',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: cardTextPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    localizations.translate('rankingsPtsShort'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: cardTextPrimary.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Stack(
+              children: [
+                Container(
+                  height: 8,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.grey.shade300,
+                ),
+                LayoutBuilder(
+                  builder: (context, constraints) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 400),
+                    curve: Curves.easeOut,
+                    height: 8,
+                    width: constraints.maxWidth * fraction,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [AppColors.secondary, AppColors.primary],
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildAlreadyCompletedView(bool wasSuccessful) {
     final now = DateTime.now();
@@ -1290,12 +1493,12 @@ ${localizations.translate('canYouDoBetter')}
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: isDark
@@ -1316,13 +1519,13 @@ ${localizations.translate('canYouDoBetter')}
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(Icons.emoji_events, color: Colors.white, size: 28),
-                                  const SizedBox(width: 12),
+                                  const Icon(Icons.emoji_events, color: Colors.white, size: 20),
+                                  const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
-                                      localizations.translate('dailyChallenge').toUpperCase(),
+                                      '${localizations.translate('dailyChallenge').toUpperCase()} #$_challengeNumber',
                                       style: const TextStyle(
-                                        fontSize: 22,
+                                        fontSize: 16,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.white,
                                       ),
@@ -1332,16 +1535,7 @@ ${localizations.translate('canYouDoBetter')}
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                '${localizations.translate('challenge')} #$_challengeNumber',
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 4),
                               Text(
                                 _isCompleted
                                     ? (_isWon
@@ -1349,7 +1543,7 @@ ${localizations.translate('canYouDoBetter')}
                                         : '❌ ${localizations.translate('notCorrect')} - ${localizations.translate('wordWas')}: $_dailyWord')
                                     : localizations.translate('find7Letters'),
                                 style: const TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 12.5,
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1358,8 +1552,15 @@ ${localizations.translate('canYouDoBetter')}
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        
+                        const SizedBox(height: 12),
+
+                        // Cabecera de progreso: cronómetro + barra de puntos
+                        // en juego (solo mientras el reto está en curso).
+                        if (!_isCompleted) ...[
+                          _buildScoreHeader(isDark, localizations, cardTextPrimary),
+                          const SizedBox(height: 12),
+                        ],
+
                         if (!_isCompleted)
                           Container(
                             padding: const EdgeInsets.all(16),
