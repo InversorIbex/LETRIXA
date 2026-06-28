@@ -151,6 +151,11 @@ class ScoreService {
   /// Puntuación del reto diario
   /// [attempt] número de intento en que se encontró la palabra (1-5), null si no encontrada
   /// [elapsedSeconds] segundos desde que empezó el reto hasta que lo completó
+  ///
+  /// total = base(intento) + bonus_de_tiempo.
+  /// Bonus de tiempo: máximo 35, decae linealmente hasta 0 a los 300 s (5 min).
+  /// Máximo absoluto = 135 (1.er intento e instante 0). Ver [_maxChallengePoints]
+  /// en daily_challenge_screen.dart.
   static ({int total, int base, int timebonus}) calculateChallengeScore({
     required int? attempt,
     required int elapsedSeconds,
@@ -161,8 +166,9 @@ class ScoreService {
 
     const basePoints = [0, 100, 80, 60, 40, 20];
     final base = basePoints[attempt];
+    // 35 puntos que bajan 7 cada 60 s → llegan a 0 exactamente a los 300 s.
     final timebonus = (base > 0)
-        ? (20 - (elapsedSeconds / 10).floor()).clamp(0, 20)
+        ? (35 - (elapsedSeconds * 7 / 60).floor()).clamp(0, 35)
         : 0;
 
     return (total: base + timebonus, base: base, timebonus: timebonus);

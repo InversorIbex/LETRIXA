@@ -1,46 +1,92 @@
 // services/daily_challenge_service.dart - VERSIÓN CORREGIDA CON FIX STREAK
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_room.dart';
-import 'dictionary_service.dart';
 
 class DailyChallengeService {
   static const String _completedPrefix = 'daily_challenge_completed_';
   static const String _resultPrefix = 'daily_challenge_result_';
   static const String _statsPrefix = 'daily_challenge_stats_';
   static const String _progressPrefix = 'daily_challenge_progress_';
+  static const String _startTimePrefix = 'daily_challenge_start_';
 
-  /// Obtiene la palabra del día para un idioma específico
+  /// Una misma letra repetida 3+ veces seguidas. Señal de palabra malformada:
+  /// corrupción de dígrafos en es/pt (`ll`→`lll`, `rr`→`rrr`) e interjecciones
+  /// tipo "AHHH"/"MMM"/"BRRR" presentes en varios diccionarios. NUNCA deben
+  /// servirse como palabra del reto diario (aunque en alemán existan compuestos
+  /// válidos con triple consonante, son malos candidatos para un juego de
+  /// adivinar y los excluimos igual). Red de seguridad independiente del estado
+  /// del diccionario.
+  static final RegExp _malformedWord = RegExp(r'(.)\1\1');
+
+  /// `true` si la palabra es un candidato "limpio" para el reto diario.
+  static bool _isCleanDailyWord(String word) =>
+      !_malformedWord.hasMatch(word.toLowerCase());
+
+  /// Semilla FIJA para barajar las listas del reto (idéntica en todos los
+  /// dispositivos). Cambiarla reordena para TODOS la secuencia de palabras.
+  static const int _dailyShuffleSeed = 20260101;
+
+  /// Caché en memoria de la permutación determinista por idioma.
+  static final Map<GameLanguage, List<String>> _dailyWordsCache = {};
+
+  /// Carga el diccionario CURADO del reto diario para [language] (listas de
+  /// palabras de 7 letras en `assets/dictionary/daily_challenge/daily_<id>.json`),
+  /// lo filtra (7 letras + sin malformaciones) y lo baraja con una semilla FIJA
+  /// por idioma. La permutación es la misma para todos los usuarios, así que
+  /// recorriéndola por número de reto nadie ve una palabra repetida hasta agotar
+  /// la lista (miles de palabras ⇒ años sin repetición).
+  static Future<List<String>> _loadDailyWords(GameLanguage language) async {
+    final cached = _dailyWordsCache[language];
+    if (cached != null) return cached;
+    try {
+      final raw = await rootBundle.loadString(
+        'assets/dictionary/daily_challenge/daily_${language.name}.json',
+      );
+      final list = (jsonDecode(raw) as List)
+          .map((e) => e.toString())
+          // El tablero y la rejilla trabajan SIEMPRE en mayúsculas y con 7
+          // celdas. Exigimos que la palabra siga teniendo 7 letras en
+          // mayúsculas: descarta la 'ß' alemana (toUpperCase → "SS" = 8) y
+          // cualquier otro carácter que se expanda. Las demás letras
+          // especiales (ä ö ü, ı ş ğ, ł ą ę…) no cambian de longitud y van bien.
+          .where((w) =>
+              w.length == 7 && w.toUpperCase().length == 7 && _isCleanDailyWord(w))
+          .toList()
+        ..shuffle(Random(_dailyShuffleSeed + language.index));
+      _dailyWordsCache[language] = list;
+      return list;
+    } catch (e) {
+      debugPrint('Reto diario: no se pudo cargar daily_${language.name}.json: $e');
+      return const [];
+    }
+  }
+
+  /// Obtiene la palabra del día para un idioma específico. Recorre la
+  /// permutación curada por número de reto (una palabra por día, sin repetir
+  /// hasta agotar la lista). Cae a un mini-fallback solo si el asset faltara.
   static Future<String> getDailyWord(GameLanguage language) async {
-    final now = DateTime.now();
-    // Seed único por día + idioma para palabras diferentes por idioma
-    final seed = now.year * 10000 + now.month * 100 + now.day + language.index * 1000;
-    final random = Random(seed);
-    
-    final allWords = await DictionaryService.getAllWords(language);  // ✅ await añadido
-    final sevenLetterWords = allWords.where((word) => word.length == 7).toList();
-    
-    // Diccionario fallback con SOLO palabras de 7 letras
-    if (sevenLetterWords.isEmpty) {
-      final fallbackWords = {
+    final words = await _loadDailyWords(language);
+    final challengeIndex = getChallengeNumber() - 1; // 0-based
+
+    if (words.isEmpty) {
+      const fallbackWords = {
         GameLanguage.es: ['EJEMPLO', 'PALABRA', 'LETRIXA', 'TABLERO', 'GANADOR', 'JUGADOR', 'PARTIDA'],
         GameLanguage.enUS: ['EXAMPLE', 'LETRIXA', 'LETTERS', 'PLAYERS', 'WINNERS', 'FIGHTER', 'KINGDOM'],
         GameLanguage.enGB: ['EXAMPLE', 'LETRIXA', 'LETTERS', 'PLAYERS', 'WINNERS', 'FIGHTER', 'KINGDOM'],
         GameLanguage.fr: ['EXEMPLE', 'LETRIXA', 'JOUEURS', 'TABLEAU', 'GAGNANT', 'COMBATS', 'ROYAUME'],
-        GameLanguage.de: ['BEISPIEL', 'LETRIXA', 'SPIELER', 'GEWINNER', 'KAMPFEN', 'TABELLE', 'KONIGEN'],
+        GameLanguage.de: ['LETRIXA', 'SPIELER', 'KAMPFEN', 'TABELLE', 'KONIGEN'],
         GameLanguage.ptBR: ['EXEMPLO', 'LETRIXA', 'PALAVRA', 'JOGADOR', 'PARTIDA', 'VITORIA', 'COMBATE'],
         GameLanguage.ptPT: ['EXEMPLO', 'LETRIXA', 'PALAVRA', 'JOGADOR', 'PARTIDA', 'VITORIA', 'COMBATE'],
       };
-      
-      final words = fallbackWords[language];
-      if (words == null || words.isEmpty) {
-        return 'LETRIXA';
-      }
-      return words[random.nextInt(words.length)];
+      final fb = fallbackWords[language] ?? const ['LETRIXA'];
+      return fb[challengeIndex % fb.length];
     }
-    
-    final selectedWord = sevenLetterWords[random.nextInt(sevenLetterWords.length)];
-    return selectedWord.toUpperCase();
+
+    return words[challengeIndex % words.length].toUpperCase();
   }
 
   /// Obtiene el número del reto (días desde el 1 de enero de 2026)
@@ -145,12 +191,31 @@ class DailyChallengeService {
   }
 
   /// Borra el progreso en curso (se llama al terminar el reto, ya sea por
-  /// victoria o por agotar los 5 intentos).
+  /// victoria o por agotar los 5 intentos). También limpia el instante de
+  /// inicio persistido.
   static Future<void> clearProgress(GameLanguage language) async {
     final prefs = await SharedPreferences.getInstance();
     final today = _getTodayKey();
-    final key = '$_progressPrefix${language.name}_$today';
-    await prefs.remove(key);
+    await prefs.remove('$_progressPrefix${language.name}_$today');
+    await prefs.remove('$_startTimePrefix${language.name}_$today');
+  }
+
+  /// Devuelve el instante de inicio del reto de hoy para [language], creándolo
+  /// (= ahora) la PRIMERA vez que se abre el reto ese día. Se persiste para que
+  /// el cronómetro y los puntos NO se reinicien al cerrar y reabrir la app a
+  /// mitad de reto (antes [_startTime] vivía solo en memoria y volvía a 0).
+  static Future<DateTime> getOrCreateStartTime(GameLanguage language) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _getTodayKey();
+    final key = '$_startTimePrefix${language.name}_$today';
+    final stored = prefs.getString(key);
+    if (stored != null) {
+      final parsed = DateTime.tryParse(stored);
+      if (parsed != null) return parsed;
+    }
+    final now = DateTime.now();
+    await prefs.setString(key, now.toIso8601String());
+    return now;
   }
 
   /// Obtiene el resultado del reto de hoy si existe PARA UN IDIOMA ESPECÍFICO

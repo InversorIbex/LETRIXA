@@ -30,7 +30,7 @@ const corsHeaders = {
 const CAPS = {
   solo:      { maxPoints: 5000, maxWords: 250 },
   multi:     { maxPoints: 5000, maxWords: 250 },
-  challenge: { maxPoints: 120,  maxWords: 60  },
+  challenge: { maxPoints: 135,  maxWords: 60  },
 } as const;
 
 // Cumulative daily caps per mode (applies after the upsert math).
@@ -40,7 +40,7 @@ const CAPS = {
 const DAILY_CUMULATIVE_CAPS = {
   solo:      100_000,
   multi:     100_000,
-  challenge: 120,      // == per-submission cap (1 attempt/day already enforced)
+  challenge: 135,      // == per-submission cap (1 attempt/day already enforced)
 } as const;
 
 type Mode = keyof typeof CAPS;
