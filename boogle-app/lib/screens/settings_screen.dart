@@ -4,6 +4,7 @@ import '../providers/theme_provider.dart';
 import '../services/audio_service.dart';
 import '../services/notification_service.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 import 'about_screen.dart';  // 🆕 NUEVO
 import '../services/upgrade_service.dart';
 
@@ -78,10 +79,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await NotificationService.setPreferredTime(picked.hour, picked.minute);
       
       if (mounted) {
+        final time =
+            '${_notificationHour.toString().padLeft(2, '0')}:${_notificationMinute.toString().padLeft(2, '0')}';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Recordatorio configurado a las ${_notificationHour.toString().padLeft(2, '0')}:${_notificationMinute.toString().padLeft(2, '0')}',
+              AppLocalizations.of(context).translate('reminderSetAt').replaceAll('{time}', time),
             ),
             backgroundColor: AppColors.success,
             duration: const Duration(seconds: 2),
@@ -93,6 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardGradientColors = isDark
         ? [AppColors.darkSurface, AppColors.darkSurfaceElevated]
@@ -103,9 +107,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text(
-          'Ajustes',
-          style: TextStyle(
+        title: Text(
+          l10n.translate('settings'),
+          style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
           ),
@@ -144,15 +148,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 border: Border.all(
                                     color: Colors.amber.withValues(alpha: 0.4)),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.stars_rounded,
+                                  const Icon(Icons.stars_rounded,
                                       color: Colors.amber, size: 18),
-                                  SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                                   Text(
-                                    'Premium activo',
-                                    style: TextStyle(
+                                    l10n.translate('premActiveBadge'),
+                                    style: const TextStyle(
                                         color: Colors.amber,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600),
@@ -166,7 +170,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   Navigator.pushNamed(context, '/upgrade'),
                               icon: const Icon(Icons.cloud_sync_rounded,
                                   size: 18),
-                              label: const Text('Vincular cuenta (guardar datos)'),
+                              label: Text(l10n.translate('linkAccountSave')),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: Colors.amber,
                                 side: BorderSide(
@@ -189,7 +193,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onPressed: () =>
                               Navigator.pushNamed(context, '/premium'),
                           icon: const Icon(Icons.stars_rounded),
-                          label: const Text('Activar Premium · 4,99 €'),
+                          label: Text(l10n.translate('activatePremiumPrice')),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.amber.shade700,
                             foregroundColor: Colors.white,
@@ -250,7 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(width: 14),
                           Text(
-                            'SONIDOS',
+                            l10n.translate('sounds'),
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
@@ -261,9 +265,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                       const SizedBox(height: 20),
-                      
+
                       _buildAudioToggle(
-                        'Sonido General',
+                        l10n.translate('masterVolume'),
                         Icons.volume_up,
                         _masterVolume,
                         (value) async {
@@ -274,7 +278,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       _buildAudioToggle(
-                        'Sonido al tocar',
+                        l10n.translate('tapSound'),
                         Icons.touch_app,
                         _tapSound,
                         (value) async {
@@ -285,7 +289,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       _buildAudioToggle(
-                        'Sonido de éxito',
+                        l10n.translate('successSound'),
                         Icons.check_circle,
                         _successSound,
                         (value) async {
@@ -296,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       _buildAudioToggle(
-                        'Sonido de error',
+                        l10n.translate('errorSound'),
                         Icons.error,
                         _errorSound,
                         (value) async {
@@ -307,7 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       _buildAudioToggle(
-                        'Música de celebración',
+                        l10n.translate('celebrationMusic'),
                         Icons.celebration,
                         _celebrationSound,
                         (value) async {
@@ -377,7 +381,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'NOTIFICACIONES',
+                                  l10n.translate('notifications'),
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800,
@@ -387,7 +391,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Recordatorios diarios',
+                                  l10n.translate('dailyReminders'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: subHeaderColor,
@@ -402,7 +406,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 20),
                       
                       _buildNotificationToggle(
-                        'Recordatorio diario',
+                        l10n.translate('dailyReminder'),
                         Icons.calendar_today,
                         _notificationsEnabled,
                         (value) async {
@@ -422,8 +426,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               SnackBar(
                                 content: Text(
                                   value
-                                      ? 'Notificaciones activadas'
-                                      : 'Notificaciones desactivadas',
+                                      ? l10n.translate('notificationsEnabled')
+                                      : l10n.translate('notificationsDisabled'),
                                 ),
                                 backgroundColor: value ? AppColors.success : AppColors.error,
                               ),
@@ -472,7 +476,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Hora del recordatorio',
+                                        l10n.translate('reminderTime'),
                                         style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           color: headerColor,
@@ -481,7 +485,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Toca para cambiar',
+                                        l10n.translate('tapToChange'),
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: isDark
@@ -539,9 +543,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 final ok = await NotificationService.requestPermissions();
                                 if (!ok && mounted) {
                                   messenger.showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Permiso de notificaciones denegado. Actívalo desde los ajustes del sistema.',
+                                        l10n.translate('notifPermissionDenied'),
                                       ),
                                       backgroundColor: AppColors.error,
                                     ),
@@ -552,15 +556,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               await NotificationService.showTestNotification();
                               if (mounted) {
                                 messenger.showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Notificación de prueba enviada'),
+                                  SnackBar(
+                                    content: Text(l10n.translate('testNotificationSent')),
                                     backgroundColor: AppColors.success,
                                   ),
                                 );
                               }
                             },
                             icon: const Icon(Icons.notifications_active),
-                            label: const Text('Probar notificación'),
+                            label: Text(l10n.translate('testNotification')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.purple.shade400,
                               side: BorderSide(color: Colors.purple.shade400, width: 1.5),
@@ -624,7 +628,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(width: 14),
                           Text(
-                            'INFORMACIÓN',
+                            l10n.translate('information'),
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
@@ -635,11 +639,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                       const SizedBox(height: 20),
-                      
+
                       _buildInfoLink(
-                        'Acerca de LETRIXA',
+                        l10n.translate('aboutLetrixa'),
                         Icons.apps_rounded,
-                        'Versión, legal e información',
+                        l10n.translate('versionLegalInfo'),
                         Colors.orange.shade400,
                         () {
                           Navigator.push(
@@ -664,6 +668,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildThemeSection() {
+    final l10n = AppLocalizations.of(context);
     final themeProvider = context.watch<ThemeProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkSurface : Colors.white;
@@ -720,7 +725,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'APARIENCIA',
+                      l10n.translate('appearance'),
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -730,7 +735,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Modo claro, oscuro o seguir al sistema',
+                      l10n.translate('themeModeDesc'),
                       style: TextStyle(
                         fontSize: 13,
                         color: isDark
@@ -749,7 +754,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             mode: ThemeMode.light,
             current: themeProvider.mode,
             icon: Icons.light_mode_rounded,
-            label: 'Claro',
+            label: l10n.translate('themeLight'),
             color: Colors.amber.shade600,
             onTap: () => themeProvider.setMode(ThemeMode.light),
           ),
@@ -758,7 +763,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             mode: ThemeMode.dark,
             current: themeProvider.mode,
             icon: Icons.dark_mode_rounded,
-            label: 'Oscuro',
+            label: l10n.translate('themeDark'),
             color: Colors.indigo.shade400,
             onTap: () => themeProvider.setMode(ThemeMode.dark),
           ),
@@ -767,7 +772,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             mode: ThemeMode.system,
             current: themeProvider.mode,
             icon: Icons.brightness_auto_rounded,
-            label: 'Seguir al sistema',
+            label: l10n.translate('themeSystem'),
             color: AppColors.primary,
             onTap: () => themeProvider.setMode(ThemeMode.system),
           ),

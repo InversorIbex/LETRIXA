@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../services/custom_league_service.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 
 class CustomLeagueDetailScreen extends StatefulWidget {
   final String leagueCode;
@@ -65,11 +66,13 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
 
   Future<void> _shareCode() async {
     if (_league == null) return;
+    final l10n = AppLocalizations.of(context);
     await Share.share(
-      'Únete a mi liga "${_league!.name}" en LETRIXA con el código: '
-      '${_league!.code}\n\n'
-      'Disponible en Google Play.',
-      subject: 'Liga LETRIXA',
+      l10n
+          .translate('clShareBody')
+          .replaceAll('{name}', _league!.name)
+          .replaceAll('{code}', _league!.code),
+      subject: l10n.translate('clShareSubject'),
     );
   }
 
@@ -79,7 +82,9 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Código ${_league!.code} copiado'),
+        content: Text(AppLocalizations.of(context)
+            .translate('clCodeCopied')
+            .replaceAll('{code}', _league!.code)),
         backgroundColor: AppColors.success,
         duration: const Duration(seconds: 2),
       ),
@@ -90,16 +95,17 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
     final auth = context.read<AuthProvider>();
     final playerId = auth.playerId;
     if (playerId == null || _league == null) return;
+    final l10n = AppLocalizations.of(context);
 
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Salir de la liga?'),
-        content: const Text('Perderás tu progreso en esta liga. Puedes volver a unirte si tienes el código.'),
+        title: Text(l10n.translate('clLeaveTitle')),
+        content: Text(l10n.translate('clLeaveMessage')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -107,7 +113,7 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Salir'),
+            child: Text(l10n.translate('exit')),
           ),
         ],
       ),
@@ -126,7 +132,7 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('No se pudo salir: $e'),
+          content: Text('${AppLocalizations.of(context).translate('clLeaveError')}: $e'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -138,14 +144,14 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_league?.name ?? 'Liga'),
+        title: Text(_league?.name ?? AppLocalizations.of(context).translate('rankingsLeague')),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         actions: [
           if (_league != null && !_league!.isFinished)
             IconButton(
               icon: const Icon(Icons.exit_to_app),
-              tooltip: 'Salir de la liga',
+              tooltip: AppLocalizations.of(context).translate('clLeaveTooltip'),
               onPressed: _leaveLeague,
             ),
         ],
@@ -177,6 +183,7 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
   }
 
   Widget _buildLeagueHeader(CustomLeague league) {
+    final l10n = AppLocalizations.of(context);
     final daysLeft = league.daysRemaining;
     final isActive = !league.isFinished && daysLeft >= 0;
 
@@ -214,9 +221,9 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
                     color: Colors.black.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: const Text(
-                    'Finalizada',
-                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                  child: Text(
+                    l10n.translate('clFinished'),
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
@@ -228,14 +235,19 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
                 child: _miniStat(
                   icon: Icons.timer_outlined,
                   label: isActive
-                      ? (daysLeft == 0 ? 'Termina hoy' : '$daysLeft días restantes')
-                      : 'Liga cerrada',
+                      ? (daysLeft == 0
+                          ? l10n.translate('clEndsToday')
+                          : l10n.translate('clDaysLeft').replaceAll('{days}', '$daysLeft'))
+                      : l10n.translate('clClosed'),
                 ),
               ),
               Expanded(
                 child: _miniStat(
                   icon: Icons.person,
-                  label: '${_members.length}/${league.maxPlayers} jugadores',
+                  label: l10n
+                      .translate('clPlayersCount')
+                      .replaceAll('{count}', '${_members.length}')
+                      .replaceAll('{max}', '${league.maxPlayers}'),
                 ),
               ),
             ],
@@ -253,7 +265,7 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Código: ${league.code}',
+                    l10n.translate('clCodeLabel').replaceAll('{code}', league.code),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
@@ -265,13 +277,13 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
                 IconButton(
                   icon: const Icon(Icons.copy, color: Colors.white70, size: 18),
                   onPressed: _copyCode,
-                  tooltip: 'Copiar',
+                  tooltip: l10n.translate('copy'),
                   visualDensity: VisualDensity.compact,
                 ),
                 IconButton(
                   icon: const Icon(Icons.share, color: Colors.white70, size: 18),
                   onPressed: _shareCode,
-                  tooltip: 'Compartir',
+                  tooltip: l10n.translate('share'),
                   visualDensity: VisualDensity.compact,
                 ),
               ],
@@ -298,14 +310,15 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
   }
 
   Widget _buildLeaderboard(String? myPlayerId) {
+    final l10n = AppLocalizations.of(context);
     if (_members.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(24),
         alignment: Alignment.center,
-        child: const Text(
-          'Aún no hay miembros con puntuación.\nJuega una partida multijugador para empezar.',
+        child: Text(
+          l10n.translate('clNoMembers'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white70, fontSize: 13),
+          style: const TextStyle(color: Colors.white70, fontSize: 13),
         ),
       );
     }
@@ -313,11 +326,11 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Text(
-            'Clasificación',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+            l10n.translate('clLeaderboard'),
+            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
         ..._members.asMap().entries.map((entry) {
@@ -386,9 +399,9 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
-                      'TÚ',
-                      style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                    child: Text(
+                      AppLocalizations.of(context).translate('you'),
+                      style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -396,7 +409,7 @@ class _CustomLeagueDetailScreenState extends State<CustomLeagueDetailScreen> {
             ),
           ),
           Text(
-            '${member.leagueScore} pts',
+            '${member.leagueScore} ${AppLocalizations.of(context).translate('rankingsPtsShort')}',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 14,

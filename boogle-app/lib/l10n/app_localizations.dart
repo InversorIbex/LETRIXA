@@ -5231,7 +5231,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutBonusDailySub.
   ///
   /// In en_GB, this message translates to:
-  /// **'up to 120 pts'**
+  /// **'up to 135 pts'**
   String get tutBonusDailySub;
 
   /// No description provided for @tutBonusWinLabel.
@@ -5299,6 +5299,444 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Score now to lock in your league!'**
   String get seasonScoreNow;
+
+  /// No description provided for @mpWhatToDo.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'What do you want to do?'**
+  String get mpWhatToDo;
+
+  /// No description provided for @mpCreateRoomSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start a new game'**
+  String get mpCreateRoomSubtitle;
+
+  /// No description provided for @mpJoinRoomSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Scan QR or enter a code'**
+  String get mpJoinRoomSubtitle;
+
+  /// No description provided for @scanQRHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Center the QR code in the frame'**
+  String get scanQRHint;
+
+  /// No description provided for @codeMustBe6.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The code must be 6 characters'**
+  String get codeMustBe6;
+
+  /// No description provided for @roomExpiredError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This room has expired (over 24h inactive). Ask for a new code.'**
+  String get roomExpiredError;
+
+  /// No description provided for @roomNotFoundError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Room not found. Check the code.'**
+  String get roomNotFoundError;
+
+  /// No description provided for @roomInProgressError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This game has already started. You can\'t join.'**
+  String get roomInProgressError;
+
+  /// No description provided for @differentLanguageTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Different language'**
+  String get differentLanguageTitle;
+
+  /// No description provided for @differentLanguageBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This room plays in \"{room}\" but your language is set to \"{mine}\".\n\nThe game will be played in the room\'s language. Do you want to join?'**
+  String get differentLanguageBody;
+
+  /// No description provided for @gamesTodayCount.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Games today: {used}/{limit}'**
+  String get gamesTodayCount;
+
+  /// No description provided for @dailyLimitReached.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily limit reached'**
+  String get dailyLimitReached;
+
+  /// No description provided for @dailyLimitBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Free users can create {limit} multiplayer games per day.'**
+  String get dailyLimitBody;
+
+  /// No description provided for @dailyLimitHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your limit resets tomorrow, or go PREMIUM for unlimited games.'**
+  String get dailyLimitHint;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @seePremium.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'See PREMIUM'**
+  String get seePremium;
+
+  /// No description provided for @leaveGameQuestion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave the game?'**
+  String get leaveGameQuestion;
+
+  /// No description provided for @leaveGameWarning.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'If you leave now you\'ll abandon the game and the results of the rounds played won\'t be saved.'**
+  String get leaveGameWarning;
+
+  /// No description provided for @leave.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @stay.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Stay'**
+  String get stay;
+
+  /// No description provided for @errorStartingNextRound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error starting next round'**
+  String get errorStartingNextRound;
+
+  /// No description provided for @endGameQuestion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'End the game?'**
+  String get endGameQuestion;
+
+  /// No description provided for @endGamePartialWarning.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The final results will show the rounds played so far.'**
+  String get endGamePartialWarning;
+
+  /// No description provided for @roundFinished.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Round {round} finished'**
+  String get roundFinished;
+
+  /// No description provided for @decideWhenContinue.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Decide when to continue'**
+  String get decideWhenContinue;
+
+  /// No description provided for @waitingForHost.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Waiting for the host...'**
+  String get waitingForHost;
+
+  /// No description provided for @roundScore.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Round {round} score'**
+  String get roundScore;
+
+  /// No description provided for @calculatingScores.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Calculating scores...'**
+  String get calculatingScores;
+
+  /// No description provided for @wordsCount.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{count} words'**
+  String get wordsCount;
+
+  /// No description provided for @totalPts.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'total pts'**
+  String get totalPts;
+
+  /// No description provided for @thisRoundPts.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'+{score} this round'**
+  String get thisRoundPts;
+
+  /// No description provided for @roundXofY.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Round {current} of {total}'**
+  String get roundXofY;
+
+  /// No description provided for @lastRoundCompleted.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Last round completed'**
+  String get lastRoundCompleted;
+
+  /// No description provided for @startRoundX.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start Round {round}'**
+  String get startRoundX;
+
+  /// No description provided for @endGameButton.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'End Game'**
+  String get endGameButton;
+
+  /// No description provided for @hostDisconnected.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The host seems disconnected'**
+  String get hostDisconnected;
+
+  /// No description provided for @viewPartialResults.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'View partial results'**
+  String get viewPartialResults;
+
+  /// No description provided for @leaveGameButton.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave the game'**
+  String get leaveGameButton;
+
+  /// No description provided for @you.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'YOU'**
+  String get you;
+
+  /// No description provided for @victory.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'VICTORY!'**
+  String get victory;
+
+  /// No description provided for @gameFinished.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'GAME OVER'**
+  String get gameFinished;
+
+  /// No description provided for @congratsYouWon.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Congratulations, you won!'**
+  String get congratsYouWon;
+
+  /// No description provided for @winnerName.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Winner: {name}'**
+  String get winnerName;
+
+  /// No description provided for @tiebreakWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Points tie broken by fewer words (longer words)'**
+  String get tiebreakWords;
+
+  /// No description provided for @tiebreakLongest.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Points and words tie broken by longest word ({letters} letters)'**
+  String get tiebreakLongest;
+
+  /// No description provided for @tiebreakTotal.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Full tie — first to join the room wins'**
+  String get tiebreakTotal;
+
+  /// No description provided for @fullRanking.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Full Ranking'**
+  String get fullRanking;
+
+  /// No description provided for @yourStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your Stats'**
+  String get yourStats;
+
+  /// No description provided for @bestWord.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Best word'**
+  String get bestWord;
+
+  /// No description provided for @backToHome.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Back to Home'**
+  String get backToHome;
+
+  /// No description provided for @newGame.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'New Game'**
+  String get newGame;
+
+  /// No description provided for @shareMultiTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA Multiplayer'**
+  String get shareMultiTitle;
+
+  /// No description provided for @shareMultiWon.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'I won the game!'**
+  String get shareMultiWon;
+
+  /// No description provided for @shareMultiPlayed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'What a game!'**
+  String get shareMultiPlayed;
+
+  /// No description provided for @shareMultiStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{words} words · {score} points'**
+  String get shareMultiStats;
+
+  /// No description provided for @shareMultiCta.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge your friends on LETRIXA!'**
+  String get shareMultiCta;
+
+  /// No description provided for @shareMultiSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'My result on LETRIXA'**
+  String get shareMultiSubject;
+
+  /// No description provided for @noActiveRoom.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No active room'**
+  String get noActiveRoom;
+
+  /// No description provided for @errorValidatingRoom.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error validating room'**
+  String get errorValidatingRoom;
+
+  /// No description provided for @roomExpiredTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Room Expired'**
+  String get roomExpiredTitle;
+
+  /// No description provided for @roomExpiredBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This room has expired due to inactivity (over 24 hours). Please create a new room.'**
+  String get roomExpiredBody;
+
+  /// No description provided for @understood.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Got it'**
+  String get understood;
+
+  /// No description provided for @errorLoadingGame.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error loading the game'**
+  String get errorLoadingGame;
+
+  /// No description provided for @onlyHostCanStart.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Only the host can start the game'**
+  String get onlyHostCanStart;
+
+  /// No description provided for @needTwoPlayers.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'At least 2 players are needed'**
+  String get needTwoPlayers;
+
+  /// No description provided for @errorStartingGame.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Error starting the game'**
+  String get errorStartingGame;
+
+  /// No description provided for @leaveRoomQuestion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave the room?'**
+  String get leaveRoomQuestion;
+
+  /// No description provided for @leaveRoomWarning.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'If you leave now, you\'ll be removed from the game.'**
+  String get leaveRoomWarning;
+
+  /// No description provided for @waitingRoomTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Waiting Room'**
+  String get waitingRoomTitle;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reconnecting...'**
+  String get reconnecting;
+
+  /// No description provided for @boardSizeLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Board: {size}x{size}'**
+  String get boardSizeLabel;
+
+  /// No description provided for @playersTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Players'**
+  String get playersTitle;
+
+  /// No description provided for @startGameCount.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start Game ({count})'**
+  String get startGameCount;
 }
 
 class _AppLocalizationsDelegate

@@ -209,6 +209,7 @@ class RankingScreenState extends State<RankingScreen>
   // ── Liga personalizada ─────────────────────────────────────────────────────
 
   Future<void> _openCustomLeagueSheet() async {
+    final l10n = AppLocalizations.of(context);
     final auth = context.read<AuthProvider>();
     final isPremium = auth.isPremium;
     final myPlayerId = auth.playerId;
@@ -243,25 +244,23 @@ class RankingScreenState extends State<RankingScreen>
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Liga personalizada',
-                style: TextStyle(
+              Text(
+                l10n.translate('clCustomLeagueTitle'),
+                style: const TextStyle(
                   color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Crea una liga privada y compártela con tus amigos. '
-                'Sólo cuentas premium pueden crearlas; cualquiera puede unirse '
-                'con el código de invitación.',
+                l10n.translate('clCustomLeagueDesc'),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
               ),
               const SizedBox(height: 18),
               _sheetButton(
                 icon: Icons.add_circle,
                 label: isPremium
-                    ? 'Crear liga'
-                    : 'Crear liga (sólo premium)',
+                    ? l10n.translate('clCreateLeague')
+                    : l10n.translate('clCreateLeaguePremiumOnly'),
                 color: AppColors.primary,
                 enabled: isPremium,
                 onTap: () {
@@ -272,7 +271,7 @@ class RankingScreenState extends State<RankingScreen>
               const SizedBox(height: 10),
               _sheetButton(
                 icon: Icons.login_rounded,
-                label: 'Unirme con código',
+                label: l10n.translate('clJoinWithCode'),
                 color: AppColors.accent,
                 enabled: true,
                 onTap: () {
@@ -282,11 +281,11 @@ class RankingScreenState extends State<RankingScreen>
               ),
               if (myLeagues.isNotEmpty) ...[
                 const SizedBox(height: 22),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    'Mis ligas',
-                    style: TextStyle(
+                    l10n.translate('clMyLeagues'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
@@ -303,9 +302,9 @@ class RankingScreenState extends State<RankingScreen>
                     Navigator.pushNamed(context, '/premium');
                   },
                   icon: const Icon(Icons.workspace_premium, color: Colors.amber),
-                  label: const Text(
-                    'Hacerme premium',
-                    style: TextStyle(color: Colors.amber),
+                  label: Text(
+                    l10n.translate('clGoPremium'),
+                    style: const TextStyle(color: Colors.amber),
                   ),
                 ),
               ],
@@ -317,10 +316,13 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   Widget _myLeagueRow(BuildContext sheetCtx, CustomLeague l) {
+    final l10n = AppLocalizations.of(context);
     final daysLeft = l.daysRemaining;
     final subtitle = l.isFinished
-        ? 'Finalizada'
-        : (daysLeft >= 0 ? '$daysLeft días restantes · ${l.code}' : 'Pendiente de cierre · ${l.code}');
+        ? l10n.translate('clFinished')
+        : (daysLeft >= 0
+            ? '${l10n.translate('clDaysLeft').replaceAll('{days}', '$daysLeft')} · ${l.code}'
+            : '${l10n.translate('clPendingClose')} · ${l.code}');
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
@@ -376,6 +378,7 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   Future<void> _showCreateLeagueDialog() async {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     int durationDays = 14;
 
@@ -383,7 +386,7 @@ class RankingScreenState extends State<RankingScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx2, setSt) => AlertDialog(
-          title: const Text('Crear liga'),
+          title: Text(l10n.translate('clCreateLeague')),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -391,19 +394,19 @@ class RankingScreenState extends State<RankingScreen>
               TextField(
                 controller: nameCtrl,
                 maxLength: 40,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre de la liga',
-                  hintText: 'Ej: Familia 2026',
+                decoration: InputDecoration(
+                  labelText: l10n.translate('clLeagueNameLabel'),
+                  hintText: l10n.translate('clLeagueNameHint'),
                 ),
               ),
               const SizedBox(height: 8),
-              const Align(alignment: Alignment.centerLeft, child: Text('Duración:')),
+              Align(alignment: Alignment.centerLeft, child: Text(l10n.translate('clDurationLabel'))),
               Wrap(
                 spacing: 8,
                 children: [7, 14, 30].map((d) {
                   final selected = durationDays == d;
                   return ChoiceChip(
-                    label: Text('$d días'),
+                    label: Text(l10n.translate('clDaysShort').replaceAll('{days}', '$d')),
                     selected: selected,
                     onSelected: (_) => setSt(() => durationDays = d),
                   );
@@ -414,7 +417,7 @@ class RankingScreenState extends State<RankingScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text(l10n.translate('cancel')),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -433,13 +436,13 @@ class RankingScreenState extends State<RankingScreen>
                   if (!ctx.mounted) return;
                   ScaffoldMessenger.of(ctx).showSnackBar(
                     SnackBar(
-                      content: Text('No se pudo crear: $e'),
+                      content: Text('${l10n.translate('clCreateError')}: $e'),
                       backgroundColor: AppColors.error,
                     ),
                   );
                 }
               },
-              child: const Text('Crear'),
+              child: Text(l10n.translate('clCreate')),
             ),
           ],
         ),
@@ -449,16 +452,17 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   void _showLeagueCreatedDialog(String code, String name) {
+    final l10n = AppLocalizations.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¡Liga creada!'),
+        title: Text(l10n.translate('clLeagueCreated')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 12),
-            const Text('Código de invitación:'),
+            Text('${l10n.translate('clInviteCode')}:'),
             const SizedBox(height: 8),
             SelectableText(
               code,
@@ -467,22 +471,22 @@ class RankingScreenState extends State<RankingScreen>
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Compártelo con tus amigos para que se unan.',
+            Text(l10n.translate('clShareWithFriends'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12)),
+                style: const TextStyle(fontSize: 12)),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cerrar'),
+            child: Text(l10n.translate('close')),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
               Navigator.pushNamed(context, '/custom-league', arguments: code);
             },
-            child: const Text('Ver liga'),
+            child: Text(l10n.translate('clViewLeague')),
           ),
         ],
       ),
@@ -490,25 +494,26 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   Future<void> _showJoinLeagueDialog() async {
+    final l10n = AppLocalizations.of(context);
     final codeCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Unirme a una liga'),
+        title: Text(l10n.translate('clJoinLeagueTitle')),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         content: TextField(
           controller: codeCtrl,
           maxLength: 6,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(
-            labelText: 'Código de invitación',
-            hintText: 'Ej: AB12CD',
+          decoration: InputDecoration(
+            labelText: l10n.translate('clInviteCode'),
+            hintText: l10n.translate('clCodeHint'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.translate('cancel')),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -522,7 +527,7 @@ class RankingScreenState extends State<RankingScreen>
                 Navigator.pop(ctx, true);
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text('Te has unido a "${league.name}"'),
+                    content: Text(l10n.translate('clJoined').replaceAll('{name}', league.name)),
                     backgroundColor: AppColors.success,
                   ),
                 );
@@ -531,13 +536,13 @@ class RankingScreenState extends State<RankingScreen>
                 if (!ctx.mounted) return;
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   SnackBar(
-                    content: Text('No se pudo unir: $e'),
+                    content: Text('${l10n.translate('clJoinError')}: $e'),
                     backgroundColor: AppColors.error,
                   ),
                 );
               }
             },
-            child: const Text('Unirme'),
+            child: Text(l10n.translate('clJoin')),
           ),
         ],
       ),
@@ -698,14 +703,15 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   Widget _buildSeasonCountdown(ActiveSeason season) {
+    final l10n = AppLocalizations.of(context);
     final daysLeft = season.daysRemaining;
     final isUrgent = daysLeft <= 7;
     final color = isUrgent ? Colors.amber : Colors.white.withValues(alpha: 0.7);
     final label = daysLeft < 0
-        ? '${season.name} · Cerrando...'
+        ? '${season.name} · ${l10n.translate('clClosing')}'
         : daysLeft == 0
-            ? '${season.name} · Termina hoy'
-            : '${season.name} · $daysLeft días restantes';
+            ? '${season.name} · ${l10n.translate('clEndsToday')}'
+            : '${season.name} · ${l10n.translate('clDaysLeft').replaceAll('{days}', '$daysLeft')}';
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),

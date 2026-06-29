@@ -29,7 +29,17 @@ export interface LegalPage {
   sections: LegalSection[]
 }
 
+export interface SeoMeta {
+  /** <title> y og:title de la home (≈60 caracteres). */
+  title: string
+  /** meta description / og:description de la home (≈155 caracteres). */
+  description: string
+  /** Palabras clave para posicionar "juego de palabras" en cada idioma. */
+  keywords: string
+}
+
 export interface Translations {
+  seo: SeoMeta
   nav: {
     privacy: string
     terms: string

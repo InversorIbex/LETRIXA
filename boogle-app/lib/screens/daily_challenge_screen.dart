@@ -17,6 +17,7 @@ import '../services/achievement_service.dart';
 import '../widgets/confetti_animation.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
+import '../utils/daily_result_messages.dart';
 import 'main_screen.dart';
 import '../widgets/mascot_widget.dart';
 import '../services/mascot_service.dart';
@@ -1031,45 +1032,6 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     });
   }
 
-  static const _wonMessages = [
-    '¡Bien hecho! Has superado el reto de hoy 🎯',
-    '¡Palabra encontrada! Eres un crack 🏆',
-    '¡Lo conseguiste! Gran actuación hoy ✨',
-    '¡Reto superado! Tu vocabulario es increíble 🌟',
-    '¡Perfecto! Has demostrado tu nivel 💪',
-    '¡Enhorabuena! El reto de hoy fue tuyo 🎊',
-    '¡Fantástico! Sigues en racha 🔥',
-    '¡Impresionante! Otra victoria para el registro 🏅',
-    '¡Lo lograste! Tus neuronas trabajan a tope 🧠',
-    '¡Sobresaliente! Hoy has estado brillante ⭐',
-  ];
-
-  static const _lostMessages = [
-    'Hoy no pudo ser... pero mañana será tuyo 💪',
-    'El reto se resistió, ¡pero no te rindas! 🌱',
-    'Cada intento te hace más fuerte 🔄',
-    'Hoy no, ¡pero mañana vuelves con más fuerza! 🚀',
-    'Las palabras difíciles también enseñan mucho 📚',
-    'Un reto sin resolver es uno por resolver mañana ⏳',
-    'Nadie dijo que sería fácil... ¡sigue intentándolo! 🎯',
-    'Hoy el tablero ganó, mañana ganas tú 🎲',
-    'El vocabulario se entrena cada día 💡',
-    'No pasa nada, ¡mañana hay nueva oportunidad! 🌅',
-  ];
-
-  static const _encourageMessages = [
-    'Prueba el reto en otro idioma para seguir jugando',
-    'Mientras esperas, ¿una partida individual?',
-    'El reto de mañana ya está preparado para ti',
-    'Practica en modo individual para mejorar tu vocabulario',
-    'Compite en el ranking global y sube de liga',
-    '¿Has probado el modo Explorador? Descubre todas las palabras',
-    'Juega en modo clásico y mejora tu puntuación de temporada',
-    'El reto de mañana a las 00:00, ¡no te lo pierdas!',
-    'Prueba en inglés, francés o alemán para un nuevo desafío',
-    'El modo multijugador te espera para competir en tiempo real',
-  ];
-
   /// Cabecera compacta del reto en curso: cronómetro a la izquierda y puntos
   /// "en juego" a la derecha, con una barra que va de 0 al máximo (135) y baja
   /// progresivamente con el tiempo y con cada intento fallido.
@@ -1176,21 +1138,30 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   }
 
   Widget _buildAlreadyCompletedView(bool wasSuccessful) {
+    final localizations = AppLocalizations.of(context);
+    // Idioma de la INTERFAZ (no el del juego): así toda esta tarjeta queda en
+    // el mismo idioma que el resto de la pantalla.
+    final uiLanguage = GameLanguage.fromLocale(localizations.locale);
     final now = DateTime.now();
     final dayIndex = now.day + now.month * 31;
 
     final mainMsg = wasSuccessful
-        ? _wonMessages[dayIndex % _wonMessages.length]
-        : _lostMessages[dayIndex % _lostMessages.length];
-    final encourageMsg = _encourageMessages[dayIndex % _encourageMessages.length];
+        ? DailyResultMessages.wonMessage(uiLanguage, dayIndex)
+        : DailyResultMessages.lostMessage(uiLanguage, dayIndex);
+    final encourageMsg = DailyResultMessages.encourageMessage(uiLanguage, dayIndex);
 
     final midnight = DateTime(now.year, now.month, now.day + 1);
     final diff = midnight.difference(now);
     final hoursLeft = diff.inHours;
     final minutesLeft = diff.inMinutes % 60;
     final timeText = hoursLeft > 0
-        ? 'Próximo reto en ${hoursLeft}h ${minutesLeft}min'
-        : 'Próximo reto en ${minutesLeft}min';
+        ? localizations
+            .translate('nextChallengeInHM')
+            .replaceAll('{h}', '$hoursLeft')
+            .replaceAll('{m}', '$minutesLeft')
+        : localizations
+            .translate('nextChallengeInM')
+            .replaceAll('{m}', '$minutesLeft');
 
     return Container(
       padding: const EdgeInsets.all(24),

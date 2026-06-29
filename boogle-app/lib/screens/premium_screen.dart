@@ -1101,6 +1101,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
   // ignore: unused_element
   void _showPromoDialog() {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
     showDialog(
       context: context,
@@ -1108,15 +1109,15 @@ class _PremiumScreenState extends State<PremiumScreen> {
         backgroundColor: const Color(0xFF1a1a2e),
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Código promocional',
-          style: TextStyle(color: Colors.white),
+        title: Text(
+          l10n.translate('promoCode'),
+          style: const TextStyle(color: Colors.white),
         ),
         content: TextField(
           controller: controller,
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
-            hintText: 'Introduce tu código',
+            hintText: l10n.translate('enterYourCode'),
             hintStyle: const TextStyle(color: Colors.white38),
             enabledBorder: OutlineInputBorder(
               borderSide: const BorderSide(color: Colors.white24),
@@ -1133,8 +1134,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar',
-                style: TextStyle(color: Colors.white54)),
+            child: Text(l10n.translate('cancel'),
+                style: const TextStyle(color: Colors.white54)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -1153,7 +1154,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
               } else if (mounted) {
                 messenger.showSnackBar(
                   SnackBar(
-                    content: const Text('Código incorrecto'),
+                    content: Text(l10n.translate('codeIncorrect')),
                     backgroundColor: AppColors.error,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
@@ -1166,7 +1167,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
               backgroundColor: const Color(0xFF63c8ff),
               foregroundColor: Colors.black,
             ),
-            child: const Text('Activar'),
+            child: Text(l10n.translate('activate')),
           ),
         ],
       ),

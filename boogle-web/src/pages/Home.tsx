@@ -59,16 +59,16 @@ function Hero() {
           maxWidth: 1280, margin: '0 auto',
           padding: '0 24px',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
           alignItems: 'center',
-          gap: 60,
+          gap: 'clamp(32px, 5vw, 60px)',
           position: 'relative',
           zIndex: 2,
         }}>
           {/* IZQUIERDA: Tablero + Letri */}
           <div style={{
             position: 'relative',
-            minHeight: 520,
+            minHeight: 'clamp(320px, 70vw, 520px)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <HeroBoard />
@@ -115,7 +115,7 @@ function Hero() {
 
             <h1 style={{
               fontFamily: "'Righteous', 'Impact', sans-serif",
-              fontSize: 'clamp(68px, 11vw, 130px)',
+              fontSize: 'clamp(44px, 11vw, 130px)',
               fontWeight: 900,
               letterSpacing: 4,
               lineHeight: 0.92,
@@ -384,7 +384,7 @@ function StatsBar() {
   const t = useT()
   const stats = [
     { value: '12',  label: t.stats.languages },
-    { value: '69',  label: t.stats.achievements },
+    { value: '100',  label: t.stats.achievements },
     { value: '15',  label: t.stats.levels },
     { value: '∞',   label: t.stats.words },
   ]
@@ -453,7 +453,7 @@ function Modes() {
 
   return (
     <section id="modos" style={{
-      padding: '120px 24px 100px',
+      padding: 'clamp(56px, 12vw, 120px) clamp(16px, 4vw, 24px) clamp(48px, 10vw, 100px)',
       maxWidth: 1280, margin: '0 auto',
     }}>
       <SectionHeader
@@ -468,7 +468,7 @@ function Modes() {
 
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
         gap: 28,
         marginTop: 64,
       }}>
@@ -575,12 +575,12 @@ function Showcase() {
   const t = useT()
   return (
     <section style={{
-      padding: '80px 24px',
+      padding: 'clamp(48px, 9vw, 80px) clamp(16px, 4vw, 24px)',
       maxWidth: 1280, margin: '0 auto',
     }}>
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))',
         gap: 80,
         alignItems: 'center',
       }}>
@@ -869,7 +869,7 @@ function Features() {
   const features = t.features.list.map((f, i) => ({ ...f, ...visuals[i] }))
   return (
     <section style={{
-      padding: '60px 24px 100px',
+      padding: 'clamp(40px, 9vw, 60px) clamp(16px, 4vw, 24px) clamp(48px, 10vw, 100px)',
       maxWidth: 1280, margin: '0 auto',
     }}>
       <SectionHeader
@@ -880,7 +880,7 @@ function Features() {
 
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
         gap: 18,
         marginTop: 56,
       }}>
@@ -940,7 +940,7 @@ function Premium() {
   const t = useT()
   return (
     <section style={{
-      padding: '60px 24px 100px',
+      padding: 'clamp(40px, 9vw, 60px) clamp(16px, 4vw, 24px) clamp(48px, 10vw, 100px)',
       maxWidth: 1100, margin: '0 auto',
     }}>
       <motion.div
@@ -1026,7 +1026,7 @@ function FAQ() {
 
   return (
     <section style={{
-      padding: '60px 24px 100px',
+      padding: 'clamp(40px, 9vw, 60px) clamp(16px, 4vw, 24px) clamp(48px, 10vw, 100px)',
       maxWidth: 900, margin: '0 auto',
     }}>
       <SectionHeader
@@ -1115,7 +1115,7 @@ function FinalCTA() {
   return (
     <section style={{
       position: 'relative',
-      padding: '120px 24px 140px',
+      padding: 'clamp(56px, 12vw, 120px) clamp(16px, 4vw, 24px) clamp(64px, 12vw, 140px)',
       overflow: 'hidden',
       background: `
         radial-gradient(circle at 50% 50%, rgba(132,204,22,0.18), transparent 70%),

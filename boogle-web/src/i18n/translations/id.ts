@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const id: Translations = {
+  seo: {
+    title: 'LETRIXA — Game kata multipemain gratis',
+    description: 'Mainkan LETRIXA, game kata bergaya Boggle: temukan kata, duel 1v1, tantangan harian, dan liga. 12 bahasa, 100 pencapaian. Gratis di Google Play!',
+    keywords: 'permainan kata, game kata, permainan kata gratis, mencari kata, boggle, susun kata, game kata multipemain, tantangan kata harian, permainan kata online',
+  },
   nav: { privacy: 'Privasi', terms: 'Ketentuan', download: 'Unduh' },
   footer: { privacy: 'Kebijakan privasi', terms: 'Ketentuan', contact: 'Kontak' },
   hero: {
     badge: 'Tersedia di Google Play',
     titleLine1: 'Temukan kata.',
     titleLine2: 'Bersaing dengan teman.',
-    desc: 'Game kata modern bergaya Boggle dengan multipemain waktu nyata, duel 1v1, mode lawan bot, tantangan harian, dan liga privat. 12 bahasa, 69 pencapaian, peringkat global.',
+    desc: 'Game kata modern bergaya Boggle dengan multipemain waktu nyata, duel 1v1, mode lawan bot, tantangan harian, dan liga privat. 12 bahasa, 100 pencapaian, peringkat global.',
     ctaSecondary: 'Selengkapnya',
     scrollCue: 'Geser',
   },
@@ -71,7 +76,7 @@ export const id: Translations = {
       { title: 'Peringkat global', desc: 'Musim dengan liga dari perunggu hingga master. Bersainglah menuju puncak.' },
       { title: 'Liga privat', desc: 'Buat ligamu (premium) selama 7, 14, atau 30 hari. Bagikan kodenya ke grupmu.' },
       { title: '12 bahasa', desc: 'Spanyol, Inggris (US/UK), Prancis, Jerman, Italia, Portugis (BR/PT), Belanda, Indonesia, Turki, dan Polandia. Kamus asli.' },
-      { title: '69 pencapaian · 15 lvl', desc: 'Sistem progres yang menghargai tiap kata yang kamu temukan.' },
+      { title: '100 pencapaian · 15 lvl', desc: 'Sistem progres yang menghargai tiap kata yang kamu temukan.' },
       { title: 'Tanpa login paksa', desc: 'Langsung main. Buat akun hanya jika ingin sinkronisasi.' },
       { title: 'Premium bayar sekali', desc: 'Bukan langganan. Satu pembayaran menghapus iklan dan membuka liga privat.' },
     ],

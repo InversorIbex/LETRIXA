@@ -961,11 +961,12 @@ void _endGame() async {
             tooltip: l10n.translate('share'),
             onPressed: () async {
               final text = '🎮 LETRIXA\n'
-                  '🧭 Explorador · $_boardSize×$_boardSize\n'
-                  '📝 ${_foundWords.length} palabras encontradas\n'
-                  '⭐ $_totalScore puntos\n'
-                  '¡Descarga LETRIXA y supera mi puntuación!';
-              await Share.share(text, subject: 'Mi resultado en LETRIXA');
+                  '🧭 ${l10n.translate('explorerMode')} · $_boardSize×$_boardSize\n'
+                  '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
+                  '⭐ $_totalScore ${l10n.translate('points')}\n'
+                  '${l10n.translate('shareBeatScore')}';
+              await Share.share(text,
+                  subject: l10n.translate('shareResultSubject'));
             },
           ),
           ElevatedButton(
@@ -991,7 +992,7 @@ void _endGame() async {
               backgroundColor: Colors.purple,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Ver Palabras'),
+            child: Text(l10n.translate('showWords')),
           ),
         ],
       ),
@@ -1098,13 +1099,16 @@ void _endGame() async {
           tooltip: l10n.translate('share'),
           onPressed: () async {
             final modeEmoji = _gameMode == PracticeMode.classic ? '⏱️' : (_gameMode == PracticeMode.infinite ? '♾️' : '🧭');
-            final modeName = _gameMode == PracticeMode.classic ? 'Clásico' : (_gameMode == PracticeMode.infinite ? 'Infinito' : 'Explorador');
+            final modeName = l10n.translate(_gameMode == PracticeMode.classic
+                ? 'classicMode'
+                : (_gameMode == PracticeMode.infinite ? 'infiniteMode' : 'explorerMode'));
             final text = '🎮 LETRIXA\n'
                 '$modeEmoji $modeName · $_boardSize×$_boardSize\n'
-                '📝 ${_foundWords.length} palabras encontradas\n'
-                '⭐ $_totalScore puntos\n'
-                '¡Descarga LETRIXA y supera mi puntuación!';
-            await Share.share(text, subject: 'Mi resultado en LETRIXA');
+                '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
+                '⭐ $_totalScore ${l10n.translate('points')}\n'
+                '${l10n.translate('shareBeatScore')}';
+            await Share.share(text,
+                subject: l10n.translate('shareResultSubject'));
           },
         ),
         ElevatedButton(
@@ -3019,10 +3023,10 @@ Future<void> showExitDialog() async {
               
               // ✅ Mensaje de estado
               Text(
-                percentage < 30 ? '🎲 Generando tablero...' :
-                percentage < 90 ? '🔍 Analizando palabras...' :
-                percentage < 100 ? '✨ Casi listo...' :
-                '🎉 ¡Completado!',
+                percentage < 30 ? '🎲 ${l10n.translate('loadingGeneratingBoard')}' :
+                percentage < 90 ? '🔍 ${l10n.translate('loadingAnalyzingWords')}' :
+                percentage < 100 ? '✨ ${l10n.translate('loadingAlmostReady')}' :
+                '🎉 ${l10n.translate('loadingCompleted')}',
                 style: TextStyle(
                   fontSize: 13,
                   color: Colors.grey.shade700,

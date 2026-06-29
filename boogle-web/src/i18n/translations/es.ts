@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const es: Translations = {
+  seo: {
+    title: 'LETRIXA — Juego de palabras multijugador gratis',
+    description: 'Juega a LETRIXA, el juego de palabras estilo Boggle: encuentra palabras, duelos 1v1, reto diario y ligas. 12 idiomas, 100 logros. ¡Gratis en Google Play!',
+    keywords: 'juego de palabras, juegos de palabras, juego de palabras gratis, buscar palabras, sopa de letras, boggle, juego de letras, palabras multijugador, reto diario de palabras, juego de palabras online',
+  },
   nav: { privacy: 'Privacidad', terms: 'Términos', download: 'Descargar' },
   footer: { privacy: 'Política de privacidad', terms: 'Términos', contact: 'Contacto' },
   hero: {
     badge: 'Disponible en Google Play',
     titleLine1: 'Encuentra palabras.',
     titleLine2: 'Compite con amigos.',
-    desc: 'Juego de palabras estilo Boggle moderno con multijugador en tiempo real, duelos 1v1, modo contra bots, reto diario y ligas privadas. 12 idiomas, 69 logros, ranking global.',
+    desc: 'Juego de palabras estilo Boggle moderno con multijugador en tiempo real, duelos 1v1, modo contra bots, reto diario y ligas privadas. 12 idiomas, 100 logros, ranking global.',
     ctaSecondary: 'Descubrir más',
     scrollCue: 'Desliza',
   },
@@ -71,7 +76,7 @@ export const es: Translations = {
       { title: 'Ranking global', desc: 'Temporadas con ligas de bronce a maestro. Compite por la cima.' },
       { title: 'Ligas privadas', desc: 'Crea tu liga (premium) de 7, 14 o 30 días. Comparte el código con tu grupo.' },
       { title: '12 idiomas', desc: 'Español, inglés (US/UK), francés, alemán, italiano, portugués (BR/PT), neerlandés, indonesio, turco y polaco. Diccionarios reales.' },
-      { title: '69 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.' },
+      { title: '100 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.' },
       { title: 'Sin login forzado', desc: 'Empieza a jugar al instante. Crea cuenta solo si quieres sincronizar.' },
       { title: 'Pago único premium', desc: 'No es suscripción. Un único pago elimina anuncios y desbloquea las ligas privadas.' },
     ],

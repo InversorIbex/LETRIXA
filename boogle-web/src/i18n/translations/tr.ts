@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const tr: Translations = {
+  seo: {
+    title: 'LETRIXA — Ücretsiz çok oyunculu kelime oyunu',
+    description: 'LETRIXA oyna: Boggle tarzı kelime oyunu — kelime bul, 1v1 düello, günlük görev ve ligler. 12 dil, 100 başarım. Google Play\'de ücretsiz!',
+    keywords: 'kelime oyunu, kelime oyunları, ücretsiz kelime oyunu, kelime bulma, boggle, harf oyunu, çok oyunculu kelime oyunu, günlük kelime görevi, online kelime oyunu',
+  },
   nav: { privacy: 'Gizlilik', terms: 'Koşullar', download: 'İndir' },
   footer: { privacy: 'Gizlilik politikası', terms: 'Koşullar', contact: 'İletişim' },
   hero: {
     badge: "Google Play'de mevcut",
     titleLine1: 'Kelimeleri bul.',
     titleLine2: 'Arkadaşlarınla yarış.',
-    desc: "Gerçek zamanlı çok oyunculu, 1v1 düellolar, bota karşı mod, günlük meydan okuma ve özel ligler içeren modern bir Boggle tarzı kelime oyunu. 12 dil, 69 başarım, küresel sıralama.",
+    desc: "Gerçek zamanlı çok oyunculu, 1v1 düellolar, bota karşı mod, günlük meydan okuma ve özel ligler içeren modern bir Boggle tarzı kelime oyunu. 12 dil, 100 başarım, küresel sıralama.",
     ctaSecondary: 'Daha fazla keşfet',
     scrollCue: 'Kaydır',
   },
@@ -71,7 +76,7 @@ export const tr: Translations = {
       { title: 'Küresel sıralama', desc: 'Bronzdan ustaya liglerle sezonlar. Zirve için yarış.' },
       { title: 'Özel ligler', desc: '7, 14 veya 30 günlük ligini (premium) oluştur. Kodu grubunla paylaş.' },
       { title: '12 dil', desc: 'İspanyolca, İngilizce (US/UK), Fransızca, Almanca, İtalyanca, Portekizce (BR/PT), Felemenkçe, Endonezce, Türkçe ve Lehçe. Gerçek sözlükler.' },
-      { title: '69 başarım · 15 sv.', desc: 'Bulduğun her kelimeyi ödüllendiren bir ilerleme sistemi.' },
+      { title: '100 başarım · 15 sv.', desc: 'Bulduğun her kelimeyi ödüllendiren bir ilerleme sistemi.' },
       { title: 'Zorunlu giriş yok', desc: 'Hemen oynamaya başla. Yalnızca senkronizasyon istersen hesap oluştur.' },
       { title: 'Tek seferlik premium', desc: 'Abonelik değil. Tek ödeme reklamları kaldırır ve özel ligleri açar.' },
     ],

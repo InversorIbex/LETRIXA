@@ -8,6 +8,7 @@ import '../services/premium_auth_service.dart';
 import '../services/mascot_service.dart';
 import '../widgets/mascot_widget.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 
 class UpgradeScreen extends StatefulWidget {
   const UpgradeScreen({super.key});
@@ -31,13 +32,13 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   StreamSubscription<AuthState>? _authSub;
 
-  // ── Labels para cada paso ──────────────────────────────────────────────
-  static const _stepLabels = {
-    UpgradeStep.linking:             'Vinculando tu cuenta...',
-    UpgradeStep.syncingScore:        'Subiendo puntuación...',
-    UpgradeStep.syncingStats:        'Subiendo estadísticas...',
-    UpgradeStep.syncingAchievements: 'Subiendo logros...',
-    UpgradeStep.done:                '¡Cuenta premium activada!',
+  // ── Claves l10n para cada paso ─────────────────────────────────────────
+  static const _stepLabelKeys = {
+    UpgradeStep.linking:             'upLinking',
+    UpgradeStep.syncingScore:        'upUploadingScore',
+    UpgradeStep.syncingStats:        'upUploadingStats',
+    UpgradeStep.syncingAchievements: 'upUploadingAchievements',
+    UpgradeStep.done:                'upPremiumActivated',
   };
 
   static const _stepsInOrder = [
@@ -99,15 +100,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   }
 
   String _friendlyError(String? error) {
+    final l10n = AppLocalizations.of(context);
     switch (error) {
       case 'auth_already_linked':
-        return 'Esta cuenta ya está vinculada a otro jugador.';
+        return l10n.translate('upErrAlreadyLinked');
       case 'player_not_found_or_device_mismatch':
-        return 'No se pudo verificar tu dispositivo. Intenta de nuevo.';
+        return l10n.translate('upErrDeviceVerify');
       case 'no_player_id_local':
-        return 'Perfil local no encontrado. ¿Completaste el registro?';
+        return l10n.translate('upErrNoProfile');
       default:
-        return 'Algo fue mal. Comprueba tu conexión e inténtalo de nuevo.';
+        return l10n.translate('upErrGeneric');
     }
   }
 
@@ -121,7 +123,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   Future<void> _sendOtp() async {
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _errorMessage = 'Introduce un email válido.');
+      setState(() => _errorMessage = AppLocalizations.of(context).translate('upErrInvalidEmail'));
       return;
     }
     setState(() { _sendingOtp = true; _errorMessage = null; });
@@ -135,7 +137,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     } catch (e) {
       setState(() {
         _sendingOtp   = false;
-        _errorMessage = 'No se pudo enviar el código. Comprueba el email.';
+        _errorMessage = AppLocalizations.of(context).translate('upErrSendCode');
       });
     }
   }
@@ -144,7 +146,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   Future<void> _verifyOtp() async {
     final token = _otpController.text.trim();
     if (token.length != 6) {
-      setState(() => _errorMessage = 'El código tiene 6 dígitos.');
+      setState(() => _errorMessage = AppLocalizations.of(context).translate('upErrCodeLength'));
       return;
     }
     setState(() { _verifyingOtp = true; _errorMessage = null; });
@@ -155,7 +157,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     } catch (e) {
       setState(() {
         _verifyingOtp = false;
-        _errorMessage = 'Código incorrecto o expirado. Inténtalo de nuevo.';
+        _errorMessage = AppLocalizations.of(context).translate('upErrWrongCode');
       });
     }
   }
@@ -163,6 +165,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   // ── Build ──────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -171,9 +174,9 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         leading: _phase == 'upgrading'
             ? const SizedBox.shrink()
             : const BackButton(color: Colors.white),
-        title: const Text(
-          'Activar Premium',
-          style: TextStyle(color: Colors.white, fontSize: 18),
+        title: Text(
+          l10n.translate('upActivatePremium'),
+          style: const TextStyle(color: Colors.white, fontSize: 18),
         ),
       ),
       body: switch (_phase) {
@@ -187,6 +190,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   // ── Vista de progreso ──────────────────────────────────────────────────
   Widget _buildProgressView() {
+    final l10n = AppLocalizations.of(context);
     final isDone  = _currentStep == UpgradeStep.done;
     final isError = _currentStep == UpgradeStep.error;
 
@@ -263,7 +267,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    _stepLabels[step] ?? '',
+                    _stepLabelKeys[step] != null ? l10n.translate(_stepLabelKeys[step]!) : '',
                     style: TextStyle(
                       color: isCompleted
                           ? Colors.greenAccent
@@ -291,7 +295,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                 _currentStep  = null;
                 _errorMessage = null;
               }),
-              child: const Text('Volver a intentarlo'),
+              child: Text(l10n.translate('upRetry')),
             ),
           ],
         ],
@@ -301,6 +305,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   // ── Opciones de auth ───────────────────────────────────────────────────
   Widget _buildAuthOptions() {
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -312,9 +317,9 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             size: 100,
           ),
           const SizedBox(height: 24),
-          const Text(
-            '¡Hazte Premium!',
-            style: TextStyle(
+          Text(
+            l10n.translate('upGoPremiumTitle'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 26,
               fontWeight: FontWeight.w700,
@@ -322,8 +327,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Vincula una cuenta para guardar tu progreso\n'
-            'y acceder desde cualquier dispositivo.',
+            l10n.translate('upGoPremiumSubtitle'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.65),
@@ -332,10 +336,10 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             ),
           ),
           const SizedBox(height: 28),
-          _buildBenefitRow(Icons.cloud_done_rounded, 'Tu progreso seguro en la nube'),
-          _buildBenefitRow(Icons.devices_rounded, 'Accede desde cualquier dispositivo'),
-          _buildBenefitRow(Icons.leaderboard_rounded, 'Ranking actualizado en tiempo real'),
-          _buildBenefitRow(Icons.block_rounded, 'Sin anuncios'),
+          _buildBenefitRow(Icons.cloud_done_rounded, l10n.translate('upBenefitCloud')),
+          _buildBenefitRow(Icons.devices_rounded, l10n.translate('upBenefitAnyDevice')),
+          _buildBenefitRow(Icons.leaderboard_rounded, l10n.translate('upBenefitRanking')),
+          _buildBenefitRow(Icons.block_rounded, l10n.translate('upBenefitNoAds')),
           const SizedBox(height: 28),
 
           // Botón Google
@@ -344,7 +348,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             child: OutlinedButton.icon(
               onPressed: _signInWithGoogle,
               icon: const Icon(Icons.g_mobiledata, size: 26),
-              label: const Text('Continuar con Google'),
+              label: Text(l10n.translate('upContinueGoogle')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white,
                 side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
@@ -366,7 +370,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                 _errorMessage = null;
               }),
               icon: const Icon(Icons.email_rounded),
-              label: const Text('Continuar con Email'),
+              label: Text(l10n.translate('upContinueEmail')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
@@ -385,7 +389,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
           const SizedBox(height: 24),
           Text(
-            'Pago único · 4,99 € · Válido 5 años',
+            l10n.translate('upPriceLine'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.4),
               fontSize: 11,
@@ -402,6 +406,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   // Damos un punto de contacto claro para problemas de pago o vinculación
   // de cuenta. Tap = copia el email al portapapeles.
   Widget _buildSupportFooter() {
+    final l10n = AppLocalizations.of(context);
     const supportEmail = 'letrixagame@gmail.com';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -413,7 +418,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       child: Column(
         children: [
           Text(
-            '¿Necesitas ayuda?',
+            l10n.translate('upNeedHelp'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 12,
@@ -425,11 +430,11 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             onTap: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Email copiado al portapapeles'),
+                SnackBar(
+                  content: Text(l10n.translate('upEmailCopied')),
                   backgroundColor: AppColors.success,
                   behavior: SnackBarBehavior.floating,
-                  duration: Duration(seconds: 2),
+                  duration: const Duration(seconds: 2),
                 ),
               );
             },
@@ -464,15 +469,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   // ── Input de email ─────────────────────────────────────────────────────
   Widget _buildEmailInput() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 16),
-          const Text(
-            'Introduce tu email',
-            style: TextStyle(
+          Text(
+            l10n.translate('upEnterEmailTitle'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -480,7 +486,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Te enviaremos un código de 6 dígitos para verificar tu identidad.',
+            l10n.translate('upEnterEmailDesc'),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.6),
               fontSize: 14,
@@ -493,7 +499,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             autofocus: true,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              hintText: 'tu@email.com',
+              hintText: l10n.translate('upEmailHint'),
               hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.08),
@@ -535,7 +541,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                       strokeWidth: 2, color: Colors.white,
                     ),
                   )
-                : const Text('Enviar código'),
+                : Text(l10n.translate('upSendCode')),
           ),
         ],
       ),
@@ -544,15 +550,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
 
   // ── Input de OTP ───────────────────────────────────────────────────────
   Widget _buildOtpInput() {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 16),
-          const Text(
-            'Introduce el código',
-            style: TextStyle(
+          Text(
+            l10n.translate('upEnterCodeTitle'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -560,7 +567,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Hemos enviado un código de 6 dígitos a $_email',
+            l10n.translate('upCodeSentTo').replaceAll('{email}', _email),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.6),
               fontSize: 14,
@@ -625,7 +632,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                       strokeWidth: 2, color: Colors.white,
                     ),
                   )
-                : const Text('Verificar código'),
+                : Text(l10n.translate('upVerifyCode')),
           ),
           const SizedBox(height: 12),
           TextButton(
@@ -635,7 +642,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
               _otpController.clear();
             }),
             child: Text(
-              'Reenviar o cambiar email',
+              l10n.translate('upResendChangeEmail'),
               style: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
             ),
           ),

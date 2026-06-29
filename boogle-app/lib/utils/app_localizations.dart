@@ -432,6 +432,27 @@ class AppLocalizations {
   String get updateAvailable => translate('updateAvailable');
   String get tapToUpdate => translate('tapToUpdate');
 
+  // ===== ABOUT SCREEN =====
+  String get aboutTitle => translate('aboutTitle');
+  String get aboutVersion => translate('aboutVersion');
+  String get aboutTagline => translate('aboutTagline');
+  String get aboutSectionTitle => translate('aboutSectionTitle');
+  String get aboutDescription => translate('aboutDescription');
+  String get aboutDeveloper => translate('aboutDeveloper');
+  String get aboutDeveloperLocation => translate('aboutDeveloperLocation');
+  String get aboutLegal => translate('aboutLegal');
+  String get aboutPrivacySubtitle => translate('aboutPrivacySubtitle');
+  String get aboutTermsSubtitle => translate('aboutTermsSubtitle');
+  String get aboutLicenses => translate('aboutLicenses');
+  String get aboutLicensesSubtitle => translate('aboutLicensesSubtitle');
+  String get aboutShareTitle => translate('aboutShareTitle');
+  String get aboutSharePrompt => translate('aboutSharePrompt');
+  String get aboutShareButton => translate('aboutShareButton');
+  String get aboutShareMessage => translate('aboutShareMessage');
+  String get aboutShareSubject => translate('aboutShareSubject');
+  String get aboutRightsReserved => translate('aboutRightsReserved');
+  String get aboutMadeWith => translate('aboutMadeWith');
+
 // ===================================================================
 // FIN DE NUEVOS GETTERS
 // ===================================================================
