@@ -679,6 +679,10 @@ Widget _buildSizeOption(int size, String label, String time, Color color) {
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (!_isPaused && _timeRemaining > 0) {
           setState(() => _timeRemaining--);
+          // Tic de aviso en los últimos 5 segundos (5, 4, 3, 2, 1).
+          if (_timeRemaining >= 1 && _timeRemaining <= 5) {
+            AudioService.playCountdown();
+          }
         } else if (_timeRemaining == 0) {
           _endGame();
         }

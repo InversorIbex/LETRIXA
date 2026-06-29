@@ -5737,6 +5737,738 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Start Game ({count})'**
   String get startGameCount;
+
+  /// No description provided for @nextChallengeInHM.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next challenge in {h}h {m}min'**
+  String get nextChallengeInHM;
+
+  /// No description provided for @nextChallengeInM.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next challenge in {m}min'**
+  String get nextChallengeInM;
+
+  /// No description provided for @copy.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @clShareSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA League'**
+  String get clShareSubject;
+
+  /// No description provided for @clShareBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Join my league \"{name}\" in LETRIXA with the code: {code}\n\nAvailable on Google Play.'**
+  String get clShareBody;
+
+  /// No description provided for @clCodeCopied.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Code {code} copied'**
+  String get clCodeCopied;
+
+  /// No description provided for @clLeaveTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave the league?'**
+  String get clLeaveTitle;
+
+  /// No description provided for @clLeaveMessage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You\'ll lose your progress in this league. You can rejoin if you have the code.'**
+  String get clLeaveMessage;
+
+  /// No description provided for @clLeaveError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t leave'**
+  String get clLeaveError;
+
+  /// No description provided for @clLeaveTooltip.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leave league'**
+  String get clLeaveTooltip;
+
+  /// No description provided for @clFinished.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Finished'**
+  String get clFinished;
+
+  /// No description provided for @clEndsToday.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Ends today'**
+  String get clEndsToday;
+
+  /// No description provided for @clDaysLeft.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{days} days left'**
+  String get clDaysLeft;
+
+  /// No description provided for @clClosed.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'League closed'**
+  String get clClosed;
+
+  /// No description provided for @clPlayersCount.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{count}/{max} players'**
+  String get clPlayersCount;
+
+  /// No description provided for @clCodeLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Code: {code}'**
+  String get clCodeLabel;
+
+  /// No description provided for @clNoMembers.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No members with a score yet.\nPlay a multiplayer game to get started.'**
+  String get clNoMembers;
+
+  /// No description provided for @clLeaderboard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Leaderboard'**
+  String get clLeaderboard;
+
+  /// No description provided for @clCustomLeagueTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Custom league'**
+  String get clCustomLeagueTitle;
+
+  /// No description provided for @clCustomLeagueDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create a private league and share it with your friends. Only premium accounts can create them; anyone can join with the invite code.'**
+  String get clCustomLeagueDesc;
+
+  /// No description provided for @clCreateLeague.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create league'**
+  String get clCreateLeague;
+
+  /// No description provided for @clCreateLeaguePremiumOnly.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create league (premium only)'**
+  String get clCreateLeaguePremiumOnly;
+
+  /// No description provided for @clJoinWithCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Join with code'**
+  String get clJoinWithCode;
+
+  /// No description provided for @clMyLeagues.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'My leagues'**
+  String get clMyLeagues;
+
+  /// No description provided for @clGoPremium.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go premium'**
+  String get clGoPremium;
+
+  /// No description provided for @clPendingClose.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Pending closure'**
+  String get clPendingClose;
+
+  /// No description provided for @clLeagueNameLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'League name'**
+  String get clLeagueNameLabel;
+
+  /// No description provided for @clLeagueNameHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'e.g. Family 2026'**
+  String get clLeagueNameHint;
+
+  /// No description provided for @clDurationLabel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Duration:'**
+  String get clDurationLabel;
+
+  /// No description provided for @clDaysShort.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{days} days'**
+  String get clDaysShort;
+
+  /// No description provided for @clCreateError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t create'**
+  String get clCreateError;
+
+  /// No description provided for @clCreate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Create'**
+  String get clCreate;
+
+  /// No description provided for @clLeagueCreated.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'League created!'**
+  String get clLeagueCreated;
+
+  /// No description provided for @clInviteCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invite code'**
+  String get clInviteCode;
+
+  /// No description provided for @clShareWithFriends.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share it with your friends so they can join.'**
+  String get clShareWithFriends;
+
+  /// No description provided for @clViewLeague.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'View league'**
+  String get clViewLeague;
+
+  /// No description provided for @clJoinLeagueTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Join a league'**
+  String get clJoinLeagueTitle;
+
+  /// No description provided for @clCodeHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'e.g. AB12CD'**
+  String get clCodeHint;
+
+  /// No description provided for @clJoined.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You joined \"{name}\"'**
+  String get clJoined;
+
+  /// No description provided for @clJoinError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t join'**
+  String get clJoinError;
+
+  /// No description provided for @clJoin.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Join'**
+  String get clJoin;
+
+  /// No description provided for @clClosing.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Closing...'**
+  String get clClosing;
+
+  /// No description provided for @testNotification.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Test notification'**
+  String get testNotification;
+
+  /// No description provided for @testNotificationSent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Test notification sent'**
+  String get testNotificationSent;
+
+  /// No description provided for @notifPermissionDenied.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Notification permission denied. Enable it in your system settings.'**
+  String get notifPermissionDenied;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'APPEARANCE'**
+  String get appearance;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Follow system'**
+  String get themeSystem;
+
+  /// No description provided for @themeModeDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Light, dark or follow the system'**
+  String get themeModeDesc;
+
+  /// No description provided for @linkAccountSave.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Link account (save data)'**
+  String get linkAccountSave;
+
+  /// No description provided for @activatePremiumPrice.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Activate Premium · €4.99'**
+  String get activatePremiumPrice;
+
+  /// No description provided for @reminderSetAt.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reminder set for {time}'**
+  String get reminderSetAt;
+
+  /// No description provided for @promoCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Promo code'**
+  String get promoCode;
+
+  /// No description provided for @enterYourCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enter your code'**
+  String get enterYourCode;
+
+  /// No description provided for @codeIncorrect.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Incorrect code'**
+  String get codeIncorrect;
+
+  /// No description provided for @upLinking.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Linking your account...'**
+  String get upLinking;
+
+  /// No description provided for @upUploadingScore.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Uploading score...'**
+  String get upUploadingScore;
+
+  /// No description provided for @upUploadingStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Uploading stats...'**
+  String get upUploadingStats;
+
+  /// No description provided for @upUploadingAchievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Uploading achievements...'**
+  String get upUploadingAchievements;
+
+  /// No description provided for @upPremiumActivated.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Premium account activated!'**
+  String get upPremiumActivated;
+
+  /// No description provided for @upErrAlreadyLinked.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This account is already linked to another player.'**
+  String get upErrAlreadyLinked;
+
+  /// No description provided for @upErrDeviceVerify.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t verify your device. Please try again.'**
+  String get upErrDeviceVerify;
+
+  /// No description provided for @upErrNoProfile.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Local profile not found. Did you finish registration?'**
+  String get upErrNoProfile;
+
+  /// No description provided for @upErrGeneric.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Something went wrong. Check your connection and try again.'**
+  String get upErrGeneric;
+
+  /// No description provided for @upErrInvalidEmail.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enter a valid email.'**
+  String get upErrInvalidEmail;
+
+  /// No description provided for @upErrSendCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t send the code. Check the email.'**
+  String get upErrSendCode;
+
+  /// No description provided for @upErrCodeLength.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The code has 6 digits.'**
+  String get upErrCodeLength;
+
+  /// No description provided for @upErrWrongCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Incorrect or expired code. Please try again.'**
+  String get upErrWrongCode;
+
+  /// No description provided for @upActivatePremium.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Activate Premium'**
+  String get upActivatePremium;
+
+  /// No description provided for @upRetry.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Try again'**
+  String get upRetry;
+
+  /// No description provided for @upGoPremiumTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go Premium!'**
+  String get upGoPremiumTitle;
+
+  /// No description provided for @upGoPremiumSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Link an account to save your progress and access it from any device.'**
+  String get upGoPremiumSubtitle;
+
+  /// No description provided for @upBenefitCloud.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your progress safe in the cloud'**
+  String get upBenefitCloud;
+
+  /// No description provided for @upBenefitAnyDevice.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Access from any device'**
+  String get upBenefitAnyDevice;
+
+  /// No description provided for @upBenefitRanking.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Ranking updated in real time'**
+  String get upBenefitRanking;
+
+  /// No description provided for @upBenefitNoAds.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No ads'**
+  String get upBenefitNoAds;
+
+  /// No description provided for @upContinueGoogle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Continue with Google'**
+  String get upContinueGoogle;
+
+  /// No description provided for @upContinueEmail.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Continue with Email'**
+  String get upContinueEmail;
+
+  /// No description provided for @upPriceLine.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'One-time payment · €4.99 · Valid for 5 years'**
+  String get upPriceLine;
+
+  /// No description provided for @upNeedHelp.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Need help?'**
+  String get upNeedHelp;
+
+  /// No description provided for @upEmailCopied.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Email copied to clipboard'**
+  String get upEmailCopied;
+
+  /// No description provided for @upEnterEmailTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enter your email'**
+  String get upEnterEmailTitle;
+
+  /// No description provided for @upEnterEmailDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We\'ll send you a 6-digit code to verify your identity.'**
+  String get upEnterEmailDesc;
+
+  /// No description provided for @upEmailHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'you@email.com'**
+  String get upEmailHint;
+
+  /// No description provided for @upSendCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Send code'**
+  String get upSendCode;
+
+  /// No description provided for @upEnterCodeTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Enter the code'**
+  String get upEnterCodeTitle;
+
+  /// No description provided for @upCodeSentTo.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We\'ve sent a 6-digit code to {email}'**
+  String get upCodeSentTo;
+
+  /// No description provided for @upVerifyCode.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Verify code'**
+  String get upVerifyCode;
+
+  /// No description provided for @upResendChangeEmail.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Resend or change email'**
+  String get upResendChangeEmail;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The ultimate word game'**
+  String get aboutTagline;
+
+  /// No description provided for @aboutSectionTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'About LETRIXA'**
+  String get aboutSectionTitle;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA is a word game designed to exercise your mind while having fun. Find words, compete with friends and challenge yourself in the daily challenge.'**
+  String get aboutDescription;
+
+  /// No description provided for @aboutDeveloper.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Developer'**
+  String get aboutDeveloper;
+
+  /// No description provided for @aboutDeveloperLocation.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Spain'**
+  String get aboutDeveloperLocation;
+
+  /// No description provided for @aboutLegal.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Legal'**
+  String get aboutLegal;
+
+  /// No description provided for @aboutPrivacySubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'How we protect your data'**
+  String get aboutPrivacySubtitle;
+
+  /// No description provided for @aboutTermsSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'App usage rules'**
+  String get aboutTermsSubtitle;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Open-source licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutLicensesSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'View licenses of the libraries used'**
+  String get aboutLicensesSubtitle;
+
+  /// No description provided for @aboutShareTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share LETRIXA'**
+  String get aboutShareTitle;
+
+  /// No description provided for @aboutSharePrompt.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Do you like LETRIXA? Share it with your friends!'**
+  String get aboutSharePrompt;
+
+  /// No description provided for @aboutShareButton.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share app'**
+  String get aboutShareButton;
+
+  /// No description provided for @aboutShareMessage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Try LETRIXA! 🎯 An addictive and fun word game. Download it now!'**
+  String get aboutShareMessage;
+
+  /// No description provided for @aboutShareSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'I recommend LETRIXA'**
+  String get aboutShareSubject;
+
+  /// No description provided for @aboutRightsReserved.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'All rights reserved.'**
+  String get aboutRightsReserved;
+
+  /// No description provided for @aboutMadeWith.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Made with ❤️ in Spain'**
+  String get aboutMadeWith;
+
+  /// No description provided for @host.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Host'**
+  String get host;
+
+  /// No description provided for @activate.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Activate'**
+  String get activate;
+
+  /// No description provided for @loadingGeneratingBoard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Generating board...'**
+  String get loadingGeneratingBoard;
+
+  /// No description provided for @loadingAnalyzingWords.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Analyzing words...'**
+  String get loadingAnalyzingWords;
+
+  /// No description provided for @loadingAlmostReady.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Almost ready...'**
+  String get loadingAlmostReady;
+
+  /// No description provided for @loadingCompleted.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Done!'**
+  String get loadingCompleted;
+
+  /// No description provided for @shareAchievementSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Achievement in LETRIXA'**
+  String get shareAchievementSubject;
+
+  /// No description provided for @shareAchievementUnlocked.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Achievement unlocked'**
+  String get shareAchievementUnlocked;
+
+  /// No description provided for @shareGetAchievements.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play and earn your own achievements!'**
+  String get shareGetAchievements;
+
+  /// No description provided for @shareAchievementTooltip.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share achievement'**
+  String get shareAchievementTooltip;
+
+  /// No description provided for @shareResultSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'My LETRIXA result'**
+  String get shareResultSubject;
+
+  /// No description provided for @shareBeatScore.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Download LETRIXA and beat my score!'**
+  String get shareBeatScore;
+
+  /// No description provided for @countdownSound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Countdown sound'**
+  String get countdownSound;
 }
 
 class _AppLocalizationsDelegate

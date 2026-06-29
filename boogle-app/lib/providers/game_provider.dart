@@ -8,6 +8,7 @@ import '../models/player.dart';
 import '../services/game_service.dart';
 import '../services/stats_service.dart';
 import '../services/dictionary_service.dart';
+import '../services/audio_service.dart';
 import '../utils/constants.dart';
 import '../services/game_limit_service.dart';
 
@@ -407,6 +408,10 @@ class GameProvider with ChangeNotifier {
 
         if (_timeRemaining > 0) {
           _timeRemaining--;
+          // Tic de aviso en los últimos 5 segundos (5, 4, 3, 2, 1).
+          if (_timeRemaining >= 1 && _timeRemaining <= 5) {
+            AudioService.playCountdown();
+          }
           notifyListeners();
         } else {
           timer.cancel();

@@ -167,6 +167,10 @@ class _BotGameScreenState extends State<BotGameScreen> {
         _endRound();
       } else {
         setState(() => _timeRemaining--);
+        // Tic de aviso en los últimos 5 segundos (5, 4, 3, 2, 1).
+        if (_timeRemaining >= 1 && _timeRemaining <= 5) {
+          AudioService.playCountdown();
+        }
       }
     });
   }
