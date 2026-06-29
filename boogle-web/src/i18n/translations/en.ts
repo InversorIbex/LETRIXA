@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const en: Translations = {
+  seo: {
+    title: 'LETRIXA — Free Multiplayer Word Game',
+    description: 'Play LETRIXA, the Boggle-style word game: find words, 1v1 duels, a daily challenge and leagues. 12 languages, 100 achievements. Free on Google Play!',
+    keywords: 'word game, word games, free word game, word puzzle, find words, boggle, word search, multiplayer word game, daily word challenge, online word game',
+  },
   nav: { privacy: 'Privacy', terms: 'Terms', download: 'Download' },
   footer: { privacy: 'Privacy policy', terms: 'Terms', contact: 'Contact' },
   hero: {
     badge: 'Available on Google Play',
     titleLine1: 'Find words.',
     titleLine2: 'Compete with friends.',
-    desc: 'A modern Boggle-style word game with real-time multiplayer, 1v1 duels, bot mode, a daily challenge and private leagues. 12 languages, 69 achievements, global ranking.',
+    desc: 'A modern Boggle-style word game with real-time multiplayer, 1v1 duels, bot mode, a daily challenge and private leagues. 12 languages, 100 achievements, global ranking.',
     ctaSecondary: 'Discover more',
     scrollCue: 'Scroll',
   },
@@ -71,7 +76,7 @@ export const en: Translations = {
       { title: 'Global ranking', desc: 'Seasons with leagues from bronze to master. Compete for the top.' },
       { title: 'Private leagues', desc: 'Create your league (premium) for 7, 14 or 30 days. Share the code with your group.' },
       { title: '12 languages', desc: 'Spanish, English (US/UK), French, German, Italian, Portuguese (BR/PT), Dutch, Indonesian, Turkish and Polish. Real dictionaries.' },
-      { title: '69 achievements · 15 lv.', desc: 'A progression system that rewards every word you find.' },
+      { title: '100 achievements · 15 lv.', desc: 'A progression system that rewards every word you find.' },
       { title: 'No forced login', desc: 'Start playing instantly. Create an account only if you want to sync.' },
       { title: 'One-time premium', desc: 'Not a subscription. A single payment removes ads and unlocks private leagues.' },
     ],

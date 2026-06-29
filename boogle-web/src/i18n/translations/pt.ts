@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const pt: Translations = {
+  seo: {
+    title: 'LETRIXA — Jogo de palavras multijogador grátis',
+    description: 'Jogue LETRIXA, o jogo de palavras estilo Boggle: encontre palavras, duelos 1v1, desafio diário e ligas. 12 idiomas, 100 conquistas. Grátis no Google Play!',
+    keywords: 'jogo de palavras, jogos de palavras, jogo de palavras grátis, encontrar palavras, boggle, caça-palavras, palavras multijogador, desafio diário de palavras, jogo de palavras online',
+  },
   nav: { privacy: 'Privacidade', terms: 'Termos', download: 'Baixar' },
   footer: { privacy: 'Política de privacidade', terms: 'Termos', contact: 'Contato' },
   hero: {
     badge: 'Disponível no Google Play',
     titleLine1: 'Encontre palavras.',
     titleLine2: 'Compita com amigos.',
-    desc: 'Um moderno jogo de palavras estilo Boggle com multijogador em tempo real, duelos 1v1, modo contra bots, desafio diário e ligas privadas. 12 idiomas, 69 conquistas, ranking global.',
+    desc: 'Um moderno jogo de palavras estilo Boggle com multijogador em tempo real, duelos 1v1, modo contra bots, desafio diário e ligas privadas. 12 idiomas, 100 conquistas, ranking global.',
     ctaSecondary: 'Descobrir mais',
     scrollCue: 'Deslize',
   },
@@ -71,7 +76,7 @@ export const pt: Translations = {
       { title: 'Ranking global', desc: 'Temporadas com ligas do bronze ao mestre. Lute pelo topo.' },
       { title: 'Ligas privadas', desc: 'Crie sua liga (premium) de 7, 14 ou 30 dias. Compartilhe o código com seu grupo.' },
       { title: '12 idiomas', desc: 'Espanhol, inglês (US/UK), francês, alemão, italiano, português (BR/PT), holandês, indonésio, turco e polonês. Dicionários reais.' },
-      { title: '69 conquistas · 15 nv.', desc: 'Um sistema de progressão que recompensa cada palavra encontrada.' },
+      { title: '100 conquistas · 15 nv.', desc: 'Um sistema de progressão que recompensa cada palavra encontrada.' },
       { title: 'Sem login forçado', desc: 'Comece a jogar na hora. Crie conta apenas se quiser sincronizar.' },
       { title: 'Premium pagamento único', desc: 'Não é assinatura. Um único pagamento remove anúncios e libera as ligas privadas.' },
     ],

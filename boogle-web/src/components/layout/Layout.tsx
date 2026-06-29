@@ -1,11 +1,13 @@
 import { Outlet, Link } from 'react-router-dom'
 import { Header } from './Header'
+import { Seo } from '../Seo'
 import { useT } from '../../i18n/LanguageContext'
 
 export function Layout() {
   const t = useT()
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Seo />
       <Header />
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Outlet />

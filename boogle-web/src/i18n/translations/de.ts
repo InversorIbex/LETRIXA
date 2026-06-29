@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const de: Translations = {
+  seo: {
+    title: 'LETRIXA — Kostenloses Wortspiel für Mehrspieler',
+    description: 'Spiele LETRIXA, das Wortspiel im Boggle-Stil: Wörter finden, 1vs1-Duelle, tägliche Aufgabe und Ligen. 12 Sprachen, 100 Erfolge. Gratis bei Google Play!',
+    keywords: 'Wortspiel, Wortspiele, kostenloses Wortspiel, Wörter finden, Boggle, Buchstabenspiel, Mehrspieler Wortspiel, tägliche Wort-Challenge, Wortspiel online',
+  },
   nav: { privacy: 'Datenschutz', terms: 'AGB', download: 'Herunterladen' },
   footer: { privacy: 'Datenschutzerklärung', terms: 'AGB', contact: 'Kontakt' },
   hero: {
     badge: 'Verfügbar bei Google Play',
     titleLine1: 'Finde Wörter.',
     titleLine2: 'Tritt gegen Freunde an.',
-    desc: 'Ein modernes Boggle-artiges Wortspiel mit Echtzeit-Mehrspieler, 1v1-Duellen, Bot-Modus, täglicher Herausforderung und privaten Ligen. 12 Sprachen, 69 Erfolge, globale Rangliste.',
+    desc: 'Ein modernes Boggle-artiges Wortspiel mit Echtzeit-Mehrspieler, 1v1-Duellen, Bot-Modus, täglicher Herausforderung und privaten Ligen. 12 Sprachen, 100 Erfolge, globale Rangliste.',
     ctaSecondary: 'Mehr entdecken',
     scrollCue: 'Scrollen',
   },
@@ -71,7 +76,7 @@ export const de: Translations = {
       { title: 'Globale Rangliste', desc: 'Saisons mit Ligen von Bronze bis Meister. Kämpfe um die Spitze.' },
       { title: 'Private Ligen', desc: 'Erstelle deine Liga (Premium) für 7, 14 oder 30 Tage. Teile den Code mit deiner Gruppe.' },
       { title: '12 Sprachen', desc: 'Spanisch, Englisch (US/UK), Französisch, Deutsch, Italienisch, Portugiesisch (BR/PT), Niederländisch, Indonesisch, Türkisch und Polnisch. Echte Wörterbücher.' },
-      { title: '69 Erfolge · 15 St.', desc: 'Ein Fortschrittssystem, das jedes gefundene Wort belohnt.' },
+      { title: '100 Erfolge · 15 St.', desc: 'Ein Fortschrittssystem, das jedes gefundene Wort belohnt.' },
       { title: 'Kein Zwangs-Login', desc: 'Spiele sofort los. Erstelle nur ein Konto, wenn du synchronisieren willst.' },
       { title: 'Premium per Einmalzahlung', desc: 'Kein Abo. Eine einzige Zahlung entfernt Werbung und schaltet private Ligen frei.' },
     ],

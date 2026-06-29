@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const pl: Translations = {
+  seo: {
+    title: 'LETRIXA — Darmowa gra słowna dla wielu graczy',
+    description: 'Zagraj w LETRIXA, grę słowną w stylu Boggle: znajduj słowa, pojedynki 1v1, codzienne wyzwanie i ligi. 12 języków, 100 osiągnięć. Za darmo w Google Play!',
+    keywords: 'gra słowna, gry słowne, darmowa gra słowna, znajdowanie słów, boggle, gra w słowa, gra słowna dla wielu graczy, codzienne wyzwanie słowne, gra słowna online',
+  },
   nav: { privacy: 'Prywatność', terms: 'Regulamin', download: 'Pobierz' },
   footer: { privacy: 'Polityka prywatności', terms: 'Regulamin', contact: 'Kontakt' },
   hero: {
     badge: 'Dostępne w Google Play',
     titleLine1: 'Znajduj słowa.',
     titleLine2: 'Rywalizuj z przyjaciółmi.',
-    desc: 'Nowoczesna gra słowna w stylu Boggle z trybem wieloosobowym w czasie rzeczywistym, pojedynkami 1v1, trybem przeciw botom, codziennym wyzwaniem i ligami prywatnymi. 12 języków, 69 osiągnięć, globalny ranking.',
+    desc: 'Nowoczesna gra słowna w stylu Boggle z trybem wieloosobowym w czasie rzeczywistym, pojedynkami 1v1, trybem przeciw botom, codziennym wyzwaniem i ligami prywatnymi. 12 języków, 100 osiągnięć, globalny ranking.',
     ctaSecondary: 'Dowiedz się więcej',
     scrollCue: 'Przewiń',
   },
@@ -71,7 +76,7 @@ export const pl: Translations = {
       { title: 'Globalny ranking', desc: 'Sezony z ligami od brązu do mistrza. Walcz o szczyt.' },
       { title: 'Ligi prywatne', desc: 'Utwórz swoją ligę (premium) na 7, 14 lub 30 dni. Udostępnij kod swojej grupie.' },
       { title: '12 języków', desc: 'Hiszpański, angielski (US/UK), francuski, niemiecki, włoski, portugalski (BR/PT), niderlandzki, indonezyjski, turecki i polski. Prawdziwe słowniki.' },
-      { title: '69 osiągnięć · 15 poz.', desc: 'System progresji nagradzający każde znalezione słowo.' },
+      { title: '100 osiągnięć · 15 poz.', desc: 'System progresji nagradzający każde znalezione słowo.' },
       { title: 'Bez wymuszonego logowania', desc: 'Zacznij grać od razu. Załóż konto tylko, jeśli chcesz synchronizować.' },
       { title: 'Premium jednorazowo', desc: 'To nie subskrypcja. Jedna płatność usuwa reklamy i odblokowuje ligi prywatne.' },
     ],

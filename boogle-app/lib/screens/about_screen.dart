@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 import 'privacy_policy_screen.dart';
 import 'terms_conditions_screen.dart';
 import '../utils/transitions.dart';
@@ -31,9 +32,10 @@ class _AboutScreenState extends State<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Acerca de'),
+        title: Text(l10n.aboutTitle),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -92,7 +94,9 @@ class _AboutScreenState extends State<AboutScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _version.isEmpty ? 'Versión' : 'Versión $_version',
+                        _version.isEmpty
+                            ? l10n.aboutVersion
+                            : '${l10n.aboutVersion} $_version',
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.grey.shade600,
@@ -100,7 +104,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'El juego de palabras definitivo',
+                        l10n.aboutTagline,
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade500,
@@ -116,17 +120,17 @@ class _AboutScreenState extends State<AboutScreen> {
                 // Descripción
                 _buildInfoCard(
                   icon: Icons.info_outline,
-                  title: 'Sobre LETRIXA',
-                  content: 'LETRIXA es un juego de palabras diseñado para ejercitar tu mente mientras te diviertes. Encuentra palabras, compite con amigos y desafíate en el reto diario.',
+                  title: l10n.aboutSectionTitle,
+                  content: l10n.aboutDescription,
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Desarrollador
                 _buildInfoCard(
                   icon: Icons.person_outline,
-                  title: 'Desarrollador',
-                  content: 'Manuel López\nGalicia, España\n\n📧 letrixagame@gmail.com',
+                  title: l10n.aboutDeveloper,
+                  content: 'Manuel López\n${l10n.aboutDeveloperLocation}\n\n📧 letrixagame@gmail.com',
                 ),
                 
                 const SizedBox(height: 16),
@@ -143,18 +147,18 @@ class _AboutScreenState extends State<AboutScreen> {
                 
                 // Copyright
                 Text(
-                  '© 2026 LETRIXA. Todos los derechos reservados.',
+                  '© 2026 LETRIXA. ${l10n.aboutRightsReserved}',
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade600,
                   ),
                   textAlign: TextAlign.center,
                 ),
-                
+
                 const SizedBox(height: 8),
-                
+
                 Text(
-                  'Hecho con ❤️ en España',
+                  l10n.aboutMadeWith,
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade500,
@@ -222,6 +226,7 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Widget _buildLegalCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -239,13 +244,13 @@ class _AboutScreenState extends State<AboutScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.gavel, color: AppColors.primary, size: 24),
-              SizedBox(width: 12),
+              const Icon(Icons.gavel, color: AppColors.primary, size: 24),
+              const SizedBox(width: 12),
               Text(
-                'Legal',
-                style: TextStyle(
+                l10n.aboutLegal,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -254,12 +259,12 @@ class _AboutScreenState extends State<AboutScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          
+
           _buildLegalLink(
             context,
             icon: Icons.privacy_tip_outlined,
-            title: 'Política de Privacidad',
-            subtitle: 'Cómo protegemos tus datos',
+            title: l10n.privacyPolicy,
+            subtitle: l10n.aboutPrivacySubtitle,
             onTap: () {
               Navigator.push(
                 context,
@@ -273,8 +278,8 @@ class _AboutScreenState extends State<AboutScreen> {
           _buildLegalLink(
             context,
             icon: Icons.description_outlined,
-            title: 'Términos y Condiciones',
-            subtitle: 'Reglas de uso de la app',
+            title: l10n.termsConditions,
+            subtitle: l10n.aboutTermsSubtitle,
             onTap: () {
               Navigator.push(
                 context,
@@ -288,8 +293,8 @@ class _AboutScreenState extends State<AboutScreen> {
           _buildLegalLink(
             context,
             icon: Icons.verified_user_outlined,
-            title: 'Licencias de código abierto',
-            subtitle: 'Ver licencias de bibliotecas usadas',
+            title: l10n.aboutLicenses,
+            subtitle: l10n.aboutLicensesSubtitle,
             onTap: () {
               showLicensePage(
                 context: context,
@@ -371,6 +376,7 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Widget _buildSocialCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -387,13 +393,13 @@ class _AboutScreenState extends State<AboutScreen> {
       ),
       child: Column(
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.share, color: AppColors.primary, size: 24),
-              SizedBox(width: 12),
+              const Icon(Icons.share, color: AppColors.primary, size: 24),
+              const SizedBox(width: 12),
               Text(
-                'Comparte LETRIXA',
-                style: TextStyle(
+                l10n.aboutShareTitle,
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -403,7 +409,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            '¿Te gusta LETRIXA? ¡Compártela con tus amigos!',
+            l10n.aboutSharePrompt,
             style: TextStyle(
               fontSize: 14,
               color: Colors.grey.shade600,
@@ -414,12 +420,12 @@ class _AboutScreenState extends State<AboutScreen> {
           ElevatedButton.icon(
             onPressed: () {
               Share.share(
-                '¡Prueba LETRIXA! 🎯 Un juego de palabras adictivo y divertido. ¡Descárgala ahora!',
-                subject: 'Te recomiendo LETRIXA',
+                l10n.aboutShareMessage,
+                subject: l10n.aboutShareSubject,
               );
             },
             icon: const Icon(Icons.share),
-            label: const Text('Compartir app'),
+            label: Text(l10n.aboutShareButton),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,

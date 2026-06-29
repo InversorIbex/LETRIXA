@@ -468,13 +468,14 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
               color: AppColors.primary,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              tooltip: 'Compartir logro',
+              tooltip: l10n.translate('shareAchievementTooltip'),
               onPressed: () async {
-                final text = '🏅 LETRIXA - Logro desbloqueado\n'
+                final text = '🏅 LETRIXA - ${l10n.translate('shareAchievementUnlocked')}\n'
                     '"${l10n.translate(achievement.title)}"\n'
                     '${l10n.translate(achievement.description)}\n'
-                    '¡Juega y consigue tus propios logros!';
-                await Share.share(text, subject: 'Logro en LETRIXA');
+                    '${l10n.translate('shareGetAchievements')}';
+                await Share.share(text,
+                    subject: l10n.translate('shareAchievementSubject'));
               },
             ),
           ],

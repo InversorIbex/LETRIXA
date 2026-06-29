@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://letrixa.app/sitemap.xml

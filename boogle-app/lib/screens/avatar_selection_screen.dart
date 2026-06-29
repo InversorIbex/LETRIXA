@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 
 class AvatarSelectionScreen extends StatefulWidget {
   final String currentAvatar;
@@ -28,7 +29,7 @@ class _AvatarSelectionScreenState extends State<AvatarSelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Seleccionar Avatar'),
+        title: Text(AppLocalizations.of(context).translate('chooseAvatar')),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),

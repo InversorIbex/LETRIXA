@@ -1,12 +1,14 @@
 {
-  "name": "LETRIXA",
+  "name": "LETRIXA — Word Game",
   "short_name": "LETRIXA",
-  "description": "Encuentra palabras conectando letras adyacentes",
+  "description": "Free multiplayer word game: find words on the board, 1v1 duels, daily challenge and leagues. 12 languages.",
+  "lang": "en",
+  "categories": ["games", "word", "puzzle", "education"],
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f0f1a",
   "theme_color": "#2ec4b6",
   "icons": [
-    { "src": "/icono_launch.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icono_launch.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

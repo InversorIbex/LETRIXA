@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../models/player.dart';
 import '../utils/constants.dart';
+import '../utils/app_localizations.dart';
 import 'avatar_widget.dart';
 
 class AnimatedPlayerCard extends StatefulWidget {
@@ -163,9 +164,9 @@ class _AnimatedPlayerCardState extends State<AnimatedPlayerCard>
                                 color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Text(
-                                'TÚ',
-                                style: TextStyle(
+                              child: Text(
+                                AppLocalizations.of(context).translate('you'),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -177,7 +178,7 @@ class _AnimatedPlayerCardState extends State<AnimatedPlayerCard>
                       ),
                       if (widget.player.isHost)
                         Text(
-                          'Anfitrión',
+                          AppLocalizations.of(context).translate('host'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.amber.shade300,

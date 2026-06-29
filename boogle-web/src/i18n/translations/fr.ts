@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const fr: Translations = {
+  seo: {
+    title: 'LETRIXA — Jeu de mots multijoueur gratuit',
+    description: 'Joue à LETRIXA, le jeu de mots façon Boggle : trouve des mots, duels 1v1, défi quotidien et ligues. 12 langues, 100 succès. Gratuit sur Google Play !',
+    keywords: 'jeu de mots, jeux de mots, jeu de mots gratuit, trouver des mots, boggle, jeu de lettres, mots multijoueur, défi de mots quotidien, jeu de mots en ligne',
+  },
   nav: { privacy: 'Confidentialité', terms: 'Conditions', download: 'Télécharger' },
   footer: { privacy: 'Politique de confidentialité', terms: 'Conditions', contact: 'Contact' },
   hero: {
     badge: 'Disponible sur Google Play',
     titleLine1: 'Trouve des mots.',
     titleLine2: 'Affronte tes amis.',
-    desc: 'Un jeu de mots moderne façon Boggle avec multijoueur en temps réel, duels 1v1, mode contre des bots, défi quotidien et ligues privées. 12 langues, 69 succès, classement mondial.',
+    desc: 'Un jeu de mots moderne façon Boggle avec multijoueur en temps réel, duels 1v1, mode contre des bots, défi quotidien et ligues privées. 12 langues, 100 succès, classement mondial.',
     ctaSecondary: 'En savoir plus',
     scrollCue: 'Faites défiler',
   },
@@ -71,7 +76,7 @@ export const fr: Translations = {
       { title: 'Classement mondial', desc: 'Des saisons avec des ligues du bronze au maître. Vise le sommet.' },
       { title: 'Ligues privées', desc: 'Crée ta ligue (premium) de 7, 14 ou 30 jours. Partage le code avec ton groupe.' },
       { title: '12 langues', desc: 'Espagnol, anglais (US/UK), français, allemand, italien, portugais (BR/PT), néerlandais, indonésien, turc et polonais. Vrais dictionnaires.' },
-      { title: '69 succès · 15 niv.', desc: 'Un système de progression qui récompense chaque mot trouvé.' },
+      { title: '100 succès · 15 niv.', desc: 'Un système de progression qui récompense chaque mot trouvé.' },
       { title: 'Pas de connexion forcée', desc: "Commence à jouer aussitôt. Crée un compte seulement si tu veux synchroniser." },
       { title: 'Premium en paiement unique', desc: "Pas un abonnement. Un seul paiement supprime les pubs et débloque les ligues privées." },
     ],

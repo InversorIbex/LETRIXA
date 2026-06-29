@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const nl: Translations = {
+  seo: {
+    title: 'LETRIXA — Gratis multiplayer woordspel',
+    description: 'Speel LETRIXA, het woordspel in Boggle-stijl: vind woorden, 1v1-duels, dagelijkse uitdaging en competities. 12 talen, 100 prestaties. Gratis op Google Play!',
+    keywords: 'woordspel, woordspelletjes, gratis woordspel, woorden zoeken, boggle, letterspel, multiplayer woordspel, dagelijkse woorduitdaging, woordspel online',
+  },
   nav: { privacy: 'Privacy', terms: 'Voorwaarden', download: 'Downloaden' },
   footer: { privacy: 'Privacybeleid', terms: 'Voorwaarden', contact: 'Contact' },
   hero: {
     badge: 'Beschikbaar op Google Play',
     titleLine1: 'Vind woorden.',
     titleLine2: 'Speel tegen vrienden.',
-    desc: 'Een modern Boggle-achtig woordspel met realtime multiplayer, 1v1-duels, botmodus, een dagelijkse uitdaging en privécompetities. 12 talen, 69 prestaties, wereldwijde ranglijst.',
+    desc: 'Een modern Boggle-achtig woordspel met realtime multiplayer, 1v1-duels, botmodus, een dagelijkse uitdaging en privécompetities. 12 talen, 100 prestaties, wereldwijde ranglijst.',
     ctaSecondary: 'Ontdek meer',
     scrollCue: 'Scroll',
   },
@@ -71,7 +76,7 @@ export const nl: Translations = {
       { title: 'Wereldwijde ranglijst', desc: 'Seizoenen met competities van brons tot meester. Strijd om de top.' },
       { title: 'Privécompetities', desc: 'Maak je competitie (premium) van 7, 14 of 30 dagen. Deel de code met je groep.' },
       { title: '12 talen', desc: 'Spaans, Engels (US/UK), Frans, Duits, Italiaans, Portugees (BR/PT), Nederlands, Indonesisch, Turks en Pools. Echte woordenboeken.' },
-      { title: '69 prestaties · 15 niv.', desc: 'Een progressiesysteem dat elk gevonden woord beloont.' },
+      { title: '100 prestaties · 15 niv.', desc: 'Een progressiesysteem dat elk gevonden woord beloont.' },
       { title: 'Geen verplichte login', desc: 'Speel meteen. Maak alleen een account aan als je wilt synchroniseren.' },
       { title: 'Premium eenmalige betaling', desc: 'Geen abonnement. Eén betaling verwijdert advertenties en ontgrendelt privécompetities.' },
     ],

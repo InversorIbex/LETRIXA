@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useT } from '../../i18n/LanguageContext'
 import { LanguageSelector } from '../LanguageSelector'
+import { useIsMobile } from '../../hooks/useMediaQuery'
 
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.letrixa.app'
 
@@ -8,6 +9,7 @@ export function Header() {
   const location = useLocation()
   const isLanding = location.pathname === '/'
   const t = useT()
+  const isMobile = useIsMobile()
 
   return (
     <header
@@ -24,12 +26,12 @@ export function Header() {
       <div
         style={{
           maxWidth: 1200, margin: '0 auto',
-          padding: '0 24px',
+          padding: isMobile ? '0 14px' : '0 24px',
           height: 64,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 24,
+          gap: isMobile ? 10 : 24,
         }}
       >
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
@@ -53,27 +55,31 @@ export function Header() {
           </span>
         </Link>
 
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <Link
-            to="/privacy"
-            style={{
-              fontSize: 13, fontWeight: 600,
-              color: 'rgba(238,240,248,0.6)',
-              textDecoration: 'none',
-            }}
-          >
-            {t.nav.privacy}
-          </Link>
-          <Link
-            to="/terms"
-            style={{
-              fontSize: 13, fontWeight: 600,
-              color: 'rgba(238,240,248,0.6)',
-              textDecoration: 'none',
-            }}
-          >
-            {t.nav.terms}
-          </Link>
+        <nav style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 10 : 18 }}>
+          {!isMobile && (
+            <>
+              <Link
+                to="/privacy"
+                style={{
+                  fontSize: 13, fontWeight: 600,
+                  color: 'rgba(238,240,248,0.6)',
+                  textDecoration: 'none',
+                }}
+              >
+                {t.nav.privacy}
+              </Link>
+              <Link
+                to="/terms"
+                style={{
+                  fontSize: 13, fontWeight: 600,
+                  color: 'rgba(238,240,248,0.6)',
+                  textDecoration: 'none',
+                }}
+              >
+                {t.nav.terms}
+              </Link>
+            </>
+          )}
           <LanguageSelector />
           <a
             href={PLAY_URL}
@@ -82,12 +88,13 @@ export function Header() {
             style={{
               fontSize: 13, fontWeight: 800,
               color: '#0F172A',
-              padding: '9px 18px',
+              padding: isMobile ? '8px 14px' : '9px 18px',
               borderRadius: 999,
               background: 'linear-gradient(135deg, #84CC16, #06B6D4)',
               textDecoration: 'none',
               boxShadow: '0 6px 20px rgba(132,204,22,0.35)',
               letterSpacing: 0.4,
+              whiteSpace: 'nowrap',
             }}
           >
             {t.nav.download}

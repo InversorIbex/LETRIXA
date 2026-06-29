@@ -1,13 +1,18 @@
 import type { Translations } from '../types'
 
 export const it: Translations = {
+  seo: {
+    title: 'LETRIXA — Gioco di parole multigiocatore gratis',
+    description: 'Gioca a LETRIXA, il gioco di parole in stile Boggle: trova parole, duelli 1v1, sfida quotidiana e leghe. 12 lingue, 100 obiettivi. Gratis su Google Play!',
+    keywords: 'gioco di parole, giochi di parole, gioco di parole gratis, trovare parole, boggle, gioco di lettere, parole multigiocatore, sfida giornaliera di parole, gioco di parole online',
+  },
   nav: { privacy: 'Privacy', terms: 'Termini', download: 'Scarica' },
   footer: { privacy: 'Informativa sulla privacy', terms: 'Termini', contact: 'Contatto' },
   hero: {
     badge: 'Disponibile su Google Play',
     titleLine1: 'Trova le parole.',
     titleLine2: 'Sfida i tuoi amici.',
-    desc: 'Un moderno gioco di parole in stile Boggle con multigiocatore in tempo reale, duelli 1v1, modalità contro i bot, sfida quotidiana e leghe private. 12 lingue, 69 obiettivi, classifica globale.',
+    desc: 'Un moderno gioco di parole in stile Boggle con multigiocatore in tempo reale, duelli 1v1, modalità contro i bot, sfida quotidiana e leghe private. 12 lingue, 100 obiettivi, classifica globale.',
     ctaSecondary: 'Scopri di più',
     scrollCue: 'Scorri',
   },
@@ -71,7 +76,7 @@ export const it: Translations = {
       { title: 'Classifica globale', desc: 'Stagioni con leghe dal bronzo al maestro. Lotta per la vetta.' },
       { title: 'Leghe private', desc: 'Crea la tua lega (premium) di 7, 14 o 30 giorni. Condividi il codice con il tuo gruppo.' },
       { title: '12 lingue', desc: 'Spagnolo, inglese (US/UK), francese, tedesco, italiano, portoghese (BR/PT), olandese, indonesiano, turco e polacco. Dizionari reali.' },
-      { title: '69 obiettivi · 15 liv.', desc: 'Un sistema di progressione che premia ogni parola trovata.' },
+      { title: '100 obiettivi · 15 liv.', desc: 'Un sistema di progressione che premia ogni parola trovata.' },
       { title: 'Nessun login forzato', desc: 'Inizia a giocare subito. Crea un account solo se vuoi sincronizzare.' },
       { title: 'Premium a pagamento unico', desc: 'Non è un abbonamento. Un solo pagamento elimina la pubblicità e sblocca le leghe private.' },
     ],
