@@ -1415,6 +1415,22 @@ ${localizations.translate('canYouDoBetter')}
       Future.microtask(() => _initializeChallenge());
     }
 
+    // Detectar cambio de DÍA y reinicializar. Si la app cruzó la medianoche en
+    // primer plano o el usuario vuelve al día siguiente sin que se disparara el
+    // ciclo background→`resumed` (p. ej. navegando entre pestañas, ya que esta
+    // pantalla se mantiene montada), el reto en memoria sería el de AYER y el
+    // cronómetro seguiría contando desde el inicio de ayer. Reinicializamos para
+    // que el tiempo y los puntos arranquen de CERO con el reto de hoy.
+    else if (_hasInitialized &&
+        !_isLoading &&
+        _challengeNumber != 0 &&
+        DailyChallengeService.getChallengeNumber() != _challengeNumber) {
+      _isLoading = true;
+      _completionShownThisSession = false;
+      _scoreTimer?.cancel();
+      Future.microtask(() => _initializeChallenge());
+    }
+
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(

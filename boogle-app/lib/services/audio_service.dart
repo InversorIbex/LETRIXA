@@ -6,13 +6,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AudioService {
   static final AudioPlayer _effectsPlayer = AudioPlayer();
   static final AudioPlayer _backgroundPlayer = AudioPlayer();
-  
+  // Reproductor dedicado para el "tic" de cuenta atrás (últimos 5 s) para que
+  // no corte ni sea cortado por los efectos de tap/acierto/error.
+  static final AudioPlayer _countdownPlayer = AudioPlayer();
+
   static double _masterVolume = 1.0;
   static bool _tapEnabled = true;
   static bool _successEnabled = true;
   static bool _errorEnabled = true;
   static bool _celebrationEnabled = true;
-  
+  static bool _countdownEnabled = true;
+
   static double _effectsVolume = 1.0;
   static double _backgroundVolume = 0.7;
 
@@ -34,7 +38,8 @@ class AudioService {
       _successEnabled = prefs.getBool('sound_success') ?? true; // ✅ Por defecto: true
       _errorEnabled = prefs.getBool('sound_error') ?? true; // ✅ Por defecto: true
       _celebrationEnabled = prefs.getBool('sound_celebration') ?? true; // ✅ Por defecto: true
-      
+      _countdownEnabled = prefs.getBool('sound_countdown') ?? true; // ✅ Por defecto: true
+
       _effectsVolume = prefs.getDouble('volume_effects') ?? 1.0;
       _backgroundVolume = prefs.getDouble('volume_background') ?? 0.7;
       
@@ -66,8 +71,33 @@ class AudioService {
       'success': prefs.getBool('sound_success') ?? true,
       'error': prefs.getBool('sound_error') ?? true,
       'celebration': prefs.getBool('sound_celebration') ?? true,
+      'countdown': prefs.getBool('sound_countdown') ?? true,
     };
   }
+
+  /// Reproducir el "tic" de cuenta atrás (últimos 5 segundos). Usa un
+  /// reproductor propio y el sonido `countdown.wav`.
+  static Future<void> playCountdown() async {
+    if (!_countdownEnabled || _masterVolume == 0) return;
+    try {
+      await _countdownPlayer.play(
+        AssetSource('sounds/countdown.wav'),
+        volume: _effectsVolume * _masterVolume,
+      );
+    } catch (e) {
+      debugPrint('Error playing countdown sound: $e');
+    }
+  }
+
+  /// Configurar sonido de cuenta atrás
+  static Future<void> setCountdownSound(bool enabled) async {
+    _countdownEnabled = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('sound_countdown', enabled);
+  }
+
+  /// Obtener estado del sonido de cuenta atrás
+  static bool get isCountdownEnabled => _countdownEnabled;
 
   /// Reproducir sonido de efecto
   static Future<void> play(String name) async {
@@ -140,6 +170,7 @@ class AudioService {
     try {
       await _effectsPlayer.stop();
       await _backgroundPlayer.stop();
+      await _countdownPlayer.stop();
     } catch (e) {
       debugPrint('Error stopping all sounds: $e');
     }

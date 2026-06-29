@@ -22,7 +22,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _successSound = true;
   bool _errorSound = true;
   bool _celebrationSound = true;
-  
+  bool _countdownSound = true;
+
   // Notification settings
   bool _notificationsEnabled = true;
   int _notificationHour = 9;
@@ -48,6 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _successSound = audioSettings['success'] ?? true;
       _errorSound = audioSettings['error'] ?? true;
       _celebrationSound = audioSettings['celebration'] ?? true;
+      _countdownSound = audioSettings['countdown'] ?? true;
       
       _notificationsEnabled = notificationsEnabled;
       _notificationHour = time['hour']!;
@@ -319,6 +321,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           await AudioService.setCelebrationSound(value);
                         },
                         Colors.amber.shade600,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildAudioToggle(
+                        l10n.translate('countdownSound'),
+                        Icons.timer,
+                        _countdownSound,
+                        (value) async {
+                          setState(() => _countdownSound = value);
+                          await AudioService.setCountdownSound(value);
+                          if (value) await AudioService.playCountdown();
+                        },
+                        Colors.orange.shade700,
                       ),
                     ],
                   ),

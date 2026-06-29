@@ -1061,5 +1061,6 @@
   "shareGetAchievements": "Play and earn your own achievements!",
   "shareAchievementTooltip": "Share achievement",
   "shareResultSubject": "My LETRIXA result",
-  "shareBeatScore": "Download LETRIXA and beat my score!"
+  "shareBeatScore": "Download LETRIXA and beat my score!",
+  "countdownSound": "Countdown sound"
 }

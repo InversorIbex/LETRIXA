@@ -1062,5 +1062,6 @@
   "shareGetAchievements": "Oyna ve kendi başarımlarını kazan!",
   "shareAchievementTooltip": "Başarımı paylaş",
   "shareResultSubject": "LETRIXA sonucum",
-  "shareBeatScore": "LETRIXA'yı indir ve puanımı geç!"
+  "shareBeatScore": "LETRIXA'yı indir ve puanımı geç!",
+  "countdownSound": "Geri sayım sesi"
 }
