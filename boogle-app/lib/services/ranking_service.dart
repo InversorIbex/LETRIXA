@@ -7,8 +7,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class RankingEntry {
   final int rank;
   final String displayName;
-  final int leagueLevel;       // 1-6
+
+  /// 1..11 (ver `elo_to_league`, migración 036).
+  final int leagueLevel;
+
+  /// Qué mide `score` depende del ranking, y son cosas distintas a propósito:
+  ///   • global → PUNTOS de temporada (cuánto has jugado y cómo te ha ido)
+  ///   • liga   → ELO (cómo de bueno eres ahora; sube y baja)
+  ///   • diario → puntos del reto de ese día
   final int score;
+
   final int? challengeAttempt; // solo ranking diario
 
   const RankingEntry({
@@ -40,7 +48,7 @@ class RankingEntry {
     rank:        pos,
     displayName: j['display_name'] as String? ?? '???',
     leagueLevel: _toInt(j['current_league'], fallback: 1),
-    score:       _toInt(j['season_score']),
+    score:       _toInt(j['elo'], fallback: 1000),
   );
 
   static int _toInt(dynamic v, {int fallback = 0}) {
@@ -105,38 +113,64 @@ class RankingResult {
 class RankingService {
   static final _supabase = Supabase.instance.client;
 
-  /// Nombres de las 6 ligas (índice 0 no usado)
-  static const leagueNames = [
+  /// Número de ligas (1..11). Son tramos de ELO desde la migración 036: antes
+  /// eran 6 y salían de los puntos de temporada, que medían cuánto juegas y no
+  /// cómo. Se ampliaron por arriba porque un jugador bueno tocaba techo y se
+  /// quedaba sin nada que perseguir.
+  ///
+  /// El nombre de cada liga se traduce con la clave `leagueTier<N>`.
+  static const leagueCount = 11;
+
+  static String leagueKey(int level) =>
+      'leagueTier${level.clamp(1, leagueCount)}';
+
+  /// Emoji de cada liga (índice 0 no usado).
+  static const leagueEmojis = [
     '',
-    'Arcilla',
-    'Bronce',
-    'Plata',
-    'Oro',
-    'Zafiro',
-    'Maestro LETRIXA',
+    '🌱', // 1  Iniciado
+    '🪨', // 2  Aprendiz
+    '🥉', // 3  Bronce
+    '⚪', // 4  Plata
+    '🥇', // 5  Oro
+    '🔷', // 6  Zafiro
+    '❤️', // 7  Rubí
+    '💎', // 8  Diamante
+    '👑', // 9  Maestro
+    '🏛️', // 10 Gran Maestro
+    '🔥', // 11 Leyenda
   ];
 
-  /// Puntos mínimos de temporada para cada liga (índice 0 no usado).
-  /// Coincide con `get_league_for_score` (migración 013).
+  /// ELO mínimo de cada liga (índice 0 no usado).
+  /// Coincide con `elo_to_league` (migración 036).
   static const leagueThresholds = [
     0,
-    0,      // 1 Arcilla
-    800,    // 2 Bronce
-    3000,   // 3 Plata
-    8000,   // 4 Oro
-    20000,  // 5 Zafiro
-    50000,  // 6 Maestro
+    0,     // 1  Iniciado
+    900,   // 2  Aprendiz
+    1000,  // 3  Bronce
+    1150,  // 4  Plata
+    1300,  // 5  Oro
+    1500,  // 6  Zafiro
+    1800,  // 7  Rubí
+    2200,  // 8  Diamante
+    2700,  // 9  Maestro
+    3500,  // 10 Gran Maestro
+    5000,  // 11 Leyenda
   ];
 
   /// Colores ARGB de cada liga (índice 0 no usado)
   static const leagueColors = [
     0xFF888780,
-    0xFFE27B5C,  // 1 Arcilla  (coral)
-    0xFFEF9F27,  // 2 Bronce   (amber)
-    0xFFB4B2A9,  // 3 Plata    (gray)
-    0xFFFFD700,  // 4 Oro      (gold)
-    0xFF378ADD,  // 5 Zafiro   (blue)
-    0xFF7F77DD,  // 6 Maestro  (purple)
+    0xFF9CA3AF,  // 1  Iniciado     (gris)
+    0xFFE27B5C,  // 2  Aprendiz     (coral)
+    0xFFEF9F27,  // 3  Bronce       (ámbar)
+    0xFFB4B2A9,  // 4  Plata        (gris claro)
+    0xFFFFD700,  // 5  Oro          (oro)
+    0xFF378ADD,  // 6  Zafiro       (azul)
+    0xFFE0245E,  // 7  Rubí         (rojo)
+    0xFF22D3EE,  // 8  Diamante     (cian)
+    0xFF7F77DD,  // 9  Maestro      (púrpura)
+    0xFFA855F7,  // 10 Gran Maestro (violeta)
+    0xFFFF7A00,  // 11 Leyenda      (naranja fuego)
   ];
 
   static Future<RankingResult?> fetchGlobal({
@@ -229,7 +263,10 @@ class RankingService {
       if (mr != null) {
         myRank = MyRankData(
           rank: mr['rank_in_language'] as int? ?? mr['rank_today'] as int?,
-          score: mr['season_score'] as int? ?? mr['challenge_pts'] as int? ?? 0,
+          // Cada ranking mide una cosa distinta (ver RankingEntry.score).
+          score: type == 'league'
+              ? (mr['elo'] as int? ?? 1000)
+              : (mr['challenge_pts'] as int? ?? mr['season_score'] as int? ?? 0),
           leagueLevel: mr['current_league'] as int? ?? 1,
           challengeAttempt: mr['challenge_attempt'] as int?,
         );

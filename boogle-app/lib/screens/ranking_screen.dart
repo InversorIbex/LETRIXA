@@ -44,16 +44,10 @@ class RankingScreenState extends State<RankingScreen>
   /// Último idioma de perfil visto, para detectar cambios hechos en Perfil.
   String? _lastProfileLang;
 
-  /// Keys de traducción para los nombres de ligas (índice 0-6)
-  static const _leagueNameKeys = [
-    '',
-    'leagueClay',
-    'leagueBronze',
-    'leagueSilver',
-    'leagueGold',
-    'leagueSapphire',
-    'leagueMaster',
-  ];
+  /// La tabla de umbrales de liga arranca plegada (11 ligas ocupan media
+  /// pantalla y empujaban la clasificación fuera de la vista).
+  bool _thresholdsExpanded = false;
+
 
   @override
   void initState() {
@@ -551,9 +545,8 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   String _leagueName(int league) {
-    final l10n = AppLocalizations.of(context);
-    final key = _leagueNameKeys[league.clamp(0, _leagueNameKeys.length - 1)];
-    return key.isEmpty ? '' : l10n.translate(key);
+    if (league <= 0) return '';
+    return AppLocalizations.of(context).translate(RankingService.leagueKey(league));
   }
 
   @override
@@ -911,9 +904,11 @@ class RankingScreenState extends State<RankingScreen>
                 ),
               ),
               Text(
-                type == 'daily'
-                    ? '$score ${l10n.translate('rankingsPtsToday')}'
-                    : '$score ${l10n.translate('rankingsPtsSeason')}',
+                type == 'league'
+                    ? 'ELO $score'
+                    : type == 'daily'
+                        ? '$score ${l10n.translate('rankingsPtsToday')}'
+                        : '$score ${l10n.translate('rankingsPtsSeason')}',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
@@ -961,12 +956,15 @@ class RankingScreenState extends State<RankingScreen>
 
   // ── Leyenda de umbrales de liga ────────────────────────────────────────────
 
-  /// Tarjeta que enumera los puntos de temporada necesarios para alcanzar
-  /// cada liga (de Maestro a Arcilla). Los umbrales viven en RankingService
-  /// y coinciden con la función `get_league_for_score` de la BD.
+  /// Tarjeta con el ELO necesario para cada liga (de Leyenda a Iniciado). Los
+  /// umbrales viven en RankingService y coinciden con `elo_to_league` (038).
+  ///
+  /// Empieza PLEGADA: son 11 ligas y desplegadas empujaban la clasificación
+  /// fuera de la pantalla, que es justo lo que el jugador ha venido a ver.
   Widget _buildLeagueThresholds(AppLocalizations l10n) {
-    // Índices 6..1 (Maestro arriba, Arcilla abajo).
-    final indices = [6, 5, 4, 3, 2, 1];
+    // De la liga más alta (Leyenda) a la más baja (Iniciado).
+    final indices = List<int>.generate(
+        RankingService.leagueCount, (i) => RankingService.leagueCount - i);
 
     String fmt(int n) => n
         .toString()
@@ -983,26 +981,41 @@ class RankingScreenState extends State<RankingScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.military_tech_rounded,
-                  size: 16, color: Colors.white.withValues(alpha: 0.7)),
-              const SizedBox(width: 6),
-              Text(
-                l10n.translate('rankingsLeagueThresholdsTitle'),
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+          InkWell(
+            onTap: () =>
+                setState(() => _thresholdsExpanded = !_thresholdsExpanded),
+            child: Row(
+              children: [
+                Icon(Icons.military_tech_rounded,
+                    size: 16, color: Colors.white.withValues(alpha: 0.7)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.translate('rankingsLeagueThresholdsTitle'),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                Icon(
+                  _thresholdsExpanded
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  color: Colors.white.withValues(alpha: 0.7),
+                ),
+              ],
+            ),
           ),
+          if (_thresholdsExpanded) ...[
           const SizedBox(height: 10),
           ...indices.map((i) {
             final color = Color(RankingService.leagueColors[i]);
             final min = RankingService.leagueThresholds[i];
-            final next = i < 6 ? RankingService.leagueThresholds[i + 1] : null;
+            final next = i < RankingService.leagueCount
+                ? RankingService.leagueThresholds[i + 1]
+                : null;
             final range = next != null
                 ? '${fmt(min)} – ${fmt(next - 1)}'
                 : '${fmt(min)}+';
@@ -1023,7 +1036,8 @@ class RankingScreenState extends State<RankingScreen>
                     ),
                   ),
                   Text(
-                    '$range ${l10n.translate('rankingsPtsShort')}',
+                    // Son tramos de ELO, no de puntos (migración 036).
+                    'ELO $range',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
@@ -1034,6 +1048,7 @@ class RankingScreenState extends State<RankingScreen>
               ),
             );
           }),
+          ],
         ],
       ),
     );
@@ -1106,7 +1121,12 @@ class RankingScreenState extends State<RankingScreen>
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${entry.score} pts',
+                // Cada ranking mide otra cosa: la liga es ELO; el global y el
+                // diario son PUNTOS (y decir "ELO 352" de unos puntos del reto
+                // diario es simplemente mentira).
+                type == 'league'
+                    ? 'ELO ${entry.score}'
+                    : '${entry.score} ${l10n.translate('points').toLowerCase()}',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 13,
@@ -1128,8 +1148,6 @@ class RankingScreenState extends State<RankingScreen>
     );
   }
 
-  String _leagueEmoji(int league) {
-    const emojis = ['', '🪨', '🥉', '⚪', '🥇', '💎', '👑'];
-    return emojis[league.clamp(0, 6)];
-  }
+  String _leagueEmoji(int league) =>
+      RankingService.leagueEmojis[league.clamp(0, RankingService.leagueCount)];
 }

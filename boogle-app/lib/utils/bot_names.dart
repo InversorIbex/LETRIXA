@@ -35,9 +35,13 @@ class BotNames {
   }
 
   /// Nombre del bot en el idioma dado (cae a inglés y, en último término, al id).
-  static String of(String botId, GameLanguage language) {
+  /// [fallback] es el nombre que trae el propio bot. Importa: los bots del
+  /// EMPAREJAMIENTO no están en este mapa (viven en `bot_profiles`, con nombre
+  /// de persona ya generado por el servidor), así que sin fallback acabarían
+  /// mostrando su id crudo ("bot_es_014") al jugador.
+  static String of(String botId, GameLanguage language, {String? fallback}) {
     final m = _names[_base(language)] ?? _names['en']!;
-    return m[botId] ?? _names['en']![botId] ?? botId;
+    return m[botId] ?? _names['en']![botId] ?? fallback ?? botId;
   }
 
   static const Map<String, Map<String, String>> _names = {

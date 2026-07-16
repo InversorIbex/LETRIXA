@@ -18,8 +18,9 @@ class VersionCheckResult {
 }
 
 class VersionCheckService {
+  // www (no el apex letrixa.app, que responde 308 y añadiría un salto).
   static const String _versionEndpoint =
-      'https://letrixa.vercel.app/version.json';
+      'https://www.letrixa.app/version.json';
   static const String _playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.letrixa.app';
   static const String _dismissedVersionKey = 'update_banner_dismissed_version';

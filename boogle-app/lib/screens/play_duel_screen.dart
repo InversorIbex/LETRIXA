@@ -97,6 +97,8 @@ class _PlayDuelScreenState extends State<PlayDuelScreen> {
               opponentWords: result.opponentWords,
               h2hWins: result.headToHeadWins,
               h2hLosses: result.headToHeadLosses,
+              elo: result.elo,
+              eloDelta: result.eloDelta,
               language: _accept!.language,
               readOnly: false,
               canRematch: true,

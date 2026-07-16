@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../models/game_room.dart';
+import '../models/word_level.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -36,6 +37,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   // está disponible, manda sobre la local para que la liga del perfil coincida
   // exactamente con la del ranking. -1 = aún no cargada / jugador no registrado.
   int _seasonScore = -1;
+
   int _seasonLeagueLevel = 0;
   int _multiplayerGames = 0;
   int _multiplayerWins = 0;
@@ -166,15 +168,12 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     });
   }
 
-  /// Devuelve el índice de liga 1..6 según la puntuación multijugador.
-  /// Idénticos umbrales que la función `get_league_for_score` de Supabase
-  /// (migración 013).
-  int _leagueLevelFromScore(int score) {
-    if (score >= 50000) return 6;
-    if (score >= 20000) return 5;
-    if (score >= 8000)  return 4;
-    if (score >= 3000)  return 3;
-    if (score >= 800)   return 2;
+  /// Índice de liga 1..11 a partir del ELO. Mismos umbrales que `elo_to_league`
+  /// en la BD (migración 036).
+  int _leagueLevelFromElo(int elo) {
+    for (var i = RankingService.leagueCount; i >= 1; i--) {
+      if (elo >= RankingService.leagueThresholds[i]) return i;
+    }
     return 1;
   }
 
@@ -192,7 +191,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     return l10n.translate('simpleLevelLegend');
   }
 
-  static const String _shareUrl = 'https://letrixa.vercel.app';
+  static const String _shareUrl = AppUrls.web;
 
   /// Botón pequeño de compartir para la cabecera de cada sección de stats.
   Widget _sectionShareButton(VoidCallback onTap) {
@@ -306,13 +305,15 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
               final text = '$name en LETRIXA\n'
                   '${l10n.translate('totalWords')}: $_totalWords\n'
                   '${l10n.translate('topWords')}: ${_topWords.take(3).map((e) => e.key).join(', ')}\n\n'
-                  'https://letrixa.com';
+                  '$_shareUrl';
               Share.share(text, subject: l10n.translate('shareProfile'));
             },
           ),
         ],
       ),
-      body: Container(
+      body: Stack(
+        children: [
+          Container(
         decoration: BoxDecoration(
           gradient: AppColors.primaryGradientFor(context),
         ),
@@ -355,6 +356,9 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                   ),
                 ),
         ),
+      ),
+
+        ],
       ),
     );
   }
@@ -597,21 +601,16 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     );
   }
 
-  /// Insignia de la liga actual (Arcilla → Maestro LETRIXA) calculada a
-  /// partir de la puntuación multijugador local. Los umbrales coinciden
-  /// con la función `get_league_for_score` de la migración 013 de
-  /// Supabase, por lo que la insignia local refleja el mismo tier que
-  /// vería el jugador al ir premium y subir su season_score.
+  /// Insignia de la liga actual. La liga es un tramo de ELO (migración 036) y el
+  /// ELO solo se mueve en multijugador, así que este dato viene SIEMPRE del
+  /// servidor: no hay forma honesta de calcularlo en local. Sin datos del
+  /// servidor todavía, se muestra el ELO de salida (1000).
   Widget _buildLeagueBadge() {
-    // Si tenemos la puntuación de temporada del servidor (misma fuente que
-    // Rankings) la usamos para que liga y puntos coincidan con el ranking.
-    // Si no, caemos a la puntuación local como fallback.
     final l10n = AppLocalizations.of(context);
-    final hasSeason = _seasonScore >= 0;
-    final score = hasSeason ? _seasonScore : _multiplayerScore;
-    final level = hasSeason && _seasonLeagueLevel > 0
-        ? _seasonLeagueLevel.clamp(1, RankingService.leagueNames.length - 1)
-        : _leagueLevelFromScore(score);
+    final elo = _seasonScore >= 0 ? _seasonScore : 1000;
+    final level = _seasonLeagueLevel > 0
+        ? _seasonLeagueLevel.clamp(1, RankingService.leagueCount)
+        : _leagueLevelFromElo(elo);
     final name = l10n.translate('leagueTier$level');
     final color = Color(RankingService.leagueColors[level]);
 
@@ -638,7 +637,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
           ),
           const SizedBox(width: 6),
           Text(
-            '· $score pts',
+            '· ELO $elo',
             style: TextStyle(
               color: color.withValues(alpha: 0.8),
               fontSize: 11,
@@ -653,34 +652,11 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
   Widget _buildLevelProgress() {
     final l10n = AppLocalizations.of(context);
     
-    final levels = [
-      {'name': l10n.translate('simpleLevelBeginner'), 'min': 0, 'max': 50, 'icon': '🌱'},
-      {'name': l10n.translate('simpleLevelAmateur'), 'min': 50, 'max': 150, 'icon': '📚'},
-      {'name': l10n.translate('simpleLevelExpert'), 'min': 150, 'max': 300, 'icon': '🎯'},
-      {'name': l10n.translate('simpleLevelMaster'), 'min': 300, 'max': 500, 'icon': '🏆'},
-      {'name': l10n.translate('simpleLevelLegend'), 'min': 500, 'max': 999999, 'icon': '👑'},
-    ];
-    
-    Map<String, dynamic>? currentLevel;
-    Map<String, dynamic>? nextLevel;
-    
-    for (int i = 0; i < levels.length; i++) {
-      if (_totalWords >= (levels[i]['min']! as int) && _totalWords < (levels[i]['max']! as int)) {
-        currentLevel = levels[i];
-        if (i + 1 < levels.length) nextLevel = levels[i + 1];
-        break;
-      }
-    }
-    
-    currentLevel ??= levels.last;
-    
-    final currentMin = currentLevel['min'] as int;
-    final currentMax = currentLevel['max'] as int;
-    final wordsInLevel = _totalWords - currentMin;
-    final totalNeeded = currentMax - currentMin;
-    final progress = (wordsInLevel / totalNeeded).clamp(0.0, 1.0);
-    final wordsRemaining = currentMax - _totalWords;
-    
+    final currentLevel = WordLevel.forWords(_totalWords);
+    final nextLevel = WordLevel.nextAfter(currentLevel);
+    final progress = WordLevel.progress(_totalWords);
+    final wordsRemaining = WordLevel.wordsToNext(_totalWords);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
@@ -698,10 +674,10 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
             children: [
               Row(
                 children: [
-                  Text(currentLevel['icon'] as String, style: const TextStyle(fontSize: 24)),
+                  Text(currentLevel.icon, style: const TextStyle(fontSize: 24)),
                   const SizedBox(width: 8),
                   Text(
-                    currentLevel['name'] as String,
+                    '${l10n.translate(currentLevel.nameKey)} · ${l10n.translate('levelShort')}${currentLevel.level}',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary),
                   ),
                 ],
@@ -713,11 +689,11 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                     children: [
                       Icon(Icons.arrow_forward, size: 16, color: Colors.grey.shade400),
                       const SizedBox(width: 4),
-                      Text(nextLevel['icon'] as String, style: const TextStyle(fontSize: 20)),
+                      Text(nextLevel.icon, style: const TextStyle(fontSize: 20)),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          nextLevel['name'] as String,
+                          l10n.translate(nextLevel.nameKey),
                           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -761,7 +737,7 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
                     l10n
                         .translate('remainingForLevel')
                         .replaceAll('{count}', '$wordsRemaining')
-                        .replaceAll('{level}', '${nextLevel['name']}'),
+                        .replaceAll('{level}', l10n.translate(nextLevel.nameKey)),
                     style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
                     overflow: TextOverflow.ellipsis,
                   ),

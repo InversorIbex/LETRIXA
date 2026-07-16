@@ -11,7 +11,10 @@ import '../utils/constants.dart';
 import '../utils/error_messages.dart';
 
 class JoinRoomScreen extends StatefulWidget {
-  const JoinRoomScreen({super.key});
+  /// Código de sala prerrellenado (llega desde un enlace /join/<código>).
+  final String? initialCode;
+
+  const JoinRoomScreen({super.key, this.initialCode});
 
   @override
   State<JoinRoomScreen> createState() => _JoinRoomScreenState();
@@ -26,6 +29,10 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
   @override
   void initState() {
     super.initState();
+    final code = widget.initialCode;
+    if (code != null && code.isNotEmpty) {
+      _codeController.text = code.toUpperCase();
+    }
     // 🆕 Limpiar salas antiguas al entrar
     RoomCleanupService.cleanupOldRooms();
   }

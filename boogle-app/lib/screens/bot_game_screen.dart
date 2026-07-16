@@ -6,6 +6,8 @@
 // Fases: intro (bocadillo de reto) → playing → roundBreak → finished.
 
 import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,16 +20,39 @@ import '../services/audio_service.dart';
 import '../services/bot_engine.dart';
 import '../services/bot_progress_service.dart';
 import '../services/dictionary_service.dart';
+import '../services/matchmaking_service.dart';
+import '../services/stats_service.dart';
 import '../services/game_service.dart';
 import '../services/haptic_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/bot_phrases.dart';
 import '../utils/bot_taunts.dart';
 import '../utils/constants.dart';
+import '../utils/reactions.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/confetti_animation.dart';
+import '../widgets/reaction_bar.dart';
 
 enum _Phase { intro, playing, roundBreak, finished }
+
+/// Datos de una partida contra bot que PUNTÚA para la Liga.
+///
+/// Solo la rellena el emparejamiento (multijugador contra desconocidos), cuando
+/// no aparece ningún humano en 8 s. En el modo Bot de siempre (el de escalar el
+/// roster a estrellas) es null: aquello no toca el ELO.
+class RankedBotMatch {
+  final String botId;
+  final int botElo;
+  final GameLanguage language;
+  final int boardSize;
+
+  const RankedBotMatch({
+    required this.botId,
+    required this.botElo,
+    required this.language,
+    required this.boardSize,
+  });
+}
 
 class BotGameScreen extends StatefulWidget {
   const BotGameScreen({
@@ -36,12 +61,18 @@ class BotGameScreen extends StatefulWidget {
     required this.boardSize,
     required this.rounds,
     required this.seconds,
+    this.ranked,
   });
 
   final BotPlayer bot;
   final int boardSize;
   final int rounds;
   final int seconds;
+
+  /// Si viene, la partida puntúa para la Liga y NO cuenta para la progresión
+  /// del modo Bot (estrellas, puntos de combate, logros de bot): son dos
+  /// sistemas distintos y mezclarlos ensuciaría ambos.
+  final RankedBotMatch? ranked;
 
   @override
   State<BotGameScreen> createState() => _BotGameScreenState();
@@ -80,6 +111,9 @@ class _BotGameScreenState extends State<BotGameScreen> {
   BotEngine? _engine;
 
   // Resultado final
+  // ELO tras una partida PUNTUABLE (solo en el modo emparejamiento).
+  int? _rankedElo;
+  int _rankedEloDelta = 0;
   int _earnedStars = 0;
   int _earnedBattlePoints = 0; // puntos de combate ganados en la partida
   bool _leveledUp = false; // ¿la partida ha hecho subir de nivel al bot?
@@ -89,10 +123,25 @@ class _BotGameScreenState extends State<BotGameScreen> {
   String _endPhrase = ''; // bocadillo al terminar
   String _humanAvatar = ''; // avatar del jugador (para los marcadores visuales)
 
+  // ── Reacciones (solo en partida de emparejamiento) ────────────────────────
+  // El rival se presenta como un jugador más, así que nada de bocadillos de
+  // bot: se comunica con los mismos 5 emojis que tiene el humano.
+  ReactionKind? _myReaction;
+  int _myReactionStamp = 0;
+  ReactionKind? _oppReaction;
+  int _oppReactionStamp = 0;
+  final Random _rng = Random();
+
+  /// Partida del emparejamiento: el rival debe parecer una persona.
+  bool get _isRanked => widget.ranked != null;
+
+  bool _initialized = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_phase == _Phase.intro && _board.isEmpty && _taunt.isEmpty) {
+    if (!_initialized) {
+      _initialized = true;
       _init();
     }
   }
@@ -105,7 +154,7 @@ class _BotGameScreenState extends State<BotGameScreen> {
     if (!mounted) return;
     setState(() {
       _selectionMode = SelectionMode.values[modeIndex];
-      _taunt = BotTaunts.random(widget.bot, _language);
+      if (!_isRanked) _taunt = BotTaunts.random(widget.bot, _language);
       _humanAvatar = auth.avatar ?? '';
     });
     // Cargar el diccionario durante la intro para que isValidWord (síncrono)
@@ -117,10 +166,69 @@ class _BotGameScreenState extends State<BotGameScreen> {
   void dispose() {
     _timer?.cancel();
     _autoTimer?.cancel();
+    _replyTimer?.cancel();
     _engine?.dispose();
     AudioService.stopBackground();
     AudioService.stopAll();
     super.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Reacciones
+  // ---------------------------------------------------------------------------
+  Timer? _replyTimer;
+
+  void _sendReaction(ReactionKind kind) {
+    setState(() {
+      _myReaction = kind;
+      _myReactionStamp++;
+    });
+    // El rival contesta a veces, no siempre: contestar SIEMPRE, y al instante,
+    // es justo lo que delataría que no hay una persona al otro lado.
+    if (_rng.nextDouble() < 0.65) {
+      _replyTimer?.cancel();
+      _replyTimer = Timer(
+        Duration(milliseconds: 900 + _rng.nextInt(2600)),
+        () => _receiveReaction(
+          ReactionKind.values[_rng.nextInt(ReactionKind.values.length)],
+        ),
+      );
+    }
+  }
+
+  void _receiveReaction(ReactionKind kind) {
+    if (!mounted) return;
+    setState(() {
+      _oppReaction = kind;
+      _oppReactionStamp++;
+    });
+  }
+
+  /// Botonera + burbujas de las reacciones (intro y descanso entre rondas).
+  Widget _reactionsPanel() {
+    return Column(
+      children: [
+        SizedBox(
+          height: 40,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ReactionBubble(
+                reaction: _oppReaction,
+                stamp: _oppReactionStamp,
+              ),
+              ReactionBubble(
+                reaction: _myReaction,
+                stamp: _myReactionStamp,
+                alignRight: true,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Center(child: ReactionBar(onSend: _sendReaction)),
+      ],
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -187,9 +295,19 @@ class _BotGameScreenState extends State<BotGameScreen> {
 
     if (_round < widget.rounds) {
       setState(() {
-        _roundPhrase = BotPhrases.round(widget.bot, _language);
+        if (!_isRanked) _roundPhrase = BotPhrases.round(widget.bot, _language);
         _phase = _Phase.roundBreak;
       });
+      // El rival "humano" abre el descanso con una reacción de vez en cuando.
+      if (_isRanked && _rng.nextDouble() < 0.5) {
+        _replyTimer?.cancel();
+        _replyTimer = Timer(
+          Duration(milliseconds: 1200 + _rng.nextInt(2000)),
+          () => _receiveReaction(
+            ReactionKind.values[_rng.nextInt(ReactionKind.values.length)],
+          ),
+        );
+      }
     } else {
       _endMatch();
     }
@@ -201,8 +319,10 @@ class _BotGameScreenState extends State<BotGameScreen> {
         BotPlayer.starsFor(humanScore: _humanTotal, botScore: _botTotal);
     _earnedStars = stars;
     // El bot gana cuando NO gana el humano y no hay empate.
-    _endPhrase = BotPhrases.end(widget.bot, _language,
-        botWon: _botTotal > _humanTotal);
+    if (!_isRanked) {
+      _endPhrase = BotPhrases.end(widget.bot, _language,
+          botWon: _botTotal > _humanTotal);
+    }
 
     // IMPORTANTE: mostrar la pantalla de resultado YA. La persistencia, los
     // logros y el audio van DESPUÉS y envueltos en try/catch para que un fallo
@@ -212,6 +332,52 @@ class _BotGameScreenState extends State<BotGameScreen> {
       _phase = _Phase.finished;
       _showConfetti = won;
     });
+
+    // ── Estadísticas del jugador ───────────────────────────────────────────
+    // Va ANTES del reparto ranked/no-ranked porque cuenta en los dos: las
+    // palabras que encuentras contra un bot son palabras que has encontrado, y
+    // sin esto no sumaban en el perfil (ni en el nivel, ni en los logros de
+    // palabras) — el modo Bot llevaba desde su estreno sin registrar nada.
+    try {
+      await StatsService.updateMultiplayerStats(
+        wordsFound: _humanWords.length,
+        totalScore: _humanTotal,
+        won: won,
+        boardSize: widget.boardSize,
+      );
+      for (final w in _humanWords) {
+        await StatsService.saveWordToHistory(w);
+      }
+    } catch (e) {
+      debugPrint('BotGame stats error: $e');
+    }
+
+    // ── Partida puntuable (emparejamiento) ────────────────────────────────
+    // Registra el resultado y aplica el ELO. Sustituye por completo a la
+    // progresión del modo Bot: esta partida no da estrellas ni puntos de
+    // combate contra un bot del roster, porque el rival no es de ese roster.
+    final ranked = widget.ranked;
+    if (ranked != null) {
+      try {
+        final result = await MatchmakingService.reportBotMatch(
+          botId: ranked.botId,
+          botElo: ranked.botElo,
+          myScore: _humanTotal,
+          botScore: _botTotal,
+          language: ranked.language,
+          boardSize: ranked.boardSize,
+        );
+        if (mounted) {
+          setState(() {
+            _rankedElo = result.elo;
+            _rankedEloDelta = result.eloDelta;
+          });
+        }
+      } catch (e) {
+        debugPrint('BotGame ranked report error: $e');
+      }
+      return;
+    }
 
     // Persistencia + logros (no debe romper la pantalla final).
     try {
@@ -565,8 +731,11 @@ class _BotGameScreenState extends State<BotGameScreen> {
                   fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 14),
-            _speechBubble(_taunt.isEmpty ? '...' : _taunt,
-                tailTop: true, center: true),
+            if (_isRanked)
+              _reactionsPanel()
+            else
+              _speechBubble(_taunt.isEmpty ? '...' : _taunt,
+                  tailTop: true, center: true),
             const SizedBox(height: 28),
             SizedBox(
               width: double.infinity,
@@ -902,8 +1071,11 @@ class _BotGameScreenState extends State<BotGameScreen> {
             ],
           ),
           const SizedBox(height: 24),
-          // Bocadillo del bot.
-          if (_roundPhrase.isNotEmpty)
+          // Entre rondas: reacciones si el rival es "una persona", bocadillo del
+          // bot si es el modo Bot de siempre.
+          if (_isRanked)
+            _reactionsPanel()
+          else if (_roundPhrase.isNotEmpty)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -989,6 +1161,71 @@ class _BotGameScreenState extends State<BotGameScreen> {
     );
   }
 
+  /// ELO tras una partida puntuable. Mientras el servidor responde se muestra un
+  /// hueco (la pantalla de resultado NO espera a la red).
+  ///
+  /// Un delta 0 con la partida ya registrada significa que no puntuó: tope
+  /// diario alcanzado, o el ELO ya está en el techo a partir del cual los bots
+  /// no suben (ahí las partidas contra máquina son amistosas).
+  Widget _rankedEloBadge(AppLocalizations l10n) {
+    if (_rankedElo == null) {
+      return const SizedBox(
+        height: 44,
+        width: 44,
+        child: Center(
+          child: SizedBox(
+            height: 20,
+            width: 20,
+            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+          ),
+        ),
+      );
+    }
+
+    final delta = _rankedEloDelta;
+    final color = delta > 0
+        ? AppColors.secondary
+        : delta < 0
+            ? AppColors.error
+            : Colors.white70;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.military_tech_rounded,
+              color: Color(0xFFFFD54F), size: 24),
+          const SizedBox(width: 8),
+          Text(
+            'ELO $_rankedElo',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (delta != 0) ...[
+            const SizedBox(width: 8),
+            Text(
+              delta > 0 ? '+$delta' : '$delta',
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildFinished(AppLocalizations l10n) {
     final won = _humanTotal > _botTotal;
     final draw = _humanTotal == _botTotal;
@@ -1015,20 +1252,24 @@ class _BotGameScreenState extends State<BotGameScreen> {
                     fontSize: 26,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
-            // Estrellas
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                3,
-                (i) => Icon(
-                  i < _earnedStars
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
-                  color: const Color(0xFFFFD54F),
-                  size: 44,
+            // En una partida puntuable manda el ELO: las estrellas y los puntos
+            // de combate son del modo Bot (escalar el roster) y aquí no aplican.
+            if (widget.ranked != null)
+              _rankedEloBadge(l10n)
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  3,
+                  (i) => Icon(
+                    i < _earnedStars
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    color: const Color(0xFFFFD54F),
+                    size: 44,
+                  ),
                 ),
               ),
-            ),
             if (_leveledUp) ...[
               const SizedBox(height: 14),
               _levelUpBadge(l10n),

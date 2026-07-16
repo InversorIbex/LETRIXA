@@ -311,6 +311,12 @@ class _ResultsScreenState extends State<ResultsScreen>
                           const SizedBox(height: 12),
                           _buildTiebreakBanner(),
                         ],
+                        // Solo en partidas de emparejamiento: las salas privadas
+                        // (código/QR) no mueven la Liga.
+                        if (gameProvider.isRankedMatch) ...[
+                          const SizedBox(height: 16),
+                          _buildEloBanner(gameProvider),
+                        ],
                         const SizedBox(height: 32),
                         _buildPlayersList(),
                         const SizedBox(height: 32),
@@ -326,6 +332,64 @@ class _ResultsScreenState extends State<ResultsScreen>
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// ELO resultante de una partida de emparejamiento. El registro va por red al
+  /// terminar (GameProvider._reportRankedMatch), así que puede tardar un
+  /// instante: hasta que llega, un indicador de carga.
+  Widget _buildEloBanner(GameProvider gameProvider) {
+    final result = gameProvider.rankedEloResult;
+
+    if (result?.elo == null) {
+      return const SizedBox(
+        height: 24,
+        width: 24,
+        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+      );
+    }
+
+    final delta = result!.eloDelta;
+    final color = delta > 0
+        ? AppColors.secondary
+        : delta < 0
+            ? AppColors.error
+            : Colors.white70;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.military_tech_rounded,
+              color: Color(0xFFFFD54F), size: 24),
+          const SizedBox(width: 8),
+          Text(
+            'ELO ${result.elo}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (delta != 0) ...[
+            const SizedBox(width: 8),
+            Text(
+              delta > 0 ? '+$delta' : '$delta',
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -943,7 +1007,7 @@ class _ResultsScreenState extends State<ResultsScreen>
     final text = '🏆 ${l10n.translate('shareMultiTitle')}\n'
         '${isWinner ? '🥇 ${l10n.translate('shareMultiWon')}' : '🎮 ${l10n.translate('shareMultiPlayed')}'}\n'
         '📝 $statsLine\n'
-        '${l10n.translate('shareMultiCta')}';
+        '${l10n.translate('shareMultiCta')}\n${AppUrls.playStore}';
     await Share.share(text, subject: l10n.translate('shareMultiSubject'));
   }
 

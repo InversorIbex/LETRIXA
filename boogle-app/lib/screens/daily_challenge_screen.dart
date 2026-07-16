@@ -15,6 +15,7 @@ import '../services/audio_service.dart';
 import '../services/haptic_service.dart';
 import '../services/achievement_service.dart';
 import '../widgets/confetti_animation.dart';
+import '../widgets/game_tips.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import '../utils/daily_result_messages.dart';
@@ -42,6 +43,17 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
 
   final GlobalKey _screenshotKey = GlobalKey();
   final GlobalKey _boardKey = GlobalKey();
+
+  // ── Guiado del primer reto ─────────────────────────────────────────────────
+  // Los pasos NO avanzan con un botón: avanzan cuando el jugador HACE lo que se
+  // le pide (completa las 7 letras, envía el intento). Un carrusel de textos se
+  // lee y se olvida; esto se aprende jugando.
+  //   0 → toca letras hasta formar 7    (objetivo: tablero)
+  //   1 → pulsa ENVIAR                  (objetivo: botón, que está más abajo)
+  //   2 → qué significan los colores    (objetivo: los intentos)
+  final GlobalKey _submitKey = GlobalKey();
+  final GlobalKey _attemptsKey = GlobalKey();
+  int? _tipStep;
   
   String? _dailyWord;
   List<List<String>> _board = [];
@@ -152,6 +164,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
         final won = result['won'] as bool;
         final statesEncoded = result['statesEncoded'] as String?;
         final attemptsEncoded = result['attemptsEncoded'] as String?;
+        final savedWord = result['word'] as String?;
 
         // Restaurar grid de colores y palabras (necesarios para que el
         // tablero y el share muestren los intentos previos correctamente).
@@ -162,11 +175,22 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
           _attemptWords = _decodeAttemptWords(attemptsEncoded);
         }
 
+        // NO se restaura `result['challengeNumber']`: el detector de cambio de
+        // día del build() compara _challengeNumber con getChallengeNumber(), y
+        // un número guardado distinto (p. ej. resultados escritos por versiones
+        // antiguas con el contador desfasado) dispararía una reinicialización en
+        // bucle infinito. El resultado está indexado por fecha, así que el reto
+        // de hoy es siempre el de hoy.
         setState(() {
           _isCompleted = true;
           _isWon = won;
           _currentAttempt = attempts;
-          _challengeNumber = result['challengeNumber'] as int;
+          // La palabra jugada manda sobre la calculada: en dispositivos con
+          // resultados antiguos desfasados, la vista de "completado" y el share
+          // deben mostrar la palabra que el usuario realmente jugó.
+          if (savedWord != null && savedWord.isNotEmpty) {
+            _dailyWord = savedWord.toUpperCase();
+          }
           _isLoading = false;
         });
         
@@ -214,6 +238,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     // de reiniciarse a 0 / al máximo.
     _startTime = await DailyChallengeService.getOrCreateStartTime(_language);
     _startScoreTimer();
+
+    // El guiado arranca con el reto ya cargado (antes no habría tablero que
+    // señalar).
+    await _maybeStartTips();
   }
 
   /// Arranca el cronómetro de 1 s que actualiza el tiempo transcurrido y los
@@ -535,6 +563,14 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   }
 
   void _onCellTap(int row, int col) async {
+    // El guiado mira el estado DESPUÉS del toque (ver _syncTips): así el paso 1
+    // ("pulsa ENVIAR") aparece justo cuando la palabra llega a 7 letras. El
+    // retardo no es cosmético: este método hace `await` (háptica, audio) antes
+    // de su setState, así que un microtask leería la palabra ANTERIOR.
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted) _syncTips();
+    });
+
     if (_isCompleted || _currentAttempt >= 5) return;
     
     final cellKey = '$row,$col';
@@ -612,7 +648,59 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     }
   }
 
+  /// Enciende el guiado si es el primer reto que juega esta instalación.
+  Future<void> _maybeStartTips() async {
+    if (!await GameTipsService.shouldShow(GameTipSet.daily)) return;
+    if (mounted && !_isCompleted) setState(() => _tipStep = 0);
+  }
+
+  Future<void> _endTips() async {
+    await GameTipsService.markSeen(GameTipSet.daily);
+    if (mounted) setState(() => _tipStep = null);
+  }
+
+  /// El guiado sigue al juego: en cuanto el jugador hace lo que se le pide, el
+  /// consejo pasa al siguiente por su cuenta.
+  void _syncTips() {
+    final step = _tipStep;
+    if (step == null) return;
+    if (step == 0 && (_currentWord?.length ?? 0) == 7) {
+      setState(() => _tipStep = 1);
+    } else if (step == 1 && _currentAttempt > 0) {
+      setState(() => _tipStep = 2);
+    }
+  }
+
+  /// La burbuja del paso actual (o nada).
+  Widget _tipsOverlay(AppLocalizations l10n) {
+    final step = _tipStep;
+    if (step == null || _isCompleted) return const SizedBox.shrink();
+
+    const messages = [
+      'tipDailySevenLetters',
+      'tipDailySubmit',
+      'tipDailyColors',
+    ];
+    final targets = [_boardKey, _submitKey, _attemptsKey];
+    final isLast = step == messages.length - 1;
+
+    return GameTipBubble(
+      message: l10n.translate(messages[step]),
+      targetKey: targets[step],
+      stepLabel: '${step + 1}/${messages.length}',
+      // Los dos primeros pasos no tienen "Siguiente": se avanza jugando. El
+      // último sí, porque no hay nada más que hacer que entenderlo.
+      onNext: isLast ? _endTips : null,
+      nextLabelKey: 'tipGotIt',
+      onDismiss: _endTips,
+    );
+  }
+
   Future<void> _submitAttempt() async {
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) _syncTips();
+    });
+
     final localizations = AppLocalizations.of(context);
     
     if (_currentPath.length != 7 || _currentWord == null) {
@@ -1367,6 +1455,7 @@ ${_isWon ? '✅' : '❌'} $attemptText
 
 $emojiGrid
 ${localizations.translate('canYouDoBetter')}
+${AppUrls.playStore}
 ''';
       
       await Share.share(
@@ -1472,7 +1561,9 @@ ${localizations.translate('canYouDoBetter')}
                   ]
                 : null,
           ),
-          body: Container(
+          body: Stack(
+            children: [
+              Container(
             decoration: BoxDecoration(
           gradient: AppColors.primaryGradientFor(context),
             ),
@@ -1674,6 +1765,7 @@ ${localizations.translate('canYouDoBetter')}
                                 
                                 if (_currentWord != null && _currentWord!.length == 7)
                                   ElevatedButton(
+                                    key: _submitKey,
                                     onPressed: _submitAttempt,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.success,
@@ -1704,6 +1796,7 @@ ${localizations.translate('canYouDoBetter')}
                           _buildAlreadyCompletedView(_isWon)
                         else
                           Container(
+                          key: _attemptsKey,
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
@@ -1796,6 +1889,13 @@ ${localizations.translate('canYouDoBetter')}
                 },
               ),
             ),
+          ),
+
+              // Consejos del primer reto: se guía letra a letra hasta enviar la
+              // primera palabra, y ahí se explican los colores — que es lo único
+              // que no se deduce jugando.
+              _tipsOverlay(localizations),
+            ],
           ),
         ),
       ),

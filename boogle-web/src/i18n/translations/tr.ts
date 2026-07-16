@@ -118,6 +118,20 @@ export const tr: Translations = {
     download: "LETRIXA'yı indir",
     challengeLabel: 'Meydan okuma:',
   },
+  join: {
+    title: 'Bir LETRIXA oyununa davet edildin',
+    descAndroid: "Oyun açılıyor… LETRIXA yüklü değilse seni Google Play'e götürürüz.",
+    descDesktop: 'Bu kodu girerek Android telefonundaki LETRIXA uygulamasından katıl.',
+    download: "LETRIXA'yı indir",
+    codeLabel: 'Kod:',
+  },
+  friend: {
+    title: 'LETRIXA’da bir arkadaşlık isteği',
+    descAndroid: 'LETRIXA açılıyor… Arkadaş olmak için isteği uygulamada kabul et. Yüklü değilse seni Google Play’e götürürüz.',
+    descDesktop: 'Biri LETRIXA’da arkadaşın olmak istiyor. Kabul etmek için bu bağlantıyı LETRIXA yüklü Android telefonunda aç.',
+    download: 'LETRIXA’yı indir',
+    codeLabel: 'Kod:',
+  },
   legal: {
     back: '← Ana sayfaya dön',
     lastUpdated: 'Son güncelleme: 1 Ocak 2026 · Sürüm 1.0.0',

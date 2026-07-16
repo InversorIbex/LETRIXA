@@ -10,8 +10,12 @@ import '../services/dictionary_service.dart';
 import '../services/audio_service.dart';
 import '../services/game_service.dart';
 import '../services/haptic_service.dart';
+import '../services/reaction_service.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
+import '../utils/reactions.dart';
+import '../widgets/avatar_widget.dart';
+import '../widgets/reaction_bar.dart';
 
 class GameScreen extends StatefulWidget {
   final String roomId;
@@ -48,6 +52,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   bool _wasOffline = false;
 
+  // ── Reacciones ─────────────────────────────────────────────────────────────
+  ReactionService? _reactions;
+  ReactionKind? _myReaction;
+  int _myReactionStamp = 0;
+  ReactionKind? _oppReaction;
+  int _oppReactionStamp = 0;
+  bool _reactionBarOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,7 +73,30 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       if (_gameProvider!.currentBoard == null && _gameProvider!.currentRoom != null) {
         _gameProvider!.loadCurrentRoundForClient(widget.roomId);
       }
+
+      final playerId = context.read<AuthProvider>().playerId;
+      if (playerId != null) {
+        _reactions = ReactionService(
+          roomCode: widget.roomId,
+          playerId: playerId,
+        )..connect((kind) {
+            if (!mounted) return;
+            setState(() {
+              _oppReaction = kind;
+              _oppReactionStamp++;
+            });
+          });
+      }
     });
+  }
+
+  void _sendReaction(ReactionKind kind) {
+    setState(() {
+      _myReaction = kind;
+      _myReactionStamp++;
+      _reactionBarOpen = false;
+    });
+    _reactions?.send(kind);
   }
 
   /// Cuando la red vuelve tras una caída (modo avión, túnel, wifi inestable)
@@ -136,6 +171,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     _autoValidationTimer?.cancel();
     _shortWordHintTimer?.cancel();
     _connectivitySub?.cancel();
+    _reactions?.dispose();
     AudioService.stopAll();
     super.dispose();
   }
@@ -533,7 +569,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = AppColors.surfaceFor(context);
-    final cardDivider = isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300;
 
     if (gameProvider.currentBoard == null) {
       return PopScope(
@@ -601,9 +636,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 onPressed: _showHint,
                 tooltip: l10n.translate('hint'),
               ),
+              IconButton(
+                icon: Icon(_reactionBarOpen
+                    ? Icons.emoji_emotions
+                    : Icons.emoji_emotions_outlined),
+                onPressed: () =>
+                    setState(() => _reactionBarOpen = !_reactionBarOpen),
+                tooltip: l10n.translate('reactions'),
+              ),
             ],
           ),
-          body: Container(
+          body: Stack(
+            children: [
+              Container(
             decoration: BoxDecoration(
           gradient: AppColors.primaryGradientFor(context)),
             child: SafeArea(
@@ -635,6 +680,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       ],
                     ),
                   ),
+
+                  // Marcador de los dos rivales: quién juega, cuántas palabras
+                  // lleva cada uno y cuántos puntos. Va ARRIBA, pegado al
+                  // reloj, porque durante la ronda se mira de reojo entre
+                  // palabra y palabra: al pie de la pantalla obligaba a apartar
+                  // la vista del tablero.
+                  _buildScoreboard(gameProvider, authProvider, isDark, cardBg),
 
                   // Tablero — Expanded para ocupar espacio central
                   Expanded(
@@ -718,46 +770,206 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     ),
                   ),
 
-                  const SizedBox(height: 12),
-
-                  // Stats
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
-                        blurRadius: 10, offset: const Offset(0, 4),
-                      )],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildStatItem(
-                          icon: Icons.emoji_events,
-                          label: l10n.translate('points'),
-                          value: '${gameProvider.playerScores[authProvider.playerId ?? ''] ?? 0}',
-                          color: AppColors.accent,
-                        ),
-                        Container(width: 2, height: 40, color: cardDivider),
-                        _buildStatItem(
-                          icon: Icons.check_circle,
-                          label: l10n.translate('words'),
-                          value: '${(gameProvider.playerWords[authProvider.playerId ?? ''] ?? []).length}',
-                          color: AppColors.success,
-                        ),
-                      ],
-                    ),
-                  ),
-
                   const SizedBox(height: 16),
                 ],
               ),
             ),
           ),
+
+              // El SELECTOR de reacción flota sobre la partida para no robarle
+              // sitio al tablero, que es lo único que el jugador está mirando.
+              // Cae justo bajo su botón de la barra, de donde sale.
+              // Las burbujas ya no van aquí: viven en el marcador, sobre el
+              // avatar de quien reacciona (ver _buildScoreboardSide).
+              if (_reactionBarOpen)
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  top: 8,
+                  child: ReactionBar(onSend: _sendReaction, compact: true),
+                ),
+            ],
+          ),
         ),
+    );
+  }
+
+  /// Marcador de los dos jugadores, lado a lado.
+  ///
+  /// El rival se saca de `players` descartándome a mí, no por `isHost`: en una
+  /// sala emparejada el anfitrión lo decide el servidor y aquí puedo ser
+  /// cualquiera de los dos. Mientras `players` no haya llegado por Realtime,
+  /// el hueco del rival se dibuja igual con un marcador a cero — así el
+  /// marcador no cambia de altura al aparecer el otro y el tablero no salta.
+  Widget _buildScoreboard(
+    GameProvider gameProvider,
+    AuthProvider authProvider,
+    bool isDark,
+    Color cardBg,
+  ) {
+    final myId = authProvider.playerId ?? '';
+    final rivals = gameProvider.players.where((p) => p.id != myId);
+    final opponent = rivals.isEmpty ? null : rivals.first;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildScoreboardSide(
+              name: authProvider.displayName ?? authProvider.playerName ?? '—',
+              avatar: authProvider.avatar ?? 'Avatar_1',
+              accent: AppColors.secondary,
+              words: (gameProvider.playerWords[myId] ?? const []).length,
+              points: gameProvider.playerScores[myId] ?? 0,
+              reaction: _myReaction,
+              reactionStamp: _myReactionStamp,
+            ),
+          ),
+          Container(
+            width: 2,
+            height: 44,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            color: AppColors.textSecondaryFor(context).withValues(alpha: 0.25),
+          ),
+          Expanded(
+            child: _buildScoreboardSide(
+              name: opponent?.name ?? '—',
+              avatar: opponent?.avatar ?? 'Avatar_1',
+              accent: AppColors.pink,
+              words: (gameProvider.playerWords[opponent?.id ?? ''] ?? const []).length,
+              points: gameProvider.playerScores[opponent?.id ?? ''] ?? 0,
+              reaction: _oppReaction,
+              reactionStamp: _oppReactionStamp,
+              alignRight: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Un lado del marcador. La reacción se dibuja sobre el avatar de quien la
+  /// manda: así se ve DE QUIÉN es sin necesidad de etiquetarla.
+  Widget _buildScoreboardSide({
+    required String name,
+    required String avatar,
+    required Color accent,
+    required int words,
+    required int points,
+    required ReactionKind? reaction,
+    required int reactionStamp,
+    bool alignRight = false,
+  }) {
+    final l10n = AppLocalizations.of(context);
+
+    final header = [
+      Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          AvatarWidget(
+            avatar: avatar,
+            size: 34,
+            showBorder: true,
+            borderColor: accent,
+          ),
+          Positioned(
+            bottom: -6,
+            child: ReactionBubble(
+              reaction: reaction,
+              stamp: reactionStamp,
+              alignRight: alignRight,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: alignRight ? TextAlign.right : TextAlign.left,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimaryFor(context),
+          ),
+        ),
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment:
+          alignRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisAlignment:
+              alignRight ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: alignRight ? header.reversed.toList() : header,
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment:
+              alignRight ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: [
+            _scoreChip(
+              icon: Icons.check_circle,
+              value: '$words',
+              color: AppColors.success,
+              tooltip: l10n.translate('words'),
+            ),
+            const SizedBox(width: 10),
+            _scoreChip(
+              icon: Icons.emoji_events,
+              value: '$points',
+              color: AppColors.accent,
+              tooltip: l10n.translate('points'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _scoreChip({
+    required IconData icon,
+    required String value,
+    required Color color,
+    required String tooltip,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 3),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: color,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -928,23 +1140,5 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     } else {
       return cellWidget;
     }
-  }
-
-  Widget _buildStatItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        Icon(icon, color: color, size: 28),
-        const SizedBox(height: 4),
-        Text(value,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-        Text(label,
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondaryFor(context))),
-      ],
-    );
   }
 }

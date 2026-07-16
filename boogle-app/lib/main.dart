@@ -1,6 +1,10 @@
 // main.dart - CON i18n COMPLETO Y GDPR + TRANSICIONES + .env
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -42,10 +46,14 @@ import 'screens/bot_config_screen.dart';
 import 'screens/bot_game_screen.dart';
 import 'models/bot_player.dart';
 import 'screens/duel_inbox_screen.dart';
+import 'screens/friends_screen.dart';
+import 'screens/matchmaking_config_screen.dart';
+import 'screens/matchmaking_screen.dart';
 import 'screens/create_duel_screen.dart';
 import 'screens/duel_share_screen.dart';
 import 'screens/play_duel_screen.dart';
 import 'services/deep_link_service.dart';
+import 'firebase_options.dart';
 
 /// Observer global usado por MainScreen (RouteAware) para detectar cuándo
 /// vuelve a estar visible al hacerse pop de la pantalla superior, y así
@@ -72,6 +80,22 @@ void main() async {
     systemNavigationBarColor: Colors.transparent,
     systemNavigationBarContrastEnforced: false,
   ));
+
+  // Firebase (Analytics + Crashlytics). Analytics registra eventos
+  // automáticos (sesiones, screen_view) sin más código.
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  // En debug no enviar crashes: sólo interesan los de builds reales.
+  await FirebaseCrashlytics.instance
+      .setCrashlyticsCollectionEnabled(kReleaseMode);
+  // Errores del framework Flutter (excepciones en build/layout/gestos).
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  // Errores asíncronos que escapan al framework (zonas, isolates raíz).
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 
   // Validar configuración al inicio
   AppConfig.validateConfig();
@@ -316,6 +340,39 @@ class _LetrixaAppState extends State<LetrixaApp> {
                     settings: settings,
                   );
 
+                case '/friends':
+                  return PageTransition(
+                    type: PageTransitionType.rightToLeft,
+                    duration: const Duration(milliseconds: 300),
+                    child: const FriendsScreen(),
+                    settings: settings,
+                  );
+
+                // Configuración de la partida (tablero + rondas) antes de buscar.
+                case '/matchmaking-config':
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: const MatchmakingConfigScreen(),
+                    settings: settings,
+                  );
+
+                // Emparejamiento contra desconocidos. Argumento:
+                // {'boardSize': 4|5|6, 'rounds': 1..5}.
+                case '/matchmaking':
+                  final args = settings.arguments;
+                  final boardSize = args is Map ? (args['boardSize'] as int? ?? 4) : 4;
+                  final rounds = args is Map ? (args['rounds'] as int? ?? 5) : 5;
+                  return PageTransition(
+                    type: PageTransitionType.fade,
+                    duration: const Duration(milliseconds: 300),
+                    child: MatchmakingScreen(
+                      boardSize: boardSize,
+                      rounds: rounds,
+                    ),
+                    settings: settings,
+                  );
+
                 case '/bots':
                   return PageTransition(
                     type: PageTransitionType.fade,
@@ -350,10 +407,12 @@ class _LetrixaAppState extends State<LetrixaApp> {
                 // MODO DUELO
                 // ═══════════════════════════════════════════════
                 case '/multiplayer-hub':
+                  final hubWt = settings.arguments is Map &&
+                      (settings.arguments as Map)['walkthrough'] == true;
                   return PageTransition(
                     type: PageTransitionType.fade,
                     duration: const Duration(milliseconds: 300),
-                    child: const MultiplayerHubScreen(),
+                    child: MultiplayerHubScreen(walkthrough: hubWt),
                     settings: settings,
                   );
 
@@ -425,10 +484,14 @@ class _LetrixaAppState extends State<LetrixaApp> {
                   );
                 
                 case '/join':
+                  // arguments: código de sala (String) desde un enlace
+                  // /join/<código>; null al navegar desde el menú.
                   return PageTransition(
                     type: PageTransitionType.rightToLeft,
                     duration: const Duration(milliseconds: 300),
-                    child: const JoinRoomScreen(),
+                    child: JoinRoomScreen(
+                      initialCode: settings.arguments as String?,
+                    ),
                     settings: settings,
                   );
                 

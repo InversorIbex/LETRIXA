@@ -30,9 +30,10 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Si el Intent es un App Link de duelo (https://letrixa.vercel.app/duel/...)
-     * guarda la URL en memoria estática y vacía el Intent para que ningún
-     * plugin Flutter intente procesarlo. Dart lo recoge luego por MethodChannel.
+     * Si el Intent es un App Link de LETRIXA (/duel/<id> o /join/<código> en
+     * cualquiera de los hosts soportados) guarda la URL en memoria estática y
+     * vacía el Intent para que ningún plugin Flutter intente procesarlo.
+     * Dart lo recoge luego por MethodChannel.
      *
      * Intencionadamente NO se llama desde onNewIntent: en warm start el plugin
      * app_links recibe el URI por su stream y funciona bien (sólo el cold
@@ -44,8 +45,8 @@ class MainActivity : FlutterActivity() {
         val data = incoming.data ?: return
 
         val isDuelLink = (data.scheme == "https" || data.scheme == "http") &&
-            data.host == "letrixa.vercel.app" &&
-            data.pathSegments.firstOrNull() == "duel"
+            data.host in setOf("letrixa.vercel.app", "www.letrixa.app") &&
+            data.pathSegments.firstOrNull() in setOf("duel", "join")
         if (!isDuelLink) return
 
         val url = data.toString()

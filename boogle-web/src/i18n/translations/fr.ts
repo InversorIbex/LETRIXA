@@ -118,6 +118,20 @@ export const fr: Translations = {
     download: 'Télécharger LETRIXA',
     challengeLabel: 'Défi :',
   },
+  join: {
+    title: 'On t’invite à une partie LETRIXA',
+    descAndroid: "Ouverture de la partie… Si LETRIXA n'est pas installée, on t'emmène sur Google Play.",
+    descDesktop: 'Rejoins la partie depuis l’app LETRIXA sur ton téléphone Android en saisissant ce code.',
+    download: 'Télécharger LETRIXA',
+    codeLabel: 'Code :',
+  },
+  friend: {
+    title: 'Une demande d’ami sur LETRIXA',
+    descAndroid: 'Ouverture de LETRIXA… Accepte la demande dans l’app pour devenir amis. Si tu ne l’as pas, on t’emmène sur Google Play.',
+    descDesktop: 'Quelqu’un veut être ton ami sur LETRIXA. Ouvre ce lien sur ton téléphone Android avec LETRIXA installée pour accepter.',
+    download: 'Télécharger LETRIXA',
+    codeLabel: 'Code :',
+  },
   legal: {
     back: "← Retour à l'accueil",
     lastUpdated: 'Dernière mise à jour : 1 janvier 2026 · Version 1.0.0',
