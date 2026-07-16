@@ -473,7 +473,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                 final text = '🏅 LETRIXA - ${l10n.translate('shareAchievementUnlocked')}\n'
                     '"${l10n.translate(achievement.title)}"\n'
                     '${l10n.translate(achievement.description)}\n'
-                    '${l10n.translate('shareGetAchievements')}';
+                    '${l10n.translate('shareGetAchievements')}\n${AppUrls.playStore}';
                 await Share.share(text,
                     subject: l10n.translate('shareAchievementSubject'));
               },
@@ -629,9 +629,8 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     final leagueIdx =
         badge.finalLeague.clamp(0, RankingService.leagueColors.length - 1);
     final leagueColor = Color(RankingService.leagueColors[leagueIdx]);
-    final leagueName = leagueIdx > 0
-        ? l10n.translate('leagueTier$leagueIdx')
-        : RankingService.leagueNames[leagueIdx];
+    final leagueName =
+        leagueIdx > 0 ? l10n.translate('leagueTier$leagueIdx') : '';
 
     Color badgeColor;
     switch (badge.badge) {

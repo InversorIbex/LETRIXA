@@ -118,6 +118,20 @@ export const id: Translations = {
     download: 'Unduh LETRIXA',
     challengeLabel: 'Tantangan:',
   },
+  join: {
+    title: 'Kamu diundang ke permainan LETRIXA',
+    descAndroid: 'Membuka permainan… Jika LETRIXA belum terpasang, kami akan membawamu ke Google Play.',
+    descDesktop: 'Gabung lewat aplikasi LETRIXA di ponsel Android-mu dengan memasukkan kode ini.',
+    download: 'Unduh LETRIXA',
+    codeLabel: 'Kode:',
+  },
+  friend: {
+    title: 'Permintaan pertemanan di LETRIXA',
+    descAndroid: 'Membuka LETRIXA… Terima permintaannya di aplikasi untuk berteman. Kalau belum terpasang, kami arahkan ke Google Play.',
+    descDesktop: 'Seseorang ingin berteman denganmu di LETRIXA. Buka tautan ini di ponsel Android dengan LETRIXA terpasang untuk menerima.',
+    download: 'Unduh LETRIXA',
+    codeLabel: 'Kode:',
+  },
   legal: {
     back: '← Kembali ke beranda',
     lastUpdated: 'Terakhir diperbarui: 1 Januari 2026 · Versi 1.0.0',

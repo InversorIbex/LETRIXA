@@ -159,6 +159,17 @@ enum SelectionMode {
   drag, // Arrastrar sobre las letras
 }
 
+/// URLs públicas de LETRIXA. Fuente única para los textos de compartir.
+class AppUrls {
+  /// Web oficial (el apex responde 308 → www, válido para texto compartido;
+  /// para App Links usar siempre www.letrixa.app).
+  static const String web = 'https://letrixa.app';
+
+  /// Ficha de la app en Google Play.
+  static const String playStore =
+      'https://play.google.com/store/apps/details?id=com.letrixa.app';
+}
+
 /// Rutas de los assets de la app. Fuente única para evitar duplicar listas.
 class AppAssets {
   /// Avatares disponibles para el jugador (Avatar_1..Avatar_20).

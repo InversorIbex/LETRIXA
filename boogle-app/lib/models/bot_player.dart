@@ -56,8 +56,11 @@ class BotPlayer {
 
   BotTuning get tuning => tuningForLevel(level);
 
-  /// Nombre localizado del bot según el idioma de la app.
-  String localizedName(GameLanguage language) => BotNames.of(id, language);
+  /// Nombre localizado del bot según el idioma de la app. Los bots del
+  /// emparejamiento no tienen traducción (su nombre ya es un nombre de persona):
+  /// para ellos vale el que traen puesto.
+  String localizedName(GameLanguage language) =>
+      BotNames.of(id, language, fallback: name);
 
   /// Color representativo del nivel (para tarjetas / acentos en la UI).
   Color get levelColor {

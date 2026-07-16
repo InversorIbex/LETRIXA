@@ -134,7 +134,7 @@ Fecha de última actualización: 1 de enero de 2026'''],
     ['10. Contacto', '''Si tienes preguntas sobre esta Política de Privacidad o sobre cómo manejamos tus datos:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Desarrollador: Manuel López
 Ubicación: Ponferrada, España'''],
@@ -230,7 +230,7 @@ Last updated: 1 January 2026'''],
     ['10. Contact', '''If you have questions about this Privacy Policy or how we handle your data:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Developer: Manuel López
 Location: Ponferrada, Spain'''],
@@ -326,7 +326,7 @@ Date de dernière mise à jour : 1 janvier 2026'''],
     ['10. Contact', '''Si tu as des questions sur cette Politique de confidentialité ou sur la façon dont nous traitons tes données :
 
 📧 E-mail : letrixagame@gmail.com
-🌐 Web : https://letrixa.vercel.app/
+🌐 Web : https://letrixa.app/
 
 Développeur : Manuel López
 Lieu : Ponferrada, Espagne'''],
@@ -422,7 +422,7 @@ Datum der letzten Aktualisierung: 1. Januar 2026'''],
     ['10. Kontakt', '''Wenn du Fragen zu dieser Datenschutzerklärung oder zum Umgang mit deinen Daten hast:
 
 📧 E-Mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Entwickler: Manuel López
 Standort: Ponferrada, Spanien'''],
@@ -518,7 +518,7 @@ Data da última atualização: 1 de janeiro de 2026'''],
     ['10. Contato', '''Se você tiver dúvidas sobre esta Política de Privacidade ou sobre como tratamos seus dados:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Desenvolvedor: Manuel López
 Localização: Ponferrada, Espanha'''],
@@ -614,7 +614,7 @@ Data da última atualização: 1 de janeiro de 2026'''],
     ['10. Contacto', '''Se tiveres questões sobre esta Política de Privacidade ou sobre como tratamos os teus dados:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Programador: Manuel López
 Localização: Ponferrada, Espanha'''],
@@ -710,7 +710,7 @@ Data dell'ultimo aggiornamento: 1 gennaio 2026'''],
     ['10. Contatti', '''Se hai domande su questa Informativa sulla privacy o su come trattiamo i tuoi dati:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Sviluppatore: Manuel López
 Località: Ponferrada, Spagna'''],
@@ -806,7 +806,7 @@ Datum laatste update: 1 januari 2026'''],
     ['10. Contact', '''Als je vragen hebt over dit Privacybeleid of over hoe we met je gegevens omgaan:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Ontwikkelaar: Manuel López
 Locatie: Ponferrada, Spanje'''],
@@ -902,7 +902,7 @@ Tanggal pembaruan terakhir: 1 Januari 2026'''],
     ['10. Kontak', '''Jika kamu memiliki pertanyaan tentang Kebijakan Privasi ini atau cara kami menangani datamu:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Pengembang: Manuel López
 Lokasi: Ponferrada, Spanyol'''],
@@ -998,7 +998,7 @@ Son güncelleme tarihi: 1 Ocak 2026'''],
     ['10. İletişim', '''Bu Gizlilik Politikası veya verilerini nasıl işlediğimiz hakkında sorularınız varsa:
 
 📧 E-posta: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Geliştirici: Manuel López
 Konum: Ponferrada, İspanya'''],
@@ -1094,7 +1094,7 @@ Data ostatniej aktualizacji: 1 stycznia 2026'''],
     ['10. Kontakt', '''Jeśli masz pytania dotyczące tej Polityki prywatności lub sposobu, w jaki przetwarzamy Twoje dane:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Deweloper: Manuel López
 Lokalizacja: Ponferrada, Hiszpania'''],
@@ -1204,7 +1204,7 @@ Antes de acudir a tribunales, intentaremos resolver disputas mediante mediación
     ['13. Contacto', '''Para preguntas sobre estos Términos y Condiciones:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Desarrollador: Manuel López
 Ubicación: Ponferrada, España
@@ -1315,7 +1315,7 @@ Before going to court, we will attempt to resolve disputes through good-faith me
     ['13. Contact', '''For questions about these Terms and Conditions:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Developer: Manuel López
 Location: Ponferrada, Spain
@@ -1426,7 +1426,7 @@ Avant de saisir les tribunaux, nous tenterons de résoudre les litiges par une m
     ['13. Contact', '''Pour toute question sur ces Conditions générales :
 
 📧 E-mail : letrixagame@gmail.com
-🌐 Web : https://letrixa.vercel.app/
+🌐 Web : https://letrixa.app/
 
 Développeur : Manuel López
 Lieu : Ponferrada, Espagne
@@ -1537,7 +1537,7 @@ Bevor wir vor Gericht gehen, versuchen wir, Streitigkeiten durch Mediation in gu
     ['13. Kontakt', '''Bei Fragen zu diesen Allgemeinen Geschäftsbedingungen:
 
 📧 E-Mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Entwickler: Manuel López
 Standort: Ponferrada, Spanien
@@ -1648,7 +1648,7 @@ Antes de recorrer aos tribunais, tentaremos resolver disputas por meio de media�
     ['13. Contato', '''Para perguntas sobre estes Termos e Condições:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Desenvolvedor: Manuel López
 Localização: Ponferrada, Espanha
@@ -1759,7 +1759,7 @@ Antes de recorrer aos tribunais, tentaremos resolver litígios através de media
     ['13. Contacto', '''Para questões sobre estes Termos e Condições:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Programador: Manuel López
 Localização: Ponferrada, Espanha
@@ -1870,7 +1870,7 @@ Prima di ricorrere ai tribunali, cercheremo di risolvere le controversie tramite
     ['13. Contatti', '''Per domande su questi Termini e Condizioni:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Sviluppatore: Manuel López
 Località: Ponferrada, Spagna
@@ -1981,7 +1981,7 @@ Voordat we naar de rechter stappen, proberen we geschillen op te lossen via bemi
     ['13. Contact', '''Voor vragen over deze Algemene Voorwaarden:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Ontwikkelaar: Manuel López
 Locatie: Ponferrada, Spanje
@@ -2092,7 +2092,7 @@ Sebelum ke pengadilan, kami akan berupaya menyelesaikan sengketa melalui mediasi
     ['13. Kontak', '''Untuk pertanyaan tentang Syarat dan Ketentuan ini:
 
 📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Pengembang: Manuel López
 Lokasi: Ponferrada, Spanyol
@@ -2203,7 +2203,7 @@ Mahkemeye gitmeden önce uyuşmazlıkları iyi niyetli arabuluculukla çözmeye 
     ['13. İletişim', '''Bu Şartlar ve Koşullar hakkında sorular için:
 
 📧 E-posta: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Geliştirici: Manuel López
 Konum: Ponferrada, İspanya
@@ -2314,7 +2314,7 @@ Przed skierowaniem sprawy do sądu spróbujemy rozwiązać spory w drodze mediac
     ['13. Kontakt', '''W przypadku pytań dotyczących niniejszego Regulaminu:
 
 📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.vercel.app/
+🌐 Web: https://letrixa.app/
 
 Deweloper: Manuel López
 Lokalizacja: Ponferrada, Hiszpania

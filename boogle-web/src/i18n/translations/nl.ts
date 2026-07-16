@@ -118,6 +118,20 @@ export const nl: Translations = {
     download: 'LETRIXA downloaden',
     challengeLabel: 'Uitdaging:',
   },
+  join: {
+    title: 'Je bent uitgenodigd voor een LETRIXA-spel',
+    descAndroid: 'Spel wordt geopend… Als LETRIXA niet is geïnstalleerd, brengen we je naar Google Play.',
+    descDesktop: 'Doe mee via de LETRIXA-app op je Android-telefoon door deze code in te voeren.',
+    download: 'LETRIXA downloaden',
+    codeLabel: 'Code:',
+  },
+  friend: {
+    title: 'Een vriendschapsverzoek op LETRIXA',
+    descAndroid: 'LETRIXA wordt geopend… Accepteer het verzoek in de app om vrienden te worden. Heb je hem niet? Dan gaan we naar Google Play.',
+    descDesktop: 'Iemand wil je vriend zijn op LETRIXA. Open deze link op je Android-telefoon met LETRIXA geïnstalleerd om te accepteren.',
+    download: 'LETRIXA downloaden',
+    codeLabel: 'Code:',
+  },
   legal: {
     back: '← Terug naar start',
     lastUpdated: 'Laatst bijgewerkt: 1 januari 2026 · Versie 1.0.0',

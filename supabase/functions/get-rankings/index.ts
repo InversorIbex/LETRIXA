@@ -50,9 +50,11 @@ serve(async (req) => {
 
     // ── GLOBAL ──────────────────────────────────────────────────────────────
     if (type === "global") {
+      // El ranking va por ELO (migración 036). Se sigue devolviendo season_score
+      // porque la app lo enseña como dato secundario ("actividad").
       const { data, error } = await supabase
         .from("ranking_global")
-        .select("player_id, display_name, current_league, season_score, rank_in_language")
+        .select("player_id, display_name, current_league, elo, elo_matches, season_score, rank_in_language")
         .eq("language", language)
         .lte("rank_in_language", limit)
         .order("rank_in_language");
@@ -63,7 +65,7 @@ serve(async (req) => {
       if (playerId) {
         const { data: myData } = await supabase
           .from("ranking_global")
-          .select("rank_in_language, season_score, current_league")
+          .select("rank_in_language, elo, elo_matches, season_score, current_league")
           .eq("player_id", playerId)
           .eq("language", language)
           .maybeSingle();
@@ -161,7 +163,7 @@ serve(async (req) => {
       // para TODOS los jugadores (regresión de "Mi Liga"). Se obtiene aparte.
       const { data: player } = await supabase
         .from("public_players")
-        .select("current_league, language, season_score")
+        .select("current_league, language, season_score, elo, elo_matches")
         .eq("id", playerId)
         .maybeSingle();
 
@@ -180,12 +182,15 @@ serve(async (req) => {
         .maybeSingle();
       const myRankInLanguage = myGlobal?.rank_in_language ?? null;
 
+      // Dentro de la liga se ordena por ELO: la liga ES un tramo de ELO, así que
+      // ordenarla por otra cosa sería contradictorio.
       const { data, error } = await supabase
         .from("public_players")
-        .select("id, display_name, current_league, season_score")
+        .select("id, display_name, current_league, elo, elo_matches, season_score")
         .eq("current_league", player.current_league)
         .eq("language", player.language)
-        .order("season_score", { ascending: false })
+        .gt("elo_matches", 0)
+        .order("elo", { ascending: false })
         .limit(limit);
 
       if (error) throw error;
@@ -197,9 +202,9 @@ serve(async (req) => {
           entries: data ?? [],
           my_league: player.current_league,
           my_position: myPos > 0 ? myPos : null,
-          // my_rank con la puntuación real de temporada para la cabecera
-          // "Tu posición" (antes caía a 0 al no venir este campo).
           my_rank: {
+            elo: player.elo ?? 1000,
+            elo_matches: player.elo_matches ?? 0,
             season_score: player.season_score ?? 0,
             current_league: player.current_league,
             rank_in_language: myRankInLanguage,

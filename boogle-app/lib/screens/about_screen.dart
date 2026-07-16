@@ -420,7 +420,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ElevatedButton.icon(
             onPressed: () {
               Share.share(
-                l10n.aboutShareMessage,
+                '${l10n.aboutShareMessage}\n\n${AppUrls.playStore}',
                 subject: l10n.aboutShareSubject,
               );
             },

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/audio_service.dart';
 import '../services/notification_service.dart';
+import '../services/rate_service.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import 'about_screen.dart';  // 🆕 NUEVO
@@ -668,6 +669,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           );
                         },
                       ),
+
+                      const SizedBox(height: 12),
+
+                      _buildInfoLink(
+                        l10n.translate('rateApp'),
+                        Icons.star_rounded,
+                        l10n.translate('rateAppDesc'),
+                        const Color(0xFFFFC107),
+                        _rateApp,
+                      ),
                     ],
                   ),
                 ),
@@ -679,6 +690,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  /// El diálogo nativo de Play puede no llegar a mostrarse (cuota de Google) y
+  /// la API no lo dice. Si no está disponible caemos a la ficha de la tienda, y
+  /// solo en ese caso avisamos al usuario de que se abre Play Store.
+  Future<void> _rateApp() async {
+    final l10n = AppLocalizations.of(context);
+    final shown = await RateService.requestReview();
+    if (!shown && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.translate('rateAppOpeningStore'))),
+      );
+    }
   }
 
   Widget _buildThemeSection() {

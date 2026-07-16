@@ -14,7 +14,8 @@ import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 // Mismo dominio que create-duel: la ruta web del reto es /duel/<id>.
 // Se reutiliza para devolver shareUrl en los duelos enviados que aún no
 // tienen rival, para que el creador pueda volver a compartir desde la bandeja.
-const WEB_BASE_URL = Deno.env.get("DUEL_WEB_BASE_URL") ?? "https://letrixa.vercel.app";
+// www.letrixa.app: host verificado del App Link (ver create-duel/index.ts).
+const WEB_BASE_URL = Deno.env.get("DUEL_WEB_BASE_URL") ?? "https://www.letrixa.app";
 
 interface MyDuelsBody {
   playerId?: string;

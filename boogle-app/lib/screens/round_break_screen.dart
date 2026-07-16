@@ -5,9 +5,12 @@ import 'package:provider/provider.dart';
 import '../providers/game_provider.dart';
 import '../providers/auth_provider.dart';
 import '../models/player.dart';
+import '../services/reaction_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
+import '../utils/reactions.dart';
 import '../widgets/avatar_widget.dart';
+import '../widgets/reaction_bar.dart';
 
 class RoundBreakScreen extends StatefulWidget {
   const RoundBreakScreen({super.key});
@@ -36,6 +39,13 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
 
+  // ── Reacciones ─────────────────────────────────────────────────────────────
+  ReactionService? _reactions;
+  ReactionKind? _myReaction;
+  int _myReactionStamp = 0;
+  ReactionKind? _oppReaction;
+  int _oppReactionStamp = 0;
+
   @override
   void initState() {
     super.initState();
@@ -49,7 +59,28 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
       _loadStats();
       // Polling fallback: si Realtime no dispara, verificar cada 2s
       _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) => _pollForNextRound());
+
+      final roomCode = _gameProvider!.roomCode;
+      final playerId = context.read<AuthProvider>().playerId;
+      if (roomCode != null && playerId != null) {
+        _reactions = ReactionService(roomCode: roomCode, playerId: playerId)
+          ..connect((kind) {
+            if (!mounted) return;
+            setState(() {
+              _oppReaction = kind;
+              _oppReactionStamp++;
+            });
+          });
+      }
     });
+  }
+
+  void _sendReaction(ReactionKind kind) {
+    setState(() {
+      _myReaction = kind;
+      _myReactionStamp++;
+    });
+    _reactions?.send(kind);
   }
 
   void _onGameStateChanged() {
@@ -233,6 +264,7 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
   void dispose() {
     _pollTimer?.cancel();
     _gameProvider?.removeListener(_onGameStateChanged);
+    _reactions?.dispose();
     _animController.dispose();
     super.dispose();
   }
@@ -315,6 +347,36 @@ class _RoundBreakScreenState extends State<RoundBreakScreen> with SingleTickerPr
                         color: Colors.white.withValues(alpha: 0.8), fontSize: 14,
                       ),
                     ),
+                  ],
+                ),
+              ),
+
+              // Reacciones: el descanso entre rondas es el momento natural para
+              // "hablar" con el rival, y es cuando el jugador tiene las manos
+              // libres.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          ReactionBubble(
+                            reaction: _oppReaction,
+                            stamp: _oppReactionStamp,
+                          ),
+                          ReactionBubble(
+                            reaction: _myReaction,
+                            stamp: _myReactionStamp,
+                            alignRight: true,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    ReactionBar(onSend: _sendReaction),
                   ],
                 ),
               ),

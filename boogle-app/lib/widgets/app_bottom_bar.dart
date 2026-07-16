@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
+import '../utils/walkthrough_keys.dart';
 
 class AppBottomBar extends StatelessWidget {
   final int currentIndex;
@@ -37,8 +38,8 @@ class AppBottomBar extends StatelessWidget {
               _buildNavItem(context: context, icon: Icons.home_rounded,          label: l10n.translate('home'),           index: 0),
               _buildNavItem(context: context, icon: Icons.calendar_month_rounded, label: l10n.translate('dailyChallenge'), index: 1),
               _buildNavItem(context: context, icon: Icons.leaderboard_rounded,   label: l10n.translate('rankingsTitle'),  index: 2),
-              _buildNavItem(context: context, icon: Icons.workspace_premium_rounded, label: l10n.translate('achievements'), index: 3),
-              _buildNavItem(context: context, icon: Icons.person_rounded,        label: l10n.translate('profile'),        index: 4),
+              _buildNavItem(context: context, icon: Icons.workspace_premium_rounded, label: l10n.translate('achievements'), index: 3, key: WalkthroughKeys.achievementsTab),
+              _buildNavItem(context: context, icon: Icons.person_rounded,        label: l10n.translate('profile'),        index: 4, key: WalkthroughKeys.profileTab),
             ],
           ),
         ),
@@ -51,6 +52,7 @@ class AppBottomBar extends StatelessWidget {
     required IconData icon,
     required String label,
     required int index,
+    Key? key,
   }) {
     final isSelected = currentIndex == index;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -86,6 +88,7 @@ class AppBottomBar extends StatelessWidget {
     }
 
     return Expanded(
+      key: key,
       child: Material(
         color: Colors.transparent,
         child: InkWell(

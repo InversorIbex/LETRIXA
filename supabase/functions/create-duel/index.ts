@@ -14,7 +14,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 
 // Dominio web donde vive la ruta /duel/<id>. Sobreescribible por env.
-const WEB_BASE_URL = Deno.env.get("DUEL_WEB_BASE_URL") ?? "https://letrixa.vercel.app";
+// www.letrixa.app: host verificado del App Link (el apex redirige 308 y no
+// dispararía la apertura de la app). letrixa.vercel.app sigue en el manifest
+// para enlaces antiguos.
+const WEB_BASE_URL = Deno.env.get("DUEL_WEB_BASE_URL") ?? "https://www.letrixa.app";
 
 interface CreateBody {
   creatorId?: string;

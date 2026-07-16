@@ -749,8 +749,15 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     final l10n = AppLocalizations.of(context);
     
     if (_roomCode != null) {
+      // El enlace es un App Link verificado: con la app instalada abre
+      // JoinRoomScreen con el código puesto; sin ella, la web redirige a
+      // Google Play. Debe usar www.letrixa.app (el apex redirige y no
+      // dispararía el App Link).
       Share.share(
-        l10n.translate('joinMyGame').replaceAll('{code}', _roomCode!),
+        l10n
+            .translate('joinMyGame')
+            .replaceAll('{code}', _roomCode!)
+            .replaceAll('{link}', 'https://www.letrixa.app/join/$_roomCode'),
         subject: l10n.translate('letrixaInvitation'),
       );
     }

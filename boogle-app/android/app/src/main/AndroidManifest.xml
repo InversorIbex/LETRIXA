@@ -57,18 +57,25 @@
                     android:scheme="io.supabase.letrixa"
                     android:host="login-callback" />
             </intent-filter>
-            <!-- App Link verificado para enlaces de Duelo:
-                 https://letrixa.vercel.app/duel/<id>
+            <!-- App Links verificados: Duelo (/duel/<id>) y Unirse a sala
+                 (/join/<código>) en www.letrixa.app y letrixa.vercel.app
+                 (host antiguo, se mantiene para enlaces ya compartidos).
                  autoVerify="true" abre la app sin diálogo de selección;
-                 requiere /.well-known/assetlinks.json publicado en el dominio. -->
+                 requiere /.well-known/assetlinks.json publicado en CADA host
+                 con respuesta 200 directa (sin redirect). OJO: NO añadir aquí
+                 el apex letrixa.app — redirige 308 a www y su verificación
+                 fallaría, lo que en Android 12+ invalida TODOS los App Links
+                 de la app. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="letrixa.vercel.app"
-                    android:pathPrefix="/duel" />
+                <data android:scheme="https" />
+                <data android:host="www.letrixa.app" />
+                <data android:host="letrixa.vercel.app" />
+                <data android:pathPrefix="/duel" />
+                <data android:pathPrefix="/join" />
+                <data android:pathPrefix="/friend" />
             </intent-filter>
         </activity>
 

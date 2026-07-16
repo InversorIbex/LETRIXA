@@ -1,0 +1,33 @@
+name: DB janitor (limpieza diaria)
+
+# Purga datos efímeros: salas multijugador >24h (con player_words, rondas y
+# jugadores), daily_game_counts >2d, daily_scores >30d, ligas personalizadas
+# finalizadas >30d y rate limits >7d. Ver migración 031_db_janitor.sql.
+# pg_cron no está disponible en este tier de Supabase, así que el cron lo
+# ejecuta GitHub Actions (mismo patrón que expire-duels).
+
+on:
+  schedule:
+    - cron: '45 1 * * *'  # Todos los días a la 01:45 UTC
+  workflow_dispatch: {}
+
+jobs:
+  janitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ejecutar db_janitor()
+        run: |
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/db_janitor" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          body=$(echo "$response" | head -n -1)
+          status=$(echo "$response" | tail -n 1)
+          echo "HTTP $status — borrados: $body"
+          if [ "${status:0:1}" != "2" ]; then
+            echo "❌ Error ejecutando db_janitor"
+            exit 1
+          fi
+          echo "✅ Limpieza completada"

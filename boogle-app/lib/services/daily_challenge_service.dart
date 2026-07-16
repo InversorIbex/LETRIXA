@@ -89,12 +89,23 @@ class DailyChallengeService {
     return words[challengeIndex % words.length].toUpperCase();
   }
 
-  /// Obtiene el número del reto (días desde el 1 de enero de 2026)
+  /// Día 1 del reto diario: el reto del 2026-07-13 es el #1. Mover esta fecha
+  /// renumera la cuenta y reordena qué palabra toca cada día.
+  static final DateTime _challengeEpoch = DateTime.utc(2026, 7, 13);
+
+  /// Número del reto de hoy (días de CALENDARIO desde [_challengeEpoch], 1-based).
+  ///
+  /// Se compara en UTC a partir de la fecha local (no de `DateTime.now()`
+  /// directamente): así el contador avanza exactamente a las 00:00 locales, igual
+  /// que las claves de SharedPreferences (`_getTodayKey`). Restar instantes reales
+  /// daría 24 h "cortas" tras el cambio de hora de primavera y el número no
+  /// cambiaría hasta la 01:00, desincronizándose de la fecha guardada.
   static int getChallengeNumber() {
     final now = DateTime.now();
-    final startDate = DateTime(2026, 1, 1);
-    final difference = now.difference(startDate);
-    return difference.inDays + 1;
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final number = today.difference(_challengeEpoch).inDays + 1;
+    // Un reloj del dispositivo atrasado no debe mostrar "#0" o números negativos.
+    return number < 1 ? 1 : number;
   }
 
   /// Verifica si el reto de hoy ya está completado PARA UN IDIOMA ESPECÍFICO

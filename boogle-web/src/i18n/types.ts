@@ -119,6 +119,20 @@ export interface Translations {
     download: string
     challengeLabel: string // "Reto:"
   }
+  join: {
+    title: string
+    descAndroid: string
+    descDesktop: string
+    download: string
+    codeLabel: string // "Código:"
+  }
+  friend: {
+    title: string
+    descAndroid: string
+    descDesktop: string
+    download: string
+    codeLabel: string
+  }
   legal: {
     back: string
     lastUpdated: string // "Última actualización: 1 de enero de 2026 · Versión 1.0.0"

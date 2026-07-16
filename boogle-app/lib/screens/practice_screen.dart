@@ -18,6 +18,7 @@ import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import '../models/game_room.dart';
 import '../widgets/mascot_widget.dart';
+import '../widgets/game_tips.dart';
 import '../services/mascot_service.dart';
 import '../mixins/achievement_checker_mixin.dart';
 
@@ -968,7 +969,7 @@ void _endGame() async {
                   '🧭 ${l10n.translate('explorerMode')} · $_boardSize×$_boardSize\n'
                   '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
                   '⭐ $_totalScore ${l10n.translate('points')}\n'
-                  '${l10n.translate('shareBeatScore')}';
+                  '${l10n.translate('shareBeatScore')}\n${AppUrls.playStore}';
               await Share.share(text,
                   subject: l10n.translate('shareResultSubject'));
             },
@@ -1110,7 +1111,7 @@ void _endGame() async {
                 '$modeEmoji $modeName · $_boardSize×$_boardSize\n'
                 '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
                 '⭐ $_totalScore ${l10n.translate('points')}\n'
-                '${l10n.translate('shareBeatScore')}';
+                '${l10n.translate('shareBeatScore')}\n${AppUrls.playStore}';
             await Share.share(text,
                 subject: l10n.translate('shareResultSubject'));
           },
@@ -1892,7 +1893,9 @@ Future<void> showExitDialog() async {
           ),
         ],
       ),
-      body: GestureDetector(
+      body: Stack(
+        children: [
+          GestureDetector(
         onVerticalDragStart: (_) {},
         onHorizontalDragStart: (_) {},
         child: Container(
@@ -2260,7 +2263,7 @@ Future<void> showExitDialog() async {
                                 '🧭 ${l10n.translate('explorerMode')} · $_boardSize×$_boardSize\n'
                                 '📝 ${_foundWords.length} ${l10n.translate('wordsFound')}\n'
                                 '⭐ $_totalScore ${l10n.translate('points')}\n\n'
-                                'https://letrixa.com';
+                                '${AppUrls.playStore}';
                             Share.share(text, subject: l10n.translate('shareResults'));
                           },
                           icon: const Icon(Icons.share_rounded, size: 18),
@@ -2314,6 +2317,16 @@ Future<void> showExitDialog() async {
             ),
           ),
         ),
+      ),
+
+          // Consejos de la primera partida (una sola vez, y sin bloquear el
+          // tablero: el reloj está corriendo).
+          GameTipsOverlay(
+            set: GameTipSet.practice,
+            messageKeys: const ['tipBoardLink', 'tipMinLetters', 'tipHint'],
+            targetKeys: [_boardKey, null, null],
+          ),
+        ],
       ),
     ),
   );

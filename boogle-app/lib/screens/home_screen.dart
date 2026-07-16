@@ -7,6 +7,7 @@ import '../services/tutorial_service.dart';
 import '../services/version_check_service.dart';
 import '../utils/constants.dart';
 import '../utils/daily_phrases.dart';
+import '../utils/walkthrough_keys.dart';
 import '../widgets/avatar_widget.dart';
 import '../utils/app_localizations.dart';
 import 'main_screen.dart';
@@ -252,6 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         // ✅ CAMBIO: Modo Individual (antes Práctica)
                         _buildGameModeButton(
+                          key: WalkthroughKeys.singlePlayer,
                           context: context,
                           title: l10n.translate('singlePlayerMode'),  // ✅ CAMBIO
                           subtitle: l10n.translate('singlePlayerDesc'),  // ✅ CAMBIO
@@ -268,6 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Multijugador
                         _buildGameModeButton(
+                          key: WalkthroughKeys.multiplayer,
                           context: context,
                           title: l10n.multiplayerButton,
                           subtitle: l10n.multiplayerDesc,
@@ -284,6 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Jugar contra BOT
                         _buildGameModeButton(
+                          key: WalkthroughKeys.botMatch,
                           context: context,
                           title: l10n.translate('botSelectTitle'),
                           subtitle: l10n.translate('botSelectSubtitle'),
@@ -300,6 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Reto Diario
                         _buildGameModeButton(
+                          key: WalkthroughKeys.dailyChallenge,
                           context: context,
                           title: l10n.dailyChallengeButton,
                           subtitle: l10n.dailyChallengeDesc,
@@ -498,8 +503,10 @@ class _HomeScreenState extends State<HomeScreen> {
     required IconData icon,
     required Gradient gradient,
     required VoidCallback onTap,
+    Key? key,
   }) {
     return Container(
+      key: key,
       width: double.infinity,
       height: 80,
       decoration: BoxDecoration(

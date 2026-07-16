@@ -33,6 +33,11 @@ class DuelResultsArgs {
   final bool readOnly;
   final bool canRematch;
 
+  /// ELO tras el duelo y variación. Nulos al revisar un duelo antiguo desde la
+  /// bandeja (solo se conocen en el momento de resolverlo).
+  final int? elo;
+  final int eloDelta;
+
   const DuelResultsArgs({
     required this.duelId,
     required this.result,
@@ -46,6 +51,8 @@ class DuelResultsArgs {
     required this.language,
     required this.readOnly,
     required this.canRematch,
+    this.elo,
+    this.eloDelta = 0,
   });
 }
 
@@ -222,6 +229,10 @@ class _DuelResultsScreenState extends State<DuelResultsScreen> {
                     ),
                     const SizedBox(height: 20),
                     _buildScoreboard(context, l10n),
+                    if (args.elo != null) ...[
+                      const SizedBox(height: 12),
+                      _buildElo(context),
+                    ],
                     const SizedBox(height: 16),
                     _buildLongestWords(context, l10n),
                     const SizedBox(height: 16),
@@ -272,6 +283,48 @@ class _DuelResultsScreenState extends State<DuelResultsScreen> {
         borderRadius: BorderRadius.circular(16),
       ),
       child: child,
+    );
+  }
+
+  /// ELO resultante y su variación. Un delta 0 tras un duelo resuelto significa
+  /// que la partida no puntuó (tope diario o demasiados duelos hoy contra el
+  /// mismo rival): se muestra el ELO sin variación, sin dar explicaciones.
+  Widget _buildElo(BuildContext context) {
+    final delta = args.eloDelta;
+    final color = delta > 0
+        ? AppColors.success
+        : delta < 0
+            ? AppColors.error
+            : AppColors.textSecondaryFor(context);
+
+    return _glass(
+      context,
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.military_tech, color: Colors.amber, size: 22),
+          const SizedBox(width: 8),
+          Text(
+            'ELO ${args.elo}',
+            style: TextStyle(
+              color: AppColors.textPrimaryFor(context),
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (delta != 0) ...[
+            const SizedBox(width: 8),
+            Text(
+              delta > 0 ? '+$delta' : '$delta',
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 

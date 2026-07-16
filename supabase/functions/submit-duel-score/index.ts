@@ -13,6 +13,8 @@ import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 interface SubmitBody {
   duelId?: string;
   playerId?: string;
+  /** Prueba de posesión de la cuenta free (mismo control que submit-daily-score). */
+  deviceId?: string;
   score?: number;
   wordsFound?: unknown;
 }
@@ -56,7 +58,7 @@ serve(async (req) => {
 
   try {
     const body: SubmitBody = await req.json().catch(() => ({}));
-    const { duelId, playerId, wordsFound } = body;
+    const { duelId, playerId, deviceId, wordsFound } = body;
     const score = Number.isFinite(body.score) && (body.score as number) >= 0
       ? Math.floor(body.score as number)
       : 0;
@@ -70,10 +72,44 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    // ---- Prueba de posesión de la cuenta ------------------------------------
+    // El duelo ahora mueve ELO (Liga), así que no basta con conocer un
+    // player_id: hay que probar posesión del dispositivo, igual que en
+    // submit-daily-score.
+    //
+    // COMPATIBILIDAD: los clientes ya publicados NO envían deviceId. Si se
+    // exigiera sin más, sus duelos dejarían de resolverse en cuanto se
+    // despliegue esta función (el deploy es inmediato; la actualización en Play
+    // tarda días). Por eso:
+    //   • deviceId ausente  → el duelo se resuelve como siempre, pero NO puntúa
+    //                         para el ELO (sin prueba de posesión, no hay Liga).
+    //   • deviceId presente pero incorrecto → 403 (es un intento de suplantar).
+    // Omitir el deviceId, por tanto, no sirve para saltarse nada: solo renuncia
+    // al ELO. Cuando el parque de clientes esté actualizado, puede pasarse a
+    // exigirlo siempre.
+    const { data: player } = await supabase
+      .from("public_players")
+      .select("id, account_type, device_id")
+      .eq("id", playerId)
+      .maybeSingle();
+    if (!player) return jsonResponse({ error: "player_not_found" }, 404);
+
+    const ownershipProven = player.account_type !== "free" ||
+      (typeof deviceId === "string" && deviceId.length > 0 &&
+        player.device_id === deviceId);
+
+    if (
+      player.account_type === "free" &&
+      typeof deviceId === "string" && deviceId.length > 0 &&
+      player.device_id !== deviceId
+    ) {
+      return jsonResponse({ error: "device_id_invalido" }, 403);
+    }
+
     // ---- Validar que el duelo existe y la plaza del jugador -----------------
     const { data: duel } = await supabase
       .from("duels")
-      .select("id, status")
+      .select("id, status, language")
       .eq("id", duelId)
       .maybeSingle();
     if (!duel) return jsonResponse({ error: "not_found" }, 404);
@@ -131,6 +167,9 @@ serve(async (req) => {
 
     // Delta de puntos de temporada del jugador que pide (para mostrar "+40/-15").
     let mySeasonDelta = 0;
+    // Delta de ELO (Liga) del jugador que pide y su ELO resultante.
+    let myEloDelta = 0;
+    let myElo: number | null = null;
 
     // Marcar el duelo como completado solo la primera vez (idempotente).
     if (duel.status !== "completed") {
@@ -180,6 +219,46 @@ serve(async (req) => {
       });
 
       mySeasonDelta = Number(appliedMine ?? myDelta ?? 0);
+
+      // ---- Registro de la partida + ELO (Liga) ------------------------------
+      // `record_match` es idempotente por duel_id y aplica el ELO a los dos
+      // jugadores en una sola transacción. El creador es siempre el lado A, para
+      // que la fila de `matches` no dependa de quién terminó el último.
+      // p_rated=false → la partida queda registrada (historial) pero no mueve la
+      // Liga: es el caso del cliente antiguo que no envía deviceId.
+      const creator = all.find((p: any) => p.is_creator) ?? me;
+      const rival = all.find((p: any) => p.player_id !== creator.player_id)!;
+      const { data: matchRows, error: matchErr } = await supabase.rpc("record_match", {
+        p_kind: "duel",
+        p_language: duel.language,
+        p_player_a: creator.player_id,
+        p_score_a: creator.score ?? 0,
+        p_score_b: rival.score ?? 0,
+        p_player_b: rival.player_id,
+        p_duel_id: duelId,
+        p_rated: ownershipProven,
+      });
+      if (matchErr) {
+        // No romper el duelo por un fallo de ELO: el resultado ya está resuelto.
+        console.error("record_match error:", matchErr);
+      } else {
+        const m = Array.isArray(matchRows) ? matchRows[0] : matchRows;
+        if (m) {
+          const iAmCreator = creator.player_id === playerId;
+          myEloDelta = Number(iAmCreator ? m.elo_a_delta : m.elo_b_delta) || 0;
+          myElo = Number(iAmCreator ? m.elo_a_after : m.elo_b_after);
+        }
+      }
+    }
+
+    // Si el duelo ya estaba resuelto (reintento), devolvemos el ELO actual.
+    if (myElo === null) {
+      const { data: meNow } = await supabase
+        .from("public_players")
+        .select("elo")
+        .eq("id", playerId)
+        .maybeSingle();
+      myElo = (meNow?.elo as number) ?? 1000;
     }
 
     // ---- Nombre del oponente + head-to-head ---------------------------------
@@ -197,6 +276,8 @@ serve(async (req) => {
       yourScore: myScore,
       opponentScore: oppScore,
       seasonDelta: mySeasonDelta,
+      elo: myElo,
+      eloDelta: myEloDelta,
       opponent: {
         playerId: opponent.player_id,
         username: (oppPlayer?.display_name as string) ?? "—",

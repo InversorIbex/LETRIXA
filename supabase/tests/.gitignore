@@ -1,0 +1,8 @@
+node_modules/
+package-lock.json
+
+# Directorios de datos del PostgreSQL embebido. Los tests corren con
+# `persistent: false` y los borran solos, pero un arranque fallido (initdb) deja
+# el directorio a medias.
+pgdata/
+pgdata_conc/

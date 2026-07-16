@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/duel.dart';
 import '../models/game_room.dart';
+import 'player_registration_service.dart';
 
 /// Error tipado del flujo de duelo. `code` puede ser uno de los errores
 /// esperados (`expired`, `full`, `already_played`) o un error genérico
@@ -75,6 +76,12 @@ class DuelSubmitResult {
   final int headToHeadWins;
   final int headToHeadLosses;
 
+  /// ELO del jugador tras el duelo y variación aplicada (Liga).
+  /// [eloDelta] es 0 si la partida no puntuó (tope diario o demasiados duelos
+  /// hoy contra el mismo rival — ver `elo_is_eligible` en la migración 032).
+  final int? elo;
+  final int eloDelta;
+
   const DuelSubmitResult({
     required this.resolved,
     this.result,
@@ -84,6 +91,8 @@ class DuelSubmitResult {
     this.opponentWords = const {},
     this.headToHeadWins = 0,
     this.headToHeadLosses = 0,
+    this.elo,
+    this.eloDelta = 0,
   });
 }
 
@@ -291,10 +300,14 @@ class DuelService {
   }) async {
     final playerId = await _currentPlayerId();
     if (playerId == null) throw DuelException('no_player');
+    // El duelo mueve ELO: el servidor exige probar posesión de la cuenta free
+    // (mismo control que el reto diario).
+    final deviceId = await PlayerRegistrationService.getDeviceId();
 
     final map = await _invoke('submit-duel-score', {
       'duelId': duelId,
       'playerId': playerId,
+      'deviceId': deviceId,
       'score': score,
       'wordsFound': wordsFound,
     });
@@ -313,6 +326,8 @@ class DuelService {
       opponentScore: (map['opponentScore'] as num?)?.toInt(),
       headToHeadWins: h2h is Map ? ((h2h['wins'] as num?)?.toInt() ?? 0) : 0,
       headToHeadLosses: h2h is Map ? ((h2h['losses'] as num?)?.toInt() ?? 0) : 0,
+      elo: (map['elo'] as num?)?.toInt(),
+      eloDelta: (map['eloDelta'] as num?)?.toInt() ?? 0,
     );
   }
 

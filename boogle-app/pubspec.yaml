@@ -68,6 +68,9 @@ dependencies:
   # Abrir Play Store cuando hay una nueva versión disponible
   url_launcher: ^6.3.0
 
+  # Diálogo nativo de valoración de Google Play (botón "Valorar" en Ajustes)
+  in_app_review: ^2.0.9
+
   # Deep links / App Links (enlaces de Duelo: https://letrixa.vercel.app/duel/<id>)
   app_links: ^6.3.0
 
@@ -78,6 +81,9 @@ dependencies:
   # Requiere configurar el producto "letrixa_premium_5y" en Google Play
   # Console como "Producto gestionado / Pago único" antes de poder comprar.
   in_app_purchase: ^3.2.0
+  firebase_core: ^4.11.0
+  firebase_analytics: ^12.4.3
+  firebase_crashlytics: ^5.2.4
 
 dev_dependencies:
   flutter_test:

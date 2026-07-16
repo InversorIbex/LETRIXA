@@ -11,6 +11,7 @@ import '../services/dictionary_service.dart';
 import '../services/audio_service.dart';
 import '../utils/constants.dart';
 import '../services/game_limit_service.dart';
+import '../services/matchmaking_service.dart';
 
 class GameProvider with ChangeNotifier {
   GameRoom? _currentRoom;
@@ -38,6 +39,11 @@ class GameProvider with ChangeNotifier {
   Timer? _gameTimer;
   RealtimeChannel? _roundsChannel;
 
+  /// La sala viene del emparejamiento contra desconocidos ⇒ la partida puntúa
+  /// para la Liga (ELO). Las salas privadas (código/QR con amigos) no.
+  bool _isRankedMatch = false;
+  MatchEloResult? _rankedEloResult;
+
   // Getters
   GameRoom? get currentRoom => _currentRoom;
   List<Player> get players => _players;
@@ -56,6 +62,13 @@ class GameProvider with ChangeNotifier {
   List<Map<String, int>> get currentPath => _currentPath;
   Set<String> get visitedCells => _visitedCells;
   String? get currentWord => _currentWord;
+
+  /// `true` si la partida en curso puntúa para la Liga (emparejamiento).
+  bool get isRankedMatch => _isRankedMatch;
+
+  /// ELO resultante de la partida, una vez registrada en servidor. Null mientras
+  /// no haya terminado (o si la sala no era puntuable).
+  MatchEloResult? get rankedEloResult => _rankedEloResult;
 
   /// Players enriched with scores and total words (use for results screen)
   List<Player> get playersWithScores {
@@ -95,6 +108,10 @@ class GameProvider with ChangeNotifier {
     _currentPath.clear();
     _visitedCells.clear();
     _currentWord = null;
+    // Una sala privada (código/QR) NO puntúa: si venimos de una partida de
+    // emparejamiento, hay que olvidar la marca o la siguiente heredaría el ELO.
+    _isRankedMatch = false;
+    _rankedEloResult = null;
   }
 
   /// Limpia partidas antiguas o terminadas (más de 1 hora)
@@ -321,6 +338,34 @@ class GameProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Engancha el provider a una sala que YA ha creado el emparejador en
+  /// servidor (multijugador contra desconocidos).
+  ///
+  /// A diferencia de [joinRoom], NO inserta en `room_players`: find_match() ya
+  /// metió a los dos jugadores al crear la sala. Aquí solo se carga el estado y
+  /// se abren las suscripciones Realtime; a partir de ese momento la partida es
+  /// idéntica a cualquier otra (el anfitrión llama a [startGame]).
+  ///
+  /// Marca la sala como PUNTUABLE: al terminar, la partida se registra y mueve
+  /// el ELO de la Liga (ver [_reportRankedMatch]).
+  Future<void> attachToMatchedRoom(String roomCode, String playerId) async {
+    _resetGameSessionState();
+
+    _currentPlayerId = playerId;
+    _isRankedMatch = true;
+    _rankedEloResult = null;
+
+    final response =
+        await _supabase.from('game_rooms').select().eq('code', roomCode).single();
+    _currentRoom = GameRoom.fromJson(response);
+    _boardSize = _currentRoom!.boardSize;
+    _roomCode = roomCode;
+
+    await _loadPlayers(roomCode);
+    _subscribeToRoomUpdates(roomCode);
+    notifyListeners();
+  }
+
   /// Inicia la partida multijugador (alias)
   Future<void> startMultiplayerGame() async => await startGame();
 
@@ -501,9 +546,32 @@ class GameProvider with ChangeNotifier {
       debugPrint('❌ Error actualizando status: $e');
     }
 
+    await _reportRankedMatch();
+
     Future.delayed(const Duration(hours: 1), () { _cleanupOldRooms(); });
 
     notifyListeners();
+  }
+
+  /// Registra la partida y aplica el ELO, si la sala venía del emparejamiento.
+  ///
+  /// No se envía el marcador: el servidor lo recalcula sumando `player_words`,
+  /// que ya están en la BD. Llaman los DOS clientes al terminar y el servidor
+  /// solo registra la primera llamada (idempotente por sala), así que el ELO no
+  /// se aplica dos veces.
+  ///
+  /// Nunca debe tumbar la pantalla de resultados: si falla, se pierde el ELO de
+  /// esa partida y punto.
+  Future<void> _reportRankedMatch() async {
+    if (!_isRankedMatch || _currentRoom == null) return;
+    try {
+      _rankedEloResult =
+          await MatchmakingService.reportRealtimeMatch(_currentRoom!.code);
+      debugPrint('🏆 Partida registrada: ELO ${_rankedEloResult?.elo} '
+          '(${_rankedEloResult?.eloDelta})');
+    } catch (e) {
+      debugPrint('❌ Error registrando partida puntuable: $e');
+    }
   }
 
   /// Carga todos los stats del juego desde BD (para resultados precisos entre dispositivos)

@@ -7,6 +7,8 @@ import Home from './pages/Home'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Duel from './pages/Duel'
+import Join from './pages/Join'
+import Friend from './pages/Friend'
 import NotFound from './pages/NotFound'
 
 const queryClient = new QueryClient()
@@ -22,6 +24,8 @@ export default function App() {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/duel/:id" element={<Duel />} />
+            <Route path="/join/:code" element={<Join />} />
+            <Route path="/friend/:code" element={<Friend />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

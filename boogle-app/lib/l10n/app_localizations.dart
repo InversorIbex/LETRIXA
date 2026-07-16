@@ -1295,7 +1295,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinMyGame.
   ///
   /// In en_GB, this message translates to:
-  /// **'Join my LETRIXA game! 🎮\n\nCode: {code}\n\nDownload LETRIXA and use this code to play with me.'**
+  /// **'Join my LETRIXA game! 🎮\n\nCode: {code}\n\n👉 Tap the link to join instantly:\n{link}\n\nIf you don\'t have LETRIXA yet, the link will take you to download it.'**
   String get joinMyGame;
 
   /// No description provided for @letrixaInvitation.
@@ -3815,7 +3815,7 @@ abstract class AppLocalizations {
   /// No description provided for @rankingsMyLeague.
   ///
   /// In en_GB, this message translates to:
-  /// **'My League'**
+  /// **'ELO ranking'**
   String get rankingsMyLeague;
 
   /// No description provided for @rankingsNoData.
@@ -3881,7 +3881,7 @@ abstract class AppLocalizations {
   /// No description provided for @rankingsLeagueThresholdsTitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'Points per league'**
+  /// **'ELO per league'**
   String get rankingsLeagueThresholdsTitle;
 
   /// No description provided for @rankingsPtsShort.
@@ -4853,37 +4853,37 @@ abstract class AppLocalizations {
   /// No description provided for @leagueTier1.
   ///
   /// In en_GB, this message translates to:
-  /// **'Clay'**
+  /// **'Initiate'**
   String get leagueTier1;
 
   /// No description provided for @leagueTier2.
   ///
   /// In en_GB, this message translates to:
-  /// **'Bronze'**
+  /// **'Apprentice'**
   String get leagueTier2;
 
   /// No description provided for @leagueTier3.
   ///
   /// In en_GB, this message translates to:
-  /// **'Silver'**
+  /// **'Bronze'**
   String get leagueTier3;
 
   /// No description provided for @leagueTier4.
   ///
   /// In en_GB, this message translates to:
-  /// **'Gold'**
+  /// **'Silver'**
   String get leagueTier4;
 
   /// No description provided for @leagueTier5.
   ///
   /// In en_GB, this message translates to:
-  /// **'Sapphire'**
+  /// **'Gold'**
   String get leagueTier5;
 
   /// No description provided for @leagueTier6.
   ///
   /// In en_GB, this message translates to:
-  /// **'LETRIXA Master'**
+  /// **'Sapphire'**
   String get leagueTier6;
 
   /// No description provided for @nameMin4Chars.
@@ -6469,6 +6469,600 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Countdown sound'**
   String get countdownSound;
+
+  /// No description provided for @mmHubTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Against other players'**
+  String get mmHubTitle;
+
+  /// No description provided for @mmHubDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We match you with someone at your level. Your ELO goes up or down.'**
+  String get mmHubDesc;
+
+  /// No description provided for @mmSearching.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Finding an opponent…'**
+  String get mmSearching;
+
+  /// No description provided for @mmSearchingHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We prioritise players at your level'**
+  String get mmSearchingHint;
+
+  /// No description provided for @mmError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t find an opponent. Please try again.'**
+  String get mmError;
+
+  /// No description provided for @rateApp.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rate the app'**
+  String get rateApp;
+
+  /// No description provided for @rateAppDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tell us what you think on Google Play'**
+  String get rateAppDesc;
+
+  /// No description provided for @rateAppOpeningStore.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Opening Google Play...'**
+  String get rateAppOpeningStore;
+
+  /// No description provided for @reactions.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reactions'**
+  String get reactions;
+
+  /// No description provided for @reactionHello.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Hi there!'**
+  String get reactionHello;
+
+  /// No description provided for @reactionFire.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'On fire!'**
+  String get reactionFire;
+
+  /// No description provided for @reactionClap.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Well played!'**
+  String get reactionClap;
+
+  /// No description provided for @reactionWow.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Amazing!'**
+  String get reactionWow;
+
+  /// No description provided for @reactionSweat.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'That was close!'**
+  String get reactionSweat;
+
+  /// No description provided for @mmConfigTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Set up the match'**
+  String get mmConfigTitle;
+
+  /// No description provided for @mmConfigSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Pick your format. We’ll match you with a player of similar skill looking for the same thing.'**
+  String get mmConfigSubtitle;
+
+  /// No description provided for @mmRounds.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rounds'**
+  String get mmRounds;
+
+  /// No description provided for @mmTimePerRound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{time} per round'**
+  String get mmTimePerRound;
+
+  /// No description provided for @mmTimeAutoHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Time depends on the board size'**
+  String get mmTimeAutoHint;
+
+  /// No description provided for @mmFindOpponent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Find opponent'**
+  String get mmFindOpponent;
+
+  /// No description provided for @wtNext.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Next'**
+  String get wtNext;
+
+  /// No description provided for @wtHubDestHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tap “Next” to return to the tour.'**
+  String get wtHubDestHint;
+
+  /// No description provided for @wtSkip.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Skip'**
+  String get wtSkip;
+
+  /// No description provided for @wtTapHere.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tap here to try it'**
+  String get wtTapHere;
+
+  /// No description provided for @wtTourBarHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Guided tour: take a look and continue'**
+  String get wtTourBarHint;
+
+  /// No description provided for @wtStep1Title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play your first game'**
+  String get wtStep1Title;
+
+  /// No description provided for @wtStep1Body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Start solo: build words by linking neighbouring letters on the board. No rush, no rival.'**
+  String get wtStep1Body;
+
+  /// No description provided for @wtStep2Title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The daily challenge'**
+  String get wtStep2Title;
+
+  /// No description provided for @wtStep2Body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'One new word every day, the same for everyone. Play daily to keep your streak alive.'**
+  String get wtStep2Body;
+
+  /// No description provided for @wtStep3Title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Take on a bot'**
+  String get wtStep3Title;
+
+  /// No description provided for @wtStep3Body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Pick a bot and beat it. It’s the best place to practise before facing real people.'**
+  String get wtStep3Body;
+
+  /// No description provided for @wtStep4Title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play against real people'**
+  String get wtStep4Title;
+
+  /// No description provided for @wtStep4Body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This is multiplayer: ELO matchmaking against strangers, private rooms with friends by code or QR, async duels, and your friends list.'**
+  String get wtStep4Body;
+
+  /// No description provided for @wtStep5Title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your achievements'**
+  String get wtStep5Title;
+
+  /// No description provided for @wtStep5Body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This is where you unlock achievements and level up as you play.'**
+  String get wtStep5Body;
+
+  /// No description provided for @wtDoneTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tour complete!'**
+  String get wtDoneTitle;
+
+  /// No description provided for @wtDoneBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You know LETRIXA now. Your turn: play, climb the leagues and unlock achievements.'**
+  String get wtDoneBody;
+
+  /// No description provided for @wtDoneCta.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Let’s play!'**
+  String get wtDoneCta;
+
+  /// No description provided for @tipBoardLink.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Link neighbouring letters (diagonals count) to build words. Start by tapping a letter on the board.'**
+  String get tipBoardLink;
+
+  /// No description provided for @tipMinLetters.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Three letters minimum. The longer the word, the more points it’s worth.'**
+  String get tipMinLetters;
+
+  /// No description provided for @tipHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Stuck? The 💡 button gives you a word that’s on the board.'**
+  String get tipHint;
+
+  /// No description provided for @tipSameBoard.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your rival plays the SAME board at the same time. Most points wins.'**
+  String get tipSameBoard;
+
+  /// No description provided for @tipReactions.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Use the 😀 button to send your rival a reaction.'**
+  String get tipReactions;
+
+  /// No description provided for @tipDailySevenLetters.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Build a 7-letter word and submit it. You get 5 tries.'**
+  String get tipDailySevenLetters;
+
+  /// No description provided for @tipDailyColors.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'After each try the letters get coloured: green = right letter, right spot · orange = in the word, wrong spot · red = not in the word.'**
+  String get tipDailyColors;
+
+  /// No description provided for @tipGotIt.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Got it!'**
+  String get tipGotIt;
+
+  /// No description provided for @levelShort.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Lv. '**
+  String get levelShort;
+
+  /// No description provided for @wlApprentice.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Apprentice'**
+  String get wlApprentice;
+
+  /// No description provided for @wlExplorer.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Explorer'**
+  String get wlExplorer;
+
+  /// No description provided for @wlVeteran.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Veteran'**
+  String get wlVeteran;
+
+  /// No description provided for @wlScholar.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Scholar'**
+  String get wlScholar;
+
+  /// No description provided for @wlVirtuoso.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Virtuoso'**
+  String get wlVirtuoso;
+
+  /// No description provided for @wlChampion.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Champion'**
+  String get wlChampion;
+
+  /// No description provided for @wlElite.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Elite'**
+  String get wlElite;
+
+  /// No description provided for @wlSage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Sage'**
+  String get wlSage;
+
+  /// No description provided for @wlGrandMaster.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Grandmaster'**
+  String get wlGrandMaster;
+
+  /// No description provided for @wlOracle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Oracle'**
+  String get wlOracle;
+
+  /// No description provided for @wlTitan.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Titan'**
+  String get wlTitan;
+
+  /// No description provided for @wlMyth.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Myth'**
+  String get wlMyth;
+
+  /// No description provided for @wlImmortal.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Immortal'**
+  String get wlImmortal;
+
+  /// No description provided for @wlSupreme.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Supreme'**
+  String get wlSupreme;
+
+  /// No description provided for @leagueTier7.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Ruby'**
+  String get leagueTier7;
+
+  /// No description provided for @leagueTier8.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Diamond'**
+  String get leagueTier8;
+
+  /// No description provided for @leagueTier9.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Master'**
+  String get leagueTier9;
+
+  /// No description provided for @leagueTier10.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Grandmaster'**
+  String get leagueTier10;
+
+  /// No description provided for @leagueTier11.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Legend'**
+  String get leagueTier11;
+
+  /// No description provided for @rankingsEloHint.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'ELO only moves in multiplayer matches'**
+  String get rankingsEloHint;
+
+  /// No description provided for @friendsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Friends'**
+  String get friendsTitle;
+
+  /// No description provided for @friendsHubDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your list, their ELO and challenges between you'**
+  String get friendsHubDesc;
+
+  /// No description provided for @friendsInvite.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invite friend'**
+  String get friendsInvite;
+
+  /// No description provided for @friendsShareSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Be my friend on LETRIXA'**
+  String get friendsShareSubject;
+
+  /// No description provided for @friendsShareText.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Add me as a friend on LETRIXA! Open this link and accept the friend request:'**
+  String get friendsShareText;
+
+  /// No description provided for @friendsInviteTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Friend request'**
+  String get friendsInviteTitle;
+
+  /// No description provided for @friendsInviteBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Someone invited you to be their friend on LETRIXA. If you accept, you’ll both show up in each other’s friends list and can challenge each other.'**
+  String get friendsInviteBody;
+
+  /// No description provided for @friendsInviteAccept.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Accept friendship'**
+  String get friendsInviteAccept;
+
+  /// No description provided for @friendsAdded.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You’re friends with {name}!'**
+  String get friendsAdded;
+
+  /// No description provided for @friendsInviteExpired.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This friend link is no longer valid'**
+  String get friendsInviteExpired;
+
+  /// No description provided for @friendsInviteSelf.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'That’s your own friend link'**
+  String get friendsInviteSelf;
+
+  /// No description provided for @friendsEmptyTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No friends yet'**
+  String get friendsEmptyTitle;
+
+  /// No description provided for @friendsEmptyBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Tap \"Invite friend\" and share your link. Whoever opens it and accepts shows up here.'**
+  String get friendsEmptyBody;
+
+  /// No description provided for @friendsRankingTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Friends leaderboard'**
+  String get friendsRankingTitle;
+
+  /// No description provided for @friendsDuel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Challenge to a duel'**
+  String get friendsDuel;
+
+  /// No description provided for @friendsPlayNow.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invite to play now'**
+  String get friendsPlayNow;
+
+  /// No description provided for @friendsRemove.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Remove friend'**
+  String get friendsRemove;
+
+  /// No description provided for @friendsRemoveTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Remove friend'**
+  String get friendsRemoveTitle;
+
+  /// No description provided for @friendsRemoveBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Remove {name} from your friends? They’ll disappear from both lists.'**
+  String get friendsRemoveBody;
+
+  /// No description provided for @friendsInviteSent.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Invitation sent to {name}'**
+  String get friendsInviteSent;
+
+  /// No description provided for @friendsGameInvite.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{name} invites you to play a match'**
+  String get friendsGameInvite;
+
+  /// No description provided for @friendsError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get friendsError;
+
+  /// No description provided for @accept.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @wtStep6Title.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your profile'**
+  String get wtStep6Title;
+
+  /// No description provided for @wtStep6Body.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your stats, your league and your progress. That’s it, you’re all set!'**
+  String get wtStep6Body;
+
+  /// No description provided for @tipDailySubmit.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'That’s 7 letters! Now hit SUBMIT to try the word.'**
+  String get tipDailySubmit;
+
+  /// No description provided for @tipProfileLevel.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your level grows with the words you find (19 levels, up to 30,000 words).'**
+  String get tipProfileLevel;
+
+  /// No description provided for @tipProfileLanguage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This changes your game language: dictionary, daily challenge and ranking.'**
+  String get tipProfileLanguage;
+
+  /// No description provided for @tipProfileStats.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Your stats: games, words, streaks and how you do in each mode.'**
+  String get tipProfileStats;
+
+  /// No description provided for @tipProfileSettings.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Settings: sounds, daily-challenge reminders, light/dark theme and rating the app.'**
+  String get tipProfileSettings;
+
+  /// No description provided for @tipProfileShare.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'And this shares your profile with whoever you like.'**
+  String get tipProfileShare;
 }
 
 class _AppLocalizationsDelegate
