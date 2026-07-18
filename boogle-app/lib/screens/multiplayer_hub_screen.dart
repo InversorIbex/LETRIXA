@@ -13,7 +13,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/auth_provider.dart';
+import '../providers/game_provider.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../widgets/coach_mark.dart';
@@ -88,6 +91,38 @@ class _MultiplayerHubScreenState extends State<MultiplayerHubScreen> {
   /// Tarjeta señalada ahora mismo (0..3).
   int _wtCard = 0;
 
+  /// Sala de una partida puntuable en curso que dejamos a medias: se ofrece
+  /// reconectar. null = no hay ninguna.
+  String? _rejoinable;
+
+  @override
+  void initState() {
+    super.initState();
+    // No estorbamos al recorrido guiado: solo miramos el reenganche fuera de él.
+    if (!_wtActive) _checkRejoinable();
+  }
+
+  Future<void> _checkRejoinable() async {
+    final code = await GameProvider.getRejoinableRoom();
+    if (mounted) setState(() => _rejoinable = code);
+  }
+
+  Future<void> _rejoin(String roomCode) async {
+    final auth = context.read<AuthProvider>();
+    final game = context.read<GameProvider>();
+    final playerId = auth.playerId;
+    if (playerId == null) return;
+    try {
+      await game.attachToMatchedRoom(roomCode, playerId);
+      if (!mounted) return;
+      Navigator.pushNamed(context, '/game', arguments: roomCode);
+    } catch (e) {
+      // La sala ya no existe: limpiamos y quitamos el banner.
+      await GameProvider.clearRejoinable();
+      if (mounted) setState(() => _rejoinable = null);
+    }
+  }
+
   /// El usuario entró en la pantalla destino: la burbuja del hub se aparta.
   bool _wtEntering = false;
 
@@ -131,6 +166,53 @@ class _MultiplayerHubScreenState extends State<MultiplayerHubScreen> {
                       ],
                     ),
                   ),
+                  // Banner de reconexión: hay una partida puntuable a medias.
+                  if (_rejoinable != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => _rejoin(_rejoinable!),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                  color: AppColors.secondary, width: 1.5),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.wifi_tethering_rounded,
+                                    color: AppColors.secondary),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    l10n.translate('mmReconnectBanner'),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  l10n.translate('mmReconnectAction'),
+                                  style: const TextStyle(
+                                    color: AppColors.secondary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_right_rounded,
+                                    color: AppColors.secondary),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(24),

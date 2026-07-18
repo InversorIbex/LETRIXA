@@ -86,11 +86,16 @@ class MyRankData {
   final int leagueLevel;
   final int? challengeAttempt;
 
+  /// ELO del jugador (fuente de verdad del nivel). Se prefiere a `leagueLevel`
+  /// (que viene de `current_league` en BD y puede quedar desincronizado).
+  final int? elo;
+
   const MyRankData({
     this.rank,
     required this.score,
     required this.leagueLevel,
     this.challengeAttempt,
+    this.elo,
   });
 }
 
@@ -121,8 +126,22 @@ class RankingService {
   /// El nombre de cada liga se traduce con la clave `leagueTier<N>`.
   static const leagueCount = 11;
 
+  /// Nivel de salida: ELO 1000 = Bronce (tier 3). Un jugador nuevo que aún no
+  /// aparece en el ranking (0 partidas) debe mostrarse aquí, NO en Iniciado (1).
+  static const int startingLeague = 3;
+
   static String leagueKey(int level) =>
       'leagueTier${level.clamp(1, leagueCount)}';
+
+  /// Nivel (1..11) que corresponde a un ELO dado. Mismos umbrales que
+  /// `elo_to_league` (migración 036). Útil como respaldo cuando no tenemos la
+  /// liga ya calculada por el servidor.
+  static int leagueFromElo(int elo) {
+    for (var i = leagueCount; i >= 1; i--) {
+      if (elo >= leagueThresholds[i]) return i;
+    }
+    return 1;
+  }
 
   /// Emoji de cada liga (índice 0 no usado).
   static const leagueEmojis = [
@@ -269,6 +288,7 @@ class RankingService {
               : (mr['challenge_pts'] as int? ?? mr['season_score'] as int? ?? 0),
           leagueLevel: mr['current_league'] as int? ?? 1,
           challengeAttempt: mr['challenge_attempt'] as int?,
+          elo: mr['elo'] as int?,
         );
       }
 

@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/game_room.dart';
 import '../models/player.dart';
@@ -12,6 +13,7 @@ import '../services/audio_service.dart';
 import '../utils/constants.dart';
 import '../services/game_limit_service.dart';
 import '../services/matchmaking_service.dart';
+import '../services/reconnection_service.dart';
 
 class GameProvider with ChangeNotifier {
   GameRoom? _currentRoom;
@@ -40,10 +42,20 @@ class GameProvider with ChangeNotifier {
   Timer? _opponentSyncTimer;
   RealtimeChannel? _roundsChannel;
 
+  /// Palabras que no se pudieron subir a BD (corte de conexión). Se reintentan
+  /// en cada sondeo del marcador, al reconectar y antes de cerrar la partida;
+  /// sin esto no contarían en la puntuación que el servidor recalcula desde
+  /// player_words.
+  final List<Map<String, dynamic>> _pendingWords = [];
+
   /// La sala viene del emparejamiento contra desconocidos ⇒ la partida puntúa
   /// para la Liga (ELO). Las salas privadas (código/QR con amigos) no.
   bool _isRankedMatch = false;
   MatchEloResult? _rankedEloResult;
+
+  /// El reporte de ELO no llegó al servidor (sin conexión) y quedó encolado para
+  /// reintentarse. Lo consume la pantalla de resultados para avisar al jugador.
+  bool _rankedReportPending = false;
 
   // Getters
   GameRoom? get currentRoom => _currentRoom;
@@ -70,6 +82,7 @@ class GameProvider with ChangeNotifier {
   /// ELO resultante de la partida, una vez registrada en servidor. Null mientras
   /// no haya terminado (o si la sala no era puntuable).
   MatchEloResult? get rankedEloResult => _rankedEloResult;
+  bool get rankedReportPending => _rankedReportPending;
 
   /// Players enriched with scores and total words (use for results screen)
   List<Player> get playersWithScores {
@@ -114,6 +127,7 @@ class GameProvider with ChangeNotifier {
     // emparejamiento, hay que olvidar la marca o la siguiente heredaría el ELO.
     _isRankedMatch = false;
     _rankedEloResult = null;
+    _rankedReportPending = false;
   }
 
   /// Limpia partidas antiguas o terminadas (más de 1 hora)
@@ -247,6 +261,34 @@ class GameProvider with ChangeNotifier {
       final remainingPlayers = _players
           .where((p) => p.id != leavingPlayerId)
           .toList();
+
+      // ── Partida PUNTUABLE en curso: NO se abandona del todo, se deja
+      //    REENGANCHABLE ────────────────────────────────────────────────────
+      // El reloj corre en el servidor/clientes, así que salir es como levantarse
+      // de una partida en vivo: puedes volver mientras dure. Transferimos el host
+      // (si lo somos) para que el rival siga jugando y avanzando rondas, guardamos
+      // la sala como reenganchable y solo desenganchamos localmente —la sala y
+      // nuestra fila siguen VIVAS en el servidor—. Si no volvemos, la partida
+      // acaba sola por el reloj y el ELO se aplica igual (perdemos por no sumar).
+      if (_isRankedMatch && _isGameActive && !_isGameFinished) {
+        debugPrint('🔌 Salida reenganchable de $roomCode');
+        if (wasHost && remainingPlayers.isNotEmpty) {
+          final newHost = remainingPlayers.first;
+          try {
+            await _supabase.from('game_rooms')
+                .update({'host_id': newHost.id}).eq('code', roomCode);
+            await _supabase.from('room_players')
+                .update({'is_host': true})
+                .eq('room_code', roomCode)
+                .eq('player_id', newHost.id);
+          } catch (e) {
+            debugPrint('❌ transferir host (reenganche): $e');
+          }
+        }
+        await saveRejoinable(roomCode);
+        reset();
+        return;
+      }
 
       debugPrint('🚪 Saliendo de la sala $roomCode (host=$wasHost, remaining=${remainingPlayers.length})');
 
@@ -526,7 +568,13 @@ class GameProvider with ChangeNotifier {
   /// Finaliza la partida (público)
   Future<void> endGame() async => await _endGame();
 
-  /// Finaliza la partida
+  /// Finaliza la partida.
+  ///
+  /// Guarda el historial LOCAL (rápido) y avisa a la UI AL INSTANTE para navegar
+  /// a resultados con el marcador en memoria. El trabajo de RED (refinar desde
+  /// BD, marcar 'finished', registrar ELO) va en SEGUNDO PLANO: antes se hacía
+  /// con `await` ANTES del `notifyListeners`, así que sin conexión la pantalla se
+  /// congelaba varios segundos esperando el timeout y parecía un cuelgue.
   Future<void> _endGame() async {
     if (_isGameFinished) return;
 
@@ -536,45 +584,60 @@ class GameProvider with ChangeNotifier {
     _isGameFinished = true;
     _isRoundBreak = false;
 
-    if (_currentRoom != null) {
-      // Cargar todos los datos desde BD para resultados precisos
-      await _loadAllGameStats(_currentRoom!.code);
-      await _saveGameStats();
-    }
+    unawaited(clearRejoinable()); // la partida acabó: ya no hay nada que reenganchar
 
+    await _saveGameStats(); // local (SharedPreferences), instantáneo
+    notifyListeners();      // → game_screen navega a /results ya
+
+    if (_currentRoom != null) {
+      unawaited(_finalizeMatchInBackground(_currentRoom!.code));
+    }
+  }
+
+  /// Cierre de partida en SEGUNDO PLANO (no congela la UI): sube palabras
+  /// pendientes, refina el marcador desde BD, marca la sala 'finished' y registra
+  /// el ELO. Todo best-effort; si falla por red, el ELO queda encolado para
+  /// reintentarse (ver _reportRankedMatch).
+  Future<void> _finalizeMatchInBackground(String roomCode) async {
+    try {
+      await _flushPendingWords();
+    } catch (_) {}
+    try {
+      await _loadAllGameStats(roomCode);
+      notifyListeners(); // refina el marcador de resultados si llegó desde BD
+    } catch (_) {}
     try {
       await _supabase.from('game_rooms')
-          .update({'status': 'finished'}).eq('code', _currentRoom!.code);
+          .update({'status': 'finished'}).eq('code', roomCode);
     } catch (e) {
       debugPrint('❌ Error actualizando status: $e');
     }
-
     await _reportRankedMatch();
-
     Future.delayed(const Duration(hours: 1), () { _cleanupOldRooms(); });
-
-    notifyListeners();
   }
 
   /// Registra la partida y aplica el ELO, si la sala venía del emparejamiento.
   ///
-  /// No se envía el marcador: el servidor lo recalcula sumando `player_words`,
-  /// que ya están en la BD. Llaman los DOS clientes al terminar y el servidor
-  /// solo registra la primera llamada (idempotente por sala), así que el ELO no
-  /// se aplica dos veces.
-  ///
-  /// Nunca debe tumbar la pantalla de resultados: si falla, se pierde el ELO de
-  /// esa partida y punto.
+  /// El servidor recalcula el marcador sumando `player_words` (idempotente por
+  /// sala). Si falla por falta de conexión, la sala se ENCOLA y se reintenta al
+  /// reconectar/reabrir la app: así el ELO ya no se pierde en silencio. El flag
+  /// `_rankedReportPending` alimenta el aviso "se registrará al reconectar" de la
+  /// pantalla de resultados.
   Future<void> _reportRankedMatch() async {
     if (!_isRankedMatch || _currentRoom == null) return;
+    final roomCode = _currentRoom!.code;
     try {
-      _rankedEloResult =
-          await MatchmakingService.reportRealtimeMatch(_currentRoom!.code);
+      _rankedEloResult = await MatchmakingService.reportRealtimeMatch(roomCode);
+      _rankedReportPending = false;
+      await MatchmakingService.clearPendingReport(roomCode);
       debugPrint('🏆 Partida registrada: ELO ${_rankedEloResult?.elo} '
           '(${_rankedEloResult?.eloDelta})');
     } catch (e) {
-      debugPrint('❌ Error registrando partida puntuable: $e');
+      debugPrint('❌ Error registrando partida puntuable (se reintentará): $e');
+      _rankedReportPending = true;
+      await MatchmakingService.savePendingReport(roomCode);
     }
+    notifyListeners();
   }
 
   /// Carga todos los stats del juego desde BD (para resultados precisos entre dispositivos)
@@ -732,17 +795,36 @@ class GameProvider with ChangeNotifier {
 
     notifyListeners();
 
-    // Persistir en BD para compartir con otros dispositivos
+    // Persistir en BD para compartir con otros dispositivos.
+    final row = {
+      'room_code': _currentRoom!.code,
+      'round_number': _currentRound,
+      'player_id': playerId,
+      'word': word.toLowerCase(),
+      'found_at': DateTime.now().toUtc().toIso8601String(),
+    };
     try {
-      await _supabase.from('player_words').upsert({
-        'room_code': _currentRoom!.code,
-        'round_number': _currentRound,
-        'player_id': playerId,
-        'word': word.toLowerCase(),
-        'found_at': DateTime.now().toUtc().toIso8601String(),
-      });
+      await _supabase.from('player_words').upsert(row);
     } catch (e) {
-      debugPrint('⚠️ Error guardando palabra en BD: $e');
+      // Corte de conexión: la encolamos para reintentarla. Si se perdiera, esta
+      // palabra no contaría en la puntuación (el servidor suma player_words).
+      debugPrint('⚠️ Error guardando palabra en BD, se reintentará: $e');
+      _pendingWords.add(row);
+    }
+  }
+
+  /// Reintenta subir las palabras que quedaron pendientes por un corte de red.
+  /// Best-effort: las que vuelvan a fallar se reencolan.
+  Future<void> _flushPendingWords() async {
+    if (_pendingWords.isEmpty) return;
+    final batch = List<Map<String, dynamic>>.from(_pendingWords);
+    _pendingWords.clear();
+    for (final row in batch) {
+      try {
+        await _supabase.from('player_words').upsert(row);
+      } catch (e) {
+        _pendingWords.add(row);
+      }
     }
   }
 
@@ -758,6 +840,7 @@ class GameProvider with ChangeNotifier {
       if (code == null || !_isGameActive || _isRoundBreak || _isGameFinished) {
         return;
       }
+      _flushPendingWords(); // reintenta palabras que se quedaron sin subir
       _syncOpponentWords(code);
     });
   }
@@ -836,12 +919,66 @@ class GameProvider with ChangeNotifier {
     }
   }
 
+  // ── Reenganche a una partida en curso (tras salir o cerrar la app) ─────────
+  static const _kRejoinRoom = 'rejoinable_room';
+
+  /// Guarda la sala como reenganchable al salir de una partida puntuable viva.
+  static Future<void> saveRejoinable(String roomCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kRejoinRoom, roomCode);
+  }
+
+  static Future<void> clearRejoinable() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kRejoinRoom);
+  }
+
+  /// Código de la sala reenganchable si SIGUE 'playing'; null si ya terminó (y en
+  /// ese caso limpia el registro). Sin red, devuelve el código guardado y deja
+  /// que el usuario decida.
+  static Future<String?> getRejoinableRoom() async {
+    final prefs = await SharedPreferences.getInstance();
+    final code = prefs.getString(_kRejoinRoom);
+    if (code == null) return null;
+    try {
+      final row = await Supabase.instance.client
+          .from('game_rooms')
+          .select('status')
+          .eq('code', code)
+          .maybeSingle();
+      if ((row?['status'] as String?) == 'playing') return code;
+    } catch (_) {
+      return code;
+    }
+    await prefs.remove(_kRejoinRoom);
+    return null;
+  }
+
+  /// Se ha restaurado la conexión tras un corte: reabrimos los streams (pueden
+  /// haber quedado muertos), recuperamos el estado de la sala y del marcador y
+  /// subimos las palabras que quedaron pendientes. Es el "reenganche" de un corte
+  /// momentáneo mientras seguimos en la pantalla de la partida.
+  void _onReconnected() {
+    final code = _currentRoom?.code;
+    if (code == null || _isGameFinished) return;
+    debugPrint('🔄 Conexión restaurada: reenganchando a $code');
+    _subscribeToRoomUpdates(code);
+    _loadRoomStatus(code);
+    _syncOpponentWords(code);
+    _flushPendingWords();
+  }
+
   /// Suscribe a actualizaciones
   void _subscribeToRoomUpdates(String roomCode) {
     _playersSubscription?.cancel();
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
     _roundsChannel?.unsubscribe();
+
+    // Un único callback de reconexión vivo por sesión: quitar antes de añadir
+    // evita duplicados si esto se llama de nuevo (p. ej. al reenganchar).
+    ReconnectionService.removeReconnectionCallback(_onReconnected);
+    ReconnectionService.addReconnectionCallback(_onReconnected);
 
     _loadPlayers(roomCode);
 
@@ -1121,6 +1258,8 @@ class GameProvider with ChangeNotifier {
 
   /// Resetea el provider a su estado inicial
   void reset() {
+    ReconnectionService.removeReconnectionCallback(_onReconnected);
+    _pendingWords.clear();
     _playersSubscription?.cancel();
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
@@ -1151,6 +1290,7 @@ class GameProvider with ChangeNotifier {
 
   @override
   void dispose() {
+    ReconnectionService.removeReconnectionCallback(_onReconnected);
     _playersSubscription?.cancel();
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();

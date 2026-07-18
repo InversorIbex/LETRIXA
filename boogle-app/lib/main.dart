@@ -37,6 +37,8 @@ import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
 import 'app_config.dart';
 import 'services/ad_service.dart';
+import 'services/matchmaking_service.dart';
+import 'services/reconnection_service.dart';
 import 'screens/premium_screen.dart';
 import 'screens/upgrade_screen.dart';
 import 'screens/round_break_screen.dart';
@@ -104,6 +106,17 @@ void main() async {
   await Supabase.initialize(
     url: AppConfig.supabaseUrl,
     anonKey: AppConfig.supabaseAnonKey,
+  );
+
+  // Monitor de conectividad: dispara los callbacks de reenganche del multijugador
+  // al recuperar la conexión. Sin esta llamada el servicio no escuchaba nada.
+  ReconnectionService.initialize();
+
+  // Reportes de ELO que no se pudieron enviar sin conexión: reintentar al abrir
+  // la app y cada vez que vuelva la conexión (idempotente por sala).
+  unawaited(MatchmakingService.retryPendingReports());
+  ReconnectionService.addReconnectionCallback(
+    () => MatchmakingService.retryPendingReports(),
   );
 
   // Inicializar AdMob (antes de runApp para que el SDK esté listo)

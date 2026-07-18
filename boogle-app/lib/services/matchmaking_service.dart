@@ -321,4 +321,48 @@ class MatchmakingService {
     });
     return MatchEloResult.fromJson(map);
   }
+
+  // ── Reintento del reporte de partida en tiempo real ────────────────────────
+  // Si al terminar una partida puntuable no hay conexión, el ELO se perdía en
+  // silencio. Ahora la sala se guarda como pendiente y se reintenta al
+  // reconectar y al abrir la app. Es SEGURO reintentar: record_realtime_match es
+  // idempotente por sala (solo el primer registro cuenta) y recalcula desde
+  // `player_words`, que siguen en BD hasta que el janitor las purga (>24 h).
+  // NOTA: solo se reintenta el tiempo real; el reporte de BOT no es idempotente
+  // (insertaría una partida duplicada), así que ese no se encola.
+  static const _kPendingReports = 'pending_ranked_reports';
+
+  static Future<void> savePendingReport(String roomCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_kPendingReports) ?? <String>[];
+    if (!list.contains(roomCode)) {
+      list.add(roomCode);
+      await prefs.setStringList(_kPendingReports, list);
+    }
+  }
+
+  static Future<void> clearPendingReport(String roomCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_kPendingReports) ?? <String>[];
+    if (list.remove(roomCode)) {
+      await prefs.setStringList(_kPendingReports, list);
+    }
+  }
+
+  /// Reintenta los reportes pendientes. Best-effort: los que fallen quedan para
+  /// el próximo intento. Se llama al arrancar la app y al reconectar.
+  static Future<void> retryPendingReports() async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_kPendingReports) ?? <String>[];
+    if (list.isEmpty) return;
+    for (final roomCode in List<String>.from(list)) {
+      try {
+        await reportRealtimeMatch(roomCode);
+        list.remove(roomCode);
+      } catch (e) {
+        debugPrint('retryPendingReports($roomCode): $e');
+      }
+    }
+    await prefs.setStringList(_kPendingReports, list);
+  }
 }

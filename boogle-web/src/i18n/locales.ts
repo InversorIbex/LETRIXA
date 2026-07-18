@@ -65,3 +65,12 @@ export function detectLocale(): LocaleCode {
 export function localeByCode(code: string): LocaleDef {
   return LOCALES.find((l) => l.code === code) ?? LOCALES.find((l) => l.code === DEFAULT_LOCALE)!
 }
+
+/**
+ * Resuelve un locale desde el segmento de URL para las páginas por idioma
+ * (p. ej. "es", "en-us", "pt-br"). Devuelve undefined si no es un idioma válido.
+ */
+export function localeByUrlPath(param: string): LocaleDef | undefined {
+  const lower = param.toLowerCase()
+  return LOCALES.find((l) => l.code.toLowerCase() === lower)
+}

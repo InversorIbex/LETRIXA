@@ -1,6 +1,7 @@
 // services/game_limit_service.dart
-// Controla el límite de 10 partidas multijugador/día para usuarios FREE.
-// Los usuarios PREMIUM tienen partidas ilimitadas.
+// Controla el límite de partidas multijugador/día para usuarios FREE.
+// Los usuarios PREMIUM tienen partidas ILIMITADAS (gancho de venta: el 1 vs 1
+// sin tope es una de las razones para pasarse a premium).
 
 import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart';
@@ -15,7 +16,7 @@ class GameLimitExceededException implements Exception {
 }
 
 class GameLimitService {
-  static const int freeLimit = 10;
+  static const int freeLimit = 15;
   static const String _localCountKey = 'multiplayer_count_';
   static const String _localDateKey = 'multiplayer_date';
 
