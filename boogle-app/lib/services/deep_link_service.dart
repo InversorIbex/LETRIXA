@@ -116,7 +116,9 @@ class DeepLinkService {
     });
 
     // 3) Sólo consultar getInitialLink si el canal nativo no capturó el URI.
-    if (pendingDuelId == null && pendingJoinCode == null) {
+    if (pendingDuelId == null &&
+        pendingJoinCode == null &&
+        pendingFriendCode == null) {
       try {
         final initial = await _appLinks
             .getInitialLink()

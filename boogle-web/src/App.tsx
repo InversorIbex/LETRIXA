@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { Layout } from './components/layout/Layout'
 import { LanguageProvider } from './i18n/LanguageContext'
 import Home from './pages/Home'
+import LocalizedHome from './pages/LocalizedHome'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Duel from './pages/Duel'
@@ -21,6 +22,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
+            {/* Home por idioma: /es, /it, /fr, /pt-br, ... (indexado por idioma) */}
+            <Route path="/:lang" element={<LocalizedHome />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/duel/:id" element={<Duel />} />

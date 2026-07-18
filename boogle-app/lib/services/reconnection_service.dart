@@ -45,9 +45,14 @@ class ReconnectionService {
     _reconnectionCallbacks.remove(callback);
   }
   
-  /// Ejecutar todos los callbacks de reconexión
+  /// Ejecutar todos los callbacks de reconexión.
+  ///
+  /// Se itera sobre una COPIA: un callback puede reregistrarse a sí mismo (el
+  /// del multijugador reabre sus streams, lo que vuelve a llamar a add/remove),
+  /// y mutar la lista original durante un for-in normal lanzaría
+  /// ConcurrentModificationError.
   static void _executeReconnectionCallbacks() {
-    for (var callback in _reconnectionCallbacks) {
+    for (var callback in List.of(_reconnectionCallbacks)) {
       try {
         callback();
       } catch (e) {

@@ -98,6 +98,42 @@ abstract class AppLocalizations {
   /// **'LETRIXA'**
   String get appTitle;
 
+  /// No description provided for @mmReconnectBanner.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You have a game in progress'**
+  String get mmReconnectBanner;
+
+  /// No description provided for @mmReconnectAction.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Reconnect'**
+  String get mmReconnectAction;
+
+  /// No description provided for @mmQuotaLeft.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{remaining} of {limit} games left today'**
+  String get mmQuotaLeft;
+
+  /// No description provided for @mmQuotaUnlimited.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Unlimited 1v1 games'**
+  String get mmQuotaUnlimited;
+
+  /// No description provided for @mmQuotaPremiumHook.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Go Premium: unlimited 1v1'**
+  String get mmQuotaPremiumHook;
+
+  /// No description provided for @resultsEloPending.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'No connection: your ELO will be saved when you reconnect.'**
+  String get resultsEloPending;
+
   /// No description provided for @achGames1.
   ///
   /// In en_GB, this message translates to:
@@ -1541,8 +1577,32 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialStep4Desc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Play in multiplayer mode with friends, practise solo, or try the Daily Challenge: a 7-letter word every day!'**
+  /// **'Compete 1v1 in real time, play in rooms with friends, practise solo, or try the Daily Challenge: a 7-letter word every day!'**
   String get tutorialStep4Desc;
+
+  /// No description provided for @tutorialRealtimeTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Real-time 1v1'**
+  String get tutorialRealtimeTitle;
+
+  /// No description provided for @tutorialRealtimeDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We instantly match you with an opponent at your level for a live game. Every match raises or lowers your ELO.'**
+  String get tutorialRealtimeDesc;
+
+  /// No description provided for @tutorialFriendsTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Friends'**
+  String get tutorialFriendsTitle;
+
+  /// No description provided for @tutorialFriendsDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Add friends, see their ELO and challenge them anytime. Compete with people you know.'**
+  String get tutorialFriendsDesc;
 
   /// No description provided for @tutorialValidCorrect.
   ///
@@ -1631,13 +1691,13 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialRankingsTitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'Rankings & Leagues'**
+  /// **'Rankings & ELO'**
   String get tutorialRankingsTitle;
 
   /// No description provided for @tutorialRankingsDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Compete with players in your language. Climb the league every week.'**
+  /// **'Every match raises or lowers your ELO. Compete on the global and per-language rankings, in time-limited seasons.'**
   String get tutorialRankingsDesc;
 
   /// No description provided for @tutorialLeaguesTitle.
@@ -3881,7 +3941,7 @@ abstract class AppLocalizations {
   /// No description provided for @rankingsLeagueThresholdsTitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'ELO per league'**
+  /// **'ELO per level'**
   String get rankingsLeagueThresholdsTitle;
 
   /// No description provided for @rankingsPtsShort.
@@ -3983,7 +4043,7 @@ abstract class AppLocalizations {
   /// No description provided for @duel_hub_realtime_title.
   ///
   /// In en_GB, this message translates to:
-  /// **'Real-time'**
+  /// **'Rooms with friends'**
   String get duel_hub_realtime_title;
 
   /// No description provided for @duel_hub_realtime_desc.
@@ -4769,7 +4829,7 @@ abstract class AppLocalizations {
   /// No description provided for @leagueLabel.
   ///
   /// In en_GB, this message translates to:
-  /// **'League'**
+  /// **'Level'**
   String get leagueLabel;
 
   /// No description provided for @remainingForLevel.
@@ -6473,7 +6533,7 @@ abstract class AppLocalizations {
   /// No description provided for @mmHubTitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'Against other players'**
+  /// **'Real-time 1v1'**
   String get mmHubTitle;
 
   /// No description provided for @mmHubDesc.
@@ -6689,7 +6749,7 @@ abstract class AppLocalizations {
   /// No description provided for @wtDoneBody.
   ///
   /// In en_GB, this message translates to:
-  /// **'You know LETRIXA now. Your turn: play, climb the leagues and unlock achievements.'**
+  /// **'You know LETRIXA now. Your turn: play, climb the ELO ranks and unlock achievements.'**
   String get wtDoneBody;
 
   /// No description provided for @wtDoneCta.
@@ -7025,7 +7085,7 @@ abstract class AppLocalizations {
   /// No description provided for @wtStep6Body.
   ///
   /// In en_GB, this message translates to:
-  /// **'Your stats, your league and your progress. That’s it, you’re all set!'**
+  /// **'Your stats, your ELO and your progress. That’s it, you’re all set!'**
   String get wtStep6Body;
 
   /// No description provided for @tipDailySubmit.
@@ -7063,6 +7123,54 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'And this shares your profile with whoever you like.'**
   String get tipProfileShare;
+
+  /// No description provided for @mmIntroFound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'OPPONENT FOUND'**
+  String get mmIntroFound;
+
+  /// No description provided for @mmIntroYou.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You'**
+  String get mmIntroYou;
+
+  /// No description provided for @mmIntroStartsIn.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The game starts in'**
+  String get mmIntroStartsIn;
+
+  /// No description provided for @mmOfferTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Nobody in your format'**
+  String get mmOfferTitle;
+
+  /// No description provided for @mmOfferBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{name} (ELO {elo}) has been waiting a while, but asked for a different game. Want to play their format?'**
+  String get mmOfferBody;
+
+  /// No description provided for @mmOfferFormat.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{board} · {rounds} rounds · {time} per round'**
+  String get mmOfferFormat;
+
+  /// No description provided for @mmOfferAccept.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play'**
+  String get mmOfferAccept;
+
+  /// No description provided for @mmOfferDecline.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Keep searching'**
+  String get mmOfferDecline;
 }
 
 class _AppLocalizationsDelegate

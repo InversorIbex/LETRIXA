@@ -31,6 +31,7 @@ import '../utils/constants.dart';
 import '../utils/reactions.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/confetti_animation.dart';
+import '../widgets/match_scoreboard.dart';
 import '../widgets/reaction_bar.dart';
 
 enum _Phase { intro, playing, roundBreak, finished }
@@ -575,6 +576,18 @@ class _BotGameScreenState extends State<BotGameScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
+      // Durante el juego, misma cabecera que la partida humana (game_screen):
+      // AppBar con "Ronda N". Así una partida contra bot no "canta" frente a una
+      // contra un humano de verdad. En el resto de fases (intro/descanso/final)
+      // no hay AppBar, igual que antes.
+      appBar: _phase == _Phase.playing
+          ? AppBar(
+              automaticallyImplyLeading: false,
+              title: Text('${l10n.translate('roundNumber')} $_round'),
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            )
+          : null,
       body: Container(
         decoration:
             BoxDecoration(gradient: AppColors.primaryGradientFor(context)),
@@ -765,31 +778,34 @@ class _BotGameScreenState extends State<BotGameScreen> {
     final secs = _timeRemaining % 60;
     return Column(
       children: [
-        // Cabecera: ronda + tiempo
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${l10n.translate('botRound')} $_round/${widget.rounds}',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold),
+        // Reloj — mismo bloque grande que la partida humana (game_screen): caja
+        // rellena que pasa a rojo en los últimos 10 s. La ronda va en el AppBar.
+        Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: _timeRemaining <= 10 ? AppColors.error : AppColors.primary,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
-              Row(
-                children: [
-                  const Icon(Icons.timer_outlined, color: Colors.white, size: 20),
-                  const SizedBox(width: 6),
-                  Text(
-                    '$minutes:${secs.toString().padLeft(2, '0')}',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ],
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.timer, color: Colors.white, size: 28),
+              const SizedBox(width: 12),
+              Text(
+                '$minutes:${secs.toString().padLeft(2, '0')}',
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
@@ -828,81 +844,60 @@ class _BotGameScreenState extends State<BotGameScreen> {
     );
   }
 
+  /// Marcador humano vs bot. El aspecto vive en MatchScoreboard, compartido con
+  /// la partida humana (game_screen), para que las dos pantallas no divergan. El
+  /// lado del bot se actualiza en vivo (score + palabras del BotEngine).
   Widget _buildScoreboard(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          // Humano
-          Expanded(
-            child: _scoreCard(
-              title: l10n.translate('botYou'),
-              score: '$_humanRoundScore',
-              color: AppColors.primary,
-              icon: Icons.person,
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Bot (en vivo)
-          Expanded(
-            child: ValueListenableBuilder<int>(
-              valueListenable: _engine?.score ?? ValueNotifier<int>(0),
-              builder: (_, botScore, __) => _scoreCard(
-                title: widget.bot.localizedName(_language),
-                score: '$botScore',
-                color: AppColors.accent,
-                avatar: true,
-              ),
-            ),
-          ),
-        ],
+    final engine = _engine;
+    if (engine == null) {
+      return _scoreboardCard(_humanRoundScore, _foundWords.length, 0, 0);
+    }
+    return AnimatedBuilder(
+      animation: Listenable.merge([engine.score, engine.foundWords]),
+      builder: (_, __) => _scoreboardCard(
+        _humanRoundScore,
+        _foundWords.length,
+        engine.score.value,
+        engine.foundWords.value.length,
       ),
     );
   }
 
-  Widget _scoreCard({
-    required String title,
-    required String score,
-    required Color color,
-    IconData? icon,
-    bool avatar = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
+  Widget _scoreboardCard(
+    int humanPoints,
+    int humanWords,
+    int botPoints,
+    int botWords,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    return MatchScoreboard(
+      left: ScoreboardSide(
+        avatar: _borderedAvatar(_humanAvatarWidget(34), AppColors.secondary),
+        name: l10n.translate('botYou'),
+        accent: AppColors.secondary,
+        words: humanWords,
+        points: humanPoints,
       ),
-      child: Row(
-        children: [
-          if (avatar) _botAvatar(32) else Icon(icon, color: Colors.white, size: 28),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85), fontSize: 12),
-                ),
-                Text(
-                  score,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
-        ],
+      right: ScoreboardSide(
+        avatar: _borderedAvatar(_botAvatar(34), AppColors.pink),
+        name: widget.bot.localizedName(_language),
+        accent: AppColors.pink,
+        words: botWords,
+        points: botPoints,
       ),
     );
   }
+
+  /// El avatar del bot es una imagen cuadrada y el del humano un AvatarWidget;
+  /// aquí les ponemos el aro del color de su lado (el equivalente al showBorder
+  /// que usa el AvatarWidget de la partida humana).
+  Widget _borderedAvatar(Widget avatar, Color accent) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: accent, width: 2),
+        ),
+        child: avatar,
+      );
 
   Widget _buildBoard() {
     final grid = GridView.builder(

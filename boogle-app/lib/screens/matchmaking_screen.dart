@@ -59,6 +59,12 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
   /// la misma propuesta cada segundo y medio.
   final Set<String> _declined = {};
 
+  /// El servidor nos ha RESERVADO: hay un humano decidiendo si se pasa a nuestra
+  /// partida (on_hold del status 'waiting'). Mientras dure, el cliente NO se
+  /// rinde a un bot —ni por el fallback de 12 s ni tras un error—, porque el
+  /// force-bot no pasa por find_match y se saltaría la reserva del servidor.
+  bool _onHold = false;
+
   @override
   void initState() {
     super.initState();
@@ -85,8 +91,11 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
     if (!mounted) return;
 
     // Un contador visible hace la espera mucho más llevadera que un spinner mudo.
+    // No corre mientras se está DECIDIENDO una oferta: el tiempo de leer el
+    // diálogo no debe empujar al jugador hacia el bot (fallback de cliente a los
+    // 12 s); si rechaza, sigue buscando desde donde estaba.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _elapsed++);
+      if (mounted && !_deciding) setState(() => _elapsed++);
     });
 
     _poll();
@@ -137,8 +146,11 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
       final language = auth.language ?? auth.getLanguageOrDetect();
 
       // Aceptar una oferta nunca se rinde a un bot: el jugador acaba de decir
-      // que sí a un humano concreto.
+      // que sí a un humano concreto. Tampoco nos rendimos si el servidor nos
+      // tiene reservados (_onHold): alguien está a punto de emparejarse con
+      // nosotros y el force-bot lo arruinaría.
       final giveUp = acceptRivalId == null &&
+          !_onHold &&
           (forceBot || _elapsed >= _clientBotFallbackSeconds);
 
       final poll = await MatchmakingService.poll(
@@ -154,6 +166,10 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
 
       if (!mounted) return;
 
+      // Reserva del servidor: solo llega con status 'waiting' (false en el
+      // resto). Gobierna el force-bot del siguiente sondeo.
+      _onHold = poll.onHold;
+
       if (poll.match != null) {
         _resolved = true;
         await _startHumanMatch(poll.match!);
@@ -168,8 +184,9 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
       setState(() => _error = e.toString());
 
       // Si la búsqueda de humano está rota, al menos que el rival de relleno
-      // llegue: forceBot no pasa por find_match, solo por pick_bot.
-      if (!forceBot && _elapsed >= _clientBotFallbackSeconds) {
+      // llegue: forceBot no pasa por find_match, solo por pick_bot. Pero no si
+      // estamos reservados: un humano está a punto de emparejarse con nosotros.
+      if (!forceBot && !_onHold && _elapsed >= _clientBotFallbackSeconds) {
         _busy = false;
         await _poll(forceBot: true);
         return;
@@ -201,53 +218,88 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
         .replaceAll('{rounds}', '${offer.rounds}')
         .replaceAll('{time}', _timeLabel(seconds));
 
+    // Ventana de decisión acotada a 5 s. En el servidor el rival queda RESERVADO
+    // (no cae a bot ni se le ofrece a otro) durante un poco más —7 s, ver
+    // mm_offer_hold_seconds— para que un "sí" en el último segundo, con la
+    // latencia de red, siga cayendo dentro de la reserva. Si no se contesta,
+    // auto-rechazo y los dos siguen buscando.
+    const decideSeconds = 5;
+    Timer? autoDecline;
+
     final accept = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.translate('mmOfferTitle')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AvatarWidget(avatar: offer.rivalAvatar, size: 64),
-            const SizedBox(height: 12),
-            Text(
-              l10n
-                  .translate('mmOfferBody')
-                  .replaceAll('{name}', offer.rivalName)
-                  .replaceAll('{elo}', '${offer.rivalElo}'),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.5),
+      builder: (ctx) {
+        int remaining = decideSeconds;
+        return StatefulBuilder(
+          builder: (ctx, setLocal) {
+            autoDecline ??= Timer.periodic(const Duration(seconds: 1), (t) {
+              remaining--;
+              if (remaining <= 0) {
+                t.cancel();
+                if (Navigator.of(ctx).canPop()) Navigator.pop(ctx, false);
+              } else {
+                setLocal(() {});
+              }
+            });
+            return AlertDialog(
+              title: Text(l10n.translate('mmOfferTitle')),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AvatarWidget(avatar: offer.rivalAvatar, size: 64),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n
+                        .translate('mmOfferBody')
+                        .replaceAll('{name}', offer.rivalName)
+                        .replaceAll('{elo}', '${offer.rivalElo}'),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: Text(
+                      format,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    autoDecline?.cancel();
+                    Navigator.pop(ctx, false);
+                  },
+                  // La cuenta atrás avisa de que la oferta caduca sola.
+                  child: Text(
+                      '${l10n.translate('mmOfferDecline')} ($remaining)'),
                 ),
-              ),
-              child: Text(
-                format,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.translate('mmOfferDecline')),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.translate('mmOfferAccept')),
-          ),
-        ],
-      ),
+                ElevatedButton(
+                  onPressed: () {
+                    autoDecline?.cancel();
+                    Navigator.pop(ctx, true);
+                  },
+                  child: Text(l10n.translate('mmOfferAccept')),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
+
+    autoDecline?.cancel();
 
     if (!mounted) return;
     setState(() => _deciding = false);
@@ -262,7 +314,17 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
       return;
     }
 
+    // Rechazada (o caducada): el jugador SIGUE BUSCANDO. Reiniciamos la espera
+    // en el servidor sacándolo de la cola (el próximo sondeo le da alta con un
+    // enqueued_at nuevo) y en el cliente poniendo el contador a cero. Sin esto,
+    // como el servidor mide la espera desde el alta, el rechazante llevaría ya
+    // >8 s acumulados leyendo la oferta y caería a un bot en el acto. El rival
+    // rechazado queda excluido (_declined), así que la búsqueda no se eterniza:
+    // los offerentes distintos se agotan y al final llega el bot igual.
     _declined.add(offer.rivalId);
+    await MatchmakingService.cancel();
+    if (!mounted || _resolved) return;
+    setState(() => _elapsed = 0);
     _resumePolling();
   }
 

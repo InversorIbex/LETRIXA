@@ -121,10 +121,14 @@ flutter_launcher_icons:
 #   dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#6B21A8"            # Mismo morado que el adaptive icon
+  # Android < 12: logotipo ANCHO transparente (letrixa_logo). El icono cuadrado
+  # (icono_launch) aquí mostraba las esquinas blancas del fondo, porque este
+  # splash NO recorta la imagen. En Android 12+ sí se usa el icono, porque el
+  # sistema lo enmascara en círculo y se ve bien.
   image: "assets/images/letrixa_logo.png"
   android_12:
     color: "#6B21A8"
-    image: "assets/images/icono_launch.png"   # 1024x1024 cuadrado
+    image: "assets/images/icono_launch.png"   # 1024x1024 cuadrado (círculo en A12+)
     icon_background_color: "#6B21A8"
   android: true
   ios: false

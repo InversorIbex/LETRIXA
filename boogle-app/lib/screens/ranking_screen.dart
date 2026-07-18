@@ -775,17 +775,25 @@ class RankingScreenState extends State<RankingScreen>
             SliverToBoxAdapter(child: _buildMyPositionCard(result, type, l10n)),
 
           if (type == 'league' && result.myLeague != null)
-            SliverToBoxAdapter(child: _buildLeagueHeader(result.myLeague!, l10n)),
+            SliverToBoxAdapter(
+                child: _buildLeagueHeader(_effectiveLeague(result), l10n)),
 
           // Leyenda de puntos necesarios para cada liga (solo en la pestaña Liga)
           if (type == 'league')
             SliverToBoxAdapter(child: _buildLeagueThresholds(l10n)),
 
           if (result.entries.isEmpty)
-            SliverFillRemaining(
-              child: Center(
+            // SliverToBoxAdapter (no SliverFillRemaining): toma el alto NATURAL
+            // del mensaje y se desplaza con el resto. Al expandir "ELO por nivel"
+            // no hay espacio que aplaste el contenido → nunca desborda.
+            SliverToBoxAdapter(
+              child: Padding(
+                // Horizontal: el texto se ajusta (idiomas largos). Superior:
+                // aire tras el desplegable. Inferior: separación del anuncio.
+                padding: const EdgeInsets.fromLTRB(24, 48, 24, 120),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Icon(
                       type == 'league' && result.myLeague == null
@@ -801,7 +809,8 @@ class RankingScreenState extends State<RankingScreen>
                           : type == 'daily'
                               ? l10n.translate('rankingsNoDailyYet')
                               : l10n.translate('rankingsNoPlayersYet'),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                      style:
+                          TextStyle(color: Colors.white.withValues(alpha: 0.4)),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -825,6 +834,19 @@ class RankingScreenState extends State<RankingScreen>
 
   // ── Tarjeta "Tu posición" ──────────────────────────────────────────────────
 
+  /// Nivel efectivo del jugador calculado desde el ELO (fuente de verdad), no
+  /// desde `current_league` de BD —que puede quedar en 1 (Iniciado) aunque el
+  /// ELO 1000 sea Bronce—. Sin ELO (jugador nuevo) empieza en Bronce, no en
+  /// Iniciado. Se usa tanto en la tarjeta de posición como en el encabezado.
+  int _effectiveLeague(RankingResult result) {
+    return (result.myRank?.elo != null
+            ? RankingService.leagueFromElo(result.myRank!.elo!)
+            : (result.myRank?.leagueLevel ??
+                result.myLeague ??
+                RankingService.startingLeague))
+        .clamp(0, RankingService.leagueColors.length - 1);
+  }
+
   Widget _buildMyPositionCard(RankingResult result, String type, AppLocalizations l10n) {
     final rank   = result.myLeaguePosition ?? result.myRank?.rank;
     // En "Mi Liga" la Edge Function no rellena my_rank.score, así que cae a 0.
@@ -837,8 +859,7 @@ class RankingScreenState extends State<RankingScreen>
         score = result.entries[idx].score;
       }
     }
-    final league = (result.myRank?.leagueLevel ?? result.myLeague ?? 1)
-        .clamp(0, RankingService.leagueColors.length - 1);
+    final int league = _effectiveLeague(result);
     final leagueColor = Color(RankingService.leagueColors[league]);
 
     return Container(
@@ -934,7 +955,7 @@ class RankingScreenState extends State<RankingScreen>
           Text(_leagueEmoji(idx), style: const TextStyle(fontSize: 20)),
           const SizedBox(width: 8),
           Text(
-            '${l10n.translate('rankingsLeague')} ${_leagueName(idx)}',
+            '${l10n.translate('leagueLabel')} ${_leagueName(idx)}',
             style: TextStyle(
               color: color,
               fontSize: 15,

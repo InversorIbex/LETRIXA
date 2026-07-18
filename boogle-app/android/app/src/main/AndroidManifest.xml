@@ -1,21 +1,26 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-
+    <uses-permission
+        android:name="android.permission.INTERNET"/>
+    <uses-permission
+        android:name="android.permission.CAMERA"/>
+    <uses-permission
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission
+        android:name="android.permission.VIBRATE"/>
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Google Play Billing (in_app_purchase) -->
-    <uses-permission android:name="com.android.vending.BILLING" />
-    
+    <uses-permission
+        android:name="com.android.vending.BILLING"/>
     <!-- Permitir que el sistema de compartir vea todas las apps (WhatsApp, etc.) -->
     <queries>
         <intent>
-            <action android:name="android.intent.action.SEND" />
-            <data android:mimeType="text/plain" />
+            <action
+                android:name="android.intent.action.SEND"/>
+            <data
+                android:mimeType="text/plain"/>
         </intent>
     </queries>
-
     <application
         android:label="LETRIXA"
         android:name="${applicationName}"
@@ -23,39 +28,38 @@
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:fullBackupContent="false">
-
         <!-- AdMob Application ID. Inyectado por gradle vía manifestPlaceholders["admobAppId"]
              desde ADMOB_APP_ID_DEBUG (debug) o ADMOB_APP_ID_RELEASE (release).
              Por defecto cae al ID público de TEST de Google. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}"/>
-
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/LaunchTheme"
-            android:screenOrientation="portrait"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
             <meta-data
-              android:name="io.flutter.embedding.android.NormalTheme"
-              android:resource="@style/NormalTheme"
-              />
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- Deep link para OAuth de Supabase (Google Sign-In) -->
             <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
                 <data
                     android:scheme="io.supabase.letrixa"
-                    android:host="login-callback" />
+                    android:host="login-callback"/>
             </intent-filter>
             <!-- App Links verificados: Duelo (/duel/<id>) y Unirse a sala
                  (/join/<código>) en www.letrixa.app y letrixa.vercel.app
@@ -66,38 +70,48 @@
                  el apex letrixa.app — redirige 308 a www y su verificación
                  fallaría, lo que en Android 12+ invalida TODOS los App Links
                  de la app. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" />
-                <data android:host="www.letrixa.app" />
-                <data android:host="letrixa.vercel.app" />
-                <data android:pathPrefix="/duel" />
-                <data android:pathPrefix="/join" />
-                <data android:pathPrefix="/friend" />
+            <intent-filter
+                android:autoVerify="true">
+                <action
+                    android:name="android.intent.action.VIEW"/>
+                <category
+                    android:name="android.intent.category.DEFAULT"/>
+                <category
+                    android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="https"/>
+                <data
+                    android:host="www.letrixa.app"/>
+                <data
+                    android:host="letrixa.vercel.app"/>
+                <data
+                    android:pathPrefix="/duel"/>
+                <data
+                    android:pathPrefix="/join"/>
+                <data
+                    android:pathPrefix="/friend"/>
             </intent-filter>
         </activity>
-
         <!-- Receivers para notificaciones -->
-        <receiver 
-            android:exported="false" 
-            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
-        
-        <receiver 
-            android:exported="false" 
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+        <receiver
+            android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+                <action
+                    android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action
+                    android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action
+                    android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action
+                    android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-
         <meta-data
             android:name="flutterEmbedding"
-            android:value="2" />
+            android:value="2"/>
     </application>
 </manifest>
-

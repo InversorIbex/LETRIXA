@@ -118,21 +118,29 @@ class MatchPoll {
   final CrossFormatOffer? offer;
   final int waitedSeconds;
 
-  const MatchPoll.waiting(this.waitedSeconds)
+  /// El servidor nos ha reservado porque un humano está decidiendo si se pasa a
+  /// nuestra partida (on_hold). Solo puede ser true con status 'waiting'; el
+  /// cliente lo usa para no rendirse a un bot mientras dure.
+  final bool onHold;
+
+  const MatchPoll.waiting(this.waitedSeconds, {this.onHold = false})
       : match = null,
         bot = null,
         offer = null;
   const MatchPoll.matched(this.match)
       : bot = null,
         offer = null,
-        waitedSeconds = 0;
+        waitedSeconds = 0,
+        onHold = false;
   const MatchPoll.bot(this.bot)
       : match = null,
         offer = null,
-        waitedSeconds = 0;
+        waitedSeconds = 0,
+        onHold = false;
   const MatchPoll.crossFormat(this.offer, this.waitedSeconds)
       : match = null,
-        bot = null;
+        bot = null,
+        onHold = false;
 
   bool get isWaiting => match == null && bot == null && offer == null;
 }
@@ -251,7 +259,10 @@ class MatchmakingService {
         );
       // 'gone': el rival de la oferta ya no estaba. Equivale a seguir buscando.
       default:
-        return MatchPoll.waiting((map['waitedSeconds'] as num?)?.toInt() ?? 0);
+        return MatchPoll.waiting(
+          (map['waitedSeconds'] as num?)?.toInt() ?? 0,
+          onHold: map['onHold'] as bool? ?? false,
+        );
     }
   }
 
@@ -309,5 +320,49 @@ class MatchmakingService {
       'boardSize': boardSize,
     });
     return MatchEloResult.fromJson(map);
+  }
+
+  // ── Reintento del reporte de partida en tiempo real ────────────────────────
+  // Si al terminar una partida puntuable no hay conexión, el ELO se perdía en
+  // silencio. Ahora la sala se guarda como pendiente y se reintenta al
+  // reconectar y al abrir la app. Es SEGURO reintentar: record_realtime_match es
+  // idempotente por sala (solo el primer registro cuenta) y recalcula desde
+  // `player_words`, que siguen en BD hasta que el janitor las purga (>24 h).
+  // NOTA: solo se reintenta el tiempo real; el reporte de BOT no es idempotente
+  // (insertaría una partida duplicada), así que ese no se encola.
+  static const _kPendingReports = 'pending_ranked_reports';
+
+  static Future<void> savePendingReport(String roomCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_kPendingReports) ?? <String>[];
+    if (!list.contains(roomCode)) {
+      list.add(roomCode);
+      await prefs.setStringList(_kPendingReports, list);
+    }
+  }
+
+  static Future<void> clearPendingReport(String roomCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_kPendingReports) ?? <String>[];
+    if (list.remove(roomCode)) {
+      await prefs.setStringList(_kPendingReports, list);
+    }
+  }
+
+  /// Reintenta los reportes pendientes. Best-effort: los que fallen quedan para
+  /// el próximo intento. Se llama al arrancar la app y al reconectar.
+  static Future<void> retryPendingReports() async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_kPendingReports) ?? <String>[];
+    if (list.isEmpty) return;
+    for (final roomCode in List<String>.from(list)) {
+      try {
+        await reportRealtimeMatch(roomCode);
+        list.remove(roomCode);
+      } catch (e) {
+        debugPrint('retryPendingReports($roomCode): $e');
+      }
+    }
+    await prefs.setStringList(_kPendingReports, list);
   }
 }

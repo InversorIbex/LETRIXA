@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/tutorial_step.dart';
+import '../services/ranking_service.dart';
 import '../services/tutorial_service.dart';
 import '../widgets/mascot_widget.dart';     // ✅ NUEVO IMPORT
 import '../utils/constants.dart';
@@ -75,6 +76,12 @@ class _TutorialScreenState extends State<TutorialScreen> {
         customWidget: _buildModesAnimation(l10n),
       ),
       TutorialStep(
+        title: l10n.translate('tutorialRealtimeTitle'),
+        description: l10n.translate('tutorialRealtimeDesc'),
+        icon: Icons.wifi_tethering_rounded,
+        color: AppColors.secondary,
+      ),
+      TutorialStep(
         title: l10n.translate('tutorialDuelTitle'),
         description: l10n.translate('tutorialDuelDesc'),
         icon: Icons.bolt,
@@ -85,6 +92,12 @@ class _TutorialScreenState extends State<TutorialScreen> {
         description: l10n.translate('tutorialBotDesc'),
         icon: Icons.smart_toy_rounded,
         color: Colors.purple,
+      ),
+      TutorialStep(
+        title: l10n.translate('tutorialFriendsTitle'),
+        description: l10n.translate('tutorialFriendsDesc'),
+        icon: Icons.group_rounded,
+        color: AppColors.pink,
       ),
       TutorialStep(
         title: l10n.tutorialScoringTitle,
@@ -647,17 +660,19 @@ class _TutorialScreenState extends State<TutorialScreen> {
   // PASO 6 — Rankings y Ligas
   // -------------------------------------------------------------------------
 
-  // TODO(i18n): extraer cadenas de rankings widget a AppLocalizations
   static Widget _buildRankingsWidget(AppLocalizations l10n) {
-    final lg = l10n.translate('leagueLabel');
-    // (nombre, color, umbral de puntos). Umbrales = get_league_for_score (BD).
+    final lg = l10n.translate('leagueLabel'); // ahora "Nivel"
+    // Niveles por ELO reales (mismos umbrales que elo_to_league, migración 036).
+    // Un jugador nuevo empieza en 1000 = Bronce y sube desde ahí. (nombre, color,
+    // ELO mínimo).
+    Color c(int tier) => Color(RankingService.leagueColors[tier]);
     final leagues = [
-      ('${l10n.translate('leagueTier6')} ★', const Color(0xFFCE93D8), '50.000+'), // purple.shade300
-      ('$lg ${l10n.translate('leagueTier5')}', const Color(0xFF90CAF9), '20.000+'), // blue.shade300
-      ('$lg ${l10n.translate('leagueTier4')}', const Color(0xFFFFD54F), '8.000+'),  // amber.shade400
-      ('$lg ${l10n.translate('leagueTier3')}', const Color(0xFFBDBDBD), '3.000+'),  // grey.shade400
-      ('$lg ${l10n.translate('leagueTier2')}', const Color(0xFFFFB74D), '800+'),    // orange.shade400
-      ('$lg ${l10n.translate('leagueTier1')}', const Color(0xFFEF9A9A), '0+'),      // red.shade300
+      ('$lg ${l10n.translate('leagueTier9')}', c(9), '2700'),
+      ('$lg ${l10n.translate('leagueTier8')}', c(8), '2200'),
+      ('$lg ${l10n.translate('leagueTier6')}', c(6), '1500'),
+      ('$lg ${l10n.translate('leagueTier5')}', c(5), '1300'),
+      ('$lg ${l10n.translate('leagueTier4')}', c(4), '1150'),
+      ('$lg ${l10n.translate('leagueTier3')}', c(3), '1000'),
     ];
 
     return Column(
@@ -682,7 +697,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  '${league.$1} · ${league.$3} pts',
+                  '${league.$1} · ${league.$3}+ ELO',
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

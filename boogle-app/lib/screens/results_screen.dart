@@ -134,10 +134,16 @@ class _ResultsScreenState extends State<ResultsScreen>
       setState(() => _statsUpdated = true);
     }
 
-    // Mostrar intersticial para usuarios FREE (entre partidas, nunca durante)
+    // Intersticial para usuarios FREE, entre partidas y NO en cada una: el
+    // multijugador se repite mucho (sobre todo el 1v1) y un anuncio tras cada
+    // partida cansa. Uno de cada 2 mantiene el ingreso y el incentivo a premium
+    // ("sin anuncios") sin agobiar. (Práctica: cada 10; duelo: cada 3.)
     if (!authProvider.isPremium && mounted) {
       await Future.delayed(const Duration(seconds: 2));
-      await AdService.showInterstitialAd();
+      await AdService.maybeShowInterstitialEveryN(
+        counterKey: 'ad_multi_game_count',
+        everyN: 2,
+      );
     }
   }
 
@@ -343,6 +349,32 @@ class _ResultsScreenState extends State<ResultsScreen>
     final result = gameProvider.rankedEloResult;
 
     if (result?.elo == null) {
+      // Sin conexión: el reporte quedó encolado. Mostramos un aviso en vez de un
+      // spinner infinito (antes se quedaba girando para siempre).
+      if (gameProvider.rankedReportPending) {
+        final l10n = AppLocalizations.of(context);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_rounded, color: Colors.white70, size: 20),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.translate('resultsEloPending'),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       return const SizedBox(
         height: 24,
         width: 24,

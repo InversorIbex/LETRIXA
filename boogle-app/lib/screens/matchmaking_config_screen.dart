@@ -10,7 +10,10 @@
 // mismo y más probable es acabar contra un bot; por eso el formato por defecto
 // es el más común (4x4, 3 rondas).
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/auth_provider.dart';
+import '../services/game_limit_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 
@@ -26,6 +29,10 @@ class _MatchmakingConfigScreenState extends State<MatchmakingConfigScreen> {
   int _boardSize = 4;
   int _rounds = 3;
 
+  /// Cupo del día cacheado: sin esto el FutureBuilder relanzaría la consulta en
+  /// cada toque de tablero/rondas (cada setState).
+  Future<Map<String, int>>? _quotaFuture;
+
   int get _seconds => GameConfig.boardSizes[_boardSize] ?? 60;
 
   String _timeLabel() {
@@ -34,6 +41,83 @@ class _MatchmakingConfigScreenState extends State<MatchmakingConfigScreen> {
     final rem = s % 60;
     if (rem == 0) return '$m:00';
     return '$m:${rem.toString().padLeft(2, '0')}';
+  }
+
+  /// Contador de partidas del día para cuentas FREE + gancho a premium
+  /// ("1 vs 1 ilimitado"). Premium ve solo un sello de "ilimitadas".
+  Widget _buildQuotaHook(BuildContext context, AppLocalizations l10n) {
+    final auth = context.read<AuthProvider>();
+    final playerId = auth.playerId;
+    if (playerId == null) return const SizedBox.shrink();
+
+    if (auth.isPremium) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.all_inclusive_rounded,
+                color: AppColors.secondary, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              l10n.translate('mmQuotaUnlimited'),
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+          ],
+        ),
+      );
+    }
+
+    _quotaFuture ??= GameLimitService.getTodayStatus(playerId, false);
+    return FutureBuilder<Map<String, int>>(
+      future: _quotaFuture,
+      builder: (context, snap) {
+        final remaining = snap.data?['remaining'] ?? GameLimitService.freeLimit;
+        final limit = snap.data?['limit'] ?? GameLimitService.freeLimit;
+        final low = remaining <= 3;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n
+                    .translate('mmQuotaLeft')
+                    .replaceAll('{remaining}', '$remaining')
+                    .replaceAll('{limit}', '$limit'),
+                style: TextStyle(
+                  color: low ? Colors.orange.shade300 : Colors.white70,
+                  fontSize: 13,
+                  fontWeight: low ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              const SizedBox(height: 4),
+              // Gancho: 1 vs 1 ilimitado con premium. Discreto pero visible.
+              GestureDetector(
+                onTap: () => Navigator.pushNamed(context, '/premium'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.workspace_premium_rounded,
+                        color: Color(0xFFFFD54F), size: 16),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.translate('mmQuotaPremiumHook'),
+                      style: const TextStyle(
+                        color: Color(0xFFFFD54F),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -180,6 +264,8 @@ class _MatchmakingConfigScreenState extends State<MatchmakingConfigScreen> {
               ),
 
               // ── Buscar rival ────────────────────────────────────────────
+              // Contador de partidas del día + gancho a premium (1v1 ilimitado).
+              _buildQuotaHook(context, l10n),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                 child: SizedBox(

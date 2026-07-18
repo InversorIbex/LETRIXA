@@ -34,6 +34,26 @@ export function Layout() {
             {t.footer.contact}
           </a>
         </div>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginBottom: 14, flexWrap: 'wrap' }}>
+          <a
+            href="https://www.instagram.com/letrixaapp/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            style={{ fontSize: 13, color: 'rgba(238,240,248,0.6)', textDecoration: 'none', fontWeight: 600 }}
+          >
+            Instagram
+          </a>
+          <a
+            href="https://www.tiktok.com/@letrixaapp"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+            style={{ fontSize: 13, color: 'rgba(238,240,248,0.6)', textDecoration: 'none', fontWeight: 600 }}
+          >
+            TikTok
+          </a>
+        </div>
         <div style={{ fontSize: 11, color: 'rgba(238,240,248,0.25)' }}>
           © 2026 LETRIXA · Manuel López · Ponferrada, España
         </div>

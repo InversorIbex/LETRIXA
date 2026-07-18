@@ -173,12 +173,23 @@ serve(async (req) => {
       });
     }
 
-    // Nadie todavía. A los 8 s, bot.
-    if (waited >= BOT_FALLBACK_SECONDS) {
+    // Nadie todavía. A los 8 s, bot... salvo que haya una oferta viva sobre este
+    // jugador (on_hold): alguien está decidiendo si se pasa a su partida y no
+    // podemos arrancárselo con un bot. El hold caduca solo en el servidor
+    // (mm_offer_hold_seconds), así que este jugador retomará su curso —bot
+    // incluido— en cuanto la decisión se resuelva o expire.
+    if (waited >= BOT_FALLBACK_SECONDS && !r.on_hold) {
       return await assignBot(supabase, playerId, language);
     }
 
-    return jsonResponse({ status: "waiting", waitedSeconds: waited });
+    // onHold viaja al cliente: mientras estemos reservados, su propio relevo de
+    // bot (a los 12 s, y el de tras un error) tampoco debe dispararse — ese va
+    // por pick_bot directo y se saltaría esta protección del servidor.
+    return jsonResponse({
+      status: "waiting",
+      waitedSeconds: waited,
+      onHold: !!r.on_hold,
+    });
   } catch (e) {
     console.error("find-match error:", e);
     return jsonResponse({ error: String(e) }, 500);
