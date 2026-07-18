@@ -201,12 +201,12 @@ class _MultiplayerHubScreenState extends State<MultiplayerHubScreen> {
                                 Text(
                                   l10n.translate('mmReconnectAction'),
                                   style: const TextStyle(
-                                    color: AppColors.secondary,
+                                    color: Colors.white,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const Icon(Icons.chevron_right_rounded,
-                                    color: AppColors.secondary),
+                                    color: Colors.white),
                               ],
                             ),
                           ),
