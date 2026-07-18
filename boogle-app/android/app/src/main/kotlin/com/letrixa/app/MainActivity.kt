@@ -30,10 +30,15 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Si el Intent es un App Link de LETRIXA (/duel/<id> o /join/<código> en
-     * cualquiera de los hosts soportados) guarda la URL en memoria estática y
-     * vacía el Intent para que ningún plugin Flutter intente procesarlo.
-     * Dart lo recoge luego por MethodChannel.
+     * Si el Intent es un App Link de LETRIXA (/duel/<id>, /join/<código> o
+     * /friend/<código> en cualquiera de los hosts soportados) guarda la URL en
+     * memoria estática y vacía el Intent para que ningún plugin Flutter intente
+     * procesarlo. Dart lo recoge luego por MethodChannel.
+     *
+     * OJO: TODOS los paths de App Link de la app deben listarse aquí. Si falta
+     * uno (p.ej. /friend), su intent VIEW NO se vacía y lo procesan a la vez
+     * app_links + supabase_flutter, colgando el arranque en cold start
+     * (Android 14 / One UI 6) — justamente el bug que este workaround evita.
      *
      * Intencionadamente NO se llama desde onNewIntent: en warm start el plugin
      * app_links recibe el URI por su stream y funciona bien (sólo el cold
@@ -44,13 +49,13 @@ class MainActivity : FlutterActivity() {
         if (incoming.action != Intent.ACTION_VIEW) return
         val data = incoming.data ?: return
 
-        val isDuelLink = (data.scheme == "https" || data.scheme == "http") &&
+        val isAppLink = (data.scheme == "https" || data.scheme == "http") &&
             data.host in setOf("letrixa.vercel.app", "www.letrixa.app") &&
-            data.pathSegments.firstOrNull() in setOf("duel", "join")
-        if (!isDuelLink) return
+            data.pathSegments.firstOrNull() in setOf("duel", "join", "friend")
+        if (!isAppLink) return
 
         val url = data.toString()
-        Log.d(TAG, "onCreate VIEW: captured duel link -> $url (stripping intent)")
+        Log.d(TAG, "onCreate VIEW: captured app link -> $url (stripping intent)")
         pendingDuelUrl = url
 
         // Vaciar el Intent: ni app_links ni supabase_flutter verán el URI.

@@ -37,6 +37,7 @@ class GameProvider with ChangeNotifier {
   StreamSubscription? _roomSubscription;
   Timer? _playersRefreshTimer;
   Timer? _gameTimer;
+  Timer? _opponentSyncTimer;
   RealtimeChannel? _roundsChannel;
 
   /// La sala viene del emparejamiento contra desconocidos ⇒ la partida puntúa
@@ -94,6 +95,7 @@ class GameProvider with ChangeNotifier {
   /// porque esos los configuran createRoom/joinRoom.
   void _resetGameSessionState() {
     _gameTimer?.cancel();
+    _stopOpponentSync();
     _isTimerRunning = false;
     _isGameActive = false;
     _isGameFinished = false;
@@ -443,6 +445,7 @@ class GameProvider with ChangeNotifier {
       if (!_isGameActive || _isRoundBreak) return;
 
       _isTimerRunning = true;
+      _startOpponentSync();
 
       _gameTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (!_isGameActive || _isRoundBreak) {
@@ -740,6 +743,76 @@ class GameProvider with ChangeNotifier {
       });
     } catch (e) {
       debugPrint('⚠️ Error guardando palabra en BD: $e');
+    }
+  }
+
+  /// Sondea la BD cada 2 s durante la ronda para que el marcador del RIVAL
+  /// (palabras y puntos) se vea en vivo. `player_words` no está en la
+  /// publicación de Realtime, así que no llega por stream: se sondea.
+  /// Solo se reconstruyen los datos de los rivales; los del jugador local los
+  /// gestiona `addPlayerWord` de forma incremental.
+  void _startOpponentSync() {
+    _opponentSyncTimer?.cancel();
+    _opponentSyncTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      final code = _currentRoom?.code;
+      if (code == null || !_isGameActive || _isRoundBreak || _isGameFinished) {
+        return;
+      }
+      _syncOpponentWords(code);
+    });
+  }
+
+  void _stopOpponentSync() {
+    _opponentSyncTimer?.cancel();
+    _opponentSyncTimer = null;
+  }
+
+  /// Reconstruye (idempotente) el marcador en vivo de los rivales desde BD:
+  /// puntuación acumulada de toda la partida y palabras de la ronda actual.
+  Future<void> _syncOpponentWords(String roomCode) async {
+    try {
+      final response = await _supabase
+          .from('player_words')
+          .select('player_id, word, round_number')
+          .eq('room_code', roomCode);
+
+      final localId = _currentPlayerId;
+      final Map<String, List<String>> roundWords = {};
+      final Map<String, List<String>> allWords = {};
+      final Map<String, int> totals = {};
+      for (final row in response as List) {
+        final pid = row['player_id'] as String;
+        if (pid == localId) continue; // el local lo lleva addPlayerWord
+        final word = (row['word'] as String).toUpperCase();
+        final rn = (row['round_number'] as num).toInt();
+        allWords.putIfAbsent(pid, () => []);
+        if (!allWords[pid]!.contains(word)) {
+          allWords[pid]!.add(word);
+          totals[pid] = (totals[pid] ?? 0) + GameService.calculateScore(word);
+        }
+        if (rn == _currentRound) {
+          roundWords.putIfAbsent(pid, () => []);
+          if (!roundWords[pid]!.contains(word)) roundWords[pid]!.add(word);
+        }
+      }
+
+      var changed = false;
+      totals.forEach((pid, score) {
+        if (_playerScores[pid] != score) {
+          _playerScores[pid] = score;
+          changed = true;
+        }
+      });
+      allWords.forEach((pid, words) => _totalPlayerWords[pid] = words);
+      roundWords.forEach((pid, words) {
+        if ((_playerWords[pid]?.length ?? 0) != words.length) {
+          _playerWords[pid] = words;
+          changed = true;
+        }
+      });
+      if (changed) notifyListeners();
+    } catch (e) {
+      debugPrint('❌ Error sincronizando marcador del rival: $e');
     }
   }
 
@@ -1052,6 +1125,7 @@ class GameProvider with ChangeNotifier {
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
     _gameTimer?.cancel();
+    _stopOpponentSync();
     _roundsChannel?.unsubscribe();
     _currentRoom = null;
     _players.clear();
@@ -1081,6 +1155,7 @@ class GameProvider with ChangeNotifier {
     _roomSubscription?.cancel();
     _playersRefreshTimer?.cancel();
     _gameTimer?.cancel();
+    _stopOpponentSync();
     _roundsChannel?.unsubscribe();
     super.dispose();
   }

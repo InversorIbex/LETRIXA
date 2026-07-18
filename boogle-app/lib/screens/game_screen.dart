@@ -15,6 +15,7 @@ import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import '../utils/reactions.dart';
 import '../widgets/avatar_widget.dart';
+import '../widgets/match_scoreboard.dart';
 import '../widgets/reaction_bar.dart';
 
 class GameScreen extends StatefulWidget {
@@ -686,7 +687,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   // reloj, porque durante la ronda se mira de reojo entre
                   // palabra y palabra: al pie de la pantalla obligaba a apartar
                   // la vista del tablero.
-                  _buildScoreboard(gameProvider, authProvider, isDark, cardBg),
+                  _buildScoreboard(gameProvider, authProvider),
 
                   // Tablero — Expanded para ocupar espacio central
                   Expanded(
@@ -801,174 +802,45 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// cualquiera de los dos. Mientras `players` no haya llegado por Realtime,
   /// el hueco del rival se dibuja igual con un marcador a cero — así el
   /// marcador no cambia de altura al aparecer el otro y el tablero no salta.
+  /// Marcador de los dos jugadores. El rival se saca de `players` descartándome
+  /// a mí (en una sala emparejada el anfitrión lo decide el servidor). El aspecto
+  /// vive en MatchScoreboard, compartido con la partida contra bot.
   Widget _buildScoreboard(
     GameProvider gameProvider,
     AuthProvider authProvider,
-    bool isDark,
-    Color cardBg,
   ) {
     final myId = authProvider.playerId ?? '';
     final rivals = gameProvider.players.where((p) => p.id != myId);
     final opponent = rivals.isEmpty ? null : rivals.first;
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: isDark ? cardBg : Colors.white.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildScoreboardSide(
-              name: authProvider.displayName ?? authProvider.playerName ?? '—',
-              avatar: authProvider.avatar ?? 'Avatar_1',
-              accent: AppColors.secondary,
-              words: (gameProvider.playerWords[myId] ?? const []).length,
-              points: gameProvider.playerScores[myId] ?? 0,
-              reaction: _myReaction,
-              reactionStamp: _myReactionStamp,
-            ),
-          ),
-          Container(
-            width: 2,
-            height: 44,
-            margin: const EdgeInsets.symmetric(horizontal: 8),
-            color: AppColors.textSecondaryFor(context).withValues(alpha: 0.25),
-          ),
-          Expanded(
-            child: _buildScoreboardSide(
-              name: opponent?.name ?? '—',
-              avatar: opponent?.avatar ?? 'Avatar_1',
-              accent: AppColors.pink,
-              words: (gameProvider.playerWords[opponent?.id ?? ''] ?? const []).length,
-              points: gameProvider.playerScores[opponent?.id ?? ''] ?? 0,
-              reaction: _oppReaction,
-              reactionStamp: _oppReactionStamp,
-              alignRight: true,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Un lado del marcador. La reacción se dibuja sobre el avatar de quien la
-  /// manda: así se ve DE QUIÉN es sin necesidad de etiquetarla.
-  Widget _buildScoreboardSide({
-    required String name,
-    required String avatar,
-    required Color accent,
-    required int words,
-    required int points,
-    required ReactionKind? reaction,
-    required int reactionStamp,
-    bool alignRight = false,
-  }) {
-    final l10n = AppLocalizations.of(context);
-
-    final header = [
-      Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          AvatarWidget(
-            avatar: avatar,
-            size: 34,
-            showBorder: true,
-            borderColor: accent,
-          ),
-          Positioned(
-            bottom: -6,
-            child: ReactionBubble(
-              reaction: reaction,
-              stamp: reactionStamp,
-              alignRight: alignRight,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(width: 8),
-      Flexible(
-        child: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: alignRight ? TextAlign.right : TextAlign.left,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimaryFor(context),
-          ),
+    return MatchScoreboard(
+      left: ScoreboardSide(
+        avatar: AvatarWidget(
+          avatar: authProvider.avatar ?? 'Avatar_1',
+          size: 34,
+          showBorder: true,
+          borderColor: AppColors.secondary,
         ),
+        name: authProvider.displayName ?? authProvider.playerName ?? '—',
+        accent: AppColors.secondary,
+        words: (gameProvider.playerWords[myId] ?? const []).length,
+        points: gameProvider.playerScores[myId] ?? 0,
+        reaction: _myReaction,
+        reactionStamp: _myReactionStamp,
       ),
-    ];
-
-    return Column(
-      crossAxisAlignment:
-          alignRight ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisAlignment:
-              alignRight ? MainAxisAlignment.end : MainAxisAlignment.start,
-          children: alignRight ? header.reversed.toList() : header,
+      right: ScoreboardSide(
+        avatar: AvatarWidget(
+          avatar: opponent?.avatar ?? 'Avatar_1',
+          size: 34,
+          showBorder: true,
+          borderColor: AppColors.pink,
         ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment:
-              alignRight ? MainAxisAlignment.end : MainAxisAlignment.start,
-          children: [
-            _scoreChip(
-              icon: Icons.check_circle,
-              value: '$words',
-              color: AppColors.success,
-              tooltip: l10n.translate('words'),
-            ),
-            const SizedBox(width: 10),
-            _scoreChip(
-              icon: Icons.emoji_events,
-              value: '$points',
-              color: AppColors.accent,
-              tooltip: l10n.translate('points'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _scoreChip({
-    required IconData icon,
-    required String value,
-    required Color color,
-    required String tooltip,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: color),
-          const SizedBox(width: 3),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: color,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
+        name: opponent?.name ?? '—',
+        accent: AppColors.pink,
+        words: (gameProvider.playerWords[opponent?.id ?? ''] ?? const []).length,
+        points: gameProvider.playerScores[opponent?.id ?? ''] ?? 0,
+        reaction: _oppReaction,
+        reactionStamp: _oppReactionStamp,
       ),
     );
   }

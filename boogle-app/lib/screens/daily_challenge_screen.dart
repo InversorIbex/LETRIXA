@@ -681,7 +681,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       'tipDailySubmit',
       'tipDailyColors',
     ];
-    final targets = [_boardKey, _submitKey, _attemptsKey];
+    // El primer paso NO resalta el tablero: el marco verde de GameTipBubble
+    // encajaba mal sobre la cuadrícula y daba mala imagen. La burbuja de texto
+    // basta. Los pasos de "enviar" y "colores" sí conservan su marco (ahí encaja).
+    final targets = [null, _submitKey, _attemptsKey];
     final isLast = step == messages.length - 1;
 
     return GameTipBubble(

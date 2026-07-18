@@ -7063,6 +7063,54 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'And this shares your profile with whoever you like.'**
   String get tipProfileShare;
+
+  /// No description provided for @mmIntroFound.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'OPPONENT FOUND'**
+  String get mmIntroFound;
+
+  /// No description provided for @mmIntroYou.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'You'**
+  String get mmIntroYou;
+
+  /// No description provided for @mmIntroStartsIn.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'The game starts in'**
+  String get mmIntroStartsIn;
+
+  /// No description provided for @mmOfferTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Nobody in your format'**
+  String get mmOfferTitle;
+
+  /// No description provided for @mmOfferBody.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{name} (ELO {elo}) has been waiting a while, but asked for a different game. Want to play their format?'**
+  String get mmOfferBody;
+
+  /// No description provided for @mmOfferFormat.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{board} · {rounds} rounds · {time} per round'**
+  String get mmOfferFormat;
+
+  /// No description provided for @mmOfferAccept.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Play'**
+  String get mmOfferAccept;
+
+  /// No description provided for @mmOfferDecline.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Keep searching'**
+  String get mmOfferDecline;
 }
 
 class _AppLocalizationsDelegate

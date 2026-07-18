@@ -118,21 +118,29 @@ class MatchPoll {
   final CrossFormatOffer? offer;
   final int waitedSeconds;
 
-  const MatchPoll.waiting(this.waitedSeconds)
+  /// El servidor nos ha reservado porque un humano está decidiendo si se pasa a
+  /// nuestra partida (on_hold). Solo puede ser true con status 'waiting'; el
+  /// cliente lo usa para no rendirse a un bot mientras dure.
+  final bool onHold;
+
+  const MatchPoll.waiting(this.waitedSeconds, {this.onHold = false})
       : match = null,
         bot = null,
         offer = null;
   const MatchPoll.matched(this.match)
       : bot = null,
         offer = null,
-        waitedSeconds = 0;
+        waitedSeconds = 0,
+        onHold = false;
   const MatchPoll.bot(this.bot)
       : match = null,
         offer = null,
-        waitedSeconds = 0;
+        waitedSeconds = 0,
+        onHold = false;
   const MatchPoll.crossFormat(this.offer, this.waitedSeconds)
       : match = null,
-        bot = null;
+        bot = null,
+        onHold = false;
 
   bool get isWaiting => match == null && bot == null && offer == null;
 }
@@ -251,7 +259,10 @@ class MatchmakingService {
         );
       // 'gone': el rival de la oferta ya no estaba. Equivale a seguir buscando.
       default:
-        return MatchPoll.waiting((map['waitedSeconds'] as num?)?.toInt() ?? 0);
+        return MatchPoll.waiting(
+          (map['waitedSeconds'] as num?)?.toInt() ?? 0,
+          onHold: map['onHold'] as bool? ?? false,
+        );
     }
   }
 

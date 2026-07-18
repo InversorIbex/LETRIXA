@@ -22,13 +22,22 @@ export default function Friend() {
   useEffect(() => {
     const android = /android/i.test(navigator.userAgent)
     setIsAndroid(android)
-    if (android) {
+    if (android && code) {
+      // Intentar abrir la app directamente aunque el App Link verificado no
+      // haya interceptado la URL (típico al abrir el enlace desde el navegador
+      // interno de WhatsApp/Instagram, que no honra los App Links). El intent
+      // explícito por `package` abre LETRIXA si está instalada; si no lo está,
+      // Android navega solo a `browser_fallback_url` (Google Play).
+      const intentUrl =
+        `intent://www.letrixa.app/friend/${encodeURIComponent(code)}` +
+        `#Intent;scheme=https;package=com.letrixa.app;` +
+        `S.browser_fallback_url=${encodeURIComponent(PLAY_URL)};end`
       const timer = setTimeout(() => {
-        window.location.href = PLAY_URL
-      }, 1200)
+        window.location.href = intentUrl
+      }, 800)
       return () => clearTimeout(timer)
     }
-  }, [])
+  }, [code])
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
