@@ -3,8 +3,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { Layout } from './components/layout/Layout'
 import { LanguageProvider } from './i18n/LanguageContext'
-import Home from './pages/Home'
 import LocalizedHome from './pages/LocalizedHome'
+import RootRedirect from './pages/RootRedirect'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Duel from './pages/Duel'
@@ -21,7 +21,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/" element={<Home />} />
+            {/* La raíz redirige al idioma del visitante (/es, /en-gb, ...). */}
+            <Route path="/" element={<RootRedirect />} />
             {/* Home por idioma: /es, /it, /fr, /pt-br, ... (indexado por idioma) */}
             <Route path="/:lang" element={<LocalizedHome />} />
             <Route path="/privacy" element={<Privacy />} />

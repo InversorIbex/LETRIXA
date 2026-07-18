@@ -20,10 +20,16 @@ export const en: Translations = {
   stats: { languages: 'languages', achievements: 'achievements', levels: 'levels', words: 'words' },
   modes: {
     kicker: 'Game modes',
-    titleStart: 'Five ways ',
+    titleStart: 'Six ways ',
     titleHighlight: 'to play',
     lead: 'Solo, against bots, against the clock or against your friends. You choose how to compete.',
     list: [
+      {
+        tag: 'Against strangers · ELO',
+        title: 'Real-time 1v1',
+        desc: 'We instantly match you with an opponent at your level and you play live. Every match raises or lowers your ELO and moves you up the ranks.',
+        features: ['ELO matchmaking', 'Live game', 'From Bronze to Legend'],
+      },
       {
         tag: 'Up to 8 players',
         title: 'Multiplayer',
@@ -73,7 +79,8 @@ export const en: Translations = {
     titleLine2: 'and nothing you don’t',
     lead: 'No nonsense. No tricks. Just words, competition and fun.',
     list: [
-      { title: 'Global ranking', desc: 'Seasons with leagues from bronze to master. Compete for the top.' },
+      { title: 'Global ranking', desc: 'Every match moves your ELO. Climb the ranks from Bronze to Legend, season by season.' },
+      { title: 'Friends', desc: 'Add friends, see their ELO and challenge them anytime.' },
       { title: 'Private leagues', desc: 'Create your league (premium) for 7, 14 or 30 days. Share the code with your group.' },
       { title: '12 languages', desc: 'Spanish, English (US/UK), French, German, Italian, Portuguese (BR/PT), Dutch, Indonesian, Turkish and Polish. Real dictionaries.' },
       { title: '100 achievements · 15 lv.', desc: 'A progression system that rewards every word you find.' },

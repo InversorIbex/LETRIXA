@@ -20,10 +20,16 @@ export const it: Translations = {
   stats: { languages: 'lingue', achievements: 'obiettivi', levels: 'livelli', words: 'parole' },
   modes: {
     kicker: 'Modalità di gioco',
-    titleStart: 'Cinque modi ',
+    titleStart: 'Sei modi ',
     titleHighlight: 'di giocare',
     lead: 'Da solo, contro i bot, contro il tempo o contro i tuoi amici. Scegli tu come competere.',
     list: [
+      {
+        tag: 'Contro sconosciuti · ELO',
+        title: '1 vs 1 in tempo reale',
+        desc: 'Ti abbiniamo subito a un avversario del tuo livello, in diretta. Ogni partita fa salire o scendere il tuo ELO e il tuo grado.',
+        features: ['Matchmaking per ELO', 'Partita in diretta', 'Dal Bronzo alla Leggenda'],
+      },
       {
         tag: 'Fino a 8 giocatori',
         title: 'Multigiocatore',
@@ -73,7 +79,8 @@ export const it: Translations = {
     titleLine2: 'e niente di superfluo',
     lead: 'Senza fronzoli. Senza trucchi. Solo parole, competizione e divertimento.',
     list: [
-      { title: 'Classifica globale', desc: 'Stagioni con leghe dal bronzo al maestro. Lotta per la vetta.' },
+      { title: 'Classifica globale', desc: 'Ogni partita muove il tuo ELO. Scala i gradi, dal Bronzo alla Leggenda, stagione dopo stagione.' },
+      { title: 'Amici', desc: 'Aggiungi amici, guarda il loro ELO e sfidali quando vuoi.' },
       { title: 'Leghe private', desc: 'Crea la tua lega (premium) di 7, 14 o 30 giorni. Condividi il codice con il tuo gruppo.' },
       { title: '12 lingue', desc: 'Spagnolo, inglese (US/UK), francese, tedesco, italiano, portoghese (BR/PT), olandese, indonesiano, turco e polacco. Dizionari reali.' },
       { title: '100 obiettivi · 15 liv.', desc: 'Un sistema di progressione che premia ogni parola trovata.' },

@@ -20,10 +20,16 @@ export const es: Translations = {
   stats: { languages: 'idiomas', achievements: 'logros', levels: 'niveles', words: 'palabras' },
   modes: {
     kicker: 'Modos de juego',
-    titleStart: 'Cinco formas ',
+    titleStart: 'Seis formas ',
     titleHighlight: 'de jugar',
     lead: 'Solo, contra bots, contra el reloj o contra tus amigos. Tú eliges cómo competir.',
     list: [
+      {
+        tag: 'Contra desconocidos · ELO',
+        title: '1 vs 1 en tiempo real',
+        desc: 'Te emparejamos al instante con un rival de tu nivel y jugáis en directo. Cada partida suma o resta ELO y te sube de nivel.',
+        features: ['Emparejamiento por ELO', 'Partida en vivo', 'De Bronce a Leyenda'],
+      },
       {
         tag: 'Hasta 8 jugadores',
         title: 'Multijugador',
@@ -73,7 +79,8 @@ export const es: Translations = {
     titleLine2: 'y nada de lo que sobra',
     lead: 'Sin tonterías. Sin trucos. Solo palabras, competición y diversión.',
     list: [
-      { title: 'Ranking global', desc: 'Temporadas con ligas de bronce a maestro. Compite por la cima.' },
+      { title: 'Ranking global', desc: 'Cada partida mueve tu ELO. Sube de nivel, de Bronce a Leyenda, por temporadas.' },
+      { title: 'Amigos', desc: 'Añade amigos, mira su ELO y rétales cuando quieras.' },
       { title: 'Ligas privadas', desc: 'Crea tu liga (premium) de 7, 14 o 30 días. Comparte el código con tu grupo.' },
       { title: '12 idiomas', desc: 'Español, inglés (US/UK), francés, alemán, italiano, portugués (BR/PT), neerlandés, indonesio, turco y polaco. Diccionarios reales.' },
       { title: '100 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.' },

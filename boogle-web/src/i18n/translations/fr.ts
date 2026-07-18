@@ -20,10 +20,16 @@ export const fr: Translations = {
   stats: { languages: 'langues', achievements: 'succès', levels: 'niveaux', words: 'mots' },
   modes: {
     kicker: 'Modes de jeu',
-    titleStart: 'Cinq façons ',
+    titleStart: 'Six façons ',
     titleHighlight: 'de jouer',
     lead: 'En solo, contre des bots, contre la montre ou contre tes amis. À toi de choisir comment rivaliser.',
     list: [
+      {
+        tag: 'Contre des inconnus · ELO',
+        title: '1 vs 1 en temps réel',
+        desc: 'On te met tout de suite face à un adversaire de ton niveau, en direct. Chaque partie fait monter ou baisser ton ELO et ton rang.',
+        features: ['Matchmaking par ELO', 'Partie en direct', 'Du Bronze à la Légende'],
+      },
       {
         tag: "Jusqu'à 8 joueurs",
         title: 'Multijoueur',
@@ -73,7 +79,8 @@ export const fr: Translations = {
     titleLine2: 'et rien de superflu',
     lead: 'Sans chichi. Sans triche. Juste des mots, de la compétition et du plaisir.',
     list: [
-      { title: 'Classement mondial', desc: 'Des saisons avec des ligues du bronze au maître. Vise le sommet.' },
+      { title: 'Classement mondial', desc: 'Chaque partie fait bouger ton ELO. Grimpe les rangs, du Bronze à la Légende, au fil des saisons.' },
+      { title: 'Amis', desc: 'Ajoute des amis, vois leur ELO et défie-les quand tu veux.' },
       { title: 'Ligues privées', desc: 'Crée ta ligue (premium) de 7, 14 ou 30 jours. Partage le code avec ton groupe.' },
       { title: '12 langues', desc: 'Espagnol, anglais (US/UK), français, allemand, italien, portugais (BR/PT), néerlandais, indonésien, turc et polonais. Vrais dictionnaires.' },
       { title: '100 succès · 15 niv.', desc: 'Un système de progression qui récompense chaque mot trouvé.' },

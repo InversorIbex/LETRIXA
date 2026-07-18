@@ -20,10 +20,16 @@ export const de: Translations = {
   stats: { languages: 'Sprachen', achievements: 'Erfolge', levels: 'Stufen', words: 'Wörter' },
   modes: {
     kicker: 'Spielmodi',
-    titleStart: 'Fünf Arten ',
+    titleStart: 'Sechs Arten ',
     titleHighlight: 'zu spielen',
     lead: 'Allein, gegen Bots, gegen die Uhr oder gegen deine Freunde. Du entscheidest, wie du antrittst.',
     list: [
+      {
+        tag: 'Gegen Fremde · ELO',
+        title: '1 gegen 1 in Echtzeit',
+        desc: 'Wir matchen dich sofort mit einem Gegner auf deinem Niveau – live. Jede Partie hebt oder senkt dein ELO und deinen Rang.',
+        features: ['ELO-Matchmaking', 'Live-Partie', 'Von Bronze bis Legende'],
+      },
       {
         tag: 'Bis zu 8 Spieler',
         title: 'Mehrspieler',
@@ -73,7 +79,8 @@ export const de: Translations = {
     titleLine2: 'und nichts Überflüssiges',
     lead: 'Kein Schnickschnack. Keine Tricks. Nur Wörter, Wettbewerb und Spaß.',
     list: [
-      { title: 'Globale Rangliste', desc: 'Saisons mit Ligen von Bronze bis Meister. Kämpfe um die Spitze.' },
+      { title: 'Globale Rangliste', desc: 'Jede Partie bewegt dein ELO. Steige auf, von Bronze bis Legende, Season für Season.' },
+      { title: 'Freunde', desc: 'Füge Freunde hinzu, sieh ihr ELO und fordere sie jederzeit heraus.' },
       { title: 'Private Ligen', desc: 'Erstelle deine Liga (Premium) für 7, 14 oder 30 Tage. Teile den Code mit deiner Gruppe.' },
       { title: '12 Sprachen', desc: 'Spanisch, Englisch (US/UK), Französisch, Deutsch, Italienisch, Portugiesisch (BR/PT), Niederländisch, Indonesisch, Türkisch und Polnisch. Echte Wörterbücher.' },
       { title: '100 Erfolge · 15 St.', desc: 'Ein Fortschrittssystem, das jedes gefundene Wort belohnt.' },

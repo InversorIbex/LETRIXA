@@ -20,10 +20,16 @@ export const pl: Translations = {
   stats: { languages: 'języków', achievements: 'osiągnięć', levels: 'poziomów', words: 'słów' },
   modes: {
     kicker: 'Tryby gry',
-    titleStart: 'Pięć sposobów ',
+    titleStart: 'Sześć sposobów ',
     titleHighlight: 'na grę',
     lead: 'Solo, przeciw botom, na czas albo przeciw przyjaciołom. To ty wybierasz, jak rywalizować.',
     list: [
+      {
+        tag: 'Przeciw nieznajomym · ELO',
+        title: '1 na 1 na żywo',
+        desc: 'Od razu łączymy Cię z przeciwnikiem na Twoim poziomie — na żywo. Każda partia podnosi lub obniża Twoje ELO i rangę.',
+        features: ['Matchmaking ELO', 'Gra na żywo', 'Od Brązu do Legendy'],
+      },
       {
         tag: 'Do 8 graczy',
         title: 'Tryb wieloosobowy',
@@ -73,7 +79,8 @@ export const pl: Translations = {
     titleLine2: 'i nic zbędnego',
     lead: 'Bez bzdur. Bez sztuczek. Tylko słowa, rywalizacja i zabawa.',
     list: [
-      { title: 'Globalny ranking', desc: 'Sezony z ligami od brązu do mistrza. Walcz o szczyt.' },
+      { title: 'Globalny ranking', desc: 'Każda partia zmienia Twoje ELO. Wspinaj się w rangach od Brązu do Legendy, sezon po sezonie.' },
+      { title: 'Znajomi', desc: 'Dodawaj znajomych, sprawdzaj ich ELO i wyzywaj ich, kiedy chcesz.' },
       { title: 'Ligi prywatne', desc: 'Utwórz swoją ligę (premium) na 7, 14 lub 30 dni. Udostępnij kod swojej grupie.' },
       { title: '12 języków', desc: 'Hiszpański, angielski (US/UK), francuski, niemiecki, włoski, portugalski (BR/PT), niderlandzki, indonezyjski, turecki i polski. Prawdziwe słowniki.' },
       { title: '100 osiągnięć · 15 poz.', desc: 'System progresji nagradzający każde znalezione słowo.' },
