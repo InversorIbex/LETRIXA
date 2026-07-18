@@ -1,0 +1,12 @@
+LETRIXA, Boggle tarzı çok oyunculu kelime oyunudur. Tahtadaki komşu harfleri birleştirerek kelime bul: kelime ne kadar uzunsa o kadar çok puan.
+
+🎮 BEŞ OYNAMA ŞEKLİ
+• GERÇEK ZAMANLI 1v1: seni hemen seviyene uygun bir rakiple eşleştiririz. Her maç ELO'nu ve seviyeni artırır ya da azaltır (Bronzdan Efsaneye).
+• Çok oyunculu odalar: QR kodla oda oluştur ve arkadaşlarınla oyna.
+• 1v1 düello: bir arkadaşını bağlantıyla davet et, aynı tahta, en yüksek skor kazanır.
+• Günlük görev: her gün gizli 7 harfli bir kelime. Serini koru.
+• Bot modu ve tek başına antrenman: 4×4, 5×5 ve 6×6 tahtalar.
+
+👥 Arkadaşlar, ELO'ya göre küresel sıralama ve başarımlar. Gerçek sözlüklerle 12 dil.
+
+Zorunlu kayıt yok — hemen başla. Ücretsiz, isteğe bağlı premium (tek seferlik ödeme, abonelik yok). LETRIXA'yı indir!

@@ -1,0 +1,12 @@
+LETRIXA to wieloosobowa gra słowna w stylu Boggle. Znajduj słowa, łącząc sąsiednie litery na planszy: im dłuższe słowo, tym więcej punktów.
+
+🎮 PIĘĆ SPOSOBÓW GRY
+• 1 NA 1 NA ŻYWO: od razu łączymy Cię z przeciwnikiem na Twoim poziomie. Każda partia podnosi lub obniża Twoje ELO i rangę (od Brązu do Legendy).
+• Pokoje wieloosobowe: utwórz pokój z kodem QR i graj ze znajomymi.
+• Pojedynek 1v1: wyzwij znajomego przez link, ta sama plansza, wygrywa najwyższy wynik.
+• Codzienne wyzwanie: co dzień ukryte 7-literowe słowo. Utrzymaj swoją serię.
+• Tryb bota i trening solo: plansze 4×4, 5×5 i 6×6.
+
+👥 Znajomi, globalny ranking wg ELO i osiągnięcia. 12 języków z prawdziwymi słownikami.
+
+Bez obowiązkowej rejestracji — zacznij od razu. Za darmo z opcjonalnym premium (jednorazowa płatność, bez subskrypcji). Pobierz LETRIXA!

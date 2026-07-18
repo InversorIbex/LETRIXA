@@ -1,0 +1,12 @@
+LETRIXA è il gioco di parole multigiocatore in stile Boggle. Trova parole collegando le lettere vicine sul tabellone: più la parola è lunga, più punti fai.
+
+🎮 CINQUE MODI DI GIOCARE
+• 1 VS 1 IN TEMPO REALE: ti abbiniamo subito a un avversario del tuo livello. Ogni partita fa salire o scendere il tuo ELO e il tuo grado (dal Bronzo alla Leggenda).
+• Stanze multigiocatore: crea una stanza con QR code e gioca con gli amici.
+• Duello 1v1: sfida un amico via link, stesso tabellone, vince chi fa più punti.
+• Sfida del giorno: una parola nascosta di 7 lettere ogni giorno. Mantieni la serie.
+• Modalità bot e allenamento solitario: griglie 4×4, 5×5 e 6×6.
+
+👥 Amici, classifica globale per ELO e obiettivi. 12 lingue con dizionari reali.
+
+Senza registrazione obbligatoria, gioca subito. Gratis con premium opzionale (pagamento unico, senza abbonamento). Scarica LETRIXA e dimostra chi comanda con le parole!

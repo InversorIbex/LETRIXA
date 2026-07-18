@@ -1,0 +1,12 @@
+LETRIXA adalah game kata multipemain bergaya Boggle. Temukan kata dengan menghubungkan huruf yang bersebelahan di papan: makin panjang katanya, makin banyak poinnya.
+
+🎮 LIMA CARA BERMAIN
+• 1 LAWAN 1 LANGSUNG: kami langsung mencocokkanmu dengan lawan selevel. Setiap pertandingan menambah atau mengurangi ELO dan peringkatmu (dari Perunggu ke Legenda).
+• Ruang multipemain: buat ruang dengan kode QR dan main bersama teman.
+• Duel 1v1: tantang teman lewat tautan, papan sama, skor tertinggi menang.
+• Tantangan harian: satu kata tersembunyi 7 huruf tiap hari. Jaga rentetanmu.
+• Mode bot dan latihan solo: papan 4×4, 5×5, dan 6×6.
+
+👥 Teman, peringkat global berdasarkan ELO, dan pencapaian. 12 bahasa dengan kamus asli.
+
+Tanpa wajib daftar — langsung main. Gratis dengan premium opsional (bayar sekali, tanpa langganan). Unduh LETRIXA!
