@@ -21,9 +21,15 @@ export const tr: Translations = {
   modes: {
     kicker: 'Oyun modları',
     titleStart: 'Oynamanın ',
-    titleHighlight: 'beş yolu',
+    titleHighlight: 'altı yolu',
     lead: 'Tek başına, botlara karşı, zamana karşı veya arkadaşlarına karşı. Nasıl yarışacağına sen karar ver.',
     list: [
+      {
+        tag: 'Yabancılara karşı · ELO',
+        title: 'Gerçek zamanlı 1v1',
+        desc: 'Seni hemen seviyene uygun bir rakiple canlı eşleştiririz. Her maç ELO\'nu ve seviyeni artırır ya da azaltır.',
+        features: ['ELO eşleştirme', 'Canlı maç', 'Bronzdan Efsaneye'],
+      },
       {
         tag: '8 oyuncuya kadar',
         title: 'Çok oyunculu',
@@ -73,7 +79,8 @@ export const tr: Translations = {
     titleLine2: 'fazlası yok',
     lead: 'Saçmalık yok. Hile yok. Sadece kelimeler, rekabet ve eğlence.',
     list: [
-      { title: 'Küresel sıralama', desc: 'Bronzdan ustaya liglerle sezonlar. Zirve için yarış.' },
+      { title: 'Küresel sıralama', desc: 'Her maç ELO\'nu değiştirir. Bronzdan Efsaneye, sezon sezon yüksel.' },
+      { title: 'Arkadaşlar', desc: 'Arkadaş ekle, ELO\'larını gör ve istediğin zaman meydan oku.' },
       { title: 'Özel ligler', desc: '7, 14 veya 30 günlük ligini (premium) oluştur. Kodu grubunla paylaş.' },
       { title: '12 dil', desc: 'İspanyolca, İngilizce (US/UK), Fransızca, Almanca, İtalyanca, Portekizce (BR/PT), Felemenkçe, Endonezce, Türkçe ve Lehçe. Gerçek sözlükler.' },
       { title: '100 başarım · 15 sv.', desc: 'Bulduğun her kelimeyi ödüllendiren bir ilerleme sistemi.' },

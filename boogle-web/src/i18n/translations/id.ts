@@ -20,10 +20,16 @@ export const id: Translations = {
   stats: { languages: 'bahasa', achievements: 'pencapaian', levels: 'level', words: 'kata' },
   modes: {
     kicker: 'Mode permainan',
-    titleStart: 'Lima cara ',
+    titleStart: 'Enam cara ',
     titleHighlight: 'bermain',
     lead: 'Sendiri, melawan bot, melawan waktu, atau melawan temanmu. Kamu yang memilih cara bersaing.',
     list: [
+      {
+        tag: 'Lawan orang asing · ELO',
+        title: '1 lawan 1 langsung',
+        desc: 'Kami langsung mencocokkanmu dengan lawan selevel dan main secara langsung. Setiap pertandingan menambah atau mengurangi ELO dan peringkatmu.',
+        features: ['Pencocokan ELO', 'Main langsung', 'Dari Perunggu ke Legenda'],
+      },
       {
         tag: 'Hingga 8 pemain',
         title: 'Multipemain',
@@ -73,7 +79,8 @@ export const id: Translations = {
     titleLine2: 'tanpa yang berlebihan',
     lead: 'Tanpa basa-basi. Tanpa trik. Hanya kata, kompetisi, dan keseruan.',
     list: [
-      { title: 'Peringkat global', desc: 'Musim dengan liga dari perunggu hingga master. Bersainglah menuju puncak.' },
+      { title: 'Peringkat global', desc: 'Setiap pertandingan menggerakkan ELO-mu. Naik peringkat dari Perunggu ke Legenda tiap musim.' },
+      { title: 'Teman', desc: 'Tambahkan teman, lihat ELO mereka, dan tantang kapan saja.' },
       { title: 'Liga privat', desc: 'Buat ligamu (premium) selama 7, 14, atau 30 hari. Bagikan kodenya ke grupmu.' },
       { title: '12 bahasa', desc: 'Spanyol, Inggris (US/UK), Prancis, Jerman, Italia, Portugis (BR/PT), Belanda, Indonesia, Turki, dan Polandia. Kamus asli.' },
       { title: '100 pencapaian · 15 lvl', desc: 'Sistem progres yang menghargai tiap kata yang kamu temukan.' },

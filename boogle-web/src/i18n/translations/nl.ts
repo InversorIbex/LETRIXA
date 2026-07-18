@@ -20,10 +20,16 @@ export const nl: Translations = {
   stats: { languages: 'talen', achievements: 'prestaties', levels: 'niveaus', words: 'woorden' },
   modes: {
     kicker: 'Spelmodi',
-    titleStart: 'Vijf manieren ',
+    titleStart: 'Zes manieren ',
     titleHighlight: 'om te spelen',
     lead: 'Solo, tegen bots, tegen de klok of tegen je vrienden. Jij kiest hoe je strijdt.',
     list: [
+      {
+        tag: 'Tegen onbekenden · ELO',
+        title: '1 tegen 1 realtime',
+        desc: 'We koppelen je meteen aan een tegenstander van jouw niveau, live. Elke partij verhoogt of verlaagt je ELO en je rang.',
+        features: ['ELO-matchmaking', 'Live partij', 'Van Brons tot Legende'],
+      },
       {
         tag: 'Tot 8 spelers',
         title: 'Multiplayer',
@@ -73,7 +79,8 @@ export const nl: Translations = {
     titleLine2: 'en niets overbodigs',
     lead: 'Geen onzin. Geen trucs. Alleen woorden, competitie en plezier.',
     list: [
-      { title: 'Wereldwijde ranglijst', desc: 'Seizoenen met competities van brons tot meester. Strijd om de top.' },
+      { title: 'Wereldwijde ranglijst', desc: 'Elke partij beweegt je ELO. Klim door de rangen, van Brons tot Legende, seizoen na seizoen.' },
+      { title: 'Vrienden', desc: 'Voeg vrienden toe, bekijk hun ELO en daag ze uit wanneer je wilt.' },
       { title: 'Privécompetities', desc: 'Maak je competitie (premium) van 7, 14 of 30 dagen. Deel de code met je groep.' },
       { title: '12 talen', desc: 'Spaans, Engels (US/UK), Frans, Duits, Italiaans, Portugees (BR/PT), Nederlands, Indonesisch, Turks en Pools. Echte woordenboeken.' },
       { title: '100 prestaties · 15 niv.', desc: 'Een progressiesysteem dat elk gevonden woord beloont.' },

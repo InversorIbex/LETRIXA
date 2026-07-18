@@ -443,6 +443,7 @@ function StatsBar() {
 function Modes() {
   const t = useT()
   const visuals = [
+    { icon: <Zap size={28} />,      tint: C.lime,   img: '/letri_champion.webp' },
     { icon: <Users2 size={28} />,   tint: C.cyan,   img: '/letri_excited.webp' },
     { icon: <Swords size={28} />,   tint: C.pink,   img: '/letri_excited.webp' },
     { icon: <Bot size={28} />,      tint: C.amber,  img: '/letri_champion.webp' },
