@@ -8,6 +8,7 @@ import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import 'about_screen.dart';  // 🆕 NUEVO
 import '../services/upgrade_service.dart';
+import '../services/account_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -679,6 +680,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const Color(0xFFFFC107),
                         _rateApp,
                       ),
+
+                      const SizedBox(height: 12),
+
+                      // Borrado de cuenta (RGPD + política obligatoria de Google
+                      // Play): elimina en servidor el perfil y TODOS los datos.
+                      _buildInfoLink(
+                        l10n.translate('deleteAccount'),
+                        Icons.delete_forever_rounded,
+                        l10n.translate('deleteAccountDesc'),
+                        AppColors.error,
+                        _confirmDeleteAccount,
+                      ),
                     ],
                   ),
                 ),
@@ -703,6 +716,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SnackBar(content: Text(l10n.translate('rateAppOpeningStore'))),
       );
     }
+  }
+
+  /// Confirma y ejecuta el borrado de cuenta. Doble confirmación por ser
+  /// irreversible. Al terminar, reinicia la app al arranque (onboarding).
+  Future<void> _confirmDeleteAccount() async {
+    final l10n = AppLocalizations.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(l10n.translate('deleteAccountTitle')),
+        content: Text(l10n.translate('deleteAccountWarning')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.translate('cancel')),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(l10n.translate('deleteAccountConfirm')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    // Indicador de progreso bloqueante mientras borra en servidor.
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final result = await AccountService.deleteAccount();
+
+    if (!mounted) return;
+    Navigator.of(context).pop(); // cerrar el spinner
+
+    if (result == DeleteAccountResult.success) {
+      // Estado local ya vaciado: reiniciar al splash (rehará el onboarding).
+      Navigator.of(context).pushNamedAndRemoveUntil('/', (r) => false);
+      return;
+    }
+
+    final msg = result == DeleteAccountResult.notAuthorized
+        ? l10n.translate('deleteAccountNotAuthorized')
+        : l10n.translate('deleteAccountError');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   Widget _buildThemeSection() {
