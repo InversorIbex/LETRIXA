@@ -1180,5 +1180,12 @@
   "mmOfferBody": "{name} (ELO {elo}) czeka już chwilę, ale poprosił o inną grę. Zagrasz w jego formacie?",
   "mmOfferFormat": "{board} · rundy: {rounds} · {time} na rundę",
   "mmOfferAccept": "Graj",
-  "mmOfferDecline": "Szukaj dalej"
+  "mmOfferDecline": "Szukaj dalej",
+  "deleteAccount": "Usuń konto",
+  "deleteAccountDesc": "Usuń konto i wszystkie swoje dane",
+  "deleteAccountTitle": "Usunąć konto?",
+  "deleteAccountWarning": "Tej operacji nie można cofnąć. Twój profil, statystyki, gry, znajomi, ligi i cały postęp zostaną trwale usunięte.",
+  "deleteAccountConfirm": "Usuń",
+  "deleteAccountNotAuthorized": "Nie udało się zweryfikować konta na tym urządzeniu.",
+  "deleteAccountError": "Nie udało się usunąć konta. Spróbuj ponownie."
 }

@@ -1180,5 +1180,12 @@
   "mmOfferBody": "{name} (ELO {elo}) wacht al even, maar vroeg om een ander spel. Wil je zijn formaat spelen?",
   "mmOfferFormat": "{board} · {rounds} rondes · {time} per ronde",
   "mmOfferAccept": "Spelen",
-  "mmOfferDecline": "Blijf zoeken"
+  "mmOfferDecline": "Blijf zoeken",
+  "deleteAccount": "Account verwijderen",
+  "deleteAccountDesc": "Verwijder je account en al je gegevens",
+  "deleteAccountTitle": "Je account verwijderen?",
+  "deleteAccountWarning": "Deze actie is onomkeerbaar. Je profiel, statistieken, wedstrijden, vrienden, competities en al je voortgang worden permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "deleteAccountConfirm": "Verwijderen",
+  "deleteAccountNotAuthorized": "We konden je account op dit apparaat niet verifiëren.",
+  "deleteAccountError": "Kon het account niet verwijderen. Probeer het opnieuw."
 }

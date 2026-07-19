@@ -1180,5 +1180,12 @@
   "mmOfferBody": "{name} (ELO {elo}) aspetta da un po', ma ha chiesto un'altra partita. Vuoi giocare il suo formato?",
   "mmOfferFormat": "{board} · {rounds} round · {time} per round",
   "mmOfferAccept": "Gioca",
-  "mmOfferDecline": "Continua a cercare"
+  "mmOfferDecline": "Continua a cercare",
+  "deleteAccount": "Elimina account",
+  "deleteAccountDesc": "Elimina il tuo account e tutti i tuoi dati",
+  "deleteAccountTitle": "Eliminare il tuo account?",
+  "deleteAccountWarning": "Questa azione è irreversibile. Il tuo profilo, le statistiche, le partite, gli amici, le leghe e tutti i tuoi progressi verranno eliminati definitivamente. Non è possibile annullare.",
+  "deleteAccountConfirm": "Elimina",
+  "deleteAccountNotAuthorized": "Impossibile verificare il tuo account su questo dispositivo.",
+  "deleteAccountError": "Impossibile eliminare l'account. Riprova."
 }

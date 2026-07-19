@@ -1180,5 +1180,12 @@
   "mmOfferBody": "{name} (ELO {elo}) sudah menunggu cukup lama, tapi meminta permainan lain. Mau main dengan formatnya?",
   "mmOfferFormat": "{board} · {rounds} ronde · {time} per ronde",
   "mmOfferAccept": "Main",
-  "mmOfferDecline": "Terus cari"
+  "mmOfferDecline": "Terus cari",
+  "deleteAccount": "Hapus akun",
+  "deleteAccountDesc": "Hapus akun dan semua datamu",
+  "deleteAccountTitle": "Hapus akunmu?",
+  "deleteAccountWarning": "Tindakan ini tidak dapat dibatalkan. Profil, statistik, permainan, teman, liga, dan semua progresmu akan dihapus permanen.",
+  "deleteAccountConfirm": "Hapus",
+  "deleteAccountNotAuthorized": "Kami tidak dapat memverifikasi akunmu di perangkat ini.",
+  "deleteAccountError": "Tidak dapat menghapus akun. Coba lagi."
 }

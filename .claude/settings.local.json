@@ -222,7 +222,10 @@
       "Bash(export PGDATA_CONC_DIR=/tmp/letrixa_pgdata_conc)",
       "Bash(rm -rf /tmp/letrixa_pgdata_conc)",
       "Bash(git check-ignore *)",
-      "Bash(git log *)"
+      "Bash(git log *)",
+      "Bash(cd boogle-app *)",
+      "WebSearch",
+      "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/google_mobile_ads-5.1.0/lib/**)"
     ]
   }
 }

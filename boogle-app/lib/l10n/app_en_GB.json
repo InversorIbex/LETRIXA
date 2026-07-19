@@ -1179,5 +1179,12 @@
   "mmOfferBody": "{name} (ELO {elo}) has been waiting a while, but asked for a different game. Want to play their format?",
   "mmOfferFormat": "{board} · {rounds} rounds · {time} per round",
   "mmOfferAccept": "Play",
-  "mmOfferDecline": "Keep searching"
+  "mmOfferDecline": "Keep searching",
+  "deleteAccount": "Delete account",
+  "deleteAccountDesc": "Delete your account and all your data",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountWarning": "This action is irreversible. Your profile, stats, matches, friends, leagues and all your progress will be permanently deleted. This cannot be undone.",
+  "deleteAccountConfirm": "Delete",
+  "deleteAccountNotAuthorized": "We couldn't verify your account on this device.",
+  "deleteAccountError": "Couldn't delete the account. Please try again."
 }

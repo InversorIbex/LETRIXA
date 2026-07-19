@@ -1180,5 +1180,12 @@
   "mmOfferBody": "{name} (ELO {elo}) bir süredir bekliyor ama farklı bir oyun istedi. Onun formatında oynar mısın?",
   "mmOfferFormat": "{board} · {rounds} tur · tur başına {time}",
   "mmOfferAccept": "Oyna",
-  "mmOfferDecline": "Aramaya devam et"
+  "mmOfferDecline": "Aramaya devam et",
+  "deleteAccount": "Hesabı sil",
+  "deleteAccountDesc": "Hesabını ve tüm verilerini sil",
+  "deleteAccountTitle": "Hesabın silinsin mi?",
+  "deleteAccountWarning": "Bu işlem geri alınamaz. Profilin, istatistiklerin, oyunların, arkadaşların, liglerin ve tüm ilerlemen kalıcı olarak silinecek. Bu geri alınamaz.",
+  "deleteAccountConfirm": "Sil",
+  "deleteAccountNotAuthorized": "Hesabın bu cihazda doğrulanamadı.",
+  "deleteAccountError": "Hesap silinemedi. Lütfen tekrar dene."
 }

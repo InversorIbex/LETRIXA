@@ -1179,5 +1179,12 @@
   "mmOfferBody": "{name} (ELO {elo}) wartet schon eine Weile, hat aber ein anderes Spiel angefragt. Spielst du sein Format?",
   "mmOfferFormat": "{board} · {rounds} Runden · {time} pro Runde",
   "mmOfferAccept": "Spielen",
-  "mmOfferDecline": "Weitersuchen"
+  "mmOfferDecline": "Weitersuchen",
+  "deleteAccount": "Konto löschen",
+  "deleteAccountDesc": "Lösche dein Konto und alle deine Daten",
+  "deleteAccountTitle": "Konto löschen?",
+  "deleteAccountWarning": "Diese Aktion ist unwiderruflich. Dein Profil, deine Statistiken, Spiele, Freunde, Ligen und dein gesamter Fortschritt werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
+  "deleteAccountConfirm": "Löschen",
+  "deleteAccountNotAuthorized": "Dein Konto konnte auf diesem Gerät nicht verifiziert werden.",
+  "deleteAccountError": "Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
 }

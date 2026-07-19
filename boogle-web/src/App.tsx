@@ -7,6 +7,7 @@ import LocalizedHome from './pages/LocalizedHome'
 import RootRedirect from './pages/RootRedirect'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
+import DeleteAccount from './pages/DeleteAccount'
 import Duel from './pages/Duel'
 import Join from './pages/Join'
 import Friend from './pages/Friend'
@@ -27,6 +28,8 @@ export default function App() {
             <Route path="/:lang" element={<LocalizedHome />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
+            <Route path="/eliminar-cuenta" element={<DeleteAccount />} />
             <Route path="/duel/:id" element={<Duel />} />
             <Route path="/join/:code" element={<Join />} />
             <Route path="/friend/:code" element={<Friend />} />
