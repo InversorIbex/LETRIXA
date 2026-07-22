@@ -46,82 +46,79 @@ class LegalContent {
 
   // ===================== PRIVACY — ES =====================
   static const List<List<String>> _privacyEs = [
-    ['Última actualización: 1 de enero de 2026', ''],
-    ['1. Información que recopilamos', '''LETRIXA es un juego de palabras que respeta tu privacidad. Recopilamos únicamente la información mínima necesaria para que el juego funcione correctamente:
+    ['Última actualización: 19 de julio de 2026', ''],
+    ['1. Información que recopilamos', '''LETRIXA recopila únicamente la información necesaria para que el juego funcione:
 
-**Información almacenada localmente en tu dispositivo:**
-- Nombre de jugador y avatar seleccionado
-- Estadísticas de juego (palabras encontradas, puntuaciones, rachas)
-- Logros desbloqueados
+**Almacenada localmente en tu dispositivo:**
+- Nombre de jugador y avatar
+- Estadísticas, logros, rachas y progreso del tutorial
 - Preferencias de idioma, audio y configuración
-- Progreso del tutorial
 - Resultados del reto diario
 
-**Información procesada temporalmente:**
-- Al jugar en modo multijugador, tu ID de sala y tablero de juego se almacenan temporalmente en nuestro servidor (Supabase) para permitir el juego en tiempo real
-- Esta información se elimina automáticamente después de 24 horas de inactividad
+**Procesada en nuestro servidor (Supabase):**
+- ID de jugador y nombre público (necesarios para multijugador y ranking)
+- Un identificador de dispositivo (Android ID) para asociar tu progreso en cuentas gratuitas
+- Pertenencia a salas, ligas activas, amistades y duelos
+- Puntuaciones diarias, por temporada e histórico de partidas (ELO)
+- Si vinculas cuenta premium: el correo de tu cuenta de Google (Google Sign-In) y el estado de la compra
 
-**NO recopilamos:**
-- Dirección de correo electrónico
-- Número de teléfono
-- Ubicación GPS precisa
-- Datos de contactos
-- Información personal identificable'''],
-    ['2. Cómo usamos tu información', '''Usamos la información recopilada exclusivamente para:
+**Recopilada por servicios de Google (ver sección 5):**
+- Google AdMob: identificador de publicidad (AD_ID) y dirección IP, para mostrar y medir anuncios a usuarios no premium
+- Google Firebase: analítica de uso y reportes de fallos, sólo si aceptas la analítica
 
-- Proporcionar funcionalidad del juego (guardar progreso, estadísticas)
-- Facilitar partidas multijugador en tiempo real
-- Recordar tus preferencias de configuración
-- Mejorar la experiencia de juego
+**NO recopilamos:** número de teléfono, ubicación GPS, ni tu lista de contactos.'''],
+    ['2. Cómo usamos tu información', '''Usamos la información para:
 
-NO usamos tu información para:
-- Publicidad dirigida
-- Venta a terceros
-- Perfilado de usuario
-- Marketing'''],
-    ['3. Almacenamiento de datos', '''**Almacenamiento local:**
-Todos tus datos personales (nombre, estadísticas, logros, preferencias) se almacenan ÚNICAMENTE en tu dispositivo. Si desinstalas la app, estos datos se eliminan.
+- Proporcionar el juego y guardar tu progreso y estadísticas
+- Facilitar partidas multijugador, duelos, amigos y ligas
+- Calcular ranking, ELO, temporadas y ligas personalizadas
+- Validar la compra premium con Google Play Billing
+- Mostrar anuncios (Google AdMob) a usuarios no premium
+- Medir el uso y la estabilidad de la app (Firebase), si aceptas la analítica
 
-**Almacenamiento en servidor (Supabase):**
-Solo para partidas multijugador:
-- ID de sala temporal
-- Tablero de juego actual
-- Lista de jugadores en la sala
-- Estado de la partida
+Mostramos anuncios **personalizados** sólo si lo aceptas en el mensaje de consentimiento de Google; en caso contrario, no personalizados. NO vendemos tus datos ni hacemos perfilado fuera del juego.'''],
+    ['3. Almacenamiento y conservación', '''**Local:** nombre, avatar, estadísticas, logros y preferencias se guardan en tu dispositivo. Si desinstalas la app, esos datos se eliminan.
 
-Estos datos se eliminan automáticamente después de 24 horas de inactividad.'''],
-    ['4. Compartir información', '''NO compartimos, vendemos ni alquilamos tu información personal a terceros.
+**Servidor (Supabase, UE/EEUU):**
+- Salas y rondas activas: se eliminan tras 24 h de inactividad
+- Jugadores gratuitos: se eliminan tras 100 días seguidos sin jugar
+- Jugadores premium: se conservan mientras la cuenta esté activa
+- Puedes borrar tu cuenta y TODOS tus datos en cualquier momento (ver sección 6)'''],
+    ['4. Compartir información', '''NO vendemos ni alquilamos tu información personal a terceros por dinero.
 
-**Excepción:** Al compartir tus resultados del Reto Diario en redes sociales usando el botón "Compartir", compartes únicamente:
-- Tu resultado (número de intentos)
-- Patrón de colores (🟩🟨🟥)
-- Esta acción es VOLUNTARIA y controlada por ti'''],
-    ['5. Servicios de terceros', '''LETRIXA utiliza los siguientes servicios de terceros:
+Tu nombre público es visible para otros jugadores en salas, ranking y ligas donde participes.
 
-**Supabase (Backend para multijugador):**
-- Política de privacidad: https://supabase.com/privacy
-- Ubicación de servidores: Estados Unidos
-- Solo almacena datos temporales de partidas multijugador
+Compartimos datos con los proveedores de la sección 5 (Google, Supabase) sólo para prestar el servicio. Compartir resultados en redes sociales con el botón "Compartir" es voluntario y controlado por ti.'''],
+    ['5. Servicios de terceros', '''LETRIXA utiliza:
 
-**Notificaciones locales:**
-- Las notificaciones se generan localmente en tu dispositivo
-- No enviamos datos a servidores externos'''],
-    ['6. Derechos del usuario (GDPR)', '''Si te encuentras en la Unión Europea, tienes los siguientes derechos:
+**Supabase** (backend, autenticación premium, multijugador, ranking) — https://supabase.com/privacy
 
-✅ **Derecho de acceso:** Puedes ver todos tus datos en la sección Perfil
-✅ **Derecho de rectificación:** Puedes cambiar tu nombre/avatar en Perfil
-✅ **Derecho de supresión:** Desinstalar la app elimina todos tus datos locales
-✅ **Derecho de portabilidad:** Puedes exportar tus estadísticas (función disponible en Perfil)
-✅ **Derecho de oposición:** Puedes desactivar notificaciones en Ajustes
+**Google Sign-In** (sólo para vincular cuenta premium) — https://policies.google.com/privacy
 
-Para ejercer estos derechos o hacer consultas: letrixagame@gmail.com'''],
+**Google Play Billing** (compras premium) — https://policies.google.com/privacy
+
+**Google AdMob** (anuncios a usuarios no premium; puede usar el identificador de publicidad AD_ID y tu IP) — https://policies.google.com/privacy
+
+**Google Firebase** (analítica y reportes de fallos/Crashlytics, sólo con tu consentimiento; puede procesar un identificador de instalación y tu IP) — https://firebase.google.com/support/privacy
+
+Puedes restablecer o limitar el AD_ID en los Ajustes de tu dispositivo Android. Las notificaciones se generan localmente.'''],
+    ['6. Tus derechos', '''**En la Unión Europea (RGPD):**
+- Acceso: consulta tus datos en Perfil
+- Rectificación: cambia tu nombre/avatar en Perfil
+- Supresión: borra tu cuenta y TODOS tus datos en Ajustes → Eliminar cuenta, o en https://www.letrixa.app/eliminar-cuenta si ya desinstalaste la app
+- Portabilidad: exporta tus estadísticas desde Perfil
+- Oposición/retirada: desactiva notificaciones en Ajustes; retira el consentimiento de anuncios/analítica en los diálogos de consentimiento
+
+**Fuera de la UE** tienes derechos equivalentes: California (CCPA/CPRA), Turquía (KVKK) e Indonesia (Ley de Protección de Datos N.º 27/2022).
+
+Para ejercer cualquier derecho: letrixagame@gmail.com'''],
     ['7. Seguridad', '''Tomamos medidas razonables para proteger tu información:
 
+- Conexión HTTPS con todos los servicios
 - Datos locales protegidos por el sistema de seguridad de tu dispositivo
-- Conexión segura (HTTPS) con nuestro servidor
-- No almacenamos contraseñas (no hay sistema de login)
-- Datos de partidas multijugador cifrados en tránsito'''],
-    ['8. Usuarios menores de edad', '''LETRIXA es apropiado para todas las edades. No recopilamos intencionalmente información personal de menores de 13 años.
+- Row Level Security (RLS) en la base de datos
+- No almacenamos contraseñas propias (el acceso premium usa Google)'''],
+    ['8. Usuarios menores de edad', '''LETRIXA está dirigido a un público general de 13 años o más y no está diseñado para niños. No recopilamos intencionadamente datos de menores de 13 años (16 en algunos países de la UE).
 
 Si eres padre/madre/tutor y crees que tu hijo nos ha proporcionado información personal, contáctanos en letrixagame@gmail.com para eliminarla.'''],
     ['9. Cambios a esta política', '''Podemos actualizar esta Política de Privacidad ocasionalmente. Te notificaremos de cambios importantes mediante:
@@ -142,82 +139,79 @@ Ubicación: Ponferrada, España'''],
 
   // ===================== PRIVACY — EN =====================
   static const List<List<String>> _privacyEn = [
-    ['Last updated: 1 January 2026', ''],
-    ['1. Information we collect', '''LETRIXA is a word game that respects your privacy. We collect only the minimum information needed for the game to work properly:
+    ['Last updated: 19 July 2026', ''],
+    ['1. Information we collect', '''LETRIXA collects only the information needed for the game to work:
 
-**Information stored locally on your device:**
-- Player name and selected avatar
-- Game stats (words found, scores, streaks)
-- Unlocked achievements
+**Stored locally on your device:**
+- Player name and avatar
+- Stats, achievements, streaks and tutorial progress
 - Language, audio and configuration preferences
-- Tutorial progress
 - Daily challenge results
 
-**Temporarily processed information:**
-- When playing multiplayer, your room ID and game board are stored temporarily on our server (Supabase) to enable real-time play
-- This information is deleted automatically after 24 hours of inactivity
+**Processed on our server (Supabase):**
+- Player ID and public name (needed for multiplayer and ranking)
+- A device identifier (Android ID) to associate your progress on free accounts
+- Room membership, active leagues, friendships and duels
+- Daily/season scores and match history (ELO)
+- If you link a premium account: your Google account email (Google Sign-In) and purchase status
 
-**We do NOT collect:**
-- Email address
-- Phone number
-- Precise GPS location
-- Contact data
-- Personally identifiable information'''],
-    ['2. How we use your information', '''We use the information we collect solely to:
+**Collected by Google services (see section 5):**
+- Google AdMob: advertising identifier (AD_ID) and IP address, to serve and measure ads for non-premium users
+- Google Firebase: usage analytics and crash reports, only if you accept analytics
 
-- Provide game functionality (save progress, stats)
-- Enable real-time multiplayer games
-- Remember your configuration preferences
-- Improve the gameplay experience
+**We do NOT collect:** phone number, GPS location, or your contact list.'''],
+    ['2. How we use your information', '''We use the information to:
 
-We do NOT use your information for:
-- Targeted advertising
-- Sale to third parties
-- User profiling
-- Marketing'''],
-    ['3. Data storage', '''**Local storage:**
-All your personal data (name, stats, achievements, preferences) is stored ONLY on your device. If you uninstall the app, this data is deleted.
+- Provide the game and save your progress and stats
+- Enable multiplayer games, duels, friends and leagues
+- Calculate ranking, ELO, seasons and custom leagues
+- Validate the premium purchase with Google Play Billing
+- Show ads (Google AdMob) to non-premium users
+- Measure app usage and stability (Firebase), if you accept analytics
 
-**Server storage (Supabase):**
-Only for multiplayer games:
-- Temporary room ID
-- Current game board
-- List of players in the room
-- Match status
+We show **personalized** ads only if you accept in Google's consent message; otherwise non-personalized. We do NOT sell your data or profile you outside the game.'''],
+    ['3. Data storage and retention', '''**Local:** name, avatar, stats, achievements and preferences are stored on your device. If you uninstall the app, that data is deleted.
 
-This data is deleted automatically after 24 hours of inactivity.'''],
-    ['4. Sharing information', '''We do NOT share, sell or rent your personal information to third parties.
+**Server (Supabase, EU/US):**
+- Active rooms and rounds: deleted after 24h of inactivity
+- Free players: deleted after 100 consecutive days without playing
+- Premium players: retained while the account is active
+- You can delete your account and ALL your data at any time (see section 6)'''],
+    ['4. Sharing information', '''We do NOT sell or rent your personal information to third parties for money.
 
-**Exception:** When you share your Daily Challenge results on social media using the "Share" button, you share only:
-- Your result (number of attempts)
-- Colour pattern (🟩🟨🟥)
-- This action is VOLUNTARY and controlled by you'''],
-    ['5. Third-party services', '''LETRIXA uses the following third-party services:
+Your public name is visible to other players in rooms, ranking and leagues you take part in.
 
-**Supabase (Multiplayer backend):**
-- Privacy policy: https://supabase.com/privacy
-- Server location: United States
-- Only stores temporary multiplayer match data
+We share data with the providers in section 5 (Google, Supabase) only to run the service. Sharing results on social media with the "Share" button is voluntary and controlled by you.'''],
+    ['5. Third-party services', '''LETRIXA uses:
 
-**Local notifications:**
-- Notifications are generated locally on your device
-- We do not send data to external servers'''],
-    ['6. User rights (GDPR)', '''If you are in the European Union, you have the following rights:
+**Supabase** (backend, premium authentication, multiplayer, ranking) — https://supabase.com/privacy
 
-✅ **Right of access:** You can view all your data in the Profile section
-✅ **Right to rectification:** You can change your name/avatar in Profile
-✅ **Right to erasure:** Uninstalling the app deletes all your local data
-✅ **Right to portability:** You can export your stats (available in Profile)
-✅ **Right to object:** You can turn off notifications in Settings
+**Google Sign-In** (only to link a premium account) — https://policies.google.com/privacy
 
-To exercise these rights or make enquiries: letrixagame@gmail.com'''],
+**Google Play Billing** (premium purchases) — https://policies.google.com/privacy
+
+**Google AdMob** (ads for non-premium users; may use the AD_ID advertising identifier and your IP) — https://policies.google.com/privacy
+
+**Google Firebase** (analytics and crash reports/Crashlytics, only with your consent; may process an installation identifier and your IP) — https://firebase.google.com/support/privacy
+
+You can reset or limit the AD_ID in your Android device Settings. Notifications are generated locally.'''],
+    ['6. Your rights', '''**In the European Union (GDPR):**
+- Access: view your data in Profile
+- Rectification: change your name/avatar in Profile
+- Erasure: delete your account and ALL your data in Settings → Delete account, or at https://www.letrixa.app/delete-account if you already uninstalled the app
+- Portability: export your stats from Profile
+- Objection/withdrawal: turn off notifications in Settings; withdraw ads/analytics consent in the consent dialogs
+
+**Outside the EU** you have equivalent rights: California (CCPA/CPRA), Turkey (KVKK) and Indonesia (Personal Data Protection Law No. 27/2022).
+
+To exercise any right: letrixagame@gmail.com'''],
     ['7. Security', '''We take reasonable measures to protect your information:
 
+- HTTPS connection with all services
 - Local data protected by your device's security system
-- Secure connection (HTTPS) with our server
-- We do not store passwords (there is no login system)
-- Multiplayer match data encrypted in transit'''],
-    ['8. Underage users', '''LETRIXA is suitable for all ages. We do not knowingly collect personal information from children under 13.
+- Row Level Security (RLS) on the database
+- We do not store our own passwords (premium sign-in uses Google)'''],
+    ['8. Underage users', '''LETRIXA is aimed at a general audience aged 13 and over and is not designed for children. We do not knowingly collect data from children under 13 (16 in some EU countries).
 
 If you are a parent/guardian and believe your child has provided us with personal information, contact us at letrixagame@gmail.com to delete it.'''],
     ['9. Changes to this policy', '''We may update this Privacy Policy occasionally. We will notify you of important changes through:
@@ -238,191 +232,197 @@ Location: Ponferrada, Spain'''],
 
   // ===================== PRIVACY — FR =====================
   static const List<List<String>> _privacyFr = [
-    ['Dernière mise à jour : 1 janvier 2026', ''],
-    ['1. Informations que nous collectons', '''LETRIXA est un jeu de mots qui respecte ta vie privée. Nous collectons uniquement le minimum d'informations nécessaire au bon fonctionnement du jeu :
+    ['''Dernière mise à jour : 1 janvier 2026 · Version 1.0.0''', ''],
+    ['''1. Informations que nous collectons''', '''LETRIXA est un jeu de mots qui respecte ta vie privée. Nous ne collectons que le minimum d'informations nécessaire au bon fonctionnement du jeu.
 
-**Informations stockées localement sur ton appareil :**
+Informations stockées localement sur ton appareil :
 - Nom de joueur et avatar sélectionné
 - Statistiques de jeu (mots trouvés, scores, séries)
 - Succès débloqués
-- Préférences de langue, audio et configuration
+- Préférences de langue, d'audio et de configuration
 - Progression du tutoriel
 - Résultats du défi quotidien
 
-**Informations traitées temporairement :**
-- En mode multijoueur, l'ID de ta salle et le plateau de jeu sont stockés temporairement sur notre serveur (Supabase) pour permettre le jeu en temps réel
-- Ces informations sont supprimées automatiquement après 24 heures d'inactivité
+Informations traitées sur le serveur (Supabase) :
+- ID de joueur et nom public (nécessaires pour le multijoueur et le classement)
+- Appartenance aux salons et ligues actifs
+- Scores quotidiens et par saison
+- Si tu lies un compte premium : e-mail associé à Google Sign-In et statut de l'achat premium
 
-**Nous ne collectons PAS :**
-- Adresse e-mail
+Nous NE collectons PAS :
 - Numéro de téléphone
-- Localisation GPS précise
+- Localisation GPS
 - Données de contacts
-- Informations personnelles identifiables'''],
-    ['2. Comment nous utilisons tes informations', '''Nous utilisons les informations collectées uniquement pour :
-
-- Fournir les fonctionnalités du jeu (sauvegarder la progression, les statistiques)
+- Autres informations personnelles identifiables'''],
+    ['''2. Comment nous utilisons tes informations''', '''Nous utilisons les informations collectées exclusivement pour :
+- Fournir les fonctionnalités du jeu (sauvegarde de la progression, statistiques)
 - Permettre les parties multijoueur en temps réel
-- Mémoriser tes préférences de configuration
-- Améliorer l'expérience de jeu
+- Calculer le classement, les saisons et les ligues personnalisées
+- Valider l'abonnement premium auprès de Google Play Billing
+- Afficher des publicités non personnalisées (Google AdMob) aux utilisateurs non premium
 
-Nous n'utilisons PAS tes informations pour :
-- La publicité ciblée
+Nous N'utilisons PAS tes informations pour :
+- La publicité personnalisée sans ton consentement explicite
 - La vente à des tiers
-- Le profilage d'utilisateur
-- Le marketing'''],
-    ['3. Stockage des données', '''**Stockage local :**
-Toutes tes données personnelles (nom, statistiques, succès, préférences) sont stockées UNIQUEMENT sur ton appareil. Si tu désinstalles l'app, ces données sont supprimées.
+- Le profilage comportemental en dehors du jeu
+- Le marketing par e-mail'''],
+    ['''3. Stockage des données''', '''Stockage local : nom, avatar, statistiques, succès et préférences sont stockés sur ton appareil. Si tu désinstalles l'app, ces données sont supprimées.
 
-**Stockage serveur (Supabase) :**
-Uniquement pour les parties multijoueur :
-- ID de salle temporaire
-- Plateau de jeu actuel
-- Liste des joueurs dans la salle
-- État de la partie
+Stockage sur serveur (Supabase, UE/US) :
+- Salons et manches actifs : supprimés après 24 heures d'inactivité
+- Joueurs gratuits : s'ils ne jouent pas pendant 100 jours consécutifs, ils sont supprimés
+- Joueurs premium : conservés tant que l'abonnement est actif
+- Scores quotidiens/saisonniers : agrégés ; ton nom public est visible dans le classement'''],
+    ['''4. Partage des informations''', '''Nous NE vendons NI ne louons tes informations personnelles à des tiers.
 
-Ces données sont supprimées automatiquement après 24 heures d'inactivité.'''],
-    ['4. Partage des informations', '''Nous ne partageons, ne vendons ni ne louons tes informations personnelles à des tiers.
+Le nom public que tu as choisi est bien visible par les autres joueurs dans :
+- Les salons multijoueur auxquels tu participes
+- Le classement mondial et par saison
+- Les ligues personnalisées où tu es inscrit
 
-**Exception :** En partageant tes résultats du Défi quotidien sur les réseaux sociaux via le bouton « Partager », tu partages uniquement :
-- Ton résultat (nombre d'essais)
-- Le motif de couleurs (🟩🟨🟥)
-- Cette action est VOLONTAIRE et contrôlée par toi'''],
-    ['5. Services tiers', '''LETRIXA utilise les services tiers suivants :
+Partager les résultats sur les réseaux sociaux (bouton « Partager ») est volontaire et contrôlé par toi.'''],
+    ['''5. Services tiers''', '''LETRIXA utilise les services suivants :
 
-**Supabase (backend multijoueur) :**
-- Politique de confidentialité : https://supabase.com/privacy
-- Emplacement des serveurs : États-Unis
-- Ne stocke que les données temporaires des parties multijoueur
+Supabase (backend, authentification premium, multijoueur, classement) :
+- https://supabase.com/privacy
 
-**Notifications locales :**
-- Les notifications sont générées localement sur ton appareil
-- Nous n'envoyons aucune donnée à des serveurs externes'''],
-    ['6. Droits de l\'utilisateur (RGPD)', '''Si tu te trouves dans l'Union européenne, tu disposes des droits suivants :
+Google Sign-In (uniquement pour lier un compte premium) :
+- https://policies.google.com/privacy
 
-✅ **Droit d'accès :** tu peux voir toutes tes données dans la section Profil
-✅ **Droit de rectification :** tu peux changer ton nom/avatar dans Profil
-✅ **Droit à l'effacement :** désinstaller l'app supprime toutes tes données locales
-✅ **Droit à la portabilité :** tu peux exporter tes statistiques (disponible dans Profil)
-✅ **Droit d'opposition :** tu peux désactiver les notifications dans Réglages
+Google Play Billing (achats premium) :
+- https://policies.google.com/privacy
 
-Pour exercer ces droits ou poser une question : letrixagame@gmail.com'''],
-    ['7. Sécurité', '''Nous prenons des mesures raisonnables pour protéger tes informations :
+Google AdMob (publicités non personnalisées pour les utilisateurs non premium) :
+- https://policies.google.com/privacy
 
+Google Firebase (analyse d'utilisation et rapports de plantage/Crashlytics, uniquement si tu acceptes l'analyse ; peut traiter un identifiant d'installation et ton adresse IP) :
+- https://firebase.google.com/support/privacy
+
+Tu peux réinitialiser ou limiter l'identifiant publicitaire (AD_ID) dans les Paramètres de ton appareil Android.
+
+Notifications locales : générées sur ton appareil, nous n'envoyons pas de données à des serveurs externes.'''],
+    ['''6. Droits de l'utilisateur (RGPD)''', '''Si tu te trouves dans l'Union européenne, tu disposes des droits suivants :
+- Accès : consulter tes données dans la section Profil
+- Rectification : modifier ton nom/avatar dans Profil
+- Suppression : supprime ton compte et TOUTES tes données (profil, statistiques, parties, ELO, amis, ligues, premium) depuis Paramètres → Supprimer le compte, ou sur https://www.letrixa.app/delete-account si tu as déjà désinstallé l'app
+- Portabilité : exporter les statistiques depuis Profil
+- Opposition : désactiver les notifications dans Réglages ; refuser la publicité personnalisée dans la fenêtre RGPD
+
+Hors UE, tu disposes de droits équivalents : Californie (CCPA/CPRA), Turquie (KVKK) et Indonésie (loi n° 27/2022 sur la protection des données).
+
+Pour exercer ces droits : letrixagame@gmail.com'''],
+    ['''7. Sécurité''', '''Nous prenons des mesures raisonnables pour protéger tes informations :
+- Connexion HTTPS avec tous les services
 - Données locales protégées par le système de sécurité de ton appareil
-- Connexion sécurisée (HTTPS) avec notre serveur
-- Nous ne stockons pas de mots de passe (il n'y a pas de système de connexion)
-- Données des parties multijoueur chiffrées en transit'''],
-    ['8. Utilisateurs mineurs', '''LETRIXA convient à tous les âges. Nous ne collectons pas sciemment d'informations personnelles auprès d'enfants de moins de 13 ans.
+- Jetons de session renouvelés régulièrement
+- Tables avec Row Level Security (RLS) dans Supabase'''],
+    ['''8. Utilisateurs mineurs''', '''LETRIXA convient à tous les âges. Nous ne collectons pas sciemment d'informations personnelles de mineurs de moins de 13 ans (16 dans certains pays de l'UE).
 
-Si tu es parent/tuteur et penses que ton enfant nous a fourni des informations personnelles, contacte-nous à letrixagame@gmail.com pour les supprimer.'''],
-    ['9. Modifications de cette politique', '''Nous pouvons mettre à jour cette Politique de confidentialité de temps à autre. Nous t'informerons des changements importants via :
+Si tu es parent/tuteur et que tu penses que ton enfant nous a fourni des informations personnelles, contacte-nous à letrixagame@gmail.com pour les supprimer.'''],
+    ['''9. Modifications de cette politique''', '''Nous pouvons mettre à jour cette politique de confidentialité de temps à autre. Nous t'informerons des changements importants via un avis dans l'app et, s'ils affectent tes droits, une nouvelle demande de consentement.'''],
+    ['''10. Contact''', '''Si tu as des questions sur cette politique de confidentialité ou sur la façon dont nous traitons tes données :
 
-- Un avis dans l'app
-- Une nouvelle demande de consentement si les changements affectent tes droits
-
-Version actuelle : 1.0.0
-Date de dernière mise à jour : 1 janvier 2026'''],
-    ['10. Contact', '''Si tu as des questions sur cette Politique de confidentialité ou sur la façon dont nous traitons tes données :
-
-📧 E-mail : letrixagame@gmail.com
-🌐 Web : https://letrixa.app/
+E-mail : letrixagame@gmail.com
+Web : https://letrixa.vercel.app/
 
 Développeur : Manuel López
-Lieu : Ponferrada, Espagne'''],
+Localisation : Ponferrada, Espagne'''],
   ];
 
   // ===================== PRIVACY — DE =====================
   static const List<List<String>> _privacyDe = [
-    ['Zuletzt aktualisiert: 1. Januar 2026', ''],
-    ['1. Informationen, die wir erheben', '''LETRIXA ist ein Wortspiel, das deine Privatsphäre respektiert. Wir erheben nur die für den ordnungsgemäßen Betrieb des Spiels nötigen Mindestinformationen:
+    ['''Zuletzt aktualisiert: 1. Januar 2026 · Version 1.0.0''', ''],
+    ['''1. Informationen, die wir erfassen''', '''LETRIXA ist ein Wortspiel, das deine Privatsphäre respektiert. Wir erfassen nur die für den ordnungsgemäßen Betrieb des Spiels nötigen Mindestinformationen.
 
-**Lokal auf deinem Gerät gespeicherte Informationen:**
-- Spielername und gewählter Avatar
-- Spielstatistiken (gefundene Wörter, Punkte, Serien)
+Lokal auf deinem Gerät gespeicherte Informationen:
+- Spielername und ausgewählter Avatar
+- Spielstatistiken (gefundene Wörter, Punktzahlen, Serien)
 - Freigeschaltete Erfolge
 - Sprach-, Audio- und Konfigurationseinstellungen
 - Tutorial-Fortschritt
-- Ergebnisse der täglichen Aufgabe
+- Ergebnisse der täglichen Herausforderung
 
-**Vorübergehend verarbeitete Informationen:**
-- Beim Mehrspielermodus werden deine Raum-ID und das Spielbrett vorübergehend auf unserem Server (Supabase) gespeichert, um Echtzeitspiele zu ermöglichen
-- Diese Informationen werden nach 24 Stunden Inaktivität automatisch gelöscht
+Auf dem Server (Supabase) verarbeitete Informationen:
+- Spieler-ID und öffentlicher Name (nötig für Mehrspieler und Rangliste)
+- Mitgliedschaft in aktiven Räumen und Ligen
+- Tägliche und saisonale Punktzahlen
+- Wenn du ein Premium-Konto verknüpfst: mit Google Sign-In verknüpfte E-Mail und Status des Premium-Kaufs
 
-**Wir erheben NICHT:**
-- E-Mail-Adresse
+Wir erfassen NICHT:
 - Telefonnummer
-- Genauen GPS-Standort
+- GPS-Standort
 - Kontaktdaten
-- Personenbezogene identifizierbare Informationen'''],
-    ['2. Wie wir deine Informationen verwenden', '''Wir verwenden die erhobenen Informationen ausschließlich, um:
-
+- Weitere personenbezogene Daten'''],
+    ['''2. Wie wir deine Informationen verwenden''', '''Wir verwenden die erfassten Informationen ausschließlich, um:
 - Spielfunktionen bereitzustellen (Fortschritt, Statistiken speichern)
-- Mehrspielerpartien in Echtzeit zu ermöglichen
-- deine Konfigurationseinstellungen zu speichern
-- das Spielerlebnis zu verbessern
+- Echtzeit-Mehrspielerpartien zu ermöglichen
+- Rangliste, Saisons und benutzerdefinierte Ligen zu berechnen
+- Das Premium-Abo gegen Google Play Billing zu prüfen
+- Nicht personalisierte Werbung (Google AdMob) für Nicht-Premium-Nutzer anzuzeigen
 
 Wir verwenden deine Informationen NICHT für:
-- Gezielte Werbung
+- Personalisierte Werbung ohne deine ausdrückliche Zustimmung
 - Verkauf an Dritte
-- Nutzerprofilierung
-- Marketing'''],
-    ['3. Datenspeicherung', '''**Lokale Speicherung:**
-Alle deine persönlichen Daten (Name, Statistiken, Erfolge, Einstellungen) werden NUR auf deinem Gerät gespeichert. Wenn du die App deinstallierst, werden diese Daten gelöscht.
+- Verhaltensprofilierung außerhalb des Spiels
+- E-Mail-Marketing'''],
+    ['''3. Datenspeicherung''', '''Lokale Speicherung: Name, Avatar, Statistiken, Erfolge und Einstellungen werden auf deinem Gerät gespeichert. Wenn du die App deinstallierst, werden diese Daten gelöscht.
 
-**Serverspeicherung (Supabase):**
-Nur für Mehrspielerpartien:
-- Temporäre Raum-ID
-- Aktuelles Spielbrett
-- Liste der Spieler im Raum
-- Spielstatus
+Serverspeicherung (Supabase, EU/US):
+- Aktive Räume und Runden: nach 24 Stunden Inaktivität gelöscht
+- Free-Spieler: wenn sie 100 Tage in Folge nicht spielen, werden sie gelöscht
+- Premium-Spieler: bleiben erhalten, solange das Abo aktiv ist
+- Tägliche/saisonale Punktzahlen: aggregiert; dein öffentlicher Name ist in der Rangliste sichtbar'''],
+    ['''4. Weitergabe von Informationen''', '''Wir verkaufen oder vermieten deine persönlichen Daten NICHT an Dritte.
 
-Diese Daten werden nach 24 Stunden Inaktivität automatisch gelöscht.'''],
-    ['4. Weitergabe von Informationen', '''Wir geben deine persönlichen Informationen NICHT an Dritte weiter, verkaufen oder vermieten sie nicht.
+Der von dir gewählte öffentliche Name ist für andere Spieler sichtbar in:
+- Mehrspielerräumen, an denen du teilnimmst
+- Globaler und saisonaler Rangliste
+- Benutzerdefinierten Ligen, in denen du eingeschrieben bist
 
-**Ausnahme:** Wenn du deine Ergebnisse der täglichen Aufgabe über die Schaltfläche „Teilen" in sozialen Netzwerken teilst, teilst du nur:
-- Dein Ergebnis (Anzahl der Versuche)
-- Das Farbmuster (🟩🟨🟥)
-- Diese Aktion ist FREIWILLIG und von dir gesteuert'''],
-    ['5. Dienste von Drittanbietern', '''LETRIXA nutzt die folgenden Drittanbieterdienste:
+Das Teilen von Ergebnissen in sozialen Netzwerken (Schaltfläche „Teilen") ist freiwillig und von dir kontrolliert.'''],
+    ['''5. Drittanbieterdienste''', '''LETRIXA verwendet die folgenden Dienste:
 
-**Supabase (Mehrspieler-Backend):**
-- Datenschutzerklärung: https://supabase.com/privacy
-- Serverstandort: Vereinigte Staaten
-- Speichert nur temporäre Daten von Mehrspielerpartien
+Supabase (Backend, Premium-Authentifizierung, Mehrspieler, Rangliste):
+- https://supabase.com/privacy
 
-**Lokale Benachrichtigungen:**
-- Benachrichtigungen werden lokal auf deinem Gerät erzeugt
-- Wir senden keine Daten an externe Server'''],
-    ['6. Nutzerrechte (DSGVO)', '''Wenn du dich in der Europäischen Union befindest, hast du die folgenden Rechte:
+Google Sign-In (nur zum Verknüpfen eines Premium-Kontos):
+- https://policies.google.com/privacy
 
-✅ **Auskunftsrecht:** Du kannst all deine Daten im Bereich Profil sehen
-✅ **Recht auf Berichtigung:** Du kannst Name/Avatar im Profil ändern
-✅ **Recht auf Löschung:** Das Deinstallieren der App löscht all deine lokalen Daten
-✅ **Recht auf Datenübertragbarkeit:** Du kannst deine Statistiken exportieren (im Profil verfügbar)
-✅ **Widerspruchsrecht:** Du kannst Benachrichtigungen in den Einstellungen deaktivieren
+Google Play Billing (Premium-Käufe):
+- https://policies.google.com/privacy
 
-Um diese Rechte auszuüben oder Anfragen zu stellen: letrixagame@gmail.com'''],
-    ['7. Sicherheit', '''Wir treffen angemessene Maßnahmen, um deine Informationen zu schützen:
+Google AdMob (nicht personalisierte Werbung für Nicht-Premium-Nutzer):
+- https://policies.google.com/privacy
 
+Google Firebase (Nutzungsanalyse und Absturzberichte/Crashlytics, nur wenn du der Analyse zustimmst; kann eine Installations-ID und deine IP-Adresse verarbeiten):
+- https://firebase.google.com/support/privacy
+
+Du kannst die Werbe-ID (AD_ID) in den Einstellungen deines Android-Geräts zurücksetzen oder einschränken.
+
+Lokale Benachrichtigungen: werden auf deinem Gerät erzeugt, wir senden keine Daten an externe Server.'''],
+    ['''6. Nutzerrechte (DSGVO)''', '''Wenn du dich in der Europäischen Union befindest, hast du folgende Rechte:
+- Auskunft: deine Daten im Bereich Profil einsehen
+- Berichtigung: Name/Avatar im Profil ändern
+- Löschung: Lösche dein Konto und ALLE deine Daten (Profil, Statistiken, Spiele, ELO, Freunde, Ligen, Premium) unter Einstellungen → Konto löschen oder unter https://www.letrixa.app/delete-account, falls du die App bereits deinstalliert hast
+- Übertragbarkeit: Statistiken aus dem Profil exportieren
+- Widerspruch: Benachrichtigungen in den Einstellungen deaktivieren; personalisierte Werbung im DSGVO-Dialog ablehnen
+
+Außerhalb der EU hast du gleichwertige Rechte: Kalifornien (CCPA/CPRA), Türkei (KVKK) und Indonesien (Datenschutzgesetz Nr. 27/2022).
+
+Um diese Rechte auszuüben: letrixagame@gmail.com'''],
+    ['''7. Sicherheit''', '''Wir ergreifen angemessene Maßnahmen zum Schutz deiner Informationen:
+- HTTPS-Verbindung mit allen Diensten
 - Lokale Daten durch das Sicherheitssystem deines Geräts geschützt
-- Sichere Verbindung (HTTPS) mit unserem Server
-- Wir speichern keine Passwörter (es gibt kein Login-System)
-- Daten von Mehrspielerpartien bei der Übertragung verschlüsselt'''],
-    ['8. Minderjährige Nutzer', '''LETRIXA ist für alle Altersgruppen geeignet. Wir erheben nicht wissentlich personenbezogene Informationen von Kindern unter 13 Jahren.
+- Regelmäßig rotierte Sitzungstoken
+- Tabellen mit Row Level Security (RLS) in Supabase'''],
+    ['''8. Minderjährige Nutzer''', '''LETRIXA ist für alle Altersgruppen geeignet. Wir erfassen nicht wissentlich personenbezogene Daten von Kindern unter 13 Jahren (16 in einigen EU-Ländern).
 
-Wenn du Elternteil/Erziehungsberechtigter bist und glaubst, dass dein Kind uns personenbezogene Informationen übermittelt hat, kontaktiere uns unter letrixagame@gmail.com, um sie zu löschen.'''],
-    ['9. Änderungen dieser Richtlinie', '''Wir können diese Datenschutzerklärung gelegentlich aktualisieren. Über wichtige Änderungen informieren wir dich über:
+Wenn du Elternteil/Erziehungsberechtigter bist und glaubst, dass dein Kind uns personenbezogene Daten übermittelt hat, kontaktiere uns unter letrixagame@gmail.com zur Löschung.'''],
+    ['''9. Änderungen dieser Richtlinie''', '''Wir können diese Datenschutzerklärung gelegentlich aktualisieren. Über wichtige Änderungen informieren wir dich per Hinweis in der App und, falls sie deine Rechte betreffen, durch eine erneute Einwilligungsanfrage.'''],
+    ['''10. Kontakt''', '''Wenn du Fragen zu dieser Datenschutzerklärung oder zum Umgang mit deinen Daten hast:
 
-- Einen Hinweis in der App
-- Eine neue Einwilligungsanfrage, wenn die Änderungen deine Rechte betreffen
-
-Aktuelle Version: 1.0.0
-Datum der letzten Aktualisierung: 1. Januar 2026'''],
-    ['10. Kontakt', '''Wenn du Fragen zu dieser Datenschutzerklärung oder zum Umgang mit deinen Daten hast:
-
-📧 E-Mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+E-Mail: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Entwickler: Manuel López
 Standort: Ponferrada, Spanien'''],
@@ -430,383 +430,395 @@ Standort: Ponferrada, Spanien'''],
 
   // ===================== PRIVACY — PT-BR =====================
   static const List<List<String>> _privacyPtBr = [
-    ['Última atualização: 1 de janeiro de 2026', ''],
-    ['1. Informações que coletamos', '''LETRIXA é um jogo de palavras que respeita sua privacidade. Coletamos apenas as informações mínimas necessárias para que o jogo funcione corretamente:
+    ['''Última atualização: 1 de janeiro de 2026 · Versão 1.0.0''', ''],
+    ['''1. Informações que coletamos''', '''LETRIXA é um jogo de palavras que respeita sua privacidade. Coletamos apenas as informações mínimas necessárias para que o jogo funcione corretamente.
 
-**Informações armazenadas localmente no seu dispositivo:**
-- Nome de jogador e avatar selecionado
+Informações armazenadas localmente no seu dispositivo:
+- Nome do jogador e avatar selecionado
 - Estatísticas de jogo (palavras encontradas, pontuações, sequências)
 - Conquistas desbloqueadas
 - Preferências de idioma, áudio e configuração
 - Progresso do tutorial
 - Resultados do desafio diário
 
-**Informações processadas temporariamente:**
-- Ao jogar no modo multijogador, o ID da sua sala e o tabuleiro são armazenados temporariamente no nosso servidor (Supabase) para permitir o jogo em tempo real
-- Essas informações são excluídas automaticamente após 24 horas de inatividade
+Informações processadas no servidor (Supabase):
+- ID do jogador e nome público (necessários para multijogador e ranking)
+- Participação em salas e ligas ativas
+- Pontuações diárias e por temporada
+- Se você vincular conta premium: e-mail associado ao Google Sign-In e status da compra premium
 
-**NÃO coletamos:**
-- Endereço de e-mail
+NÃO coletamos:
 - Número de telefone
-- Localização GPS precisa
+- Localização GPS
 - Dados de contatos
-- Informações pessoais identificáveis'''],
-    ['2. Como usamos suas informações', '''Usamos as informações coletadas exclusivamente para:
-
+- Outras informações pessoais identificáveis'''],
+    ['''2. Como usamos suas informações''', '''Usamos as informações coletadas exclusivamente para:
 - Fornecer a funcionalidade do jogo (salvar progresso, estatísticas)
-- Possibilitar partidas multijogador em tempo real
-- Lembrar suas preferências de configuração
-- Melhorar a experiência de jogo
+- Permitir partidas multijogador em tempo real
+- Calcular ranking, temporadas e ligas personalizadas
+- Validar a assinatura premium com o Google Play Billing
+- Mostrar anúncios não personalizados (Google AdMob) a usuários não premium
 
 NÃO usamos suas informações para:
-- Publicidade direcionada
+- Publicidade personalizada sem seu consentimento explícito
 - Venda a terceiros
-- Criação de perfil de usuário
-- Marketing'''],
-    ['3. Armazenamento de dados', '''**Armazenamento local:**
-Todos os seus dados pessoais (nome, estatísticas, conquistas, preferências) são armazenados APENAS no seu dispositivo. Se você desinstalar o app, esses dados são excluídos.
+- Perfilamento comportamental fora do jogo
+- Marketing por e-mail'''],
+    ['''3. Armazenamento de dados''', '''Armazenamento local: nome, avatar, estatísticas, conquistas e preferências ficam no seu dispositivo. Se você desinstalar o app, esses dados são excluídos.
 
-**Armazenamento no servidor (Supabase):**
-Apenas para partidas multijogador:
-- ID de sala temporário
-- Tabuleiro de jogo atual
-- Lista de jogadores na sala
-- Estado da partida
+Armazenamento no servidor (Supabase, UE/US):
+- Salas e rodadas ativas: excluídas após 24 horas de inatividade
+- Jogadores free: se não jogarem por 100 dias seguidos, são excluídos
+- Jogadores premium: mantidos enquanto a assinatura estiver ativa
+- Pontuações diárias/temporadas: agregadas; seu nome público é visível no ranking'''],
+    ['''4. Compartilhamento de informações''', '''NÃO vendemos nem alugamos suas informações pessoais a terceiros.
 
-Esses dados são excluídos automaticamente após 24 horas de inatividade.'''],
-    ['4. Compartilhamento de informações', '''NÃO compartilhamos, vendemos nem alugamos suas informações pessoais a terceiros.
+O nome público que você escolheu é visível para outros jogadores em:
+- Salas multijogador das quais você participa
+- Ranking global e por temporada
+- Ligas personalizadas em que você está inscrito
 
-**Exceção:** Ao compartilhar seus resultados do Desafio Diário nas redes sociais usando o botão "Compartilhar", você compartilha apenas:
-- Seu resultado (número de tentativas)
-- Padrão de cores (🟩🟨🟥)
-- Esta ação é VOLUNTÁRIA e controlada por você'''],
-    ['5. Serviços de terceiros', '''LETRIXA utiliza os seguintes serviços de terceiros:
+Compartilhar resultados nas redes sociais (botão "Compartilhar") é voluntário e controlado por você.'''],
+    ['''5. Serviços de terceiros''', '''LETRIXA utiliza os seguintes serviços:
 
-**Supabase (Backend para multijogador):**
-- Política de privacidade: https://supabase.com/privacy
-- Localização dos servidores: Estados Unidos
-- Armazena apenas dados temporários de partidas multijogador
+Supabase (backend, autenticação premium, multijogador, ranking):
+- https://supabase.com/privacy
 
-**Notificações locais:**
-- As notificações são geradas localmente no seu dispositivo
-- Não enviamos dados a servidores externos'''],
-    ['6. Direitos do usuário (GDPR)', '''Se você estiver na União Europeia, tem os seguintes direitos:
+Google Sign-In (apenas para vincular conta premium):
+- https://policies.google.com/privacy
 
-✅ **Direito de acesso:** Você pode ver todos os seus dados na seção Perfil
-✅ **Direito de retificação:** Você pode alterar seu nome/avatar no Perfil
-✅ **Direito de exclusão:** Desinstalar o app exclui todos os seus dados locais
-✅ **Direito de portabilidade:** Você pode exportar suas estatísticas (disponível no Perfil)
-✅ **Direito de oposição:** Você pode desativar as notificações em Configurações
+Google Play Billing (compras premium):
+- https://policies.google.com/privacy
 
-Para exercer esses direitos ou fazer consultas: letrixagame@gmail.com'''],
-    ['7. Segurança', '''Tomamos medidas razoáveis para proteger suas informações:
+Google AdMob (anúncios não personalizados para usuários não premium):
+- https://policies.google.com/privacy
 
+Google Firebase (análise de uso e relatórios de falhas/Crashlytics, apenas se você aceitar a análise; pode processar um identificador de instalação e seu endereço IP):
+- https://firebase.google.com/support/privacy
+
+Você pode redefinir ou limitar o identificador de publicidade (AD_ID) nas Configurações do seu dispositivo Android.
+
+Notificações locais: geradas no seu dispositivo, não enviamos dados a servidores externos.'''],
+    ['''6. Direitos do usuário (GDPR)''', '''Se você estiver na União Europeia, tem os seguintes direitos:
+- Acesso: ver seus dados na seção Perfil
+- Retificação: alterar seu nome/avatar no Perfil
+- Exclusão: exclua sua conta e TODOS os seus dados (perfil, estatísticas, partidas, ELO, amigos, ligas, premium) em Configurações → Excluir conta, ou em https://www.letrixa.app/delete-account se você já desinstalou o app
+- Portabilidade: exportar estatísticas pelo Perfil
+- Oposição: desativar notificações em Configurações; recusar publicidade personalizada na janela GDPR
+
+Fora da UE você tem direitos equivalentes: Califórnia (CCPA/CPRA), Turquia (KVKK) e Indonésia (Lei de Proteção de Dados n.º 27/2022).
+
+Para exercer esses direitos: letrixagame@gmail.com'''],
+    ['''7. Segurança''', '''Tomamos medidas razoáveis para proteger suas informações:
+- Conexão HTTPS com todos os serviços
 - Dados locais protegidos pelo sistema de segurança do seu dispositivo
-- Conexão segura (HTTPS) com nosso servidor
-- Não armazenamos senhas (não há sistema de login)
-- Dados de partidas multijogador criptografados em trânsito'''],
-    ['8. Usuários menores de idade', '''LETRIXA é apropriado para todas as idades. Não coletamos intencionalmente informações pessoais de menores de 13 anos.
+- Tokens de sessão rotacionados regularmente
+- Tabelas com Row Level Security (RLS) no Supabase'''],
+    ['''8. Usuários menores de idade''', '''LETRIXA é apropriado para todas as idades. Não coletamos intencionalmente informações pessoais de menores de 13 anos (16 em alguns países da UE).
 
-Se você é pai/mãe/responsável e acredita que seu filho nos forneceu informações pessoais, entre em contato em letrixagame@gmail.com para excluí-las.'''],
-    ['9. Alterações nesta política', '''Podemos atualizar esta Política de Privacidade ocasionalmente. Avisaremos sobre alterações importantes por meio de:
+Se você é pai/mãe/responsável e acredita que seu filho nos forneceu informações pessoais, contate-nos em letrixagame@gmail.com para removê-las.'''],
+    ['''9. Alterações nesta política''', '''Podemos atualizar esta Política de Privacidade ocasionalmente. Avisaremos sobre mudanças importantes por meio de um aviso no app e, se afetarem seus direitos, uma nova solicitação de consentimento.'''],
+    ['''10. Contato''', '''Se tiver dúvidas sobre esta Política de Privacidade ou sobre como tratamos seus dados:
 
-- Aviso no app
-- Nova solicitação de consentimento se as alterações afetarem seus direitos
-
-Versão atual: 1.0.0
-Data da última atualização: 1 de janeiro de 2026'''],
-    ['10. Contato', '''Se você tiver dúvidas sobre esta Política de Privacidade ou sobre como tratamos seus dados:
-
-📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+E-mail: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Desenvolvedor: Manuel López
-Localização: Ponferrada, Espanha'''],
+Local: Ponferrada, Espanha'''],
   ];
 
   // ===================== PRIVACY — PT-PT =====================
   static const List<List<String>> _privacyPtPt = [
-    ['Última atualização: 1 de janeiro de 2026', ''],
-    ['1. Informação que recolhemos', '''LETRIXA é um jogo de palavras que respeita a tua privacidade. Recolhemos apenas a informação mínima necessária para que o jogo funcione corretamente:
+    ['''Última atualização: 1 de janeiro de 2026 · Versão 1.0.0''', ''],
+    ['''1. Informações que coletamos''', '''LETRIXA é um jogo de palavras que respeita sua privacidade. Coletamos apenas as informações mínimas necessárias para que o jogo funcione corretamente.
 
-**Informação armazenada localmente no teu dispositivo:**
-- Nome de jogador e avatar selecionado
+Informações armazenadas localmente no seu dispositivo:
+- Nome do jogador e avatar selecionado
 - Estatísticas de jogo (palavras encontradas, pontuações, sequências)
 - Conquistas desbloqueadas
 - Preferências de idioma, áudio e configuração
 - Progresso do tutorial
 - Resultados do desafio diário
 
-**Informação processada temporariamente:**
-- Ao jogar em modo multijogador, o ID da tua sala e o tabuleiro são armazenados temporariamente no nosso servidor (Supabase) para permitir o jogo em tempo real
-- Esta informação é eliminada automaticamente após 24 horas de inatividade
+Informações processadas no servidor (Supabase):
+- ID do jogador e nome público (necessários para multijogador e ranking)
+- Participação em salas e ligas ativas
+- Pontuações diárias e por temporada
+- Se você vincular conta premium: e-mail associado ao Google Sign-In e status da compra premium
 
-**NÃO recolhemos:**
-- Endereço de e-mail
+NÃO coletamos:
 - Número de telefone
-- Localização GPS precisa
-- Dados de contactos
-- Informação pessoal identificável'''],
-    ['2. Como usamos a tua informação', '''Usamos a informação recolhida exclusivamente para:
-
-- Fornecer a funcionalidade do jogo (guardar progresso, estatísticas)
+- Localização GPS
+- Dados de contatos
+- Outras informações pessoais identificáveis'''],
+    ['''2. Como usamos suas informações''', '''Usamos as informações coletadas exclusivamente para:
+- Fornecer a funcionalidade do jogo (salvar progresso, estatísticas)
 - Permitir partidas multijogador em tempo real
-- Memorizar as tuas preferências de configuração
-- Melhorar a experiência de jogo
+- Calcular ranking, temporadas e ligas personalizadas
+- Validar a assinatura premium com o Google Play Billing
+- Mostrar anúncios não personalizados (Google AdMob) a usuários não premium
 
-NÃO usamos a tua informação para:
-- Publicidade direcionada
+NÃO usamos suas informações para:
+- Publicidade personalizada sem seu consentimento explícito
 - Venda a terceiros
-- Criação de perfil de utilizador
-- Marketing'''],
-    ['3. Armazenamento de dados', '''**Armazenamento local:**
-Todos os teus dados pessoais (nome, estatísticas, conquistas, preferências) são armazenados APENAS no teu dispositivo. Se desinstalares a app, estes dados são eliminados.
+- Perfilamento comportamental fora do jogo
+- Marketing por e-mail'''],
+    ['''3. Armazenamento de dados''', '''Armazenamento local: nome, avatar, estatísticas, conquistas e preferências ficam no seu dispositivo. Se você desinstalar o app, esses dados são excluídos.
 
-**Armazenamento no servidor (Supabase):**
-Apenas para partidas multijogador:
-- ID de sala temporário
-- Tabuleiro de jogo atual
-- Lista de jogadores na sala
-- Estado da partida
+Armazenamento no servidor (Supabase, UE/US):
+- Salas e rodadas ativas: excluídas após 24 horas de inatividade
+- Jogadores free: se não jogarem por 100 dias seguidos, são excluídos
+- Jogadores premium: mantidos enquanto a assinatura estiver ativa
+- Pontuações diárias/temporadas: agregadas; seu nome público é visível no ranking'''],
+    ['''4. Compartilhamento de informações''', '''NÃO vendemos nem alugamos suas informações pessoais a terceiros.
 
-Estes dados são eliminados automaticamente após 24 horas de inatividade.'''],
-    ['4. Partilha de informação', '''NÃO partilhamos, vendemos nem alugamos a tua informação pessoal a terceiros.
+O nome público que você escolheu é visível para outros jogadores em:
+- Salas multijogador das quais você participa
+- Ranking global e por temporada
+- Ligas personalizadas em que você está inscrito
 
-**Exceção:** Ao partilhar os teus resultados do Desafio Diário nas redes sociais usando o botão "Partilhar", partilhas apenas:
-- O teu resultado (número de tentativas)
-- Padrão de cores (🟩🟨🟥)
-- Esta ação é VOLUNTÁRIA e controlada por ti'''],
-    ['5. Serviços de terceiros', '''LETRIXA utiliza os seguintes serviços de terceiros:
+Compartilhar resultados nas redes sociais (botão "Compartilhar") é voluntário e controlado por você.'''],
+    ['''5. Serviços de terceiros''', '''LETRIXA utiliza os seguintes serviços:
 
-**Supabase (Backend para multijogador):**
-- Política de privacidade: https://supabase.com/privacy
-- Localização dos servidores: Estados Unidos
-- Armazena apenas dados temporários de partidas multijogador
+Supabase (backend, autenticação premium, multijogador, ranking):
+- https://supabase.com/privacy
 
-**Notificações locais:**
-- As notificações são geradas localmente no teu dispositivo
-- Não enviamos dados a servidores externos'''],
-    ['6. Direitos do utilizador (RGPD)', '''Se te encontras na União Europeia, tens os seguintes direitos:
+Google Sign-In (apenas para vincular conta premium):
+- https://policies.google.com/privacy
 
-✅ **Direito de acesso:** Podes ver todos os teus dados na secção Perfil
-✅ **Direito de retificação:** Podes alterar o teu nome/avatar no Perfil
-✅ **Direito de eliminação:** Desinstalar a app elimina todos os teus dados locais
-✅ **Direito de portabilidade:** Podes exportar as tuas estatísticas (disponível no Perfil)
-✅ **Direito de oposição:** Podes desativar as notificações nas Definições
+Google Play Billing (compras premium):
+- https://policies.google.com/privacy
 
-Para exercer estes direitos ou fazer consultas: letrixagame@gmail.com'''],
-    ['7. Segurança', '''Tomamos medidas razoáveis para proteger a tua informação:
+Google AdMob (anúncios não personalizados para usuários não premium):
+- https://policies.google.com/privacy
 
-- Dados locais protegidos pelo sistema de segurança do teu dispositivo
-- Ligação segura (HTTPS) com o nosso servidor
-- Não armazenamos palavras-passe (não há sistema de início de sessão)
-- Dados de partidas multijogador cifrados em trânsito'''],
-    ['8. Utilizadores menores de idade', '''LETRIXA é apropriado para todas as idades. Não recolhemos intencionalmente informação pessoal de menores de 13 anos.
+Google Firebase (análise de uso e relatórios de falhas/Crashlytics, apenas se você aceitar a análise; pode processar um identificador de instalação e seu endereço IP):
+- https://firebase.google.com/support/privacy
 
-Se és pai/mãe/tutor e acreditas que o teu filho nos forneceu informação pessoal, contacta-nos em letrixagame@gmail.com para a eliminar.'''],
-    ['9. Alterações a esta política', '''Podemos atualizar esta Política de Privacidade ocasionalmente. Iremos notificar-te de alterações importantes através de:
+Você pode redefinir ou limitar o identificador de publicidade (AD_ID) nas Configurações do seu dispositivo Android.
 
-- Aviso na app
-- Novo pedido de consentimento se as alterações afetarem os teus direitos
+Notificações locais: geradas no seu dispositivo, não enviamos dados a servidores externos.'''],
+    ['''6. Direitos do usuário (GDPR)''', '''Se você estiver na União Europeia, tem os seguintes direitos:
+- Acesso: ver seus dados na seção Perfil
+- Retificação: alterar seu nome/avatar no Perfil
+- Exclusão: exclua sua conta e TODOS os seus dados (perfil, estatísticas, partidas, ELO, amigos, ligas, premium) em Configurações → Excluir conta, ou em https://www.letrixa.app/delete-account se você já desinstalou o app
+- Portabilidade: exportar estatísticas pelo Perfil
+- Oposição: desativar notificações em Configurações; recusar publicidade personalizada na janela GDPR
 
-Versão atual: 1.0.0
-Data da última atualização: 1 de janeiro de 2026'''],
-    ['10. Contacto', '''Se tiveres questões sobre esta Política de Privacidade ou sobre como tratamos os teus dados:
+Fora da UE você tem direitos equivalentes: Califórnia (CCPA/CPRA), Turquia (KVKK) e Indonésia (Lei de Proteção de Dados n.º 27/2022).
 
-📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+Para exercer esses direitos: letrixagame@gmail.com'''],
+    ['''7. Segurança''', '''Tomamos medidas razoáveis para proteger suas informações:
+- Conexão HTTPS com todos os serviços
+- Dados locais protegidos pelo sistema de segurança do seu dispositivo
+- Tokens de sessão rotacionados regularmente
+- Tabelas com Row Level Security (RLS) no Supabase'''],
+    ['''8. Usuários menores de idade''', '''LETRIXA é apropriado para todas as idades. Não coletamos intencionalmente informações pessoais de menores de 13 anos (16 em alguns países da UE).
 
-Programador: Manuel López
-Localização: Ponferrada, Espanha'''],
+Se você é pai/mãe/responsável e acredita que seu filho nos forneceu informações pessoais, contate-nos em letrixagame@gmail.com para removê-las.'''],
+    ['''9. Alterações nesta política''', '''Podemos atualizar esta Política de Privacidade ocasionalmente. Avisaremos sobre mudanças importantes por meio de um aviso no app e, se afetarem seus direitos, uma nova solicitação de consentimento.'''],
+    ['''10. Contato''', '''Se tiver dúvidas sobre esta Política de Privacidade ou sobre como tratamos seus dados:
+
+E-mail: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
+
+Desenvolvedor: Manuel López
+Local: Ponferrada, Espanha'''],
   ];
 
   // ===================== PRIVACY — IT =====================
   static const List<List<String>> _privacyIt = [
-    ['Ultimo aggiornamento: 1 gennaio 2026', ''],
-    ['1. Informazioni che raccogliamo', '''LETRIXA è un gioco di parole che rispetta la tua privacy. Raccogliamo solo le informazioni minime necessarie al corretto funzionamento del gioco:
+    ['''Ultimo aggiornamento: 1 gennaio 2026 · Versione 1.0.0''', ''],
+    ['''1. Informazioni che raccogliamo''', '''LETRIXA è un gioco di parole che rispetta la tua privacy. Raccogliamo solo le informazioni minime necessarie al corretto funzionamento del gioco.
 
-**Informazioni memorizzate localmente sul tuo dispositivo:**
-- Nome giocatore e avatar selezionato
+Informazioni memorizzate localmente sul tuo dispositivo:
+- Nome del giocatore e avatar selezionato
 - Statistiche di gioco (parole trovate, punteggi, serie)
 - Obiettivi sbloccati
 - Preferenze di lingua, audio e configurazione
-- Progresso del tutorial
+- Progressi del tutorial
 - Risultati della sfida quotidiana
 
-**Informazioni elaborate temporaneamente:**
-- Giocando in multigiocatore, l'ID della tua stanza e la griglia di gioco sono memorizzati temporaneamente sul nostro server (Supabase) per consentire il gioco in tempo reale
-- Queste informazioni vengono eliminate automaticamente dopo 24 ore di inattività
+Informazioni elaborate sul server (Supabase):
+- ID del giocatore e nome pubblico (necessari per multigiocatore e classifica)
+- Appartenenza a stanze e leghe attive
+- Punteggi giornalieri e per stagione
+- Se colleghi un account premium: email associata a Google Sign-In e stato dell'acquisto premium
 
-**NON raccogliamo:**
-- Indirizzo e-mail
+NON raccogliamo:
 - Numero di telefono
-- Posizione GPS precisa
+- Posizione GPS
 - Dati dei contatti
-- Informazioni personali identificabili'''],
-    ['2. Come usiamo le tue informazioni', '''Usiamo le informazioni raccolte esclusivamente per:
-
-- Fornire le funzionalità di gioco (salvare progressi, statistiche)
+- Altre informazioni personali identificabili'''],
+    ['''2. Come usiamo le tue informazioni''', '''Usiamo le informazioni raccolte esclusivamente per:
+- Fornire le funzionalità del gioco (salvare progressi, statistiche)
 - Consentire partite multigiocatore in tempo reale
-- Ricordare le tue preferenze di configurazione
-- Migliorare l'esperienza di gioco
+- Calcolare classifica, stagioni e leghe personalizzate
+- Convalidare l'abbonamento premium tramite Google Play Billing
+- Mostrare annunci non personalizzati (Google AdMob) agli utenti non premium
 
 NON usiamo le tue informazioni per:
-- Pubblicità mirata
+- Pubblicità personalizzata senza il tuo consenso esplicito
 - Vendita a terzi
-- Profilazione dell'utente
-- Marketing'''],
-    ['3. Archiviazione dei dati', '''**Archiviazione locale:**
-Tutti i tuoi dati personali (nome, statistiche, obiettivi, preferenze) sono memorizzati SOLO sul tuo dispositivo. Se disinstalli l'app, questi dati vengono eliminati.
+- Profilazione comportamentale al di fuori del gioco
+- Marketing via email'''],
+    ['''3. Conservazione dei dati''', '''Archiviazione locale: nome, avatar, statistiche, obiettivi e preferenze sono memorizzati sul tuo dispositivo. Se disinstalli l'app, questi dati vengono eliminati.
 
-**Archiviazione sul server (Supabase):**
-Solo per le partite multigiocatore:
-- ID stanza temporaneo
-- Griglia di gioco attuale
-- Elenco dei giocatori nella stanza
-- Stato della partita
+Archiviazione sul server (Supabase, UE/US):
+- Stanze e round attivi: eliminati dopo 24 ore di inattività
+- Giocatori free: se non giocano per 100 giorni consecutivi, vengono eliminati
+- Giocatori premium: conservati finché l'abbonamento è attivo
+- Punteggi giornalieri/stagionali: aggregati; il tuo nome pubblico è visibile nella classifica'''],
+    ['''4. Condivisione delle informazioni''', '''NON vendiamo né affittiamo le tue informazioni personali a terzi.
 
-Questi dati vengono eliminati automaticamente dopo 24 ore di inattività.'''],
-    ['4. Condivisione delle informazioni', '''NON condividiamo, vendiamo né affittiamo le tue informazioni personali a terzi.
+Il nome pubblico che hai scelto è visibile agli altri giocatori in:
+- Stanze multigiocatore a cui partecipi
+- Classifica globale e stagionale
+- Leghe personalizzate a cui sei iscritto
 
-**Eccezione:** Condividendo i risultati della Sfida quotidiana sui social tramite il pulsante "Condividi", condividi solo:
-- Il tuo risultato (numero di tentativi)
-- Lo schema di colori (🟩🟨🟥)
-- Questa azione è VOLONTARIA e controllata da te'''],
-    ['5. Servizi di terze parti', '''LETRIXA utilizza i seguenti servizi di terze parti:
+Condividere i risultati sui social (pulsante "Condividi") è volontario e controllato da te.'''],
+    ['''5. Servizi di terze parti''', '''LETRIXA utilizza i seguenti servizi:
 
-**Supabase (backend multigiocatore):**
-- Informativa sulla privacy: https://supabase.com/privacy
-- Posizione dei server: Stati Uniti
-- Memorizza solo dati temporanei delle partite multigiocatore
+Supabase (backend, autenticazione premium, multigiocatore, classifica):
+- https://supabase.com/privacy
 
-**Notifiche locali:**
-- Le notifiche sono generate localmente sul tuo dispositivo
-- Non inviamo dati a server esterni'''],
-    ['6. Diritti dell\'utente (GDPR)', '''Se ti trovi nell'Unione Europea, hai i seguenti diritti:
+Google Sign-In (solo per collegare un account premium):
+- https://policies.google.com/privacy
 
-✅ **Diritto di accesso:** puoi vedere tutti i tuoi dati nella sezione Profilo
-✅ **Diritto di rettifica:** puoi cambiare nome/avatar nel Profilo
-✅ **Diritto di cancellazione:** disinstallare l'app elimina tutti i tuoi dati locali
-✅ **Diritto alla portabilità:** puoi esportare le tue statistiche (disponibile nel Profilo)
-✅ **Diritto di opposizione:** puoi disattivare le notifiche nelle Impostazioni
+Google Play Billing (acquisti premium):
+- https://policies.google.com/privacy
 
-Per esercitare questi diritti o porre domande: letrixagame@gmail.com'''],
-    ['7. Sicurezza', '''Adottiamo misure ragionevoli per proteggere le tue informazioni:
+Google AdMob (annunci non personalizzati per utenti non premium):
+- https://policies.google.com/privacy
 
+Google Firebase (analisi d'uso e report di arresti anomali/Crashlytics, solo se accetti l'analisi; può trattare un identificatore di installazione e il tuo indirizzo IP):
+- https://firebase.google.com/support/privacy
+
+Puoi reimpostare o limitare l'identificatore pubblicitario (AD_ID) nelle Impostazioni del tuo dispositivo Android.
+
+Notifiche locali: generate sul tuo dispositivo, non inviamo dati a server esterni.'''],
+    ['''6. Diritti dell’utente (GDPR)''', '''Se ti trovi nell'Unione Europea, hai i seguenti diritti:
+- Accesso: visualizzare i tuoi dati nella sezione Profilo
+- Rettifica: modificare nome/avatar nel Profilo
+- Cancellazione: elimina il tuo account e TUTTI i tuoi dati (profilo, statistiche, partite, ELO, amici, leghe, premium) da Impostazioni → Elimina account, o su https://www.letrixa.app/delete-account se hai già disinstallato l'app
+- Portabilità: esportare le statistiche dal Profilo
+- Opposizione: disattivare le notifiche in Impostazioni; rifiutare la pubblicità personalizzata nella finestra GDPR
+
+Fuori dall'UE hai diritti equivalenti: California (CCPA/CPRA), Turchia (KVKK) e Indonesia (Legge sulla protezione dei dati n. 27/2022).
+
+Per esercitare questi diritti: letrixagame@gmail.com'''],
+    ['''7. Sicurezza''', '''Adottiamo misure ragionevoli per proteggere le tue informazioni:
+- Connessione HTTPS con tutti i servizi
 - Dati locali protetti dal sistema di sicurezza del tuo dispositivo
-- Connessione sicura (HTTPS) con il nostro server
-- Non memorizziamo password (non esiste un sistema di login)
-- Dati delle partite multigiocatore cifrati in transito'''],
-    ['8. Utenti minorenni', '''LETRIXA è adatto a tutte le età. Non raccogliamo intenzionalmente informazioni personali da minori di 13 anni.
+- Token di sessione ruotati regolarmente
+- Tabelle con Row Level Security (RLS) su Supabase'''],
+    ['''8. Utenti minorenni''', '''LETRIXA è adatto a tutte le età. Non raccogliamo intenzionalmente informazioni personali da minori di 13 anni (16 in alcuni Paesi UE).
 
 Se sei un genitore/tutore e ritieni che tuo figlio ci abbia fornito informazioni personali, contattaci a letrixagame@gmail.com per eliminarle.'''],
-    ['9. Modifiche a questa informativa', '''Possiamo aggiornare questa Informativa sulla privacy di tanto in tanto. Ti informeremo di modifiche importanti tramite:
+    ['''9. Modifiche a questa informativa''', '''Possiamo aggiornare occasionalmente questa Informativa sulla privacy. Ti informeremo di modifiche importanti tramite un avviso nell'app e, se riguardano i tuoi diritti, una nuova richiesta di consenso.'''],
+    ['''10. Contatto''', '''Se hai domande su questa Informativa sulla privacy o su come gestiamo i tuoi dati:
 
-- Un avviso nell'app
-- Una nuova richiesta di consenso se le modifiche riguardano i tuoi diritti
-
-Versione attuale: 1.0.0
-Data dell'ultimo aggiornamento: 1 gennaio 2026'''],
-    ['10. Contatti', '''Se hai domande su questa Informativa sulla privacy o su come trattiamo i tuoi dati:
-
-📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+Email: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Sviluppatore: Manuel López
-Località: Ponferrada, Spagna'''],
+Sede: Ponferrada, Spagna'''],
   ];
 
   // ===================== PRIVACY — NL =====================
   static const List<List<String>> _privacyNl = [
-    ['Laatst bijgewerkt: 1 januari 2026', ''],
-    ['1. Informatie die we verzamelen', '''LETRIXA is een woordspel dat je privacy respecteert. We verzamelen alleen de minimale informatie die nodig is om het spel goed te laten werken:
+    ['''Laatst bijgewerkt: 1 januari 2026 · Versie 1.0.0''', ''],
+    ['''1. Informatie die we verzamelen''', '''LETRIXA is een woordspel dat je privacy respecteert. We verzamelen alleen de minimale informatie die nodig is om het spel goed te laten werken.
 
-**Lokaal op je apparaat opgeslagen informatie:**
+Lokaal op je apparaat opgeslagen informatie:
 - Spelersnaam en gekozen avatar
 - Spelstatistieken (gevonden woorden, scores, reeksen)
 - Ontgrendelde prestaties
 - Taal-, audio- en configuratievoorkeuren
-- Voortgang van de tutorial
+- Tutorialvoortgang
 - Resultaten van de dagelijkse uitdaging
 
-**Tijdelijk verwerkte informatie:**
-- Bij multiplayer worden je kamer-ID en speelbord tijdelijk op onze server (Supabase) opgeslagen om realtime spelen mogelijk te maken
-- Deze informatie wordt automatisch verwijderd na 24 uur inactiviteit
+Op de server (Supabase) verwerkte informatie:
+- Speler-ID en openbare naam (nodig voor multiplayer en ranglijst)
+- Lidmaatschap van actieve kamers en competities
+- Dagelijkse en seizoensscores
+- Als je een premiumaccount koppelt: e-mail gekoppeld aan Google Sign-In en status van de premiumaankoop
 
-**We verzamelen GEEN:**
-- E-mailadres
+We verzamelen NIET:
 - Telefoonnummer
-- Nauwkeurige gps-locatie
+- GPS-locatie
 - Contactgegevens
-- Persoonlijk identificeerbare informatie'''],
-    ['2. Hoe we je informatie gebruiken', '''We gebruiken de verzamelde informatie uitsluitend om:
-
+- Andere persoonlijk identificeerbare informatie'''],
+    ['''2. Hoe we je informatie gebruiken''', '''We gebruiken de verzamelde informatie uitsluitend om:
 - Spelfunctionaliteit te bieden (voortgang, statistieken opslaan)
-- Realtime multiplayer-partijen mogelijk te maken
-- Je configuratievoorkeuren te onthouden
-- De spelervaring te verbeteren
+- Realtime multiplayer-potjes mogelijk te maken
+- Ranglijst, seizoenen en aangepaste competities te berekenen
+- Het premiumabonnement te valideren via Google Play Billing
+- Niet-gepersonaliseerde advertenties (Google AdMob) aan niet-premiumgebruikers te tonen
 
 We gebruiken je informatie NIET voor:
-- Gerichte advertenties
+- Gepersonaliseerde advertenties zonder je uitdrukkelijke toestemming
 - Verkoop aan derden
-- Gebruikersprofilering
-- Marketing'''],
-    ['3. Gegevensopslag', '''**Lokale opslag:**
-Al je persoonlijke gegevens (naam, statistieken, prestaties, voorkeuren) worden ALLEEN op je apparaat opgeslagen. Als je de app verwijdert, worden deze gegevens gewist.
+- Gedragsprofilering buiten het spel
+- E-mailmarketing'''],
+    ['''3. Gegevensopslag''', '''Lokale opslag: naam, avatar, statistieken, prestaties en voorkeuren worden op je apparaat opgeslagen. Als je de app verwijdert, worden die gegevens gewist.
 
-**Serveropslag (Supabase):**
-Alleen voor multiplayer-partijen:
-- Tijdelijke kamer-ID
-- Huidig speelbord
-- Lijst met spelers in de kamer
-- Status van de partij
+Serveropslag (Supabase, EU/US):
+- Actieve kamers en rondes: verwijderd na 24 uur inactiviteit
+- Gratis spelers: als ze 100 dagen op rij niet spelen, worden ze verwijderd
+- Premiumspelers: bewaard zolang het abonnement actief is
+- Dagelijkse/seizoensscores: geaggregeerd; je openbare naam is zichtbaar in de ranglijst'''],
+    ['''4. Informatie delen''', '''We verkopen of verhuren je persoonlijke informatie NIET aan derden.
 
-Deze gegevens worden automatisch verwijderd na 24 uur inactiviteit.'''],
-    ['4. Informatie delen', '''We delen, verkopen of verhuren je persoonlijke informatie NIET aan derden.
+De openbare naam die je hebt gekozen, is wel zichtbaar voor andere spelers in:
+- Multiplayer-kamers waaraan je deelneemt
+- Wereldwijde en seizoensranglijst
+- Aangepaste competities waarin je bent ingeschreven
 
-**Uitzondering:** Als je je resultaten van de Dagelijkse uitdaging op sociale media deelt via de knop "Delen", deel je alleen:
-- Je resultaat (aantal pogingen)
-- Het kleurenpatroon (🟩🟨🟥)
-- Deze actie is VRIJWILLIG en wordt door jou bepaald'''],
-    ['5. Diensten van derden', '''LETRIXA gebruikt de volgende diensten van derden:
+Resultaten delen op sociale media (knop "Delen") is vrijwillig en door jou bepaald.'''],
+    ['''5. Diensten van derden''', '''LETRIXA gebruikt de volgende diensten:
 
-**Supabase (multiplayer-backend):**
-- Privacybeleid: https://supabase.com/privacy
-- Serverlocatie: Verenigde Staten
-- Slaat alleen tijdelijke gegevens van multiplayer-partijen op
+Supabase (backend, premiumauthenticatie, multiplayer, ranglijst):
+- https://supabase.com/privacy
 
-**Lokale meldingen:**
-- Meldingen worden lokaal op je apparaat gegenereerd
-- We sturen geen gegevens naar externe servers'''],
-    ['6. Gebruikersrechten (AVG)', '''Als je je in de Europese Unie bevindt, heb je de volgende rechten:
+Google Sign-In (alleen om een premiumaccount te koppelen):
+- https://policies.google.com/privacy
 
-✅ **Recht op inzage:** je kunt al je gegevens zien in het gedeelte Profiel
-✅ **Recht op rectificatie:** je kunt je naam/avatar wijzigen in Profiel
-✅ **Recht op wissing:** de app verwijderen wist al je lokale gegevens
-✅ **Recht op overdraagbaarheid:** je kunt je statistieken exporteren (beschikbaar in Profiel)
-✅ **Recht van bezwaar:** je kunt meldingen uitschakelen in Instellingen
+Google Play Billing (premiumaankopen):
+- https://policies.google.com/privacy
 
-Om deze rechten uit te oefenen of vragen te stellen: letrixagame@gmail.com'''],
-    ['7. Beveiliging', '''We nemen redelijke maatregelen om je informatie te beschermen:
+Google AdMob (niet-gepersonaliseerde advertenties voor niet-premiumgebruikers):
+- https://policies.google.com/privacy
 
+Google Firebase (gebruiksanalyse en crashrapporten/Crashlytics, alleen als je analyse accepteert; kan een installatie-identificatie en je IP-adres verwerken):
+- https://firebase.google.com/support/privacy
+
+Je kunt de advertentie-identificatie (AD_ID) resetten of beperken in de Instellingen van je Android-apparaat.
+
+Lokale meldingen: gegenereerd op je apparaat, we sturen geen gegevens naar externe servers.'''],
+    ['''6. Gebruikersrechten (AVG)''', '''Als je je in de Europese Unie bevindt, heb je de volgende rechten:
+- Inzage: je gegevens bekijken in het Profiel
+- Rectificatie: je naam/avatar wijzigen in Profiel
+- Wissing: verwijder je account en AL je gegevens (profiel, statistieken, wedstrijden, ELO, vrienden, competities, premium) via Instellingen → Account verwijderen, of op https://www.letrixa.app/delete-account als je de app al hebt verwijderd
+- Overdraagbaarheid: statistieken exporteren vanuit Profiel
+- Bezwaar: meldingen uitschakelen in Instellingen; gepersonaliseerde advertenties weigeren in het AVG-venster
+
+Buiten de EU heb je gelijkwaardige rechten: Californië (CCPA/CPRA), Turkije (KVKK) en Indonesië (Wet Bescherming Persoonsgegevens nr. 27/2022).
+
+Om deze rechten uit te oefenen: letrixagame@gmail.com'''],
+    ['''7. Beveiliging''', '''We nemen redelijke maatregelen om je informatie te beschermen:
+- HTTPS-verbinding met alle diensten
 - Lokale gegevens beschermd door het beveiligingssysteem van je apparaat
-- Beveiligde verbinding (HTTPS) met onze server
-- We slaan geen wachtwoorden op (er is geen inlogsysteem)
-- Gegevens van multiplayer-partijen versleuteld tijdens verzending'''],
-    ['8. Minderjarige gebruikers', '''LETRIXA is geschikt voor alle leeftijden. We verzamelen niet bewust persoonlijke informatie van kinderen onder de 13 jaar.
+- Sessietokens die regelmatig worden gerouleerd
+- Tabellen met Row Level Security (RLS) in Supabase'''],
+    ['''8. Minderjarige gebruikers''', '''LETRIXA is geschikt voor alle leeftijden. We verzamelen niet bewust persoonlijke informatie van kinderen jonger dan 13 (16 in sommige EU-landen).
 
-Als je ouder/voogd bent en denkt dat je kind ons persoonlijke informatie heeft gegeven, neem dan contact op via letrixagame@gmail.com om die te verwijderen.'''],
-    ['9. Wijzigingen in dit beleid', '''We kunnen dit Privacybeleid af en toe bijwerken. We stellen je op de hoogte van belangrijke wijzigingen via:
+Ben je ouder/voogd en denk je dat je kind ons persoonlijke informatie heeft verstrekt, neem dan contact op via letrixagame@gmail.com om die te verwijderen.'''],
+    ['''9. Wijzigingen in dit beleid''', '''We kunnen dit privacybeleid af en toe bijwerken. We informeren je over belangrijke wijzigingen via een melding in de app en, als ze je rechten raken, een nieuw verzoek om toestemming.'''],
+    ['''10. Contact''', '''Als je vragen hebt over dit privacybeleid of over hoe we je gegevens behandelen:
 
-- Een melding in de app
-- Een nieuw toestemmingsverzoek als de wijzigingen je rechten beïnvloeden
-
-Huidige versie: 1.0.0
-Datum laatste update: 1 januari 2026'''],
-    ['10. Contact', '''Als je vragen hebt over dit Privacybeleid of over hoe we met je gegevens omgaan:
-
-📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+E-mail: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Ontwikkelaar: Manuel López
 Locatie: Ponferrada, Spanje'''],
@@ -814,95 +826,98 @@ Locatie: Ponferrada, Spanje'''],
 
   // ===================== PRIVACY — ID =====================
   static const List<List<String>> _privacyId = [
-    ['Terakhir diperbarui: 1 Januari 2026', ''],
-    ['1. Informasi yang kami kumpulkan', '''LETRIXA adalah permainan kata yang menghormati privasimu. Kami hanya mengumpulkan informasi minimum yang diperlukan agar permainan berfungsi dengan baik:
+    ['''Terakhir diperbarui: 1 Januari 2026 · Versi 1.0.0''', ''],
+    ['''1. Informasi yang kami kumpulkan''', '''LETRIXA adalah game kata yang menghormati privasimu. Kami hanya mengumpulkan informasi minimum yang diperlukan agar game berfungsi dengan baik.
 
-**Informasi yang disimpan secara lokal di perangkatmu:**
+Informasi yang disimpan secara lokal di perangkatmu:
 - Nama pemain dan avatar yang dipilih
-- Statistik permainan (kata yang ditemukan, skor, rentetan)
+- Statistik permainan (kata ditemukan, skor, rentetan)
 - Pencapaian yang terbuka
 - Preferensi bahasa, audio, dan konfigurasi
 - Progres tutorial
 - Hasil tantangan harian
 
-**Informasi yang diproses sementara:**
-- Saat bermain multipemain, ID ruang dan papan permainanmu disimpan sementara di server kami (Supabase) untuk memungkinkan permainan real-time
-- Informasi ini dihapus secara otomatis setelah 24 jam tidak aktif
+Informasi yang diproses di server (Supabase):
+- ID pemain dan nama publik (diperlukan untuk multipemain dan peringkat)
+- Keanggotaan di ruangan dan liga aktif
+- Skor harian dan per musim
+- Jika kamu menautkan akun premium: email yang terkait dengan Google Sign-In dan status pembelian premium
 
-**Kami TIDAK mengumpulkan:**
-- Alamat email
+Kami TIDAK mengumpulkan:
 - Nomor telepon
-- Lokasi GPS yang tepat
+- Lokasi GPS
 - Data kontak
-- Informasi pribadi yang dapat diidentifikasi'''],
-    ['2. Bagaimana kami menggunakan informasimu', '''Kami menggunakan informasi yang dikumpulkan semata-mata untuk:
-
-- Menyediakan fungsi permainan (menyimpan progres, statistik)
-- Memungkinkan permainan multipemain real-time
-- Mengingat preferensi konfigurasimu
-- Meningkatkan pengalaman bermain
+- Informasi pengenal pribadi lainnya'''],
+    ['''2. Cara kami menggunakan informasimu''', '''Kami menggunakan informasi yang dikumpulkan hanya untuk:
+- Menyediakan fungsi game (menyimpan progres, statistik)
+- Memungkinkan pertandingan multipemain waktu nyata
+- Menghitung peringkat, musim, dan liga khusus
+- Memvalidasi langganan premium melalui Google Play Billing
+- Menampilkan iklan non-personal (Google AdMob) kepada pengguna non-premium
 
 Kami TIDAK menggunakan informasimu untuk:
-- Iklan bertarget
+- Iklan personal tanpa persetujuan eksplisitmu
 - Penjualan ke pihak ketiga
-- Pembuatan profil pengguna
-- Pemasaran'''],
-    ['3. Penyimpanan data', '''**Penyimpanan lokal:**
-Semua data pribadimu (nama, statistik, pencapaian, preferensi) disimpan HANYA di perangkatmu. Jika kamu menghapus instalasi aplikasi, data ini akan dihapus.
+- Pembuatan profil perilaku di luar game
+- Pemasaran lewat email'''],
+    ['''3. Penyimpanan data''', '''Penyimpanan lokal: nama, avatar, statistik, pencapaian, dan preferensi disimpan di perangkatmu. Jika kamu menghapus aplikasi, data itu dihapus.
 
-**Penyimpanan server (Supabase):**
-Hanya untuk permainan multipemain:
-- ID ruang sementara
-- Papan permainan saat ini
-- Daftar pemain dalam ruang
-- Status pertandingan
+Penyimpanan server (Supabase, UE/AS):
+- Ruangan dan ronde aktif: dihapus setelah 24 jam tidak aktif
+- Pemain gratis: jika tidak bermain selama 100 hari berturut-turut, dihapus
+- Pemain premium: disimpan selama langganan aktif
+- Skor harian/musim: diagregasi; nama publikmu terlihat di peringkat'''],
+    ['''4. Berbagi informasi''', '''Kami TIDAK menjual atau menyewakan informasi pribadimu ke pihak ketiga.
 
-Data ini dihapus secara otomatis setelah 24 jam tidak aktif.'''],
-    ['4. Berbagi informasi', '''Kami TIDAK membagikan, menjual, atau menyewakan informasi pribadimu kepada pihak ketiga.
+Nama publik yang kamu pilih memang terlihat oleh pemain lain di:
+- Ruangan multipemain yang kamu ikuti
+- Peringkat global dan per musim
+- Liga khusus tempat kamu terdaftar
 
-**Pengecualian:** Saat membagikan hasil Tantangan Harian di media sosial menggunakan tombol "Bagikan", kamu hanya membagikan:
-- Hasilmu (jumlah percobaan)
-- Pola warna (🟩🟨🟥)
-- Tindakan ini bersifat SUKARELA dan dikendalikan olehmu'''],
-    ['5. Layanan pihak ketiga', '''LETRIXA menggunakan layanan pihak ketiga berikut:
+Membagikan hasil ke media sosial (tombol "Bagikan") bersifat sukarela dan dikendalikan olehmu.'''],
+    ['''5. Layanan pihak ketiga''', '''LETRIXA menggunakan layanan berikut:
 
-**Supabase (Backend multipemain):**
-- Kebijakan privasi: https://supabase.com/privacy
-- Lokasi server: Amerika Serikat
-- Hanya menyimpan data sementara pertandingan multipemain
+Supabase (backend, autentikasi premium, multipemain, peringkat):
+- https://supabase.com/privacy
 
-**Notifikasi lokal:**
-- Notifikasi dibuat secara lokal di perangkatmu
-- Kami tidak mengirim data ke server eksternal'''],
-    ['6. Hak pengguna (GDPR)', '''Jika kamu berada di Uni Eropa, kamu memiliki hak berikut:
+Google Sign-In (hanya untuk menautkan akun premium):
+- https://policies.google.com/privacy
 
-✅ **Hak akses:** Kamu dapat melihat semua datamu di bagian Profil
-✅ **Hak perbaikan:** Kamu dapat mengubah nama/avatar di Profil
-✅ **Hak penghapusan:** Menghapus instalasi aplikasi akan menghapus semua data lokalmu
-✅ **Hak portabilitas:** Kamu dapat mengekspor statistikmu (tersedia di Profil)
-✅ **Hak keberatan:** Kamu dapat menonaktifkan notifikasi di Pengaturan
+Google Play Billing (pembelian premium):
+- https://policies.google.com/privacy
 
-Untuk menggunakan hak ini atau mengajukan pertanyaan: letrixagame@gmail.com'''],
-    ['7. Keamanan', '''Kami mengambil langkah-langkah yang wajar untuk melindungi informasimu:
+Google AdMob (iklan non-personal untuk pengguna non-premium):
+- https://policies.google.com/privacy
 
-- Data lokal dilindungi oleh sistem keamanan perangkatmu
-- Koneksi aman (HTTPS) dengan server kami
-- Kami tidak menyimpan kata sandi (tidak ada sistem login)
-- Data pertandingan multipemain dienkripsi saat transit'''],
-    ['8. Pengguna di bawah umur', '''LETRIXA cocok untuk semua usia. Kami tidak dengan sengaja mengumpulkan informasi pribadi dari anak di bawah 13 tahun.
+Google Firebase (analitik penggunaan dan laporan kerusakan/Crashlytics, hanya jika kamu menerima analitik; dapat memproses pengenal instalasi dan alamat IP-mu):
+- https://firebase.google.com/support/privacy
 
-Jika kamu orang tua/wali dan yakin anakmu telah memberi kami informasi pribadi, hubungi kami di letrixagame@gmail.com untuk menghapusnya.'''],
-    ['9. Perubahan kebijakan ini', '''Kami dapat memperbarui Kebijakan Privasi ini sewaktu-waktu. Kami akan memberi tahu perubahan penting melalui:
+Kamu dapat mengatur ulang atau membatasi pengenal iklan (AD_ID) di Pengaturan perangkat Android-mu.
 
-- Pemberitahuan di aplikasi
-- Permintaan persetujuan baru jika perubahan memengaruhi hakmu
+Notifikasi lokal: dibuat di perangkatmu, kami tidak mengirim data ke server eksternal.'''],
+    ['''6. Hak pengguna (GDPR)''', '''Jika kamu berada di Uni Eropa, kamu memiliki hak berikut:
+- Akses: melihat datamu di bagian Profil
+- Perbaikan: mengubah nama/avatar di Profil
+- Penghapusan: hapus akunmu dan SEMUA datamu (profil, statistik, permainan, ELO, teman, liga, premium) dari Pengaturan → Hapus akun, atau di https://www.letrixa.app/delete-account jika kamu sudah menghapus aplikasi
+- Portabilitas: mengekspor statistik dari Profil
+- Keberatan: menonaktifkan notifikasi di Pengaturan; menolak iklan personal di dialog GDPR
 
-Versi saat ini: 1.0.0
-Tanggal pembaruan terakhir: 1 Januari 2026'''],
-    ['10. Kontak', '''Jika kamu memiliki pertanyaan tentang Kebijakan Privasi ini atau cara kami menangani datamu:
+Di luar UE kamu memiliki hak yang setara: California (CCPA/CPRA), Turki (KVKK), dan Indonesia (UU Pelindungan Data Pribadi No. 27/2022).
 
-📧 Email: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+Untuk menggunakan hak ini: letrixagame@gmail.com'''],
+    ['''7. Keamanan''', '''Kami mengambil langkah wajar untuk melindungi informasimu:
+- Koneksi HTTPS dengan semua layanan
+- Data lokal dilindungi sistem keamanan perangkatmu
+- Token sesi dirotasi secara berkala
+- Tabel dengan Row Level Security (RLS) di Supabase'''],
+    ['''8. Pengguna di bawah umur''', '''LETRIXA cocok untuk semua usia. Kami tidak sengaja mengumpulkan informasi pribadi dari anak di bawah 13 tahun (16 di beberapa negara UE).
+
+Jika kamu orang tua/wali dan yakin anakmu memberi kami informasi pribadi, hubungi kami di letrixagame@gmail.com untuk menghapusnya.'''],
+    ['''9. Perubahan kebijakan ini''', '''Kami dapat memperbarui Kebijakan Privasi ini sesekali. Kami akan memberi tahu perubahan penting melalui pemberitahuan di aplikasi dan, jika memengaruhi hakmu, permintaan persetujuan baru.'''],
+    ['''10. Kontak''', '''Jika ada pertanyaan tentang Kebijakan Privasi ini atau cara kami menangani datamu:
+
+Email: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Pengembang: Manuel López
 Lokasi: Ponferrada, Spanyol'''],
@@ -910,95 +925,98 @@ Lokasi: Ponferrada, Spanyol'''],
 
   // ===================== PRIVACY — TR =====================
   static const List<List<String>> _privacyTr = [
-    ['Son güncelleme: 1 Ocak 2026', ''],
-    ['1. Topladığımız bilgiler', '''LETRIXA, gizliliğine saygı duyan bir kelime oyunudur. Oyunun düzgün çalışması için yalnızca gereken asgari bilgiyi toplarız:
+    ['''Son güncelleme: 1 Ocak 2026 · Sürüm 1.0.0''', ''],
+    ['''1. Topladığımız bilgiler''', '''LETRIXA, gizliliğine saygı duyan bir kelime oyunudur. Yalnızca oyunun düzgün çalışması için gereken asgari bilgiyi toplarız.
 
-**Cihazında yerel olarak saklanan bilgiler:**
+Cihazında yerel olarak saklanan bilgiler:
 - Oyuncu adı ve seçilen avatar
 - Oyun istatistikleri (bulunan kelimeler, puanlar, seriler)
 - Açılan başarımlar
 - Dil, ses ve yapılandırma tercihleri
 - Eğitim ilerlemesi
-- Günlük görev sonuçları
+- Günlük meydan okuma sonuçları
 
-**Geçici olarak işlenen bilgiler:**
-- Çok oyunculu modda oynarken oda kimliğin ve oyun tahtan, gerçek zamanlı oyuna izin vermek için sunucumuzda (Supabase) geçici olarak saklanır
-- Bu bilgiler 24 saatlik hareketsizlikten sonra otomatik olarak silinir
+Sunucuda (Supabase) işlenen bilgiler:
+- Oyuncu kimliği ve genel ad (çok oyunculu ve sıralama için gerekli)
+- Aktif odalara ve liglere üyelik
+- Günlük ve sezonluk puanlar
+- Premium hesap bağlarsan: Google Sign-In ile ilişkili e-posta ve premium satın alma durumu
 
-**Toplamadıklarımız:**
-- E-posta adresi
+Şunları toplamıyoruz:
 - Telefon numarası
-- Kesin GPS konumu
+- GPS konumu
 - Kişi verileri
-- Kişisel olarak tanımlanabilir bilgiler'''],
-    ['2. Bilgilerini nasıl kullanıyoruz', '''Topladığımız bilgileri yalnızca şunlar için kullanırız:
+- Diğer kişisel tanımlanabilir bilgiler'''],
+    ['''2. Bilgilerini nasıl kullanıyoruz''', '''Toplanan bilgileri yalnızca şunlar için kullanırız:
+- Oyun işlevselliği sağlamak (ilerleme, istatistik kaydetmek)
+- Gerçek zamanlı çok oyunculu maçları mümkün kılmak
+- Sıralama, sezon ve özel ligleri hesaplamak
+- Premium aboneliği Google Play Billing ile doğrulamak
+- Premium olmayan kullanıcılara kişiselleştirilmemiş reklam (Google AdMob) göstermek
 
-- Oyun işlevselliğini sağlamak (ilerleme, istatistikleri kaydetmek)
-- Gerçek zamanlı çok oyunculu oyunlara olanak tanımak
-- Yapılandırma tercihlerini hatırlamak
-- Oyun deneyimini iyileştirmek
-
-Bilgilerini şunlar için KULLANMIYORUZ:
-- Hedefli reklam
+Bilgilerini şunlar için KULLANMAYIZ:
+- Açık rızan olmadan kişiselleştirilmiş reklam
 - Üçüncü taraflara satış
-- Kullanıcı profilleme
-- Pazarlama'''],
-    ['3. Veri depolama', '''**Yerel depolama:**
-Tüm kişisel verilerin (ad, istatistikler, başarımlar, tercihler) YALNIZCA cihazında saklanır. Uygulamayı kaldırırsan bu veriler silinir.
+- Oyun dışında davranışsal profilleme
+- E-posta pazarlaması'''],
+    ['''3. Veri depolama''', '''Yerel depolama: ad, avatar, istatistikler, başarımlar ve tercihler cihazında saklanır. Uygulamayı kaldırırsan bu veriler silinir.
 
-**Sunucu depolama (Supabase):**
-Yalnızca çok oyunculu oyunlar için:
-- Geçici oda kimliği
-- Mevcut oyun tahtası
-- Odadaki oyuncuların listesi
-- Maç durumu
+Sunucu depolaması (Supabase, AB/ABD):
+- Aktif odalar ve turlar: 24 saat hareketsizlikten sonra silinir
+- Ücretsiz oyuncular: 100 gün üst üste oynamazsa silinir
+- Premium oyuncular: abonelik aktif oldukça saklanır
+- Günlük/sezonluk puanlar: toplulaştırılır; genel adın sıralamada görünür'''],
+    ['''4. Bilgi paylaşımı''', '''Kişisel bilgilerini üçüncü taraflara SATMAYIZ veya kiralamayız.
 
-Bu veriler 24 saatlik hareketsizlikten sonra otomatik olarak silinir.'''],
-    ['4. Bilgi paylaşımı', '''Kişisel bilgilerini üçüncü taraflarla PAYLAŞMAYIZ, satmayız veya kiralamayız.
+Seçtiğin genel ad, diğer oyunculara şuralarda görünür:
+- Katıldığın çok oyunculu odalar
+- Küresel ve sezonluk sıralama
+- Kayıtlı olduğun özel ligler
 
-**İstisna:** Günlük Görev sonuçlarını "Paylaş" düğmesiyle sosyal medyada paylaştığında yalnızca şunları paylaşırsın:
-- Sonucun (deneme sayısı)
-- Renk deseni (🟩🟨🟥)
-- Bu işlem GÖNÜLLÜDÜR ve senin kontrolündedir'''],
-    ['5. Üçüncü taraf hizmetleri', '''LETRIXA aşağıdaki üçüncü taraf hizmetlerini kullanır:
+Sonuçları sosyal medyada paylaşmak ("Paylaş" düğmesi) gönüllüdür ve senin kontrolündedir.'''],
+    ['''5. Üçüncü taraf hizmetleri''', '''LETRIXA aşağıdaki hizmetleri kullanır:
 
-**Supabase (çok oyunculu arka uç):**
-- Gizlilik politikası: https://supabase.com/privacy
-- Sunucu konumu: Amerika Birleşik Devletleri
-- Yalnızca çok oyunculu maçların geçici verilerini saklar
+Supabase (arka uç, premium kimlik doğrulama, çok oyunculu, sıralama):
+- https://supabase.com/privacy
 
-**Yerel bildirimler:**
-- Bildirimler cihazında yerel olarak oluşturulur
-- Dış sunuculara veri göndermiyoruz'''],
-    ['6. Kullanıcı hakları (GDPR)', '''Avrupa Birliği'nde bulunuyorsan aşağıdaki haklara sahipsin:
+Google Sign-In (yalnızca premium hesabı bağlamak için):
+- https://policies.google.com/privacy
 
-✅ **Erişim hakkı:** Tüm verilerini Profil bölümünde görebilirsin
-✅ **Düzeltme hakkı:** Profil'de adını/avatarını değiştirebilirsin
-✅ **Silme hakkı:** Uygulamayı kaldırmak tüm yerel verilerini siler
-✅ **Taşınabilirlik hakkı:** İstatistiklerini dışa aktarabilirsin (Profil'de mevcut)
-✅ **İtiraz hakkı:** Bildirimleri Ayarlar'dan kapatabilirsin
+Google Play Billing (premium satın almalar):
+- https://policies.google.com/privacy
 
-Bu hakları kullanmak veya soru sormak için: letrixagame@gmail.com'''],
-    ['7. Güvenlik', '''Bilgilerini korumak için makul önlemler alıyoruz:
+Google AdMob (premium olmayan kullanıcılara kişiselleştirilmemiş reklamlar):
+- https://policies.google.com/privacy
 
-- Yerel veriler cihazının güvenlik sistemiyle korunur
-- Sunucumuzla güvenli bağlantı (HTTPS)
-- Parola saklamıyoruz (giriş sistemi yoktur)
-- Çok oyunculu maç verileri aktarım sırasında şifrelenir'''],
-    ['8. Reşit olmayan kullanıcılar', '''LETRIXA tüm yaşlara uygundur. 13 yaşın altındaki çocuklardan bilerek kişisel bilgi toplamayız.
+Google Firebase (kullanım analizi ve çökme raporları/Crashlytics, yalnızca analizi kabul edersen; bir kurulum tanımlayıcısını ve IP adresini işleyebilir):
+- https://firebase.google.com/support/privacy
 
-Ebeveyn/veliysen ve çocuğunun bize kişisel bilgi verdiğini düşünüyorsan, silmek için letrixagame@gmail.com adresinden bize ulaş.'''],
-    ['9. Bu politikadaki değişiklikler', '''Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Önemli değişiklikleri şu yollarla bildiririz:
+Reklam tanımlayıcısını (AD_ID) Android cihazının Ayarlar bölümünden sıfırlayabilir veya sınırlayabilirsin.
 
-- Uygulama içi bildirim
-- Değişiklikler haklarını etkiliyorsa yeni bir onay talebi
+Yerel bildirimler: cihazında oluşturulur, harici sunuculara veri göndermeyiz.'''],
+    ['''6. Kullanıcı hakları (GDPR)''', '''Avrupa Birliği'nde bulunuyorsan aşağıdaki haklara sahipsin:
+- Erişim: verilerini Profil bölümünde görüntüleme
+- Düzeltme: Profil'de adını/avatarını değiştirme
+- Silme: hesabını ve TÜM verilerini (profil, istatistikler, oyunlar, ELO, arkadaşlar, ligler, premium) Ayarlar → Hesabı sil bölümünden veya uygulamayı zaten kaldırdıysan https://www.letrixa.app/delete-account adresinden sil
+- Taşınabilirlik: istatistikleri Profil'den dışa aktarma
+- İtiraz: Ayarlar'da bildirimleri kapatma; GDPR penceresinde kişiselleştirilmiş reklamı reddetme
 
-Mevcut sürüm: 1.0.0
-Son güncelleme tarihi: 1 Ocak 2026'''],
-    ['10. İletişim', '''Bu Gizlilik Politikası veya verilerini nasıl işlediğimiz hakkında sorularınız varsa:
+AB dışında da eşdeğer haklara sahipsin: Kaliforniya (CCPA/CPRA), Türkiye (KVKK) ve Endonezya (27/2022 sayılı Kişisel Verilerin Korunması Kanunu).
 
-📧 E-posta: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+Bu hakları kullanmak için: letrixagame@gmail.com'''],
+    ['''7. Güvenlik''', '''Bilgilerini korumak için makul önlemler alırız:
+- Tüm hizmetlerle HTTPS bağlantısı
+- Cihazının güvenlik sistemiyle korunan yerel veriler
+- Düzenli olarak yenilenen oturum belirteçleri
+- Supabase'de Row Level Security (RLS) içeren tablolar'''],
+    ['''8. Reşit olmayan kullanıcılar''', '''LETRIXA her yaş için uygundur. 13 yaşından (bazı AB ülkelerinde 16) küçük çocuklardan bilerek kişisel bilgi toplamayız.
+
+Ebeveyn/veli isen ve çocuğunun bize kişisel bilgi verdiğini düşünüyorsan, silmek için letrixagame@gmail.com adresinden bize ulaş.'''],
+    ['''9. Bu politikadaki değişiklikler''', '''Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Önemli değişiklikleri uygulama içi bildirimle ve haklarını etkiliyorsa yeni bir onay talebiyle sana bildiririz.'''],
+    ['''10. İletişim''', '''Bu Gizlilik Politikası veya verilerini nasıl işlediğimiz hakkında sorun varsa:
+
+E-posta: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Geliştirici: Manuel López
 Konum: Ponferrada, İspanya'''],
@@ -1006,10 +1024,10 @@ Konum: Ponferrada, İspanya'''],
 
   // ===================== PRIVACY — PL =====================
   static const List<List<String>> _privacyPl = [
-    ['Ostatnia aktualizacja: 1 stycznia 2026', ''],
-    ['1. Informacje, które zbieramy', '''LETRIXA to gra słowna, która szanuje Twoją prywatność. Zbieramy wyłącznie minimum informacji niezbędnych do prawidłowego działania gry:
+    ['''Ostatnia aktualizacja: 1 stycznia 2026 · Wersja 1.0.0''', ''],
+    ['''1. Informacje, które zbieramy''', '''LETRIXA to gra słowna, która szanuje twoją prywatność. Zbieramy tylko minimum informacji niezbędnych do prawidłowego działania gry.
 
-**Informacje przechowywane lokalnie na Twoim urządzeniu:**
+Informacje przechowywane lokalnie na twoim urządzeniu:
 - Nazwa gracza i wybrany awatar
 - Statystyki gry (znalezione słowa, wyniki, serie)
 - Odblokowane osiągnięcia
@@ -1017,84 +1035,87 @@ Konum: Ponferrada, İspanya'''],
 - Postęp samouczka
 - Wyniki codziennego wyzwania
 
-**Informacje przetwarzane tymczasowo:**
-- Podczas gry wieloosobowej identyfikator pokoju i plansza są tymczasowo przechowywane na naszym serwerze (Supabase), aby umożliwić grę w czasie rzeczywistym
-- Te informacje są automatycznie usuwane po 24 godzinach bezczynności
+Informacje przetwarzane na serwerze (Supabase):
+- Identyfikator gracza i nazwa publiczna (potrzebne do trybu wieloosobowego i rankingu)
+- Przynależność do aktywnych pokoi i lig
+- Wyniki dzienne i sezonowe
+- Jeśli powiążesz konto premium: e-mail powiązany z Google Sign-In i status zakupu premium
 
-**NIE zbieramy:**
-- Adresu e-mail
+NIE zbieramy:
 - Numeru telefonu
-- Dokładnej lokalizacji GPS
+- Lokalizacji GPS
 - Danych kontaktów
-- Informacji umożliwiających identyfikację osoby'''],
-    ['2. Jak wykorzystujemy Twoje informacje', '''Zebrane informacje wykorzystujemy wyłącznie do:
-
-- Zapewnienia funkcji gry (zapis postępu, statystyk)
+- Innych danych pozwalających na identyfikację'''],
+    ['''2. Jak wykorzystujemy twoje informacje''', '''Zebrane informacje wykorzystujemy wyłącznie do:
+- Zapewnienia funkcji gry (zapis postępów, statystyk)
 - Umożliwienia rozgrywek wieloosobowych w czasie rzeczywistym
-- Zapamiętania Twoich preferencji konfiguracji
-- Ulepszania doświadczenia z gry
+- Obliczania rankingu, sezonów i lig niestandardowych
+- Weryfikacji subskrypcji premium w Google Play Billing
+- Wyświetlania reklam niespersonalizowanych (Google AdMob) użytkownikom bez premium
 
-NIE wykorzystujemy Twoich informacji do:
-- Reklamy ukierunkowanej
-- Sprzedaży stronom trzecim
-- Profilowania użytkownika
-- Marketingu'''],
-    ['3. Przechowywanie danych', '''**Przechowywanie lokalne:**
-Wszystkie Twoje dane osobowe (nazwa, statystyki, osiągnięcia, preferencje) są przechowywane WYŁĄCZNIE na Twoim urządzeniu. Jeśli odinstalujesz aplikację, te dane zostaną usunięte.
+NIE wykorzystujemy twoich informacji do:
+- Reklam spersonalizowanych bez twojej wyraźnej zgody
+- Sprzedaży osobom trzecim
+- Profilowania behawioralnego poza grą
+- Marketingu e-mailowego'''],
+    ['''3. Przechowywanie danych''', '''Przechowywanie lokalne: nazwa, awatar, statystyki, osiągnięcia i preferencje są przechowywane na twoim urządzeniu. Po odinstalowaniu aplikacji te dane są usuwane.
 
-**Przechowywanie na serwerze (Supabase):**
-Tylko dla rozgrywek wieloosobowych:
-- Tymczasowy identyfikator pokoju
-- Aktualna plansza gry
-- Lista graczy w pokoju
-- Stan rozgrywki
+Przechowywanie na serwerze (Supabase, UE/USA):
+- Aktywne pokoje i rundy: usuwane po 24 godzinach braku aktywności
+- Gracze darmowi: jeśli nie grają przez 100 kolejnych dni, są usuwani
+- Gracze premium: zachowywani, dopóki subskrypcja jest aktywna
+- Wyniki dzienne/sezonowe: zagregowane; twoja nazwa publiczna jest widoczna w rankingu'''],
+    ['''4. Udostępnianie informacji''', '''NIE sprzedajemy ani nie wynajmujemy twoich danych osobowych osobom trzecim.
 
-Te dane są automatycznie usuwane po 24 godzinach bezczynności.'''],
-    ['4. Udostępnianie informacji', '''NIE udostępniamy, nie sprzedajemy ani nie wynajmujemy Twoich danych osobowych stronom trzecim.
+Wybrana przez ciebie nazwa publiczna jest widoczna dla innych graczy w:
+- Pokojach wieloosobowych, w których uczestniczysz
+- Rankingu globalnym i sezonowym
+- Ligach niestandardowych, do których jesteś zapisany
 
-**Wyjątek:** Udostępniając wyniki Codziennego wyzwania w mediach społecznościowych za pomocą przycisku „Udostępnij", udostępniasz tylko:
-- Swój wynik (liczbę prób)
-- Wzór kolorów (🟩🟨🟥)
-- To działanie jest DOBROWOLNE i kontrolowane przez Ciebie'''],
-    ['5. Usługi stron trzecich', '''LETRIXA korzysta z następujących usług stron trzecich:
+Udostępnianie wyników w mediach społecznościowych (przycisk „Udostępnij") jest dobrowolne i kontrolowane przez ciebie.'''],
+    ['''5. Usługi stron trzecich''', '''LETRIXA korzysta z następujących usług:
 
-**Supabase (zaplecze gry wieloosobowej):**
-- Polityka prywatności: https://supabase.com/privacy
-- Lokalizacja serwerów: Stany Zjednoczone
-- Przechowuje tylko tymczasowe dane rozgrywek wieloosobowych
+Supabase (backend, uwierzytelnianie premium, tryb wieloosobowy, ranking):
+- https://supabase.com/privacy
 
-**Powiadomienia lokalne:**
-- Powiadomienia są generowane lokalnie na Twoim urządzeniu
-- Nie wysyłamy danych do zewnętrznych serwerów'''],
-    ['6. Prawa użytkownika (RODO)', '''Jeśli znajdujesz się w Unii Europejskiej, masz następujące prawa:
+Google Sign-In (tylko do powiązania konta premium):
+- https://policies.google.com/privacy
 
-✅ **Prawo dostępu:** możesz zobaczyć wszystkie swoje dane w sekcji Profil
-✅ **Prawo do sprostowania:** możesz zmienić nazwę/awatar w Profilu
-✅ **Prawo do usunięcia:** odinstalowanie aplikacji usuwa wszystkie Twoje dane lokalne
-✅ **Prawo do przenoszenia:** możesz wyeksportować swoje statystyki (dostępne w Profilu)
-✅ **Prawo do sprzeciwu:** możesz wyłączyć powiadomienia w Ustawieniach
+Google Play Billing (zakupy premium):
+- https://policies.google.com/privacy
 
-Aby skorzystać z tych praw lub zadać pytanie: letrixagame@gmail.com'''],
-    ['7. Bezpieczeństwo', '''Podejmujemy rozsądne środki, aby chronić Twoje informacje:
+Google AdMob (reklamy niespersonalizowane dla użytkowników bez premium):
+- https://policies.google.com/privacy
 
-- Dane lokalne chronione przez system bezpieczeństwa Twojego urządzenia
-- Bezpieczne połączenie (HTTPS) z naszym serwerem
-- Nie przechowujemy haseł (nie ma systemu logowania)
-- Dane rozgrywek wieloosobowych szyfrowane podczas przesyłania'''],
-    ['8. Użytkownicy niepełnoletni', '''LETRIXA jest odpowiednia dla wszystkich grup wiekowych. Nie zbieramy świadomie danych osobowych dzieci poniżej 13. roku życia.
+Google Firebase (analiza użytkowania i raporty awarii/Crashlytics, tylko jeśli zaakceptujesz analitykę; może przetwarzać identyfikator instalacji i twój adres IP):
+- https://firebase.google.com/support/privacy
 
-Jeśli jesteś rodzicem/opiekunem i sądzisz, że Twoje dziecko przekazało nam dane osobowe, skontaktuj się z nami pod adresem letrixagame@gmail.com, aby je usunąć.'''],
-    ['9. Zmiany w tej polityce', '''Od czasu do czasu możemy aktualizować tę Politykę prywatności. O istotnych zmianach powiadomimy Cię poprzez:
+Identyfikator reklamowy (AD_ID) możesz zresetować lub ograniczyć w Ustawieniach swojego urządzenia z Androidem.
 
-- Powiadomienie w aplikacji
-- Nową prośbę o zgodę, jeśli zmiany wpływają na Twoje prawa
+Powiadomienia lokalne: generowane na twoim urządzeniu, nie wysyłamy danych do serwerów zewnętrznych.'''],
+    ['''6. Prawa użytkownika (RODO)''', '''Jeśli znajdujesz się w Unii Europejskiej, przysługują ci następujące prawa:
+- Dostęp: wgląd w swoje dane w sekcji Profil
+- Sprostowanie: zmiana nazwy/awatara w Profilu
+- Usunięcie: usuń swoje konto i WSZYSTKIE dane (profil, statystyki, gry, ELO, znajomi, ligi, premium) w Ustawienia → Usuń konto lub na https://www.letrixa.app/delete-account, jeśli już odinstalowałeś aplikację
+- Przenoszenie: eksport statystyk z Profilu
+- Sprzeciw: wyłączenie powiadomień w Ustawieniach; odrzucenie reklam spersonalizowanych w oknie RODO
 
-Aktualna wersja: 1.0.0
-Data ostatniej aktualizacji: 1 stycznia 2026'''],
-    ['10. Kontakt', '''Jeśli masz pytania dotyczące tej Polityki prywatności lub sposobu, w jaki przetwarzamy Twoje dane:
+Poza UE masz równoważne prawa: Kalifornia (CCPA/CPRA), Turcja (KVKK) i Indonezja (ustawa o ochronie danych nr 27/2022).
 
-📧 E-mail: letrixagame@gmail.com
-🌐 Web: https://letrixa.app/
+Aby skorzystać z tych praw: letrixagame@gmail.com'''],
+    ['''7. Bezpieczeństwo''', '''Podejmujemy rozsądne środki, aby chronić twoje informacje:
+- Połączenie HTTPS ze wszystkimi usługami
+- Dane lokalne chronione przez system bezpieczeństwa twojego urządzenia
+- Regularnie rotowane tokeny sesji
+- Tabele z Row Level Security (RLS) w Supabase'''],
+    ['''8. Użytkownicy niepełnoletni''', '''LETRIXA jest odpowiednia dla wszystkich grup wiekowych. Nie zbieramy świadomie danych osobowych dzieci poniżej 13 lat (16 w niektórych krajach UE).
+
+Jeśli jesteś rodzicem/opiekunem i uważasz, że twoje dziecko przekazało nam dane osobowe, skontaktuj się z nami pod letrixagame@gmail.com w celu ich usunięcia.'''],
+    ['''9. Zmiany w niniejszej polityce''', '''Od czasu do czasu możemy aktualizować niniejszą Politykę prywatności. O istotnych zmianach poinformujemy cię komunikatem w aplikacji, a jeśli wpłyną one na twoje prawa — nową prośbą o zgodę.'''],
+    ['''10. Kontakt''', '''Jeśli masz pytania dotyczące niniejszej Polityki prywatności lub sposobu przetwarzania twoich danych:
+
+E-mail: letrixagame@gmail.com
+Web: https://letrixa.vercel.app/
 
 Deweloper: Manuel López
 Lokalizacja: Ponferrada, Hiszpania'''],

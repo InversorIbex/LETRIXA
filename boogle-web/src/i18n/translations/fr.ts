@@ -142,6 +142,18 @@ export const fr: Translations = {
   legal: {
     back: "← Retour à l'accueil",
     lastUpdated: 'Dernière mise à jour : 1 janvier 2026 · Version 1.0.0',
+    deleteAccount: {
+      title: `Supprimer le compte`,
+      sections: [
+        { title: `Depuis l'app (recommandé)`, body: `Ouvre LETRIXA → Paramètres → Supprimer le compte et confirme. La suppression est immédiate et irréversible.` },
+        { title: `Par e-mail (si tu as déjà désinstallé l'app)`, body: `Écris à letrixagame@gmail.com depuis ton adresse, en indiquant ton nom de joueur (par ex. « MANU-3K7 »). Nous traiterons la demande sous 30 jours.` },
+        { title: `Ce qui est supprimé`, body: `- Ton profil (nom, avatar, identifiant d'appareil et, pour les comptes premium, ton compte de connexion).
+- Statistiques, succès, historique des parties et ELO.
+- Amis, ligues privées, duels et données de matchmaking.
+- Ton statut premium et les appareils associés.` },
+        { title: `Conservation`, body: `La suppression est définitive et irréversible. Les sauvegardes pouvant contenir ces données sont purgées sous 90 jours. Les enregistrements que la loi nous oblige à conserver (par ex. les justificatifs d'achat) ne sont conservés que pendant la durée légalement requise.` },
+      ],
+    },
     privacy: {
       title: 'Politique de confidentialité',
       sections: [
@@ -221,6 +233,11 @@ Google Play Billing (achats premium) :
 Google AdMob (publicités non personnalisées pour les utilisateurs non premium) :
 - https://policies.google.com/privacy
 
+Google Firebase (analyse d'utilisation et rapports de plantage/Crashlytics, uniquement si tu acceptes l'analyse ; peut traiter un identifiant d'installation et ton adresse IP) :
+- https://firebase.google.com/support/privacy
+
+Tu peux réinitialiser ou limiter l'identifiant publicitaire (AD_ID) dans les Paramètres de ton appareil Android.
+
 Notifications locales : générées sur ton appareil, nous n'envoyons pas de données à des serveurs externes.`,
         },
         {
@@ -228,9 +245,11 @@ Notifications locales : générées sur ton appareil, nous n'envoyons pas de don
           body: `Si tu te trouves dans l'Union européenne, tu disposes des droits suivants :
 - Accès : consulter tes données dans la section Profil
 - Rectification : modifier ton nom/avatar dans Profil
-- Suppression : désinstaller l'app efface les données locales ; pour supprimer les données du serveur, écris à letrixagame@gmail.com
+- Suppression : supprime ton compte et TOUTES tes données (profil, statistiques, parties, ELO, amis, ligues, premium) depuis Paramètres → Supprimer le compte, ou sur https://www.letrixa.app/delete-account si tu as déjà désinstallé l'app
 - Portabilité : exporter les statistiques depuis Profil
 - Opposition : désactiver les notifications dans Réglages ; refuser la publicité personnalisée dans la fenêtre RGPD
+
+Hors UE, tu disposes de droits équivalents : Californie (CCPA/CPRA), Turquie (KVKK) et Indonésie (loi n° 27/2022 sur la protection des données).
 
 Pour exercer ces droits : letrixagame@gmail.com`,
         },

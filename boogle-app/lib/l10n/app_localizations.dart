@@ -7171,6 +7171,48 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Keep searching'**
   String get mmOfferDecline;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Delete your account and all your data'**
+  String get deleteAccountDesc;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'This action is irreversible. Your profile, stats, matches, friends, leagues and all your progress will be permanently deleted. This cannot be undone.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Delete'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountNotAuthorized.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'We couldn\'t verify your account on this device.'**
+  String get deleteAccountNotAuthorized;
+
+  /// No description provided for @deleteAccountError.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Couldn\'t delete the account. Please try again.'**
+  String get deleteAccountError;
 }
 
 class _AppLocalizationsDelegate

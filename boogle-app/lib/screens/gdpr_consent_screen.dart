@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import '../utils/constants.dart';
 import '../services/gdpr_service.dart';
+import '../services/analytics_consent_service.dart';
 import '../screens/privacy_policy_screen.dart';
 import '../screens/terms_conditions_screen.dart';
 import '../utils/app_localizations.dart';
@@ -75,8 +76,9 @@ class _GdprConsentScreenState extends State<GdprConsentScreen> {
   }
 
   Future<void> _handleAccept() async {
-    await GdprService.giveConsent();
-    
+    await GdprService.giveConsent(analytics: _analyticsConsent);
+    await AnalyticsConsentService.apply();
+
     if (mounted) {
       // Navegar a welcome screen
       Navigator.pushReplacementNamed(context, '/welcome');

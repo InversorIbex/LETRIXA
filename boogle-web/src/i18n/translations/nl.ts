@@ -142,6 +142,18 @@ export const nl: Translations = {
   legal: {
     back: '← Terug naar start',
     lastUpdated: 'Laatst bijgewerkt: 1 januari 2026 · Versie 1.0.0',
+    deleteAccount: {
+      title: `Account verwijderen`,
+      sections: [
+        { title: `In de app (aanbevolen)`, body: `Open LETRIXA → Instellingen → Account verwijderen en bevestig. Verwijdering is onmiddellijk en onomkeerbaar.` },
+        { title: `Per e-mail (als je de app al hebt verwijderd)`, body: `Mail naar letrixagame@gmail.com vanaf je adres, met vermelding van je spelersnaam (bijv. «MANU-3K7»). We verwerken het verzoek binnen 30 dagen.` },
+        { title: `Wat wordt verwijderd`, body: `- Je profiel (naam, avatar, apparaat-identificatie en, voor premiumgebruikers, je inlogaccount).
+- Statistieken, prestaties, wedstrijdgeschiedenis en ELO.
+- Vrienden, privécompetities, duels en matchmakinggegevens.
+- Je premiumstatus en de bijbehorende apparaten.` },
+        { title: `Bewaring`, body: `Verwijdering is permanent en kan niet ongedaan worden gemaakt. Back-ups die deze gegevens kunnen bevatten, worden binnen 90 dagen gewist. Gegevens die we wettelijk moeten bewaren (bijv. aankoopbewijzen) worden alleen bewaard zolang de wet dit vereist.` },
+      ],
+    },
     privacy: {
       title: 'Privacybeleid',
       sections: [
@@ -221,6 +233,11 @@ Google Play Billing (premiumaankopen):
 Google AdMob (niet-gepersonaliseerde advertenties voor niet-premiumgebruikers):
 - https://policies.google.com/privacy
 
+Google Firebase (gebruiksanalyse en crashrapporten/Crashlytics, alleen als je analyse accepteert; kan een installatie-identificatie en je IP-adres verwerken):
+- https://firebase.google.com/support/privacy
+
+Je kunt de advertentie-identificatie (AD_ID) resetten of beperken in de Instellingen van je Android-apparaat.
+
 Lokale meldingen: gegenereerd op je apparaat, we sturen geen gegevens naar externe servers.`,
         },
         {
@@ -228,9 +245,11 @@ Lokale meldingen: gegenereerd op je apparaat, we sturen geen gegevens naar exter
           body: `Als je je in de Europese Unie bevindt, heb je de volgende rechten:
 - Inzage: je gegevens bekijken in het Profiel
 - Rectificatie: je naam/avatar wijzigen in Profiel
-- Wissing: het verwijderen van de app wist lokale gegevens; om servergegevens te wissen, schrijf naar letrixagame@gmail.com
+- Wissing: verwijder je account en AL je gegevens (profiel, statistieken, wedstrijden, ELO, vrienden, competities, premium) via Instellingen → Account verwijderen, of op https://www.letrixa.app/delete-account als je de app al hebt verwijderd
 - Overdraagbaarheid: statistieken exporteren vanuit Profiel
 - Bezwaar: meldingen uitschakelen in Instellingen; gepersonaliseerde advertenties weigeren in het AVG-venster
+
+Buiten de EU heb je gelijkwaardige rechten: Californië (CCPA/CPRA), Turkije (KVKK) en Indonesië (Wet Bescherming Persoonsgegevens nr. 27/2022).
 
 Om deze rechten uit te oefenen: letrixagame@gmail.com`,
         },

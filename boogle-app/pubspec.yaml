@@ -80,7 +80,9 @@ dependencies:
   # In-App Purchase (Google Play Billing)
   # Requiere configurar el producto "letrixa_premium_5y" en Google Play
   # Console como "Producto gestionado / Pago único" antes de poder comprar.
-  in_app_purchase: ^3.2.0
+  # in_app_purchase >=3.3.0 => Google Play Billing Library 8.0.0 (obligatorio
+  # para publicar actualizaciones a partir del 31-ago-2026).
+  in_app_purchase: ^3.3.0
   firebase_core: ^4.11.0
   firebase_analytics: ^12.4.3
   firebase_crashlytics: ^5.2.4
