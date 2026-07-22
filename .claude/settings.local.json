@@ -231,7 +231,12 @@
       "Read(//home/manulopsan/.pub-cache/hosted/**)",
       "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/**)",
       "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/in_app_purchase_android-0.4.0\\\\+10/android/**)",
-      "Bash(unzip -o -q app-release.aab -d /tmp/claude-1000/aab)"
+      "Bash(unzip -o -q app-release.aab -d /tmp/claude-1000/aab)",
+      "Bash(gh repo *)",
+      "Bash(gh pr *)",
+      "Bash(git ls-remote *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)"
     ]
   }
 }
