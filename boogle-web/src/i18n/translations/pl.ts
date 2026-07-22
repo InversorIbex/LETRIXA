@@ -142,6 +142,18 @@ export const pl: Translations = {
   legal: {
     back: '← Powrót na stronę główną',
     lastUpdated: 'Ostatnia aktualizacja: 1 stycznia 2026 · Wersja 1.0.0',
+    deleteAccount: {
+      title: `Usuń konto`,
+      sections: [
+        { title: `W aplikacji (zalecane)`, body: `Otwórz LETRIXA → Ustawienia → Usuń konto i potwierdź. Usunięcie jest natychmiastowe i nieodwracalne.` },
+        { title: `E-mailem (jeśli już odinstalowałeś aplikację)`, body: `Napisz na letrixagame@gmail.com ze swojego adresu, podając swoją nazwę gracza (np. «MANU-3K7»). Rozpatrzymy prośbę w ciągu 30 dni.` },
+        { title: `Co zostaje usunięte`, body: `- Twój profil (nazwa, awatar, identyfikator urządzenia oraz, dla użytkowników premium, konto logowania).
+- Statystyki, osiągnięcia, historia gier i ELO.
+- Znajomi, prywatne ligi, pojedynki i dane matchmakingu.
+- Twój status premium i powiązane urządzenia.` },
+        { title: `Przechowywanie`, body: `Usunięcie jest trwałe i nieodwracalne. Kopie zapasowe mogące zawierać te dane są usuwane w ciągu 90 dni. Dane, które musimy przechowywać zgodnie z prawem (np. dowody zakupu), są przechowywane tylko przez wymagany prawem okres.` },
+      ],
+    },
     privacy: {
       title: 'Polityka prywatności',
       sections: [
@@ -221,6 +233,11 @@ Google Play Billing (zakupy premium):
 Google AdMob (reklamy niespersonalizowane dla użytkowników bez premium):
 - https://policies.google.com/privacy
 
+Google Firebase (analiza użytkowania i raporty awarii/Crashlytics, tylko jeśli zaakceptujesz analitykę; może przetwarzać identyfikator instalacji i twój adres IP):
+- https://firebase.google.com/support/privacy
+
+Identyfikator reklamowy (AD_ID) możesz zresetować lub ograniczyć w Ustawieniach swojego urządzenia z Androidem.
+
 Powiadomienia lokalne: generowane na twoim urządzeniu, nie wysyłamy danych do serwerów zewnętrznych.`,
         },
         {
@@ -228,9 +245,11 @@ Powiadomienia lokalne: generowane na twoim urządzeniu, nie wysyłamy danych do 
           body: `Jeśli znajdujesz się w Unii Europejskiej, przysługują ci następujące prawa:
 - Dostęp: wgląd w swoje dane w sekcji Profil
 - Sprostowanie: zmiana nazwy/awatara w Profilu
-- Usunięcie: odinstalowanie aplikacji usuwa dane lokalne; aby usunąć dane na serwerze, napisz na letrixagame@gmail.com
+- Usunięcie: usuń swoje konto i WSZYSTKIE dane (profil, statystyki, gry, ELO, znajomi, ligi, premium) w Ustawienia → Usuń konto lub na https://www.letrixa.app/delete-account, jeśli już odinstalowałeś aplikację
 - Przenoszenie: eksport statystyk z Profilu
 - Sprzeciw: wyłączenie powiadomień w Ustawieniach; odrzucenie reklam spersonalizowanych w oknie RODO
+
+Poza UE masz równoważne prawa: Kalifornia (CCPA/CPRA), Turcja (KVKK) i Indonezja (ustawa o ochronie danych nr 27/2022).
 
 Aby skorzystać z tych praw: letrixagame@gmail.com`,
         },

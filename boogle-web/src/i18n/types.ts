@@ -138,5 +138,6 @@ export interface Translations {
     lastUpdated: string // "Última actualización: 1 de enero de 2026 · Versión 1.0.0"
     privacy: LegalPage
     terms: LegalPage
+    deleteAccount: LegalPage
   }
 }

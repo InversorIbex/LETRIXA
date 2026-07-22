@@ -142,6 +142,18 @@ export const en: Translations = {
   legal: {
     back: '← Back to home',
     lastUpdated: 'Last updated: January 1, 2026 · Version 1.0.0',
+    deleteAccount: {
+      title: `Delete account`,
+      sections: [
+        { title: `In the app (recommended)`, body: `Open LETRIXA → Settings → Delete account and confirm. Deletion is immediate and irreversible.` },
+        { title: `By email (if you already uninstalled the app)`, body: `Email letrixagame@gmail.com from your address, stating your player name (e.g. "MANU-3K7"). We will process the request within 30 days.` },
+        { title: `What gets deleted`, body: `- Your profile (name, avatar, device identifier and, for premium users, your sign-in account).
+- Stats, achievements, match history and ELO.
+- Friends, private leagues, duels and matchmaking data.
+- Your premium status and associated devices.` },
+        { title: `Retention`, body: `Deletion is permanent and cannot be undone. Backups that may contain this data are purged within 90 days. Records we are legally required to keep (e.g. purchase receipts) are retained only for the legally required period.` },
+      ],
+    },
     privacy: {
       title: 'Privacy Policy',
       sections: [
@@ -218,8 +230,13 @@ Google Sign-In (only to link a premium account):
 Google Play Billing (premium purchases):
 - https://policies.google.com/privacy
 
-Google AdMob (non-personalized ads for non-premium users):
+Google AdMob (ads for non-premium users; may use the device advertising identifier, AD_ID, and your IP address for ad measurement and frequency capping). We show personalized ads only if you accept in Google's consent message; otherwise non-personalized:
 - https://policies.google.com/privacy
+
+Google Firebase (usage analytics and crash reports/Crashlytics), only if you accept analytics in the consent dialog; may process an installation identifier and your IP address:
+- https://firebase.google.com/support/privacy
+
+You can reset or limit the advertising identifier (AD_ID) in your Android device Settings.
 
 Local notifications: generated on your device, we do not send data to external servers.`,
         },
@@ -228,11 +245,13 @@ Local notifications: generated on your device, we do not send data to external s
           body: `If you are located in the European Union, you have the following rights:
 - Access: view your data in the Profile section
 - Rectification: change your name/avatar in Profile
-- Erasure: uninstalling the app deletes local data; to delete server data write to letrixagame@gmail.com
+- Erasure: delete your account and ALL your data (profile, stats, matches, ELO, friends, leagues, premium) from Settings → Delete account, or at https://www.letrixa.app/delete-account if you already uninstalled the app
 - Portability: export statistics from Profile
-- Objection: disable notifications in Settings; refuse personalized advertising in the GDPR dialog
+- Objection: disable notifications in Settings; withdraw ads/analytics consent in the consent dialogs
 
-To exercise these rights: letrixagame@gmail.com`,
+Outside the EU you have equivalent rights: California (CCPA/CPRA — we do not sell your data for money, but advertising identifiers may count as "sharing"; you can opt out in the US privacy message), Turkey (KVKK) and Indonesia (Personal Data Protection Law No. 27/2022).
+
+To exercise any of these rights: letrixagame@gmail.com`,
         },
         {
           title: '7. Security',

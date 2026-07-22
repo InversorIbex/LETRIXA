@@ -225,7 +225,19 @@
       "Bash(git log *)",
       "Bash(cd boogle-app *)",
       "WebSearch",
-      "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/google_mobile_ads-5.1.0/lib/**)"
+      "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/google_mobile_ads-5.1.0/lib/**)",
+      "Bash(command -v ffmpeg python3 convert magick)",
+      "Bash(command -v apt-get)",
+      "Read(//home/manulopsan/.pub-cache/hosted/**)",
+      "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/**)",
+      "Read(//mnt/c/Users/manul/AppData/Local/Pub/Cache/hosted/pub.dev/in_app_purchase_android-0.4.0\\\\+10/android/**)",
+      "Bash(unzip -o -q app-release.aab -d /tmp/claude-1000/aab)",
+      "Bash(gh repo *)",
+      "Bash(gh pr *)",
+      "Bash(git ls-remote *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git rev-list *)"
     ]
   }
 }

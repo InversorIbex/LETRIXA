@@ -142,6 +142,18 @@ export const es: Translations = {
   legal: {
     back: '← Volver al inicio',
     lastUpdated: 'Última actualización: 1 de enero de 2026 · Versión 1.0.0',
+    deleteAccount: {
+      title: `Eliminar cuenta`,
+      sections: [
+        { title: `Desde la app (recomendado)`, body: `Abre LETRIXA → Ajustes → Eliminar cuenta y confirma. El borrado es inmediato e irreversible.` },
+        { title: `Por correo (si ya desinstalaste la app)`, body: `Escribe a letrixagame@gmail.com desde tu correo, indicando tu nombre de jugador (por ejemplo «MANU-3K7»). Procesaremos la solicitud en un máximo de 30 días.` },
+        { title: `Qué se elimina`, body: `- Tu perfil (nombre, avatar, identificador de dispositivo y, si eres premium, tu cuenta de acceso).
+- Estadísticas, logros, historial de partidas y ELO.
+- Amistades, ligas privadas, duelos y datos de emparejamiento.
+- Tu estado premium y los dispositivos asociados.` },
+        { title: `Conservación`, body: `El borrado es permanente y no se puede deshacer. Las copias de seguridad que puedan contener estos datos se purgan en un máximo de 90 días. Los registros que la ley nos obligue a conservar (por ejemplo, justificantes de compra) se conservan sólo el tiempo legalmente exigido.` },
+      ],
+    },
     privacy: {
       title: 'Política de Privacidad',
       sections: [
@@ -218,8 +230,13 @@ Google Sign-In (sólo para vincular cuenta premium):
 Google Play Billing (compras premium):
 - https://policies.google.com/privacy
 
-Google AdMob (anuncios no personalizados a usuarios no premium):
+Google AdMob (anuncios a usuarios no premium; puede usar el identificador de publicidad del dispositivo, AD_ID, y tu dirección IP para la medición y el control de frecuencia de anuncios). Mostramos anuncios personalizados sólo si lo aceptas en el mensaje de consentimiento de Google; en caso contrario, no personalizados:
 - https://policies.google.com/privacy
+
+Google Firebase (analítica de uso y reportes de fallos/Crashlytics), sólo si aceptas la analítica en el diálogo de consentimiento; puede procesar un identificador de instalación y tu dirección IP:
+- https://firebase.google.com/support/privacy
+
+Puedes restablecer o limitar el identificador de publicidad (AD_ID) en los Ajustes de tu dispositivo Android.
 
 Notificaciones locales: se generan en tu dispositivo, no enviamos datos a servidores externos.`,
         },
@@ -228,11 +245,13 @@ Notificaciones locales: se generan en tu dispositivo, no enviamos datos a servid
           body: `Si te encuentras en la Unión Europea, tienes los siguientes derechos:
 - Acceso: ver tus datos en la sección Perfil
 - Rectificación: cambiar tu nombre/avatar en Perfil
-- Supresión: desinstalar la app borra los datos locales; para borrar datos en servidor escribe a letrixagame@gmail.com
+- Supresión: borra tu cuenta y TODOS tus datos (perfil, estadísticas, partidas, ELO, amigos, ligas, premium) desde Ajustes → Eliminar cuenta, o en https://www.letrixa.app/eliminar-cuenta si ya desinstalaste la app
 - Portabilidad: exportar estadísticas desde Perfil
-- Oposición: desactivar notificaciones en Ajustes; rechazar publicidad personalizada en el diálogo GDPR
+- Oposición: desactivar notificaciones en Ajustes; retirar el consentimiento de anuncios/analítica en los diálogos de consentimiento
 
-Para ejercer estos derechos: letrixagame@gmail.com`,
+Fuera de la UE tienes derechos equivalentes: California (CCPA/CPRA — no vendemos tus datos por dinero, pero los identificadores publicitarios pueden considerarse "compartir"; puedes rechazarlo en el mensaje de privacidad para EEUU), Turquía (KVKK) e Indonesia (Ley de Protección de Datos Personales N.º 27/2022).
+
+Para ejercer cualquiera de estos derechos: letrixagame@gmail.com`,
         },
         {
           title: '7. Seguridad',

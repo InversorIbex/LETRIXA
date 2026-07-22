@@ -4,7 +4,6 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -37,6 +36,7 @@ import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
 import 'app_config.dart';
 import 'services/consent_service.dart';
+import 'services/analytics_consent_service.dart';
 import 'services/matchmaking_service.dart';
 import 'services/reconnection_service.dart';
 import 'screens/premium_screen.dart';
@@ -83,14 +83,15 @@ void main() async {
     systemNavigationBarContrastEnforced: false,
   ));
 
-  // Firebase (Analytics + Crashlytics). Analytics registra eventos
-  // automáticos (sesiones, screen_view) sin más código.
+  // Firebase (Analytics + Crashlytics).
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  // En debug no enviar crashes: sólo interesan los de builds reales.
-  await FirebaseCrashlytics.instance
-      .setCrashlyticsCollectionEnabled(kReleaseMode);
+  // RGPD/KVKK/UU-PDP: Analytics y Crashlytics arrancan DESACTIVADOS y solo se
+  // activan si el usuario aceptó la analítica en el consentimiento. En el
+  // primer arranque (sin consentimiento aún) quedan apagados. Se vuelve a
+  // aplicar al aceptar el consentimiento (ver GdprConsentDialog/Screen).
+  await AnalyticsConsentService.apply();
   // Errores del framework Flutter (excepciones en build/layout/gestos).
   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
   // Errores asíncronos que escapan al framework (zonas, isolates raíz).

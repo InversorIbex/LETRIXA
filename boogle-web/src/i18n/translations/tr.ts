@@ -142,6 +142,18 @@ export const tr: Translations = {
   legal: {
     back: '← Ana sayfaya dön',
     lastUpdated: 'Son güncelleme: 1 Ocak 2026 · Sürüm 1.0.0',
+    deleteAccount: {
+      title: `Hesabı sil`,
+      sections: [
+        { title: `Uygulamada (önerilir)`, body: `LETRIXA → Ayarlar → Hesabı sil bölümünü aç ve onayla. Silme işlemi anında gerçekleşir ve geri alınamaz.` },
+        { title: `E-posta ile (uygulamayı zaten kaldırdıysan)`, body: `Kendi adresinden letrixagame@gmail.com adresine, oyuncu adını belirterek (örn. «MANU-3K7») yaz. Talebi en geç 30 gün içinde işleme alırız.` },
+        { title: `Neler silinir`, body: `- Profilin (ad, avatar, cihaz tanımlayıcısı ve premium kullanıcılar için giriş hesabın).
+- İstatistikler, başarımlar, maç geçmişi ve ELO.
+- Arkadaşlar, özel ligler, düellolar ve eşleştirme verileri.
+- Premium durumun ve ilişkili cihazlar.` },
+        { title: `Saklama`, body: `Silme kalıcıdır ve geri alınamaz. Bu verileri içerebilecek yedekler en geç 90 gün içinde temizlenir. Yasal olarak saklamak zorunda olduğumuz kayıtlar (örn. satın alma makbuzları) yalnızca yasanın gerektirdiği süre boyunca saklanır.` },
+      ],
+    },
     privacy: {
       title: 'Gizlilik Politikası',
       sections: [
@@ -221,6 +233,11 @@ Google Play Billing (premium satın almalar):
 Google AdMob (premium olmayan kullanıcılara kişiselleştirilmemiş reklamlar):
 - https://policies.google.com/privacy
 
+Google Firebase (kullanım analizi ve çökme raporları/Crashlytics, yalnızca analizi kabul edersen; bir kurulum tanımlayıcısını ve IP adresini işleyebilir):
+- https://firebase.google.com/support/privacy
+
+Reklam tanımlayıcısını (AD_ID) Android cihazının Ayarlar bölümünden sıfırlayabilir veya sınırlayabilirsin.
+
 Yerel bildirimler: cihazında oluşturulur, harici sunuculara veri göndermeyiz.`,
         },
         {
@@ -228,9 +245,11 @@ Yerel bildirimler: cihazında oluşturulur, harici sunuculara veri göndermeyiz.
           body: `Avrupa Birliği'nde bulunuyorsan aşağıdaki haklara sahipsin:
 - Erişim: verilerini Profil bölümünde görüntüleme
 - Düzeltme: Profil'de adını/avatarını değiştirme
-- Silme: uygulamayı kaldırmak yerel verileri siler; sunucu verilerini silmek için letrixagame@gmail.com adresine yaz
+- Silme: hesabını ve TÜM verilerini (profil, istatistikler, oyunlar, ELO, arkadaşlar, ligler, premium) Ayarlar → Hesabı sil bölümünden veya uygulamayı zaten kaldırdıysan https://www.letrixa.app/delete-account adresinden sil
 - Taşınabilirlik: istatistikleri Profil'den dışa aktarma
 - İtiraz: Ayarlar'da bildirimleri kapatma; GDPR penceresinde kişiselleştirilmiş reklamı reddetme
+
+AB dışında da eşdeğer haklara sahipsin: Kaliforniya (CCPA/CPRA), Türkiye (KVKK) ve Endonezya (27/2022 sayılı Kişisel Verilerin Korunması Kanunu).
 
 Bu hakları kullanmak için: letrixagame@gmail.com`,
         },

@@ -142,6 +142,18 @@ export const id: Translations = {
   legal: {
     back: '← Kembali ke beranda',
     lastUpdated: 'Terakhir diperbarui: 1 Januari 2026 · Versi 1.0.0',
+    deleteAccount: {
+      title: `Hapus akun`,
+      sections: [
+        { title: `Di aplikasi (disarankan)`, body: `Buka LETRIXA → Pengaturan → Hapus akun dan konfirmasi. Penghapusan bersifat langsung dan tidak dapat dibatalkan.` },
+        { title: `Melalui email (jika kamu sudah menghapus aplikasi)`, body: `Kirim email ke letrixagame@gmail.com dari alamatmu, sebutkan nama pemainmu (mis. «MANU-3K7»). Kami akan memproses permintaan dalam maksimal 30 hari.` },
+        { title: `Apa yang dihapus`, body: `- Profilmu (nama, avatar, pengenal perangkat, dan untuk pengguna premium, akun masukmu).
+- Statistik, pencapaian, riwayat permainan, dan ELO.
+- Teman, liga privat, duel, dan data matchmaking.
+- Status premium dan perangkat terkait.` },
+        { title: `Penyimpanan`, body: `Penghapusan bersifat permanen dan tidak dapat dibatalkan. Cadangan yang mungkin berisi data ini dihapus dalam maksimal 90 hari. Catatan yang wajib kami simpan menurut hukum (mis. bukti pembelian) hanya disimpan selama periode yang diwajibkan hukum.` },
+      ],
+    },
     privacy: {
       title: 'Kebijakan Privasi',
       sections: [
@@ -221,6 +233,11 @@ Google Play Billing (pembelian premium):
 Google AdMob (iklan non-personal untuk pengguna non-premium):
 - https://policies.google.com/privacy
 
+Google Firebase (analitik penggunaan dan laporan kerusakan/Crashlytics, hanya jika kamu menerima analitik; dapat memproses pengenal instalasi dan alamat IP-mu):
+- https://firebase.google.com/support/privacy
+
+Kamu dapat mengatur ulang atau membatasi pengenal iklan (AD_ID) di Pengaturan perangkat Android-mu.
+
 Notifikasi lokal: dibuat di perangkatmu, kami tidak mengirim data ke server eksternal.`,
         },
         {
@@ -228,9 +245,11 @@ Notifikasi lokal: dibuat di perangkatmu, kami tidak mengirim data ke server ekst
           body: `Jika kamu berada di Uni Eropa, kamu memiliki hak berikut:
 - Akses: melihat datamu di bagian Profil
 - Perbaikan: mengubah nama/avatar di Profil
-- Penghapusan: menghapus aplikasi akan menghapus data lokal; untuk menghapus data di server tulis ke letrixagame@gmail.com
+- Penghapusan: hapus akunmu dan SEMUA datamu (profil, statistik, permainan, ELO, teman, liga, premium) dari Pengaturan → Hapus akun, atau di https://www.letrixa.app/delete-account jika kamu sudah menghapus aplikasi
 - Portabilitas: mengekspor statistik dari Profil
 - Keberatan: menonaktifkan notifikasi di Pengaturan; menolak iklan personal di dialog GDPR
+
+Di luar UE kamu memiliki hak yang setara: California (CCPA/CPRA), Turki (KVKK), dan Indonesia (UU Pelindungan Data Pribadi No. 27/2022).
 
 Untuk menggunakan hak ini: letrixagame@gmail.com`,
         },
