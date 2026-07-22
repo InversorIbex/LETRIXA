@@ -296,12 +296,15 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
 
   Widget _buildScanner() {
     final l10n = AppLocalizations.of(context);
-    _scannerController = MobileScannerController();
+    // Un solo controller por sesión de escaneo: crearlo en cada build
+    // dejaba sesiones de cámara colgando (mobile_scanner 7 es estricto con
+    // el ciclo de vida del controller).
+    final controller = _scannerController ??= MobileScannerController();
 
     return Stack(
       children: [
         MobileScanner(
-          controller: _scannerController,
+          controller: controller,
           onDetect: (capture) {
             final List<Barcode> barcodes = capture.barcodes;
             for (final barcode in barcodes) {
