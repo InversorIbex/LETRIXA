@@ -23,7 +23,9 @@ dependencies:
   supabase_flutter: ^2.5.0
   
   # QR Scanner
-  mobile_scanner: ^5.2.3
+  # >=7.x usa CameraX 1.6.1 + mlkit barcode 17.3.0, las primeras versiones con
+  # las .so alineadas a 16 KB (requisito de Play para targetSdk 35+).
+  mobile_scanner: ^7.4.0
   qr_flutter: ^4.1.0
   
   # State Management
