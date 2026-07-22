@@ -236,7 +236,8 @@
       "Bash(gh pr *)",
       "Bash(git ls-remote *)",
       "Bash(git fetch *)",
-      "Bash(git pull *)"
+      "Bash(git pull *)",
+      "Bash(git rev-list *)"
     ]
   }
 }
