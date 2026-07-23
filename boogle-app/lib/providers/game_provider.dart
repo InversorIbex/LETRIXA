@@ -155,6 +155,7 @@ class GameProvider with ChangeNotifier {
     GameLanguage language = GameLanguage.enGB,
     bool isPremium = false,
     int totalRounds = 5,
+    int? maxPlayersOverride,
   }) async {
     // Defensa: nunca persistir fuera del rango aceptado por el CHECK del DB.
     final int safeRounds = totalRounds.clamp(1, 5);
@@ -198,8 +199,9 @@ class GameProvider with ChangeNotifier {
       }
     }
 
-    // Capacidad: 10 si el host es premium, 4 si free.
-    final maxPlayers = isPremium ? 10 : 4;
+    // Capacidad: 10 si el host es premium, 4 si free. El 1v1 con un amigo la
+    // fija a 2 (maxPlayersOverride) para que la sala sea privada de dos.
+    final maxPlayers = maxPlayersOverride ?? (isPremium ? 10 : 4);
 
     _currentRoom = GameRoom(
       code: roomCode, hostId: hostId, boardSize: boardSize,

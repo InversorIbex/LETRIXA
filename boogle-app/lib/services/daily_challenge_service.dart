@@ -229,6 +229,17 @@ class DailyChallengeService {
     return now;
   }
 
+  /// Devuelve el instante de inicio persistido del reto de hoy para [language]
+  /// SIN crearlo. `null` si el jugador aún no ha empezado a jugar hoy. Se usa
+  /// para reanudar el cronómetro de un reto ya iniciado sin arrancarlo por el
+  /// mero hecho de abrir la pantalla (el crono debe empezar al primer toque).
+  static Future<DateTime?> getStartTimeIfExists(GameLanguage language) async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = _getTodayKey();
+    final stored = prefs.getString('$_startTimePrefix${language.name}_$today');
+    return stored != null ? DateTime.tryParse(stored) : null;
+  }
+
   /// Obtiene el resultado del reto de hoy si existe PARA UN IDIOMA ESPECÍFICO
   static Future<Map<String, dynamic>?> getTodayResult(GameLanguage language) async {
     final prefs = await SharedPreferences.getInstance();

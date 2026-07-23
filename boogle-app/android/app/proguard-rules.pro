@@ -80,6 +80,12 @@
   @com.fasterxml.jackson.annotation.* <fields>;
 }
 
+# --- Reempaquetado de clases ---
+# Mueve todas las clases ofuscadas al paquete raíz: menos entradas en el
+# pool de strings del DEX y jerarquía de paquetes aplanada. Va de la mano
+# con -allowaccessmodification, que ya trae proguard-android-optimize.txt.
+-repackageclasses ''
+
 # --- Crash-friendly stack traces ---
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

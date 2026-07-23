@@ -58,6 +58,11 @@ class MainScreenState extends State<MainScreen>
   // la barra de pestañas y las vueltas de las pantallas que se abren encima.
   WalkthroughStep? _wtStep;
 
+  // Anclas de las burbujas del tour, propias de ESTE MainScreen (no estáticas):
+  // se reparten a HomeScreen y AppBottomBar. Ser de instancia evita colisiones
+  // de GlobalKey si llega a coexistir un segundo árbol (ver walkthrough_keys.dart).
+  final WalkthroughKeys _wtKeys = WalkthroughKeys();
+
   /// El jugador ya pulsó donde se le decía y está "dentro" de esa pantalla:
   /// la burbuja se aparta hasta que vuelva.
   bool _wtInActivity = false;
@@ -220,27 +225,27 @@ class MainScreenState extends State<MainScreen>
 
     final (GlobalKey target, VoidCallback action) = switch (step) {
       WalkthroughStep.singlePlayer => (
-          WalkthroughKeys.singlePlayer,
+          _wtKeys.singlePlayer,
           () => Navigator.pushNamed(context, '/practice'),
         ),
       WalkthroughStep.dailyChallenge => (
-          WalkthroughKeys.dailyChallenge,
+          _wtKeys.dailyChallenge,
           () => onItemTapped(1),
         ),
       WalkthroughStep.botMatch => (
-          WalkthroughKeys.botMatch,
+          _wtKeys.botMatch,
           () => Navigator.pushNamed(context, '/bots'),
         ),
       WalkthroughStep.multiplayer => (
-          WalkthroughKeys.multiplayer,
+          _wtKeys.multiplayer,
           () => Navigator.pushNamed(context, '/multiplayer-hub'),
         ),
       WalkthroughStep.achievements => (
-          WalkthroughKeys.achievementsTab,
+          _wtKeys.achievementsTab,
           () => onItemTapped(3),
         ),
       WalkthroughStep.profile => (
-          WalkthroughKeys.profileTab,
+          _wtKeys.profileTab,
           () => onItemTapped(4),
         ),
     };
@@ -394,7 +399,7 @@ class MainScreenState extends State<MainScreen>
             body: IndexedStack(
               index: _currentIndex,
               children: [
-                const HomeScreen(),              // Índice 0
+                HomeScreen(walkthroughKeys: _wtKeys), // Índice 0
                 // Índice 1: placeholder hasta la primera visita; una vez visitado
                 // queda montado para conservar el progreso al cambiar de tab.
                 _dailyChallengeVisited
@@ -411,6 +416,7 @@ class MainScreenState extends State<MainScreen>
                 if (tourBar != null) tourBar,
                 const BannerAdWidget(),
                 AppBottomBar(
+                  walkthroughKeys: _wtKeys,
                   currentIndex: _currentIndex,
                   // Durante el "échale un vistazo" de un paso de pestaña, el
                   // bottom bar no navega: si no, el jugador se va a Inicio y deja

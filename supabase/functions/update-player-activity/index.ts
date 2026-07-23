@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { player_id, device_id, score_delta } = await req.json();
+    const { player_id, device_id, score_delta, avatar } = await req.json();
 
     if (!player_id || !device_id) {
       return new Response(
@@ -48,6 +48,11 @@ serve(async (req) => {
       );
     }
 
+    // Este endpoint hace doble papel: contabiliza la puntuación del día (una vez
+    // al día, con score_delta) y sirve de latido de presencia (last_played_at).
+    // Para que el "en línea" de la lista de amigos sea real, el cliente lo llama
+    // con frecuencia (throttled) al abrir/usar la app, y de paso refresca su
+    // avatar en el perfil público (ver migración 043).
     const updates: Record<string, unknown> = {
       last_played_at: new Date().toISOString(),
     };
@@ -55,6 +60,10 @@ serve(async (req) => {
     if (typeof score_delta === "number" && score_delta > 0) {
       updates.global_score = (player.global_score ?? 0) + score_delta;
       updates.season_score = (player.season_score ?? 0) + score_delta;
+    }
+
+    if (typeof avatar === "string" && avatar.length > 0) {
+      updates.avatar = avatar;
     }
 
     const { error: updateError } = await supabase

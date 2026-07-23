@@ -8,11 +8,25 @@ import '../providers/auth_provider.dart';
 import '../services/reconnection_service.dart';
 import '../services/room_cleanup_service.dart';
 import '../widgets/animated_player_card.dart';
+import '../widgets/avatar_widget.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 
 class WaitingRoomScreen extends StatefulWidget {
-  const WaitingRoomScreen({super.key});
+  const WaitingRoomScreen({
+    super.key,
+    this.oneVsOne = false,
+    this.opponentName,
+  });
+
+  /// Presentación 1v1 con un amigo: oculta el código de sala y el QR y muestra
+  /// una cabecera VS "Tú vs {amigo} — esperando a que acepte…". La fontanería
+  /// (Realtime, arranque de ronda, navegación al juego) es la misma que en el
+  /// modo salas normal; solo cambia lo que se ve.
+  final bool oneVsOne;
+
+  /// Nombre del amigo invitado, para la cabecera VS mientras aún no se ha unido.
+  final String? opponentName;
 
   @override
   State<WaitingRoomScreen> createState() => _WaitingRoomScreenState();
@@ -363,6 +377,143 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
     super.dispose();
   }
 
+  /// Cabecera VS del modo 1v1: yo a la izquierda, el rival a la derecha. Si el
+  /// amigo aún no se ha unido, su lado aparece en espera ("esperando…").
+  Widget _buildVsHeader(
+    AppLocalizations l10n,
+    List<dynamic> players,
+    AuthProvider authProvider,
+  ) {
+    final myId = authProvider.playerId;
+    final me = players.firstWhere(
+      (p) => p.id == myId,
+      orElse: () => null,
+    );
+    final opponent = players.firstWhere(
+      (p) => p.id != myId,
+      orElse: () => null,
+    );
+
+    final myAvatar = (me?.avatar as String?) ??
+        authProvider.avatar ??
+        'assets/images/avatars/Avatar_1.webp';
+    final myName =
+        (me?.name as String?) ?? authProvider.playerName ?? l10n.translate('you');
+
+    final opponentJoined = opponent != null;
+    final oppAvatar = opponentJoined ? opponent.avatar as String : null;
+    final oppName = opponentJoined
+        ? opponent.name as String
+        : (widget.opponentName ?? '—');
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: _vsSide(myAvatar, myName, waiting: false)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  'VS',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: _vsSide(oppAvatar, oppName, waiting: !opponentJoined),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (!opponentJoined)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    strokeWidth: 2,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    l10n.translate('waitingForPlayers'),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _vsSide(String? avatar, String name, {required bool waiting}) {
+    return Column(
+      children: [
+        Opacity(
+          opacity: waiting ? 0.5 : 1,
+          child: avatar != null
+              ? AvatarWidget(
+                  avatar: avatar,
+                  size: 68,
+                  showBorder: true,
+                  borderColor: Colors.white.withValues(alpha: 0.6),
+                  borderWidth: 2,
+                )
+              : Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.15),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      width: 2,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: 34,
+                  ),
+                ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -379,7 +530,8 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
       child: Scaffold(
         backgroundColor: AppColors.primary,
         appBar: AppBar(
-          title: Text(l10n.translate('waitingRoomTitle')),
+          title: Text(l10n.translate(
+              widget.oneVsOne ? 'friendsPlayNow' : 'waitingRoomTitle')),
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           leading: IconButton(
@@ -413,49 +565,52 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
               return SafeArea(
                 child: Column(
                   children: [
-                    // Header con código de sala
-                    Container(
-                      margin: const EdgeInsets.all(16),
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.3),
-                          width: 1,
+                    // Cabecera: VS 1v1 con un amigo, o el código de sala normal.
+                    if (widget.oneVsOne)
+                      _buildVsHeader(l10n, players, authProvider)
+                    else
+                      Container(
+                        margin: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              l10n.translate('roomCode'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              room.code,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 36,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 8,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.translate('boardSizeLabel').replaceAll('{size}', '${room.boardSize}'),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Column(
-                        children: [
-                          Text(
-                            l10n.translate('roomCode'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            room.code,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 36,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 8,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.translate('boardSizeLabel').replaceAll('{size}', '${room.boardSize}'),
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
 
                     // Indicador de reconexión
                     if (_isReconnecting)
@@ -504,50 +659,52 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                l10n.translate('playersTitle'),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.blue.shade400,
-                                      Colors.purple.shade500,
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.blue.withValues(alpha: 0.3),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Text(
-                                  '${players.length}/${gameProvider.currentRoom?.maxPlayers ?? 4}',
+                          if (!widget.oneVsOne) ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  l10n.translate('playersTitle'),
                                   style: const TextStyle(
                                     color: Colors.white,
+                                    fontSize: 20,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 16,
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.blue.shade400,
+                                        Colors.purple.shade500,
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.blue.withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    '${players.length}/${gameProvider.currentRoom?.maxPlayers ?? 4}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                          ],
 
                           if (isHost)
                             SizedBox(
@@ -622,20 +779,24 @@ class _WaitingRoomScreenState extends State<WaitingRoomScreen> {
 
                     const SizedBox(height: 12),
 
-                    // Lista de jugadores (debajo del botón)
-                    Expanded(
-                      child: ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        itemCount: players.length,
-                        itemBuilder: (context, index) {
-                          final player = players[index];
-                          return AnimatedPlayerCard(
-                            player: player,
-                            isCurrentPlayer: player.id == authProvider.playerId,
-                          );
-                        },
+                    // Lista de jugadores (debajo del botón). En 1v1 la cabecera
+                    // VS ya muestra a los dos, así que aquí solo dejamos espacio.
+                    if (widget.oneVsOne)
+                      const Spacer()
+                    else
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          itemCount: players.length,
+                          itemBuilder: (context, index) {
+                            final player = players[index];
+                            return AnimatedPlayerCard(
+                              player: player,
+                              isCurrentPlayer: player.id == authProvider.playerId,
+                            );
+                          },
+                        ),
                       ),
-                    ),
                   ],
                 ),
               );

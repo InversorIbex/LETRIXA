@@ -14,7 +14,11 @@ import 'main_screen.dart';
 
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.walkthroughKeys});
+
+  /// Anclas del recorrido guiado que reparte MainScreen. Null cuando el Home se
+  /// muestra fuera de un tour: los botones simplemente no llevan GlobalKey.
+  final WalkthroughKeys? walkthroughKeys;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -253,7 +257,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         // ✅ CAMBIO: Modo Individual (antes Práctica)
                         _buildGameModeButton(
-                          key: WalkthroughKeys.singlePlayer,
+                          key: widget.walkthroughKeys?.singlePlayer,
                           context: context,
                           title: l10n.translate('singlePlayerMode'),  // ✅ CAMBIO
                           subtitle: l10n.translate('singlePlayerDesc'),  // ✅ CAMBIO
@@ -270,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Multijugador
                         _buildGameModeButton(
-                          key: WalkthroughKeys.multiplayer,
+                          key: widget.walkthroughKeys?.multiplayer,
                           context: context,
                           title: l10n.multiplayerButton,
                           subtitle: l10n.multiplayerDesc,
@@ -287,7 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Jugar contra BOT
                         _buildGameModeButton(
-                          key: WalkthroughKeys.botMatch,
+                          key: widget.walkthroughKeys?.botMatch,
                           context: context,
                           title: l10n.translate('botSelectTitle'),
                           subtitle: l10n.translate('botSelectSubtitle'),
@@ -304,7 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Reto Diario
                         _buildGameModeButton(
-                          key: WalkthroughKeys.dailyChallenge,
+                          key: widget.walkthroughKeys?.dailyChallenge,
                           context: context,
                           title: l10n.dailyChallengeButton,
                           subtitle: l10n.dailyChallengeDesc,

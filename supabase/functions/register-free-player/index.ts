@@ -45,7 +45,7 @@ serve(async (req) => {
   }
 
   try {
-    const { base_name, device_id, language, force_new } = await req.json();
+    const { base_name, device_id, language, force_new, avatar } = await req.json();
 
     // Validación server-side del base_name
     if (!base_name || typeof base_name !== "string") {
@@ -163,6 +163,9 @@ serve(async (req) => {
         account_type: "free",
         device_id,
         language: language ?? "es",
+        // Avatar para la lista de amigos (ver migración 043). Si el cliente no
+        // lo manda, la columna cae al DEFAULT 'Avatar_1'.
+        ...(typeof avatar === "string" && avatar.length > 0 ? { avatar } : {}),
         last_played_at: new Date().toISOString(),
       })
       .select("id, display_name")

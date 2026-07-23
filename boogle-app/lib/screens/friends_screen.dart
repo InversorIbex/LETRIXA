@@ -19,9 +19,11 @@ import 'package:share_plus/share_plus.dart';
 import '../providers/auth_provider.dart';
 import '../providers/game_provider.dart';
 import '../services/friend_service.dart';
+import '../services/player_registration_service.dart';
 import '../services/ranking_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
+import '../widgets/avatar_widget.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -57,6 +59,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
   }
 
   Future<void> _load() async {
+    // Marcamos presencia al abrir la lista: así aparecemos "en línea" para
+    // nuestros amigos mientras miramos la nuestra.
+    unawaited(PlayerRegistrationService.touchPresence());
     setState(() {
       _loading = true;
       _error = null;
@@ -121,6 +126,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
     setState(() => _busy = true);
     try {
+      // Sala privada de 2: es un 1v1 con este amigo, no una sala abierta.
       final code = await game.createRoom(
         auth.displayName ?? auth.playerName ?? '—',
         auth.avatar ?? 'Avatar_1',
@@ -129,6 +135,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
         language: auth.language ?? auth.getLanguageOrDetect(),
         isPremium: auth.isPremium,
         totalRounds: 3,
+        maxPlayersOverride: 2,
       );
 
       await FriendService.inviteToGame(friendId: friend.id, roomCode: code);
@@ -137,7 +144,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
       _snack(l10n
           .translate('friendsInviteSent')
           .replaceAll('{name}', friend.displayName));
-      Navigator.pushNamed(context, '/waiting_room', arguments: code);
+      // Lobby 1v1 dedicado (VS, sin código/QR), esperando a que el amigo acepte.
+      Navigator.pushNamed(
+        context,
+        '/waiting_room',
+        arguments: {'oneVsOne': true, 'opponentName': friend.displayName},
+      );
     } catch (e) {
       _snack(l10n.translate('friendsError'));
     } finally {
@@ -146,6 +158,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
   }
 
   Future<void> _answerInvite(GameInvite invite, bool accept) async {
+    final auth = context.read<AuthProvider>();
+    final game = context.read<GameProvider>();
     setState(() => _busy = true);
     try {
       final room = await FriendService.answerGameInvite(
@@ -155,7 +169,23 @@ class _FriendsScreenState extends State<FriendsScreen> {
       if (!mounted) return;
       setState(() => _invites = _invites.where((i) => i.id != invite.id).toList());
       if (accept && room != null) {
-        Navigator.pushNamed(context, '/join', arguments: room);
+        // Nos unimos a la sala del amigo y entramos al MISMO lobby 1v1 (VS),
+        // no a la pantalla de unirse por código.
+        final playerId = auth.playerId;
+        if (playerId != null) {
+          await game.joinRoom(
+            room,
+            auth.displayName ?? auth.playerName ?? '—',
+            auth.avatar ?? 'Avatar_1',
+            playerId,
+          );
+          if (!mounted) return;
+          Navigator.pushNamed(
+            context,
+            '/waiting_room',
+            arguments: {'oneVsOne': true, 'opponentName': invite.fromName},
+          );
+        }
       }
     } catch (e) {
       _snack(AppLocalizations.of(context).translate('friendsError'));
@@ -391,12 +421,42 @@ class _FriendsScreenState extends State<FriendsScreen> {
               ),
             ),
           ),
+          // Avatar del amigo, con anillo verde cuando está en línea.
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AvatarWidget(
+                avatar: friend.avatarPath,
+                size: 42,
+                showBorder: true,
+                borderColor: friend.isOnline
+                    ? const Color(0xFF22C55E)
+                    : Colors.white.withValues(alpha: 0.3),
+                borderWidth: friend.isOnline ? 2.5 : 1.5,
+              ),
+              if (friend.isOnline)
+                Positioned(
+                  right: -1,
+                  bottom: -1,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF22C55E),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.background, width: 2),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 8),
           Text(
             RankingService.leagueEmojis[
                 friend.league.clamp(1, RankingService.leagueCount)],
-            style: const TextStyle(fontSize: 20),
+            style: const TextStyle(fontSize: 18),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
