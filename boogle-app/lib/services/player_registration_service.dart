@@ -164,6 +164,9 @@ class PlayerRegistrationService {
     try {
       final deviceId = await getDeviceId();
 
+      final prefsForAvatar = await SharedPreferences.getInstance();
+      final avatar = prefsForAvatar.getString('player_avatar');
+
       final response = await _supabase.functions.invoke(
         'register-free-player',
         body: {
@@ -171,6 +174,7 @@ class PlayerRegistrationService {
           'device_id': deviceId,
           'language': language,
           if (forceNew) 'force_new': true,
+          if (avatar != null && avatar.isNotEmpty) 'avatar': avatar,
         },
       );
 
@@ -355,6 +359,51 @@ class PlayerRegistrationService {
     } catch (e) {
       debugPrint('reportDailyActivity error: $e');
       // No crítico — no interrumpir la sesión del usuario
+    }
+  }
+
+  // Latido de presencia: throttled a este intervalo en el cliente para no
+  // martillear la Edge Function. Basta con estar por debajo de la ventana de
+  // "en línea" (5 min) para que el estado del amigo se mantenga fresco.
+  static const _presenceThrottle = Duration(minutes: 2);
+  static DateTime? _lastPresenceTouch;
+
+  // -------------------------------------------------------------------------
+  // Marcar presencia ("en línea"): actualiza last_played_at y, de paso, el
+  // avatar en el perfil público. A diferencia de reportDailyActivity NO tiene
+  // guarda de una-vez-al-día: se puede llamar al abrir la app y al volver del
+  // background. El throttle de 2 min evita el abuso.
+  // -------------------------------------------------------------------------
+  static Future<void> touchPresence({bool force = false}) async {
+    try {
+      final now = DateTime.now();
+      if (!force &&
+          _lastPresenceTouch != null &&
+          now.difference(_lastPresenceTouch!) < _presenceThrottle) {
+        return;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      final playerId = prefs.getString(_keyPlayerId);
+      if (playerId == null || playerId.isEmpty) return; // aún sin registrar
+
+      _lastPresenceTouch = now;
+
+      final deviceId = await getDeviceId();
+      final avatar = prefs.getString('player_avatar');
+
+      await _supabase.functions.invoke(
+        'update-player-activity',
+        body: {
+          'player_id': playerId,
+          'device_id': deviceId,
+          'score_delta': 0,
+          if (avatar != null && avatar.isNotEmpty) 'avatar': avatar,
+        },
+      );
+    } catch (e) {
+      debugPrint('touchPresence error: $e');
+      // No crítico: la presencia es best-effort.
     }
   }
 }

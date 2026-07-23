@@ -11,6 +11,7 @@ import 'player_registration_service.dart';
 class Friend {
   final String id;
   final String displayName;
+  final String avatar;
   final int elo;
   final int league;
   final String? language;
@@ -19,24 +20,39 @@ class Friend {
   const Friend({
     required this.id,
     required this.displayName,
+    required this.avatar,
     required this.elo,
     required this.league,
     this.language,
     this.lastPlayedAt,
   });
 
-  /// "En línea" es una aproximación honesta: no hay presencia real, solo la
-  /// última actividad registrada (update-player-activity). 5 minutos es el
-  /// margen en el que decir "está jugando ahora" sigue siendo cierto.
+  /// "En línea" a partir del latido de presencia (update-player-activity, que el
+  /// cliente refresca al abrir/usar la app). 5 minutos es el margen en el que
+  /// decir "está jugando ahora" sigue siendo cierto.
   bool get isOnline {
     final t = lastPlayedAt;
     if (t == null) return false;
     return DateTime.now().difference(t) < const Duration(minutes: 5);
   }
 
+  /// Ruta de asset lista para AvatarWidget. El backend puede guardar la ruta
+  /// completa ('assets/images/avatars/Avatar_1.webp') o la forma corta
+  /// 'Avatar_1' (matchmaking / DEFAULT de la columna): normalizamos ambas.
+  String get avatarPath {
+    final a = avatar;
+    if (a.startsWith('assets/') || a.startsWith('http')) return a;
+    if (RegExp(r'^Avatar_\d+$').hasMatch(a)) {
+      return 'assets/images/avatars/$a.webp';
+    }
+    // Cualquier otra cosa (vacío, emoji antiguo): avatar por defecto.
+    return 'assets/images/avatars/Avatar_1.webp';
+  }
+
   factory Friend.fromJson(Map<String, dynamic> j) => Friend(
         id: j['friend_id'] as String,
         displayName: (j['display_name'] as String?) ?? '—',
+        avatar: (j['avatar'] as String?) ?? 'Avatar_1',
         elo: (j['elo'] as num?)?.toInt() ?? 1000,
         league: (j['league'] as num?)?.toInt() ?? 1,
         language: j['language'] as String?,

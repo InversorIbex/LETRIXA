@@ -232,16 +232,32 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       _isLoading = false;
     });
 
-    // Iniciar timer interno (desempate en ranking + cabecera de progreso).
-    // El instante de inicio se PERSISTE: si el usuario cierra y reabre la app a
-    // mitad de reto, el cronómetro y los puntos continúan donde estaban en vez
-    // de reiniciarse a 0 / al máximo.
-    _startTime = await DailyChallengeService.getOrCreateStartTime(_language);
-    _startScoreTimer();
+    // El cronómetro NO arranca por abrir la pantalla: sólo se REANUDA si el
+    // jugador ya había empezado el reto de hoy (cerró y reabrió a mitad). Si
+    // aún no ha jugado, `_startTime` queda null y el crono no corre hasta el
+    // primer toque en el tablero (ver _ensureChallengeStarted). Así, mirar el
+    // reto o llegar desde la notificación sin jugar no consume el bono de
+    // tiempo.
+    _startTime = await DailyChallengeService.getStartTimeIfExists(_language);
+    if (_startTime != null) {
+      _startScoreTimer();
+    } else {
+      // Estado inicial en reposo: mostrar el máximo alcanzable (elapsed = 0).
+      _updatePotentialPoints();
+    }
 
     // El guiado arranca con el reto ya cargado (antes no habría tablero que
     // señalar).
     await _maybeStartTips();
+  }
+
+  /// Marca el inicio real del reto en el PRIMER toque del jugador: persiste el
+  /// instante de arranque y pone en marcha el cronómetro. Idempotente: si el
+  /// crono ya corría (reto reanudado o segundo toque), no hace nada.
+  Future<void> _ensureChallengeStarted() async {
+    if (_startTime != null || _isCompleted) return;
+    _startTime = await DailyChallengeService.getOrCreateStartTime(_language);
+    _startScoreTimer();
   }
 
   /// Arranca el cronómetro de 1 s que actualiza el tiempo transcurrido y los
@@ -264,8 +280,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
   /// Recalcula el tiempo transcurrido y los puntos que se obtendrían si se
   /// acierta en el PRÓXIMO intento en este preciso instante.
   void _updatePotentialPoints() {
-    if (_startTime == null) return;
-    final elapsed = DateTime.now().difference(_startTime!).inSeconds;
+    // Antes del primer toque el crono no ha arrancado (`_startTime == null`):
+    // se muestra el máximo alcanzable (elapsed = 0) sin descontar tiempo.
+    final elapsed =
+        _startTime == null ? 0 : DateTime.now().difference(_startTime!).inSeconds;
     final nextAttempt = _currentAttempt + 1; // 1-based
     final score = ScoreService.calculateChallengeScore(
       attempt: nextAttempt <= 5 ? nextAttempt : null,
@@ -572,9 +590,13 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     });
 
     if (_isCompleted || _currentAttempt >= 5) return;
-    
+
+    // Primer contacto real con el tablero: aquí (y no al abrir la pantalla)
+    // arranca el cronómetro y empieza a descontar el bono de tiempo.
+    await _ensureChallengeStarted();
+
     final cellKey = '$row,$col';
-    
+
     if (_currentPath.isEmpty) {
       await HapticService.light();
       await AudioService.play('tap');

@@ -7,10 +7,15 @@ class AppBottomBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
 
+  /// Anclas del recorrido guiado que reparte MainScreen. Null fuera del tour:
+  /// las pestañas no llevan GlobalKey.
+  final WalkthroughKeys? walkthroughKeys;
+
   const AppBottomBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.walkthroughKeys,
   });
 
   @override
@@ -38,8 +43,8 @@ class AppBottomBar extends StatelessWidget {
               _buildNavItem(context: context, icon: Icons.home_rounded,          label: l10n.translate('home'),           index: 0),
               _buildNavItem(context: context, icon: Icons.calendar_month_rounded, label: l10n.translate('dailyChallenge'), index: 1),
               _buildNavItem(context: context, icon: Icons.leaderboard_rounded,   label: l10n.translate('rankingsTitle'),  index: 2),
-              _buildNavItem(context: context, icon: Icons.workspace_premium_rounded, label: l10n.translate('achievements'), index: 3, key: WalkthroughKeys.achievementsTab),
-              _buildNavItem(context: context, icon: Icons.person_rounded,        label: l10n.translate('profile'),        index: 4, key: WalkthroughKeys.profileTab),
+              _buildNavItem(context: context, icon: Icons.workspace_premium_rounded, label: l10n.translate('achievements'), index: 3, key: walkthroughKeys?.achievementsTab),
+              _buildNavItem(context: context, icon: Icons.person_rounded,        label: l10n.translate('profile'),        index: 4, key: walkthroughKeys?.profileTab),
             ],
           ),
         ),

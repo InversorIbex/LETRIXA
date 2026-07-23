@@ -55,6 +55,7 @@ import 'screens/create_duel_screen.dart';
 import 'screens/duel_share_screen.dart';
 import 'screens/play_duel_screen.dart';
 import 'services/deep_link_service.dart';
+import 'services/player_registration_service.dart';
 import 'firebase_options.dart';
 
 /// Observer global usado por MainScreen (RouteAware) para detectar cuándo
@@ -142,12 +143,13 @@ class LetrixaApp extends StatefulWidget {
   State<LetrixaApp> createState() => _LetrixaAppState();
 }
 
-class _LetrixaAppState extends State<LetrixaApp> {
+class _LetrixaAppState extends State<LetrixaApp> with WidgetsBindingObserver {
   Locale? _locale;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Diferir la inicialización del deep link hasta DESPUÉS del primer frame:
     // así Flutter ya está renderizando antes de tocar el plugin app_links.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -157,7 +159,25 @@ class _LetrixaAppState extends State<LetrixaApp> {
       // inicializa el SDK de anuncios. Debe ir tras el primer frame porque el
       // formulario es una superposición nativa sobre la app ya renderizada.
       unawaited(ConsentService.gatherConsentAndInitAds());
+      // Latido de presencia: al arrancar la app marcamos "en línea" para que los
+      // amigos lo vean (throttled dentro del servicio).
+      unawaited(PlayerRegistrationService.touchPresence());
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Al volver del background renovamos la presencia (el throttle interno evita
+    // llamadas seguidas si el usuario alterna rápido).
+    if (state == AppLifecycleState.resumed) {
+      unawaited(PlayerRegistrationService.touchPresence());
+    }
   }
 
   @override
@@ -484,10 +504,17 @@ class _LetrixaAppState extends State<LetrixaApp> {
                   );
                 
                 case '/waiting_room':
+                  // Args opcionales para el 1v1 con un amigo (sin código/QR):
+                  // {oneVsOne: true, opponentName: '...'}.
+                  final wrArgs =
+                      settings.arguments is Map ? settings.arguments as Map : null;
                   return PageTransition(
                     type: PageTransitionType.fade,
                     duration: const Duration(milliseconds: 300),
-                    child: const WaitingRoomScreen(),
+                    child: WaitingRoomScreen(
+                      oneVsOne: wrArgs?['oneVsOne'] == true,
+                      opponentName: wrArgs?['opponentName'] as String?,
+                    ),
                     settings: settings,
                   );
                 
