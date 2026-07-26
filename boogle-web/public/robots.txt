@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://letrixa.app/sitemap.xml
+# Páginas puente de deep link: no tienen contenido indexable y generan
+# infinitas URLs con parámetros (?code=...). Mejor fuera del índice.
+Disallow: /duel
+Disallow: /join
+Disallow: /friend
+
+Sitemap: https://www.letrixa.app/sitemap.xml

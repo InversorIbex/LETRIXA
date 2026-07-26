@@ -2,17 +2,61 @@ import type { Translations } from '../types'
 
 export const en: Translations = {
   seo: {
-    title: 'LETRIXA — Free Multiplayer Word Game',
-    description: 'Play LETRIXA, the Boggle-style word game: find words, 1v1 duels, a daily challenge and leagues. 12 languages, 100 achievements. Free on Google Play!',
-    keywords: 'word game, word games, free word game, word puzzle, find words, boggle, word search, multiplayer word game, daily word challenge, online word game',
+    title: 'LETRIXA — Free Word Games to Play with Friends, No Ads',
+    description: 'Play free word games online: connect letters to find words, 1v1 multiplayer duels with friends, a daily word puzzle and private leagues. Ad-free premium, 12 languages.',
+    keywords: 'word games, free word games, word games to play with friends, word games online free, multiplayer word game, daily word game, word games without ads, free word game apps, word games for adults, multiplayer word games android, word puzzle, boggle',
+  },
+  daily: {
+    nameLabel: 'Your name',
+    nameHint: 'Saved on this device only.',
+    navCta: 'Play the daily web challenge',
+    loading: 'Loading board…',
+    timeLabel: 'Time',
+    pointsLabel: 'Points',
+    wordsLabel: 'Words',
+    tap: 'Tap',
+    drag: 'Drag',
+    sound: 'Sound',
+    muted: 'Muted',
+    themeLight: 'Light mode',
+    themeDark: 'Dark mode',
+    home: '← Home',
+    hiddenLabel: 'Hidden word · 7 letters',
+    hiddenBonusNow: 'current bonus {b}',
+    hiddenNextIn: 'Another letter shows in {s}s (bonus drops to {b}).',
+    hiddenNoMore: 'No more letters left to reveal.',
+    submit: 'Submit',
+    clear: 'Clear',
+    finishNow: 'Finish now',
+    restart: 'Reset (prototype only)',
+    msgMin3: 'At least 3 letters.',
+    msgAlready: 'You already had {w}.',
+    msgNotInDict: '{w} is not in the dictionary.',
+    msgHidden: 'The hidden word! +{p} and +{b} bonus.',
+    msgSevenNotHidden: '{w}: 7 letters, but not the hidden one. +{p}',
+    msgPlain: '{w} +{p}',
+    helpTap: 'Tap adjacent letters and press Submit (or tap the last one again).',
+    helpDrag: 'Drag across adjacent letters and release.',
+    foundTitle: 'Found · {n} of {total}',
+    foundNone: 'None yet.',
+    endSummary: '{n} of {total} words · best possible {max}',
+    endHiddenYes: 'hidden word found',
+    endHiddenNo: 'you didn\'t find {w}',
+    endMissed: 'The best ones you missed',
+    endPitch: 'The app has real-time 1v1, 4×4 to 6×6 boards, daily streaks, ELO and private leagues.',
+    boardTitle: 'Today\'s ranking',
+    boardPlayer: 'Player',
+    boardPoints: 'Pts',
+    boardYou: 'You',
+    boardSample: 'Sample data: the real ranking needs a server.',
   },
   nav: { privacy: 'Privacy', terms: 'Terms', download: 'Download' },
   footer: { privacy: 'Privacy policy', terms: 'Terms', contact: 'Contact' },
   hero: {
     badge: 'Available on Google Play',
-    titleLine1: 'Find words.',
-    titleLine2: 'Compete with friends.',
-    desc: 'A modern Boggle-style word game with real-time multiplayer, 1v1 duels, bot mode, a daily challenge and private leagues. 12 languages, 100 achievements, global ranking.',
+    titleLine1: 'Free word games.',
+    titleLine2: 'Play with friends.',
+    desc: 'The Boggle-style word puzzle where you connect letters to find words: real-time online multiplayer, 1v1 duels, bot mode, a daily word challenge and private leagues. 12 languages, 100 achievements, global ranking.',
     ctaSecondary: 'Discover more',
     scrollCue: 'Scroll',
   },
@@ -276,7 +320,7 @@ If you are a parent/guardian and believe your child has provided us with persona
           body: `If you have questions about this Privacy Policy or how we handle your data:
 
 Email: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Developer: Manuel López
 Location: Ponferrada, Spain`,
@@ -357,7 +401,7 @@ We are NOT responsible for data loss due to uninstallation, multiplayer service 
         },
         {
           title: '9. Privacy',
-          body: `Your privacy is important. Read our Privacy Policy to understand what data we collect, how we use it and your rights under GDPR. The Privacy Policy is an integral part of these Terms: https://letrixa.vercel.app/privacy`,
+          body: `Your privacy is important. Read our Privacy Policy to understand what data we collect, how we use it and your rights under GDPR. The Privacy Policy is an integral part of these Terms: https://www.letrixa.app/privacy`,
         },
         {
           title: '10. Modifications',
@@ -382,7 +426,7 @@ Uninstalling deletes all your local data. To also delete the associated server d
           body: `For questions about these Terms and Conditions:
 
 Email: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Developer: Manuel López
 Location: Ponferrada, Spain`,

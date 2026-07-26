@@ -1,0 +1,10 @@
+// Tablero diario de este idioma. Generado por el cron: semilla determinista
+// (fecha+idioma), palabra oculta de la lista curada de 7 letras —filtrada para
+// que exista también en el diccionario principal y no coincida con la del reto
+// de la app— y tablero resuelto contra el diccionario del idioma.
+//
+// Se carga por import dinámico, así el navegador sólo descarga el idioma que
+// se juega y no los diez.
+import type { DailyBoard } from './types'
+
+export const BOARD: DailyBoard = {"board":[["F","M","O","N","A","H"],["Ą","Z","M","O","K","M"],["E","A","A","P","Z","E"],["L","M","C","Z","Y","C"],["I","E","Z","A","W","C"],["L","Ę","Z","N","E","P"]],"hidden":"ZACZĘLI","path":[[5,2],[4,3],[3,2],[4,2],[5,1],[5,0],[4,0]],"solutions":["ACE","ACZ","ALE","ALEC","ALECA","ALEI","ALEM","ALI","ALMA","AMI","AMON","ANO","ANOMALIE","ANOMALIĘ","AYE","CAL","CALE","CALI","CAM","CAME","CAMI","CAMP","CAN","CANE","CAO","CAP","CEL","CELA","CELAMI","CELE","CELEM","CELI","CELĘ","CEN","CENA","CYCE","CYCEK","CZAPKA","CZE","CZEK","CZEKA","CZEKAM","CZELE","CZY","CZYZ","ELI","EMIL","EMILE","EWA","EWY","HAK","HAM","HAN","HANK","IEM","ILE","IMA","KEY","KHAN","KON","KONO","KOP","KOPA","KOZY","LAM","LAMA","LAMP","LAMPA","LAMPKA","LAMPY","LEA","LECZ","LECZY","LECZĘ","LEI","LEILA","LEM","LIE","LIL","LILA","LIM","LIMA","MAC","MACA","MACE","MAE","MAK","MAKE","MAKO","MAL","MALE","MALEC","MALI","MAM","MAMA","MAME","MAMI","MAMIE","MAMO","MAN","MAO","MAP","MAPY","MAZ","MAZE","MAZEL","MEA","MECZ","MECZY","MEI","MEL","MIE","MIEC","MIECZ","MIECZA","MIECZY","MIL","MILA","MILE","MILĘ","MIĘ","MLECZNA","MLECZNE","MMA","MNA","MOM","MOMO","MON","MONA","MONAKO","MONK","MONKA","MONKEY","MONO","MOO","MOON","MOPA","MOZ","MOZE","NAH","NAM","NAME","NAZW","NAZWY","NEW","NOAH","NOM","NOO","OAK","OKA","OKEY","OKNA","OKNO","OMAL","ONA","ONO","OZZY","PACE","PAM","PAMELA","PAO","PEN","PENA","PEWNA","POMOZE","POZYWA","WAN","WAY","WAZA","WAZNE","WAZĘ","WEN","YAN","ZAC","ZACZELI","ZACZĘLI","ZALE","ZALECA","ZALECAM","ZAMAZANE","ZANE","ZEZNA","ZNA","ZNAC","ZNACZY","ZNACZĘ","ZONA","ZOO","ZOOM","ZPM","ZWANE","ZYC","ZZA"],"maxScore":594}

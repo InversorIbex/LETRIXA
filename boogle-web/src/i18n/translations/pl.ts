@@ -2,17 +2,61 @@ import type { Translations } from '../types'
 
 export const pl: Translations = {
   seo: {
-    title: 'LETRIXA — Darmowa gra słowna dla wielu graczy',
-    description: 'Zagraj w LETRIXA, grę słowną w stylu Boggle: znajduj słowa, pojedynki 1v1, codzienne wyzwanie i ligi. 12 języków, 100 osiągnięć. Za darmo w Google Play!',
-    keywords: 'gra słowna, gry słowne, darmowa gra słowna, znajdowanie słów, boggle, gra w słowa, gra słowna dla wielu graczy, codzienne wyzwanie słowne, gra słowna online',
+    title: 'LETRIXA — Gry słowne za darmo, online po polsku',
+    description: 'Gry słowne za darmo po polsku: łącz litery w słowa, graj online ze znajomymi, pojedynki 1v1, codzienne wyzwanie i ligi. Bez reklam w wersji premium. 12 języków.',
+    keywords: 'gry słowne, gry słowne online, gry słowne online za darmo, gra w słowa, gra w słowa po polsku, gry słowne po polsku, gry słowne dla dorosłych, darmowa gra słowna, gra słowna dla wielu graczy, gra w słowa na 5 liter, literaki, boggle',
+  },
+  daily: {
+    nameLabel: 'Twoja nazwa',
+    nameHint: 'Zapisane tylko na tym urządzeniu.',
+    navCta: 'Zagraj w codzienne wyzwanie web',
+    loading: 'Ładowanie planszy…',
+    timeLabel: 'Czas',
+    pointsLabel: 'Punkty',
+    wordsLabel: 'Słowa',
+    tap: 'Dotyk',
+    drag: 'Przeciąganie',
+    sound: 'Dźwięk',
+    muted: 'Wyciszone',
+    themeLight: 'Tryb jasny',
+    themeDark: 'Tryb ciemny',
+    home: '← Start',
+    hiddenLabel: 'Ukryte słowo · 7 liter',
+    hiddenBonusNow: 'obecny bonus {b}',
+    hiddenNextIn: 'Kolejna litera za {s}s (bonus spadnie do {b}).',
+    hiddenNoMore: 'Nie ma już liter do odkrycia.',
+    submit: 'Wyślij',
+    clear: 'Wyczyść',
+    finishNow: 'Zakończ teraz',
+    restart: 'Zacznij od nowa (tylko prototyp)',
+    msgMin3: 'Minimum 3 litery.',
+    msgAlready: '{w} już masz.',
+    msgNotInDict: '{w} nie ma w słowniku.',
+    msgHidden: 'Ukryte słowo! +{p} i +{b} bonusu.',
+    msgSevenNotHidden: '{w}: 7 liter, ale to nie ukryte słowo. +{p}',
+    msgPlain: '{w} +{p}',
+    helpTap: 'Dotykaj sąsiednich liter i naciśnij Wyślij (albo dotknij ponownie ostatniej).',
+    helpDrag: 'Przeciągnij po sąsiednich literach i puść.',
+    foundTitle: 'Znalezione · {n} z {total}',
+    foundNone: 'Jeszcze żadnego.',
+    endSummary: '{n} z {total} słów · maksimum {max}',
+    endHiddenYes: 'ukryte słowo znalezione',
+    endHiddenNo: 'nie znalazłeś {w}',
+    endMissed: 'Najlepsze, które przegapiłeś',
+    endPitch: 'W aplikacji masz 1 vs 1 na żywo, plansze 4×4 do 6×6, codzienną passę, ELO i ligi prywatne.',
+    boardTitle: 'Dzisiejszy ranking',
+    boardPlayer: 'Gracz',
+    boardPoints: 'Pkt',
+    boardYou: 'Ty',
+    boardSample: 'Dane przykładowe: prawdziwy ranking wymaga serwera.',
   },
   nav: { privacy: 'Prywatność', terms: 'Regulamin', download: 'Pobierz' },
   footer: { privacy: 'Polityka prywatności', terms: 'Regulamin', contact: 'Kontakt' },
   hero: {
     badge: 'Dostępne w Google Play',
-    titleLine1: 'Znajduj słowa.',
-    titleLine2: 'Rywalizuj z przyjaciółmi.',
-    desc: 'Nowoczesna gra słowna w stylu Boggle z trybem wieloosobowym w czasie rzeczywistym, pojedynkami 1v1, trybem przeciw botom, codziennym wyzwaniem i ligami prywatnymi. 12 języków, 100 osiągnięć, globalny ranking.',
+    titleLine1: 'Gry słowne za darmo.',
+    titleLine2: 'Graj ze znajomymi.',
+    desc: 'Gra w słowa w stylu Boggle, w której łączysz litery na planszy w słowa: tryb wieloosobowy online w czasie rzeczywistym, pojedynki 1v1, tryb przeciw botom, codzienne wyzwanie i ligi prywatne. 12 języków, 100 osiągnięć, globalny ranking.',
     ctaSecondary: 'Dowiedz się więcej',
     scrollCue: 'Przewiń',
   },
@@ -276,7 +320,7 @@ Jeśli jesteś rodzicem/opiekunem i uważasz, że twoje dziecko przekazało nam 
           body: `Jeśli masz pytania dotyczące niniejszej Polityki prywatności lub sposobu przetwarzania twoich danych:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Deweloper: Manuel López
 Lokalizacja: Ponferrada, Hiszpania`,
@@ -357,7 +401,7 @@ NIE odpowiadamy za utratę danych w wyniku odinstalowania, przerwy w usłudze wi
         },
         {
           title: '9. Prywatność',
-          body: `Twoja prywatność jest ważna. Przeczytaj naszą Politykę prywatności, aby zrozumieć, jakie dane zbieramy, jak je wykorzystujemy i jakie masz prawa na mocy RODO. Polityka prywatności stanowi integralną część niniejszego Regulaminu: https://letrixa.vercel.app/privacy`,
+          body: `Twoja prywatność jest ważna. Przeczytaj naszą Politykę prywatności, aby zrozumieć, jakie dane zbieramy, jak je wykorzystujemy i jakie masz prawa na mocy RODO. Polityka prywatności stanowi integralną część niniejszego Regulaminu: https://www.letrixa.app/privacy`,
         },
         {
           title: '10. Zmiany',
@@ -382,7 +426,7 @@ Odinstalowanie usuwa wszystkie twoje dane lokalne. Aby usunąć również powią
           body: `W sprawie pytań dotyczących niniejszego Regulaminu:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Deweloper: Manuel López
 Lokalizacja: Ponferrada, Hiszpania`,

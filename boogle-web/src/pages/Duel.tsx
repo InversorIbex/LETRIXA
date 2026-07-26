@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useT } from '../i18n/LanguageContext'
 
-// Página de aterrizaje de un duelo: https://letrixa.vercel.app/duel/<id>
+// Página de aterrizaje de un duelo: https://www.letrixa.app/duel/<id>
 //
 // En Android con la app instalada, el App Link verificado intercepta esta URL
 // y abre LETRIXA directamente — esta página NO llega a renderizarse.
