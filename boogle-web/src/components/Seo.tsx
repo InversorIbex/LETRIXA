@@ -3,7 +3,9 @@ import { useLocation } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import { localeByUrlPath, type LocaleDef } from '../i18n/locales'
 
-const SITE_URL = 'https://letrixa.app'
+// Con www: el ápex letrixa.app responde 308 hacia www, así que una canónica al
+// ápex apuntaría siempre a una URL que redirige.
+const SITE_URL = 'https://www.letrixa.app'
 const OG_IMAGE = `${SITE_URL}/letrixa_logo.png`
 
 /** Crea o actualiza una <meta> por name o property. */

@@ -4,9 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "_comment_version": "sync-version YA NO corre solo. Antes iba en prebuild, así que CUALQUIER despliegue de la web copiaba la versión de pubspec.yaml a public/version.json — y la app consulta ese fichero para avisar de actualizaciones. Resultado: publicar la web anunciaba una versión de la app que aún no estaba en Play. Ahora se ejecuta a mano al publicar la app: npm run sync-version",
     "sync-version": "node scripts/sync-version.mjs",
-    "predev": "node scripts/sync-version.mjs",
-    "prebuild": "node scripts/sync-version.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "postbuild": "node scripts/prerender-seo.mjs",

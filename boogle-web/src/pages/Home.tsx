@@ -113,39 +113,48 @@ function Hero() {
               {t.hero.badge}
             </motion.div>
 
-            <h1 style={{
-              fontFamily: "'Righteous', 'Impact', sans-serif",
-              fontSize: 'clamp(44px, 11vw, 130px)',
-              fontWeight: 900,
-              letterSpacing: 4,
-              lineHeight: 0.92,
-              background: `linear-gradient(135deg, ${C.cyan} 0%, ${C.lime} 50%, ${C.purple} 100%)`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              textShadow: '0 0 60px rgba(168,85,247,0.5)',
-              margin: 0,
-            }}>
-              LETRIXA
-            </h1>
-
-            <p style={{
-              fontFamily: "'Righteous', sans-serif",
-              fontSize: 'clamp(24px, 3vw, 36px)',
-              fontWeight: 400,
-              color: C.text,
-              lineHeight: 1.15,
-              letterSpacing: 1,
-              marginTop: 22,
-              marginBottom: 18,
-            }}>
-              {t.hero.titleLine1}<br />
+            {/* Un único <h1> con la marca Y el reclamo con la palabra clave
+                ("juego de palabras" en cada idioma). Antes el h1 era sólo
+                "LETRIXA" y el reclamo iba en un <p>, así que la home no tenía
+                ningún encabezado con el término por el que queremos posicionar.
+                El aspecto es el mismo: el wordmark y el reclamo siguen siendo
+                dos bloques con sus propios tamaños. */}
+            <h1 style={{ margin: 0 }}>
               <span style={{
-                background: `linear-gradient(135deg, ${C.lime}, ${C.cyan})`,
+                display: 'block',
+                fontFamily: "'Righteous', 'Impact', sans-serif",
+                fontSize: 'clamp(44px, 11vw, 130px)',
+                fontWeight: 900,
+                letterSpacing: 4,
+                lineHeight: 0.92,
+                background: `linear-gradient(135deg, ${C.cyan} 0%, ${C.lime} 50%, ${C.purple} 100%)`,
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
-              }}>{t.hero.titleLine2}</span>
-            </p>
+                backgroundClip: 'text',
+                textShadow: '0 0 60px rgba(168,85,247,0.5)',
+              }}>
+                LETRIXA
+              </span>
+
+              <span style={{
+                display: 'block',
+                fontFamily: "'Righteous', sans-serif",
+                fontSize: 'clamp(24px, 3vw, 36px)',
+                fontWeight: 400,
+                color: C.text,
+                lineHeight: 1.15,
+                letterSpacing: 1,
+                marginTop: 22,
+                marginBottom: 18,
+              }}>
+                {t.hero.titleLine1}<br />
+                <span style={{
+                  background: `linear-gradient(135deg, ${C.lime}, ${C.cyan})`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                }}>{t.hero.titleLine2}</span>
+              </span>
+            </h1>
 
             <p style={{
               fontSize: 18,
@@ -185,6 +194,7 @@ function Hero() {
                 {t.hero.ctaSecondary}
                 <ChevronDown size={18} />
               </a>
+
             </div>
           </motion.div>
         </div>

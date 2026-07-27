@@ -2,17 +2,61 @@ import type { Translations } from '../types'
 
 export const tr: Translations = {
   seo: {
-    title: 'LETRIXA — Ücretsiz çok oyunculu kelime oyunu',
-    description: 'LETRIXA oyna: Boggle tarzı kelime oyunu — kelime bul, 1v1 düello, günlük görev ve ligler. 12 dil, 100 başarım. Google Play\'de ücretsiz!',
-    keywords: 'kelime oyunu, kelime oyunları, ücretsiz kelime oyunu, kelime bulma, boggle, harf oyunu, çok oyunculu kelime oyunu, günlük kelime görevi, online kelime oyunu',
+    title: 'LETRIXA — Ücretsiz Kelime Oyunu, Online Oyna ve İndir',
+    description: 'Ücretsiz kelime oyunu: harfleri birleştirip kelime bul, arkadaşlarınla online çok oyunculu oyna, 1v1 düello, günlük görev ve ligler. Premium ile reklamsız. 12 dil.',
+    keywords: 'kelime oyunu, kelime oyunları ücretsiz, kelime oyunu oyna, kelime oyunu indir, kelime oyunu indir ücretsiz, kelime oyunları oyna, kelime oyunu internetsiz, harf oyunu, çok oyunculu kelime oyunu, kelime bulmaca, reklamsız kelime oyunu, boggle',
+  },
+  daily: {
+    nameLabel: 'Adın',
+    nameHint: 'Yalnızca bu cihazda saklanır.',
+    navCta: 'Günlük web meydan okumasını oyna',
+    loading: 'Tahta yükleniyor…',
+    timeLabel: 'Süre',
+    pointsLabel: 'Puan',
+    wordsLabel: 'Kelime',
+    tap: 'Dokun',
+    drag: 'Sürükle',
+    sound: 'Ses',
+    muted: 'Sessiz',
+    themeLight: 'Açık mod',
+    themeDark: 'Koyu mod',
+    home: '← Ana sayfa',
+    hiddenLabel: 'Gizli kelime · 7 harf',
+    hiddenBonusNow: 'mevcut bonus {b}',
+    hiddenNextIn: '{s}sn sonra bir harf daha açılır (bonus {b} olacak).',
+    hiddenNoMore: 'Açılacak harf kalmadı.',
+    submit: 'Gönder',
+    clear: 'Temizle',
+    finishNow: 'Şimdi bitir',
+    restart: 'Sıfırla (sadece prototip)',
+    msgMin3: 'En az 3 harf.',
+    msgAlready: '{w} zaten sende vardı.',
+    msgNotInDict: '{w} sözlükte yok.',
+    msgHidden: 'Gizli kelime! +{p} ve +{b} bonus.',
+    msgSevenNotHidden: '{w}: 7 harf ama gizli olan değil. +{p}',
+    msgPlain: '{w} +{p}',
+    helpTap: 'Bitişik harflere dokun ve Gönder’e bas (ya da sonuncuya tekrar dokun).',
+    helpDrag: 'Bitişik harflerin üzerinde sürükle ve bırak.',
+    foundTitle: 'Bulunan · {total} kelimeden {n}',
+    foundNone: 'Henüz yok.',
+    endSummary: '{total} kelimeden {n} · olası en yüksek {max}',
+    endHiddenYes: 'gizli kelime bulundu',
+    endHiddenNo: '{w} kelimesini bulamadın',
+    endMissed: 'Kaçırdığın en iyileri',
+    endPitch: 'Uygulamada gerçek zamanlı 1v1, 4×4–6×6 tahtalar, günlük seri, ELO ve özel ligler var.',
+    boardTitle: 'Bugünün sıralaması',
+    boardPlayer: 'Oyuncu',
+    boardPoints: 'Puan',
+    boardYou: 'Sen',
+    boardSample: 'Örnek veri: gerçek sıralama için sunucu gerekir.',
   },
   nav: { privacy: 'Gizlilik', terms: 'Koşullar', download: 'İndir' },
   footer: { privacy: 'Gizlilik politikası', terms: 'Koşullar', contact: 'İletişim' },
   hero: {
     badge: "Google Play'de mevcut",
-    titleLine1: 'Kelimeleri bul.',
-    titleLine2: 'Arkadaşlarınla yarış.',
-    desc: "Gerçek zamanlı çok oyunculu, 1v1 düellolar, bota karşı mod, günlük meydan okuma ve özel ligler içeren modern bir Boggle tarzı kelime oyunu. 12 dil, 100 başarım, küresel sıralama.",
+    titleLine1: 'Ücretsiz kelime oyunu.',
+    titleLine2: 'Arkadaşlarınla oyna.',
+    desc: "Harfleri birleştirip kelime bulduğun Boggle tarzı harf oyunu: gerçek zamanlı online çok oyunculu, 1v1 düellolar, bota karşı mod, günlük meydan okuma ve özel ligler. 12 dil, 100 başarım, küresel sıralama.",
     ctaSecondary: 'Daha fazla keşfet',
     scrollCue: 'Kaydır',
   },
@@ -276,7 +320,7 @@ Ebeveyn/veli isen ve çocuğunun bize kişisel bilgi verdiğini düşünüyorsan
           body: `Bu Gizlilik Politikası veya verilerini nasıl işlediğimiz hakkında sorun varsa:
 
 E-posta: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Geliştirici: Manuel López
 Konum: Ponferrada, İspanya`,
@@ -357,7 +401,7 @@ Uygulamanın kaldırılması nedeniyle veri kaybından, çok oyunculu hizmet kes
         },
         {
           title: '9. Gizlilik',
-          body: `Gizliliğin önemlidir. Hangi verileri topladığımızı, nasıl kullandığımızı ve GDPR kapsamındaki haklarını anlamak için Gizlilik Politikamızı oku. Gizlilik Politikası bu Şartların ayrılmaz bir parçasıdır: https://letrixa.vercel.app/privacy`,
+          body: `Gizliliğin önemlidir. Hangi verileri topladığımızı, nasıl kullandığımızı ve GDPR kapsamındaki haklarını anlamak için Gizlilik Politikamızı oku. Gizlilik Politikası bu Şartların ayrılmaz bir parçasıdır: https://www.letrixa.app/privacy`,
         },
         {
           title: '10. Değişiklikler',
@@ -382,7 +426,7 @@ Uygulamayı kaldırmak tüm yerel verilerini siler. Sunucudaki ilişkili veriler
           body: `Bu Şartlar ve Koşullar hakkında sorular için:
 
 E-posta: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Geliştirici: Manuel López
 Konum: Ponferrada, İspanya`,

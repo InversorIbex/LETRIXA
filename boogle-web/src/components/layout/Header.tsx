@@ -32,8 +32,40 @@ export function Header() {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: isMobile ? 10 : 24,
+          position: 'relative',
         }}
       >
+        {/* Reto diario web: centrado de verdad (absoluto), para que no lo
+            desplacen el logo ni los botones de la derecha. Oculto en móvil
+            porque ahí no cabe junto al selector de idioma y Descargar; en móvil
+            se llega por /<idioma>/reto. */}
+        {!isMobile && (
+          <Link
+            to="/reto"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '9px 20px',
+              borderRadius: 999,
+              background: 'linear-gradient(135deg, rgba(251,191,36,0.22), rgba(251,191,36,0.10))',
+              border: '1px solid rgba(251,191,36,0.55)',
+              boxShadow: '0 0 24px rgba(251,191,36,0.22)',
+              color: '#fcd34d',
+              fontSize: 13.5,
+              fontWeight: 800,
+              letterSpacing: 0.3,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span aria-hidden="true">🎯</span>
+            {t.daily.navCta}
+          </Link>
+        )}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <img
             src="/icono_launch.png"

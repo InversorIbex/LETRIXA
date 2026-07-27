@@ -38,8 +38,60 @@ export interface SeoMeta {
   keywords: string
 }
 
+/**
+ * Textos del reto diario web. Los marcadores se sustituyen en runtime:
+ * {w} palabra · {p} puntos · {b} bonus · {s} segundos · {n} encontradas
+ * {total} soluciones del tablero · {max} puntuación máxima posible.
+ */
+export interface DailyStrings {
+  nameLabel: string
+  nameHint: string
+  /** Enlace de la barra superior. */
+  navCta: string
+  loading: string
+  timeLabel: string
+  pointsLabel: string
+  wordsLabel: string
+  tap: string
+  drag: string
+  sound: string
+  muted: string
+  themeLight: string
+  themeDark: string
+  home: string
+  hiddenLabel: string
+  hiddenBonusNow: string
+  hiddenNextIn: string
+  hiddenNoMore: string
+  submit: string
+  clear: string
+  finishNow: string
+  restart: string
+  msgMin3: string
+  msgAlready: string
+  msgNotInDict: string
+  msgHidden: string
+  msgSevenNotHidden: string
+  msgPlain: string
+  helpTap: string
+  helpDrag: string
+  foundTitle: string
+  foundNone: string
+  endSummary: string
+  endHiddenYes: string
+  endHiddenNo: string
+  endMissed: string
+  endPitch: string
+  boardTitle: string
+  boardPlayer: string
+  boardPoints: string
+  boardYou: string
+  boardSample: string
+}
+
 export interface Translations {
   seo: SeoMeta
+  daily: DailyStrings
   nav: {
     privacy: string
     terms: string

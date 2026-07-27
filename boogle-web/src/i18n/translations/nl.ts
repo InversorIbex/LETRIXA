@@ -2,17 +2,61 @@ import type { Translations } from '../types'
 
 export const nl: Translations = {
   seo: {
-    title: 'LETRIXA — Gratis multiplayer woordspel',
-    description: 'Speel LETRIXA, het woordspel in Boggle-stijl: vind woorden, 1v1-duels, dagelijkse uitdaging en competities. 12 talen, 100 prestaties. Gratis op Google Play!',
-    keywords: 'woordspel, woordspelletjes, gratis woordspel, woorden zoeken, boggle, letterspel, multiplayer woordspel, dagelijkse woorduitdaging, woordspel online',
+    title: 'LETRIXA — Gratis woordspelletjes online met vrienden',
+    description: 'Gratis woordspelletjes in het Nederlands: verbind letters tot woorden, online multiplayer met vrienden, 1v1-duels, dagelijkse uitdaging en competities. Premium zonder reclame.',
+    keywords: 'woordspelletjes, gratis woordspelletjes, woordspelletjes online, woordspelletjes nederlands gratis, gratis woordspelletjes voor volwassenen, woordspelletjes app, woordspelletjes gratis downloaden, multiplayer woordspel, letterspel, woordzoeker, boggle',
+  },
+  daily: {
+    nameLabel: 'Jouw naam',
+    nameHint: 'Alleen op dit apparaat opgeslagen.',
+    navCta: 'Speel de dagelijkse webpuzzel',
+    loading: 'Bord laden…',
+    timeLabel: 'Tijd',
+    pointsLabel: 'Punten',
+    wordsLabel: 'Woorden',
+    tap: 'Tikken',
+    drag: 'Slepen',
+    sound: 'Geluid',
+    muted: 'Gedempt',
+    themeLight: 'Lichte modus',
+    themeDark: 'Donkere modus',
+    home: '← Start',
+    hiddenLabel: 'Verborgen woord · 7 letters',
+    hiddenBonusNow: 'huidige bonus {b}',
+    hiddenNextIn: 'Nog een letter over {s}s (de bonus zakt naar {b}).',
+    hiddenNoMore: 'Er zijn geen letters meer om te onthullen.',
+    submit: 'Versturen',
+    clear: 'Wissen',
+    finishNow: 'Nu stoppen',
+    restart: 'Opnieuw (alleen prototype)',
+    msgMin3: 'Minimaal 3 letters.',
+    msgAlready: '{w} had je al.',
+    msgNotInDict: '{w} staat niet in het woordenboek.',
+    msgHidden: 'Het verborgen woord! +{p} en +{b} bonus.',
+    msgSevenNotHidden: '{w}: 7 letters, maar niet het verborgen woord. +{p}',
+    msgPlain: '{w} +{p}',
+    helpTap: 'Tik aangrenzende letters en druk op Versturen (of tik de laatste nogmaals).',
+    helpDrag: 'Sleep over aangrenzende letters en laat los.',
+    foundTitle: 'Gevonden · {n} van {total}',
+    foundNone: 'Nog geen.',
+    endSummary: '{n} van {total} woorden · maximaal haalbaar {max}',
+    endHiddenYes: 'verborgen woord gevonden',
+    endHiddenNo: 'je vond {w} niet',
+    endMissed: 'De beste die je miste',
+    endPitch: 'In de app: 1v1 in realtime, borden van 4×4 tot 6×6, dagelijkse reeks, ELO en privécompetities.',
+    boardTitle: 'Klassement van vandaag',
+    boardPlayer: 'Speler',
+    boardPoints: 'Ptn',
+    boardYou: 'Jij',
+    boardSample: 'Voorbeeldgegevens: het echte klassement heeft een server nodig.',
   },
   nav: { privacy: 'Privacy', terms: 'Voorwaarden', download: 'Downloaden' },
   footer: { privacy: 'Privacybeleid', terms: 'Voorwaarden', contact: 'Contact' },
   hero: {
     badge: 'Beschikbaar op Google Play',
-    titleLine1: 'Vind woorden.',
-    titleLine2: 'Speel tegen vrienden.',
-    desc: 'Een modern Boggle-achtig woordspel met realtime multiplayer, 1v1-duels, botmodus, een dagelijkse uitdaging en privécompetities. 12 talen, 100 prestaties, wereldwijde ranglijst.',
+    titleLine1: 'Gratis woordspelletjes.',
+    titleLine2: 'Speel met vrienden.',
+    desc: 'Het letterspel in Boggle-stijl waarin je letters tot woorden verbindt: realtime multiplayer online, 1v1-duels, botmodus, een dagelijkse uitdaging en privécompetities. 12 talen, 100 prestaties, wereldwijde ranglijst.',
     ctaSecondary: 'Ontdek meer',
     scrollCue: 'Scroll',
   },
@@ -276,7 +320,7 @@ Ben je ouder/voogd en denk je dat je kind ons persoonlijke informatie heeft vers
           body: `Als je vragen hebt over dit privacybeleid of over hoe we je gegevens behandelen:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Ontwikkelaar: Manuel López
 Locatie: Ponferrada, Spanje`,
@@ -357,7 +401,7 @@ We zijn NIET verantwoordelijk voor gegevensverlies door verwijdering, onderbreki
         },
         {
           title: '9. Privacy',
-          body: `Je privacy is belangrijk. Lees ons privacybeleid om te begrijpen welke gegevens we verzamelen, hoe we ze gebruiken en je rechten onder de AVG. Het privacybeleid maakt integraal deel uit van deze voorwaarden: https://letrixa.vercel.app/privacy`,
+          body: `Je privacy is belangrijk. Lees ons privacybeleid om te begrijpen welke gegevens we verzamelen, hoe we ze gebruiken en je rechten onder de AVG. Het privacybeleid maakt integraal deel uit van deze voorwaarden: https://www.letrixa.app/privacy`,
         },
         {
           title: '10. Wijzigingen',
@@ -382,7 +426,7 @@ Bij verwijdering worden al je lokale gegevens gewist. Om ook de bijbehorende ser
           body: `Voor vragen over deze algemene voorwaarden:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Ontwikkelaar: Manuel López
 Locatie: Ponferrada, Spanje`,

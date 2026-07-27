@@ -11,6 +11,7 @@ import DeleteAccount from './pages/DeleteAccount'
 import Duel from './pages/Duel'
 import Join from './pages/Join'
 import Friend from './pages/Friend'
+import DailyChallenge from './pages/DailyChallenge'
 import NotFound from './pages/NotFound'
 
 const queryClient = new QueryClient()
@@ -33,6 +34,11 @@ export default function App() {
             <Route path="/duel/:id" element={<Duel />} />
             <Route path="/join/:code" element={<Join />} />
             <Route path="/friend/:code" element={<Friend />} />
+            {/* Prototipo del reto diario web. Sólo tiene contenido en dev: en
+                producción la página avisa de que hace falta el servidor, y el
+                tablero con sus soluciones no entra en el bundle. */}
+            <Route path="/reto" element={<DailyChallenge />} />
+            <Route path="/:lang/reto" element={<DailyChallenge />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

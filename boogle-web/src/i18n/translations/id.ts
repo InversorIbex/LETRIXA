@@ -2,17 +2,61 @@ import type { Translations } from '../types'
 
 export const id: Translations = {
   seo: {
-    title: 'LETRIXA — Game kata multipemain gratis',
-    description: 'Mainkan LETRIXA, game kata bergaya Boggle: temukan kata, duel 1v1, tantangan harian, dan liga. 12 bahasa, 100 pencapaian. Gratis di Google Play!',
-    keywords: 'permainan kata, game kata, permainan kata gratis, mencari kata, boggle, susun kata, game kata multipemain, tantangan kata harian, permainan kata online',
+    title: 'LETRIXA — Game Kata Gratis, Susun Kata Online Multiplayer',
+    description: 'Game kata gratis bahasa Indonesia: sambungkan huruf jadi kata, main online bareng teman, duel 1v1, tantangan harian, dan liga. Tanpa iklan dengan premium. 12 bahasa.',
+    keywords: 'game kata, game kata online, permainan kata, game susun kata, game susun kata online, game tebak kata, game tebak kata online bahasa indonesia, game susun kata indonesia, game kata gratis, permainan kata online, game kata multiplayer, boggle',
+  },
+  daily: {
+    nameLabel: 'Namamu',
+    nameHint: 'Disimpan hanya di perangkat ini.',
+    navCta: 'Main tantangan harian web',
+    loading: 'Memuat papan…',
+    timeLabel: 'Waktu',
+    pointsLabel: 'Poin',
+    wordsLabel: 'Kata',
+    tap: 'Ketuk',
+    drag: 'Geser',
+    sound: 'Suara',
+    muted: 'Bisu',
+    themeLight: 'Mode terang',
+    themeDark: 'Mode gelap',
+    home: '← Beranda',
+    hiddenLabel: 'Kata tersembunyi · 7 huruf',
+    hiddenBonusNow: 'bonus saat ini {b}',
+    hiddenNextIn: 'Huruf lain muncul dalam {s}s (bonus turun jadi {b}).',
+    hiddenNoMore: 'Tidak ada huruf lagi untuk dibuka.',
+    submit: 'Kirim',
+    clear: 'Hapus',
+    finishNow: 'Selesai sekarang',
+    restart: 'Ulangi (hanya prototipe)',
+    msgMin3: 'Minimal 3 huruf.',
+    msgAlready: '{w} sudah kamu dapat.',
+    msgNotInDict: '{w} tidak ada di kamus.',
+    msgHidden: 'Kata tersembunyi! +{p} dan bonus +{b}.',
+    msgSevenNotHidden: '{w}: 7 huruf, tapi bukan yang tersembunyi. +{p}',
+    msgPlain: '{w} +{p}',
+    helpTap: 'Ketuk huruf yang bersebelahan lalu tekan Kirim (atau ketuk lagi yang terakhir).',
+    helpDrag: 'Geser melewati huruf yang bersebelahan lalu lepas.',
+    foundTitle: 'Ditemukan · {n} dari {total}',
+    foundNone: 'Belum ada.',
+    endSummary: '{n} dari {total} kata · maksimal {max}',
+    endHiddenYes: 'kata tersembunyi ditemukan',
+    endHiddenNo: 'kamu tidak menemukan {w}',
+    endMissed: 'Yang terbaik yang terlewat',
+    endPitch: 'Di aplikasi ada 1 vs 1 waktu nyata, papan 4×4 sampai 6×6, rentetan harian, ELO, dan liga privat.',
+    boardTitle: 'Peringkat hari ini',
+    boardPlayer: 'Pemain',
+    boardPoints: 'Poin',
+    boardYou: 'Kamu',
+    boardSample: 'Data contoh: peringkat asli butuh server.',
   },
   nav: { privacy: 'Privasi', terms: 'Ketentuan', download: 'Unduh' },
   footer: { privacy: 'Kebijakan privasi', terms: 'Ketentuan', contact: 'Kontak' },
   hero: {
     badge: 'Tersedia di Google Play',
-    titleLine1: 'Temukan kata.',
-    titleLine2: 'Bersaing dengan teman.',
-    desc: 'Game kata modern bergaya Boggle dengan multipemain waktu nyata, duel 1v1, mode lawan bot, tantangan harian, dan liga privat. 12 bahasa, 100 pencapaian, peringkat global.',
+    titleLine1: 'Game kata gratis.',
+    titleLine2: 'Main bareng teman.',
+    desc: 'Game susun kata bergaya Boggle: sambungkan huruf di papan jadi kata, multipemain online waktu nyata, duel 1v1, mode lawan bot, tantangan harian, dan liga privat. 12 bahasa, 100 pencapaian, peringkat global.',
     ctaSecondary: 'Selengkapnya',
     scrollCue: 'Geser',
   },
@@ -276,7 +320,7 @@ Jika kamu orang tua/wali dan yakin anakmu memberi kami informasi pribadi, hubung
           body: `Jika ada pertanyaan tentang Kebijakan Privasi ini atau cara kami menangani datamu:
 
 Email: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Pengembang: Manuel López
 Lokasi: Ponferrada, Spanyol`,
@@ -357,7 +401,7 @@ Kami TIDAK bertanggung jawab atas kehilangan data akibat penghapusan aplikasi, g
         },
         {
           title: '9. Privasi',
-          body: `Privasimu penting. Baca Kebijakan Privasi kami untuk memahami data apa yang kami kumpulkan, cara kami menggunakannya, dan hakmu di bawah GDPR. Kebijakan Privasi adalah bagian tak terpisahkan dari Ketentuan ini: https://letrixa.vercel.app/privacy`,
+          body: `Privasimu penting. Baca Kebijakan Privasi kami untuk memahami data apa yang kami kumpulkan, cara kami menggunakannya, dan hakmu di bawah GDPR. Kebijakan Privasi adalah bagian tak terpisahkan dari Ketentuan ini: https://www.letrixa.app/privacy`,
         },
         {
           title: '10. Perubahan',
@@ -382,7 +426,7 @@ Penghapusan aplikasi akan menghapus semua data lokalmu. Untuk menghapus juga dat
           body: `Untuk pertanyaan tentang Syarat dan Ketentuan ini:
 
 Email: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Pengembang: Manuel López
 Lokasi: Ponferrada, Spanyol`,
