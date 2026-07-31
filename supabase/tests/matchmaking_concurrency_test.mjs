@@ -54,6 +54,7 @@ for (const f of [
   '034_bot_roster.sql',
   '035_matchmaking_rounds.sql',
   '039_matchmaking_cross_format.sql',
+  '044_elo_rounds.sql',
 ]) {
   await admin.query(readFileSync(`${MIG}/${f}`, 'utf8'));
 }

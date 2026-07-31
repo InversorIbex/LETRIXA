@@ -101,6 +101,7 @@ try {
     '034_bot_roster.sql',
     '035_matchmaking_rounds.sql',
     '039_matchmaking_cross_format.sql',
+    '044_elo_rounds.sql',
   ];
   for (const f of MIGRATIONS) {
     await db.query(readFileSync(`${MIG}/${f}`, 'utf8'));
@@ -189,6 +190,55 @@ try {
   (mrow[0]?.score_a === 8 && mrow[0]?.score_b === 1 && mrow[0]?.result_a === 'win')
     ? ok(`Marcador calculado en servidor: anfitrión ${mrow[0].score_a} — rival ${mrow[0].score_b} (${mrow[0].result_a})`)
     : bad(`Marcador servidor incorrecto: ${JSON.stringify(mrow[0])}`);
+
+  // ── ELO escala por rondas (migración 044) ─────────────────────────────────
+  // Multiplicador de suelo suave: 1r→0.6 … 5r→1.0. Con novatos (K=40) e iguales,
+  // una victoria a 5 rondas = round(40*1.0*0.5)=+20; a 1 ronda = round(40*0.6*0.5)=+12.
+  const mult1 = (await db.query('SELECT elo_rounds_multiplier(1) m')).rows[0].m;
+  const mult5 = (await db.query('SELECT elo_rounds_multiplier(5) m')).rows[0].m;
+  (Number(mult1) === 0.6 && Number(mult5) === 1.0)
+    ? ok(`Multiplicador por rondas: 1r=${mult1}, 5r=${mult5}`)
+    : bad(`Multiplicador por rondas inesperado: 1r=${mult1}, 5r=${mult5}`);
+
+  const D = await mk('DAN-4DD');
+  const E = await mk('EVA-5EE');
+  // Partida a 1 RONDA (13.º argumento = p_rounds): victoria de D sobre E.
+  await db.query(
+    `SELECT * FROM record_match('realtime','es',$1,50,30,$2,NULL,NULL,4,NULL,TRUE,'ROUND1',1)`,
+    [D, E]);
+  const [ed1, ee1] = [await eloOf(D), await eloOf(E)];
+  (ed1 === 1012 && ee1 === 988)
+    ? ok(`1 ronda (K=40, mult 0.6): D ${ed1} (+12), E ${ee1} (−12)`)
+    : bad(`ELO por rondas inesperado a 1 ronda: D=${ed1}, E=${ee1}`);
+
+  // Misma pareja a 5 RONDAS mueve más. Reiniciamos su ELO/partidas para que la
+  // comparación sea limpia (tras la de 1 ronda ya no estaban igualados). 2.ª
+  // partida contra el mismo rival, aún dentro del anti-farmeo (3/día).
+  await db.query('UPDATE public_players SET elo=1000, elo_matches=0 WHERE id = ANY($1)', [[D, E]]);
+  await db.query(
+    `SELECT * FROM record_match('realtime','es',$1,50,30,$2,NULL,NULL,4,NULL,TRUE,'ROUND5',5)`,
+    [D, E]);
+  const [ed2, ee2] = [await eloOf(D), await eloOf(E)];
+  (ed2 === 1020 && ee2 === 980)
+    ? ok(`5 rondas (K=40, mult 1.0): D ${ed2} (+20) > +12 de 1 ronda`)
+    : bad(`ELO por rondas inesperado a 5 rondas: D=${ed2}, E=${ee2}`);
+
+  // record_realtime_match toma las rondas de la sala (total_rounds).
+  await db.query(`INSERT INTO game_rooms (code, host_id, board_size, language, status, total_rounds)
+                  VALUES ('RTR1', $1, 4, 'es', 'finished', 1)`, [D]);
+  await db.query(`INSERT INTO room_players (room_code, player_id, player_name, is_host)
+                  VALUES ('RTR1', $1, 'DAN', TRUE), ('RTR1', $2, 'EVA', FALSE)`, [D, E]);
+  await db.query(`INSERT INTO player_words (room_code, round_number, player_id, word) VALUES
+    ('RTR1', 1, $1, 'PERRO'), ('RTR1', 1, $2, 'SOL')`, [D, E]);
+  const edBefore = await eloOf(D);
+  await db.query(`SELECT * FROM record_realtime_match('RTR1')`);
+  const edAfter = await eloOf(D);
+  // 3.ª partida D–E del día: sigue puntuando (límite 3). Gana D; a 1 ronda el
+  // delta (positivo) es menor que los 20 de una a 5 rondas.
+  const gained = edAfter - edBefore;
+  (gained > 0 && gained < 20)
+    ? ok(`record_realtime_match usa total_rounds de la sala (1 ronda → +${gained}, < 20)`)
+    : bad(`record_realtime_match no escaló por rondas de la sala: +${gained}`);
 
   // ── Emparejamiento: dos jugadores buscando → UNA sala, no dos ─────────────
   // Estado limpio: los bloques anteriores han movido los ELO y podrían dejar
@@ -339,17 +389,17 @@ try {
   const canExec = async (role, fn) => (await db.query(
     `SELECT has_function_privilege($1, $2, 'EXECUTE') AS ok`, [role, fn])).rows[0].ok;
   const checks = [
-    ['anon', 'record_match(text,text,uuid,int,int,uuid,text,int,int,uuid,boolean,text)'],
+    ['anon', 'record_match(text,text,uuid,int,int,uuid,text,int,int,uuid,boolean,text,int)'],
     ['anon', 'find_match(uuid,text,int,int,text,text,uuid[])'],
     ['anon', 'apply_competitive_delta(uuid,bigint)'],
-    ['authenticated', 'record_match(text,text,uuid,int,int,uuid,text,int,int,uuid,boolean,text)'],
+    ['authenticated', 'record_match(text,text,uuid,int,int,uuid,text,int,int,uuid,boolean,text,int)'],
   ];
   let allLocked = true;
   for (const [role, fn] of checks) {
     if (await canExec(role, fn)) { allLocked = false; bad(`${role} PUEDE ejecutar ${fn.split('(')[0]}`); }
   }
   if (allLocked) ok('Permisos: anon/authenticated NO pueden ejecutar los RPC de puntuación');
-  (await canExec('service_role', 'record_match(text,text,uuid,int,int,uuid,text,int,int,uuid,boolean,text)'))
+  (await canExec('service_role', 'record_match(text,text,uuid,int,int,uuid,text,int,int,uuid,boolean,text,int)'))
     ? ok('Permisos: service_role sí puede (Edge Functions)')
     : bad('service_role no puede ejecutar record_match');
 

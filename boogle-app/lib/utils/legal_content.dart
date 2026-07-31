@@ -323,7 +323,7 @@ Si tu es parent/tuteur et que tu penses que ton enfant nous a fourni des informa
     ['''10. Contact''', '''Si tu as des questions sur cette politique de confidentialité ou sur la façon dont nous traitons tes données :
 
 E-mail : letrixagame@gmail.com
-Web : https://letrixa.vercel.app/
+Web : https://www.letrixa.app/
 
 Développeur : Manuel López
 Localisation : Ponferrada, Espagne'''],
@@ -422,7 +422,7 @@ Wenn du Elternteil/Erziehungsberechtigter bist und glaubst, dass dein Kind uns p
     ['''10. Kontakt''', '''Wenn du Fragen zu dieser Datenschutzerklärung oder zum Umgang mit deinen Daten hast:
 
 E-Mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Entwickler: Manuel López
 Standort: Ponferrada, Spanien'''],
@@ -521,7 +521,7 @@ Se você é pai/mãe/responsável e acredita que seu filho nos forneceu informa�
     ['''10. Contato''', '''Se tiver dúvidas sobre esta Política de Privacidade ou sobre como tratamos seus dados:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Desenvolvedor: Manuel López
 Local: Ponferrada, Espanha'''],
@@ -620,7 +620,7 @@ Se você é pai/mãe/responsável e acredita que seu filho nos forneceu informa�
     ['''10. Contato''', '''Se tiver dúvidas sobre esta Política de Privacidade ou sobre como tratamos seus dados:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Desenvolvedor: Manuel López
 Local: Ponferrada, Espanha'''],
@@ -719,7 +719,7 @@ Se sei un genitore/tutore e ritieni che tuo figlio ci abbia fornito informazioni
     ['''10. Contatto''', '''Se hai domande su questa Informativa sulla privacy o su come gestiamo i tuoi dati:
 
 Email: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Sviluppatore: Manuel López
 Sede: Ponferrada, Spagna'''],
@@ -818,7 +818,7 @@ Ben je ouder/voogd en denk je dat je kind ons persoonlijke informatie heeft vers
     ['''10. Contact''', '''Als je vragen hebt over dit privacybeleid of over hoe we je gegevens behandelen:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Ontwikkelaar: Manuel López
 Locatie: Ponferrada, Spanje'''],
@@ -917,7 +917,7 @@ Jika kamu orang tua/wali dan yakin anakmu memberi kami informasi pribadi, hubung
     ['''10. Kontak''', '''Jika ada pertanyaan tentang Kebijakan Privasi ini atau cara kami menangani datamu:
 
 Email: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Pengembang: Manuel López
 Lokasi: Ponferrada, Spanyol'''],
@@ -1016,7 +1016,7 @@ Ebeveyn/veli isen ve çocuğunun bize kişisel bilgi verdiğini düşünüyorsan
     ['''10. İletişim''', '''Bu Gizlilik Politikası veya verilerini nasıl işlediğimiz hakkında sorun varsa:
 
 E-posta: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Geliştirici: Manuel López
 Konum: Ponferrada, İspanya'''],
@@ -1115,7 +1115,7 @@ Jeśli jesteś rodzicem/opiekunem i uważasz, że twoje dziecko przekazało nam 
     ['''10. Kontakt''', '''Jeśli masz pytania dotyczące niniejszej Polityki prywatności lub sposobu przetwarzania twoich danych:
 
 E-mail: letrixagame@gmail.com
-Web: https://letrixa.vercel.app/
+Web: https://www.letrixa.app/
 
 Deweloper: Manuel López
 Lokalizacja: Ponferrada, Hiszpania'''],

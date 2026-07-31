@@ -78,73 +78,80 @@ serve(async (req) => {
       );
     }
 
-    // ── DAILY (últimos 7 días) ───────────────────────────────────────────────
+    // ── DAILY — Reto diario ACUMULADO DE LA TEMPORADA (migración 045) ────────
+    // Antes era una ventana móvil de 7 días sumando `daily_scores`: la
+    // puntuación bajaba sola cada día que salía de la ventana, y no había forma
+    // de leer el ranking. Ahora la lleva la vista `ranking_challenge_season`,
+    // que acumula toda la temporada y se reinicia sola al empezar la siguiente
+    // (filas nuevas por `season_id`).
     if (type === "daily") {
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      const sevenDaysAgoStr = sevenDaysAgo.toISOString().substring(0, 10);
+      const { data: season } = await supabase
+        .from("seasons")
+        .select("id")
+        .eq("is_active", true)
+        .maybeSingle();
 
-      const { data: rawRows, error } = await supabase
-        .from("daily_scores")
-        .select("player_id, challenge_pts, challenge_attempt, challenge_time_s, date")
-        .eq("language", language)
-        .gte("date", sevenDaysAgoStr)
-        .gt("challenge_pts", 0);
-
-      if (error) throw error;
-
-      // Agrupar por player_id sumando challenge_pts
-      const grouped: Record<string, { player_id: string; total_pts: number; days_played: number }> = {};
-      for (const row of rawRows ?? []) {
-        if (!grouped[row.player_id]) {
-          grouped[row.player_id] = { player_id: row.player_id, total_pts: 0, days_played: 0 };
-        }
-        grouped[row.player_id].total_pts += row.challenge_pts;
-        grouped[row.player_id].days_played += 1;
-      }
-
-      const playerIds = Object.keys(grouped);
-
-      if (playerIds.length === 0) {
+      if (!season) {
         return new Response(
           JSON.stringify({ entries: [], my_rank: null }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } },
         );
       }
 
-      const { data: players } = await supabase
-        .from("public_players")
-        .select("id, display_name, current_league")
-        .in("id", playerIds);
+      const { data: rows, error } = await supabase
+        .from("ranking_challenge_season")
+        .select(
+          "player_id, display_name, avatar, current_league, total_pts, days_played, best_pts, perfect_days, rank_in_language",
+        )
+        .eq("season_id", season.id)
+        .eq("language", language)
+        .lte("rank_in_language", limit)
+        .order("rank_in_language");
 
-      const entries = (players ?? [])
-        .map((p) => ({
-          display_name: p.display_name,
-          current_league: p.current_league,
-          challenge_pts: grouped[p.id]?.total_pts ?? 0,
-          days_played: grouped[p.id]?.days_played ?? 0,
-          challenge_attempt: null,
-        }))
-        .sort((a, b) => b.challenge_pts - a.challenge_pts)
-        .slice(0, limit)
-        .map((e, i) => ({ ...e, rank_today: i + 1 }));
+      if (error) throw error;
+
+      // `challenge_pts` / `rank_today` se mantienen como nombres de campo por
+      // compatibilidad con las versiones de la app ya publicadas; lo que
+      // contienen ahora es el acumulado y el puesto de la temporada.
+      const entries = (rows ?? []).map((r) => ({
+        player_id:      r.player_id,
+        display_name:   r.display_name,
+        avatar:         r.avatar,
+        current_league: r.current_league,
+        challenge_pts:  r.total_pts,
+        days_played:    r.days_played,
+        best_pts:       r.best_pts,
+        perfect_days:   r.perfect_days,
+        rank_today:     r.rank_in_language,
+        challenge_attempt: null,
+      }));
 
       let myDailyRank = null;
-      if (playerId && grouped[playerId]) {
-        const myEntry = entries.find((e) =>
-          playerIds.indexOf(playerId) >= 0 &&
-          grouped[playerId] != null &&
-          e.challenge_pts === grouped[playerId].total_pts
-        );
-        myDailyRank = {
-          challenge_pts: grouped[playerId].total_pts,
-          days_played: grouped[playerId].days_played,
-          rank_today: myEntry?.rank_today ?? null,
-        };
+      if (playerId) {
+        const { data: mine } = await supabase
+          .from("ranking_challenge_season")
+          .select(
+            "total_pts, days_played, best_pts, perfect_days, rank_in_language, current_league",
+          )
+          .eq("season_id", season.id)
+          .eq("language", language)
+          .eq("player_id", playerId)
+          .maybeSingle();
+
+        if (mine) {
+          myDailyRank = {
+            challenge_pts:  mine.total_pts,
+            days_played:    mine.days_played,
+            best_pts:       mine.best_pts,
+            perfect_days:   mine.perfect_days,
+            current_league: mine.current_league,
+            rank_today:     mine.rank_in_language,
+          };
+        }
       }
 
       return new Response(
-        JSON.stringify({ entries, my_rank: myDailyRank }),
+        JSON.stringify({ entries, my_rank: myDailyRank, season_id: season.id }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

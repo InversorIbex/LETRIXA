@@ -69,7 +69,10 @@
                  con respuesta 200 directa (sin redirect). OJO: NO añadir aquí
                  el apex letrixa.app — redirige 308 a www y su verificación
                  fallaría, lo que en Android 12+ invalida TODOS los App Links
-                 de la app. -->
+                 de la app. Por lo mismo, boogle-web/vercel.json redirige los
+                 dominios *.vercel.app al host canónico PERO deja fuera
+                 /.well-known/: si el assetlinks.json de letrixa.vercel.app
+                 respondiera con redirect, se caerían todos los App Links. -->
             <intent-filter
                 android:autoVerify="true">
                 <action

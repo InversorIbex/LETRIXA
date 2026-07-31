@@ -9,6 +9,7 @@ import '../services/ranking_service.dart';
 import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../models/achievement.dart';
+import '../models/game_room.dart';
 
 class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
@@ -23,8 +24,9 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
   bool _isLoading = true;
   int _totalPoints = 0;
   double _progressPercentage = 0.0;
-  // Insignias de fin de temporada (league_history vía edge function).
-  List<SeasonBadge> _seasonBadges = [];
+  // Insignias de fin de temporada: ranking global (league_history) y reto
+  // diario (challenge_season_scores), vía edge function get-my-badges.
+  MyBadges _badges = const MyBadges();
   bool _isLoadingBadges = true;
 
   @override
@@ -48,7 +50,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
     final badges = await SeasonBadgeService.fetchMyBadges(playerId);
     if (!mounted) return;
     setState(() {
-      _seasonBadges = badges;
+      _badges = badges;
       _isLoadingBadges = false;
     });
   }
@@ -599,7 +601,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
           ),
           const SizedBox(height: 20),
 
-          if (_seasonBadges.isEmpty)
+          if (_badges.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Column(
@@ -618,10 +620,192 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
                 ],
               ),
             )
-          else
-            ..._seasonBadges.map((b) => _buildBadgeCard(b, l10n)),
+          else ...[
+            // Dos competiciones distintas y con reglas distintas (el global da
+            // hasta el 10º; el reto solo al podio), así que van separadas: una
+            // lista mezclada haría pensar que se ganan igual.
+            if (_badges.challenge.isNotEmpty) ...[
+              _buildBadgeSectionTitle(
+                  '🏅', l10n.translate('badgesChallengeSection')),
+              ..._badges.challenge.map((b) => _buildChallengeBadgeCard(b, l10n)),
+              const SizedBox(height: 8),
+            ],
+            if (_badges.league.isNotEmpty) ...[
+              _buildBadgeSectionTitle(
+                  '🌍', l10n.translate('badgesGlobalSection')),
+              ..._badges.league.map((b) => _buildBadgeCard(b, l10n)),
+            ],
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _buildBadgeSectionTitle(String emoji, String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Text(emoji, style: const TextStyle(fontSize: 15)),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              height: 1,
+              color: Colors.white.withValues(alpha: 0.15),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Bandera del idioma en el que se ganó la insignia. En BD el idioma se
+  /// guarda como nombre del enum ('enUS'), pero hay filas antiguas con el
+  /// código de locale ('en_US'): se aceptan los dos. Null si no se reconoce.
+  String? _languageFlag(String code) {
+    if (code.isEmpty) return null;
+    for (final l in GameLanguage.values) {
+      if (l.name == code) return l.flag;
+    }
+    final norm = code.replaceAll('-', '_');
+    for (final l in GameLanguage.values) {
+      if (l.localeCode == norm) return l.flag;
+    }
+    return null;
+  }
+
+  /// Insignia del reto diario: además de la medalla enseña las cifras de la
+  /// temporada (retos, mejor reto, perfectos), que es lo que la convierte en
+  /// un dato de estadísticas y no solo en un adorno.
+  Widget _buildChallengeBadgeCard(ChallengeBadge badge, AppLocalizations l10n) {
+    Color badgeColor;
+    switch (badge.badge) {
+      case 'gold':
+        badgeColor = const Color(0xFFFFD700);
+        break;
+      case 'silver':
+        badgeColor = const Color(0xFFC0C0C0);
+        break;
+      default:
+        badgeColor = const Color(0xFFCD7F32);
+    }
+
+    final flag = _languageFlag(badge.language);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            badgeColor.withValues(alpha: 0.28),
+            Colors.white.withValues(alpha: 0.06),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.6), width: 2),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(badge.medalEmoji,
+                      style: const TextStyle(fontSize: 30)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      flag != null
+                          ? '${badge.seasonName}  $flag'
+                          : badge.seasonName,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      badge.finalRank != null
+                          ? '${l10n.translate('seasonBadgesRank')} #${badge.finalRank} · ${badge.totalPts} ${l10n.translate('rankingsPtsChallenge')}'
+                          : '${badge.totalPts} ${l10n.translate('rankingsPtsChallenge')}',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Colors.white.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _badgeStat('📅', '${badge.daysPlayed}',
+                    l10n.translate('rankingsChallengeDays')),
+              ),
+              Expanded(
+                child: _badgeStat('⭐', '${badge.bestPts}',
+                    l10n.translate('rankingsChallengeBest')),
+              ),
+              Expanded(
+                child: _badgeStat('🎯', '${badge.perfectDays}',
+                    l10n.translate('rankingsChallengePerfect')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _badgeStat(String emoji, String value, String label) {
+    return Column(
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 14)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.6),
+            fontSize: 10,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 
