@@ -5,7 +5,7 @@
 **LETRIXA** es un juego multijugador de busqueda de palabras en tablero (estilo Boggle) para Android. Los jugadores forman palabras conectando letras adyacentes en un tablero de NxN. Soporta tres modos principales: **multijugador en tiempo real**, **practica en solitario** y **reto diario** (estilo Wordle para palabras de 7 letras).
 
 - **Nombre del paquete**: `com.letrixa.app`
-- **Version**: 1.5.0+23
+- **Version**: 1.5.1+24
 - **Plataforma**: Android (iOS desactivado intencionalmente)
 - **Publico objetivo**: Jugadores de palabras multijugador, 7 idiomas soportados
 
@@ -514,7 +514,7 @@ flutter doctor -v
 - IDs por defecto en `lib/app_config.dart` y `gradle.properties` son los de **TEST** de Google.
 - Para release: pasar IDs reales con `--dart-define=ADMOB_BANNER_ID=...`, `--dart-define=ADMOB_INTERSTITIAL_ID=...` y `-PADMOB_APP_ID=ca-app-pub-XXXX~YYYY`.
 - `AdService.initialize()` loggea si está en TEST o PROD para verificar.
-- `boogle-web/public/app-ads.txt` (no `ads.txt` — Android/iOS usa la spec de IAB para apps móviles) ya tiene el Publisher ID. Tras desplegar la web, comprobar https://letrixa.vercel.app/app-ads.txt y registrar el host como "developer website" en Play Console; AdMob lo rastrea desde ahí.
+- `boogle-web/public/app-ads.txt` (no `ads.txt` — Android/iOS usa la spec de IAB para apps móviles) ya tiene el Publisher ID. Tras desplegar la web, comprobar https://www.letrixa.app/app-ads.txt y registrar el host como "developer website" en Play Console; AdMob lo rastrea desde ahí.
 
 ### Iconos y splash
 - Icono fuente: `assets/images/icono_launch.png` (1024x1024).
@@ -536,8 +536,8 @@ flutter doctor -v
 - Pegar en Play Console → Crecimiento → Presencia en la tienda → Detalles principales / traducciones.
 
 ### Privacy y términos públicos
-- Política de privacidad: https://letrixa.vercel.app/privacy
-- Términos: https://letrixa.vercel.app/terms
+- Política de privacidad: https://www.letrixa.app/privacy
+- Términos: https://www.letrixa.app/terms
 - Pegar la URL de privacy en Play Console → Política → Política de privacidad.
 
 ### Auto-cierre de ligas vencidas
