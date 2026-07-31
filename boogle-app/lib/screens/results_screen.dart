@@ -29,6 +29,13 @@ class ResultsScreen extends StatefulWidget {
 
 class _ResultsScreenState extends State<ResultsScreen>
     with TickerProviderStateMixin, AchievementCheckerMixin {
+  /// Sombra oscura para los nombres blancos: el fondo de resultados es un
+  /// degradado neón (incluye una banda lima muy clara) sobre el que el blanco
+  /// puro pierde contraste. La sombra garantiza legibilidad en cualquier banda.
+  static const List<Shadow> _nameShadows = [
+    Shadow(color: Color(0xB3000000), blurRadius: 4, offset: Offset(0, 1)),
+  ];
+
   late AnimationController _scaleController;
   late AnimationController _slideController;
   late Animation<double> _scaleAnimation;
@@ -421,6 +428,22 @@ class _ResultsScreenState extends State<ResultsScreen>
               ),
             ),
           ],
+          // Mientras esperamos ACTIVAMENTE la confirmación del servidor, un
+          // puntito de "sincronizando" discreto: el número ya es correcto casi
+          // siempre. Si estamos sin conexión (reporte encolado), no giramos para
+          // siempre: la estimación se queda y se registra al reconectar.
+          if (gameProvider.rankedEloIsEstimate &&
+              !gameProvider.rankedReportPending) ...[
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 12,
+              height: 12,
+              child: CircularProgressIndicator(
+                strokeWidth: 1.6,
+                color: Colors.white.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -633,6 +656,9 @@ class _ResultsScreenState extends State<ResultsScreen>
             color: Colors.white,
             fontSize: isCurrentPlayer ? 14 : 12,
             fontWeight: isCurrentPlayer ? FontWeight.bold : FontWeight.w600,
+            // El fondo es un degradado neón (incluye una banda lima muy clara):
+            // sin sombra, el blanco se pierde sobre ella. Ver _nameShadows.
+            shadows: _nameShadows,
           ),
           textAlign: TextAlign.center,
           maxLines: 1,
@@ -801,6 +827,7 @@ class _ResultsScreenState extends State<ResultsScreen>
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
+                                  shadows: _nameShadows,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),

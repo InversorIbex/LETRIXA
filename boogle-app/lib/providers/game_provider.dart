@@ -11,6 +11,7 @@ import '../services/stats_service.dart';
 import '../services/dictionary_service.dart';
 import '../services/audio_service.dart';
 import '../utils/constants.dart';
+import '../utils/elo_estimator.dart';
 import '../services/game_limit_service.dart';
 import '../services/matchmaking_service.dart';
 import '../services/reconnection_service.dart';
@@ -53,6 +54,18 @@ class GameProvider with ChangeNotifier {
   bool _isRankedMatch = false;
   MatchEloResult? _rankedEloResult;
 
+  /// El [_rankedEloResult] actual es una ESTIMACIÓN en cliente (mostrada al
+  /// instante al terminar), aún no confirmada por el servidor. Pasa a `false`
+  /// cuando llega el valor real y lo reemplaza.
+  bool _rankedEloIsEstimate = false;
+
+  /// ELO y nº de partidas del jugador local al EMPEZAR la partida puntuable, y
+  /// ELO del rival. Se capturan al enganchar la sala para poder estimar el
+  /// resultado sin una llamada de red al terminar. Ver [EloEstimator].
+  int? _myEloBefore;
+  int _myMatchesBefore = 0;
+  int _opponentEloBefore = 1000;
+
   /// El reporte de ELO no llegó al servidor (sin conexión) y quedó encolado para
   /// reintentarse. Lo consume la pantalla de resultados para avisar al jugador.
   bool _rankedReportPending = false;
@@ -83,6 +96,10 @@ class GameProvider with ChangeNotifier {
   /// no haya terminado (o si la sala no era puntuable).
   MatchEloResult? get rankedEloResult => _rankedEloResult;
   bool get rankedReportPending => _rankedReportPending;
+
+  /// `true` mientras el ELO mostrado sea la estimación en cliente y no el valor
+  /// confirmado por el servidor.
+  bool get rankedEloIsEstimate => _rankedEloIsEstimate;
 
   /// Players enriched with scores and total words (use for results screen)
   List<Player> get playersWithScores {
@@ -127,7 +144,11 @@ class GameProvider with ChangeNotifier {
     // emparejamiento, hay que olvidar la marca o la siguiente heredaría el ELO.
     _isRankedMatch = false;
     _rankedEloResult = null;
+    _rankedEloIsEstimate = false;
     _rankedReportPending = false;
+    _myEloBefore = null;
+    _myMatchesBefore = 0;
+    _opponentEloBefore = 1000;
   }
 
   /// Limpia partidas antiguas o terminadas (más de 1 hora)
@@ -394,18 +415,40 @@ class GameProvider with ChangeNotifier {
   ///
   /// Marca la sala como PUNTUABLE: al terminar, la partida se registra y mueve
   /// el ELO de la Liga (ver [_reportRankedMatch]).
-  Future<void> attachToMatchedRoom(String roomCode, String playerId) async {
+  Future<void> attachToMatchedRoom(
+    String roomCode,
+    String playerId, {
+    int opponentElo = 1000,
+  }) async {
     _resetGameSessionState();
 
     _currentPlayerId = playerId;
     _isRankedMatch = true;
     _rankedEloResult = null;
+    _opponentEloBefore = opponentElo;
 
     final response =
         await _supabase.from('game_rooms').select().eq('code', roomCode).single();
     _currentRoom = GameRoom.fromJson(response);
     _boardSize = _currentRoom!.boardSize;
     _roomCode = roomCode;
+
+    // Mi ELO y nº de partidas AL EMPEZAR: los guardamos ahora para poder estimar
+    // el resultado al instante al terminar, sin una llamada de red. Best-effort:
+    // si falla, la estimación cae a 1000/0 y el servidor la corrige igual.
+    try {
+      final me = await _supabase
+          .from('public_players')
+          .select('elo, elo_matches')
+          .eq('id', playerId)
+          .maybeSingle();
+      if (me != null) {
+        _myEloBefore = (me['elo'] as num?)?.toInt() ?? 1000;
+        _myMatchesBefore = (me['elo_matches'] as num?)?.toInt() ?? 0;
+      }
+    } catch (e) {
+      debugPrint('attachToMatchedRoom: no se pudo leer mi ELO: $e');
+    }
 
     await _loadPlayers(roomCode);
     _subscribeToRoomUpdates(roomCode);
@@ -588,6 +631,11 @@ class GameProvider with ChangeNotifier {
 
     unawaited(clearRejoinable()); // la partida acabó: ya no hay nada que reenganchar
 
+    // ELO al INSTANTE: estimamos el resultado con los datos ya en memoria para
+    // que la pantalla de resultados enseñe "ELO X (+/-Y)" sin esperar a la red.
+    // El servidor lo confirma después (ver _reportRankedMatch).
+    _estimateRankedElo();
+
     await _saveGameStats(); // local (SharedPreferences), instantáneo
     notifyListeners();      // → game_screen navega a /results ya
 
@@ -625,11 +673,49 @@ class GameProvider with ChangeNotifier {
   /// reconectar/reabrir la app: así el ELO ya no se pierde en silencio. El flag
   /// `_rankedReportPending` alimenta el aviso "se registrará al reconectar" de la
   /// pantalla de resultados.
+  /// Estimación en cliente del ELO tras la partida, para enseñarlo al instante.
+  /// Solo aplica a partidas puntuables (emparejamiento) y si pudimos leer mi ELO
+  /// al empezar. El valor real del servidor lo reemplaza en [_reportRankedMatch].
+  void _estimateRankedElo() {
+    if (!_isRankedMatch || _myEloBefore == null || _currentPlayerId == null) {
+      return;
+    }
+    final myScore = _playerScores[_currentPlayerId] ?? 0;
+    int opponentScore = 0;
+    for (final entry in _playerScores.entries) {
+      if (entry.key != _currentPlayerId) {
+        opponentScore = entry.value;
+        break;
+      }
+    }
+    final delta = EloEstimator.estimateDelta(
+      myElo: _myEloBefore!,
+      opponentElo: _opponentEloBefore,
+      myMatches: _myMatchesBefore,
+      myScore: myScore,
+      opponentScore: opponentScore,
+      rounds: totalRounds,
+    );
+    _rankedEloResult = MatchEloResult(
+      elo: _myEloBefore! + delta,
+      eloDelta: delta,
+      rated: true,
+    );
+    _rankedEloIsEstimate = true;
+  }
+
   Future<void> _reportRankedMatch() async {
     if (!_isRankedMatch || _currentRoom == null) return;
     final roomCode = _currentRoom!.code;
     try {
-      _rankedEloResult = await MatchmakingService.reportRealtimeMatch(roomCode);
+      final result = await MatchmakingService.reportRealtimeMatch(roomCode);
+      // El servidor es la autoridad: su valor reemplaza la estimación. Pero si
+      // devuelve elo null (sala ya limpiada / sin registrar) y teníamos una
+      // estimación válida, la conservamos en vez de dejar la pantalla en blanco.
+      if (result.elo != null || _rankedEloResult == null) {
+        _rankedEloResult = result;
+        _rankedEloIsEstimate = false;
+      }
       _rankedReportPending = false;
       await MatchmakingService.clearPendingReport(roomCode);
       debugPrint('🏆 Partida registrada: ELO ${_rankedEloResult?.elo} '

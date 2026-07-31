@@ -353,7 +353,8 @@ class _MatchmakingScreenState extends State<MatchmakingScreen>
 
     try {
       await _consumeQuota();
-      await game.attachToMatchedRoom(m.roomCode, playerId);
+      await game.attachToMatchedRoom(m.roomCode, playerId,
+          opponentElo: m.opponentElo);
 
       if (!mounted) return;
       Navigator.pushReplacement(
