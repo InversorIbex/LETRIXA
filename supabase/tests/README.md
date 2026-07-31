@@ -34,6 +34,12 @@ que estuvo desplegada sin una sola prueba porque la lista se quedó en la 034.
 - `matchmaking_concurrency_test.mjs` — 12 jugadores llamando a `find_match` a la
   vez desde conexiones distintas. Comprueba lo único que de verdad importa del
   emparejador: que dos jugadores que se buscan **no acaben en salas distintas**.
+- `challenge_season_test.mjs` — ranking del reto diario por temporada (045):
+  que la puntuación **acumule y nunca baje** (el bug de la ventana de 7 días),
+  que un reintento del mismo día no cuente dos veces, el tope de 135 por reto,
+  el orden y la numeración por idioma, y que al cerrar temporada el TOP 3 de
+  **cada idioma** reciba insignia y la temporada nueva empiece a cero sin
+  borrar el histórico.
 
 Estas pruebas ya han cazado un bug que ni el parser de PostgreSQL ni el análisis
 estático podían ver: una variable `code` dentro de `mm_generate_room_code()` era

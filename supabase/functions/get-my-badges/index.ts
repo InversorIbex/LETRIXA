@@ -1,8 +1,11 @@
 // get-my-badges
-// Devuelve las insignias de fin de temporada de un jugador, leídas de
-// `league_history` (poblada por `close_season_manually`). Cada temporada que
-// cierra otorga una insignia gold/silver/bronze a los top 1 / top 3 / top 10
-// por idioma. La app las muestra en la pantalla de Logros.
+// Devuelve las insignias de fin de temporada de un jugador. Son dos
+// competiciones distintas y se devuelven en dos listas:
+//   • `badges`            → ranking global, de `league_history`: gold/silver/
+//                           bronze a los top 1 / top 3 / top 10 por idioma.
+//   • `challenge_badges`  → reto diario, de `challenge_season_scores` (045):
+//                           solo el PODIO (top 3) de cada idioma.
+// Ambas las puebla `close_season_manually`. La app las muestra en Logros.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -53,6 +56,7 @@ serve(async (req) => {
       // `seasons` puede venir como objeto o array según la relación.
       const season = Array.isArray(row.seasons) ? row.seasons[0] : row.seasons;
       return {
+        kind: "league",
         season_id: row.season_id,
         season_name: season?.name ?? `Temporada ${row.season_id}`,
         season_ends_at: season?.ends_at ?? null,
@@ -63,8 +67,39 @@ serve(async (req) => {
       };
     });
 
+    // Insignias del RETO DIARIO (migración 045): podio por idioma al cerrar la
+    // temporada. Van en la misma lista con `kind: "challenge"` para que la app
+    // las pinte distinto sin necesitar otra llamada.
+    const { data: chData, error: chError } = await supabase
+      .from("challenge_season_scores")
+      .select(
+        "season_id, language, final_rank, badge, total_pts, days_played, best_pts, perfect_days, seasons(name, ends_at)",
+      )
+      .eq("player_id", playerId)
+      .not("badge", "is", null)
+      .order("season_id", { ascending: false });
+
+    if (chError) throw chError;
+
+    const challengeBadges = (chData ?? []).map((row) => {
+      const season = Array.isArray(row.seasons) ? row.seasons[0] : row.seasons;
+      return {
+        kind: "challenge",
+        season_id: row.season_id,
+        season_name: season?.name ?? `Temporada ${row.season_id}`,
+        season_ends_at: season?.ends_at ?? null,
+        language: row.language,
+        final_rank: row.final_rank,
+        badge: row.badge,
+        season_score: row.total_pts,
+        days_played: row.days_played,
+        best_pts: row.best_pts,
+        perfect_days: row.perfect_days,
+      };
+    });
+
     return new Response(
-      JSON.stringify({ badges }),
+      JSON.stringify({ badges, challenge_badges: challengeBadges }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {

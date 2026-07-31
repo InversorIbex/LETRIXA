@@ -299,6 +299,32 @@ serve(async (req) => {
       }
     }
 
+    // Acumulado del RETO DIARIO por temporada (migración 045). El ranking del
+    // reto ya no es una ventana móvil de 7 días —que hacía BAJAR la puntuación
+    // al pasar los días—, sino la suma de toda la temporada. Vive en su propia
+    // tabla porque `daily_scores` se purga a los 30 días y la temporada dura 90.
+    let challengeSeasonTotal: number | null = null;
+    if (mode === "challenge" && points > 0) {
+      try {
+        const { data: total, error: seasonErr } = await supabase.rpc(
+          "add_challenge_season_points",
+          {
+            p_player_id: player_id,
+            p_language:  language,
+            p_pts:       points,
+            p_date:      date,
+            p_attempt:   body.challenge_attempt ?? null,
+          },
+        );
+        if (seasonErr) throw seasonErr;
+        challengeSeasonTotal = typeof total === "number" ? total : null;
+      } catch (e) {
+        // No es fatal: el reto ya está guardado en daily_scores y los puntos
+        // globales ya se han sumado. Solo se pierde el acumulado del ranking.
+        console.error("add_challenge_season_points error:", e);
+      }
+    }
+
     // Penalización competitiva por terminar ÚLTIMO en multijugador RT (-10 por
     // partida), con SUELO de liga (perder nunca baja de liga). Se aplica aunque
     // los puntos del envío sean 0. Solo afecta a season_score (no a leagues
@@ -323,7 +349,14 @@ serve(async (req) => {
       .update({ last_played_at: new Date().toISOString() })
       .eq("id", player_id);
 
-    return jsonResponse({ ok: true, mode, points });
+    return jsonResponse({
+      ok: true,
+      mode,
+      points,
+      ...(challengeSeasonTotal !== null
+        ? { challenge_season_pts: challengeSeasonTotal }
+        : {}),
+    });
   } catch (e) {
     console.error("submit-daily-score error:", e);
     return jsonResponse({ error: String(e) }, 500);

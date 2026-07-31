@@ -656,6 +656,10 @@ class RankingScreenState extends State<RankingScreen>
               ),
               tabs: [
                 Tab(text: l10n.translate('rankingsGlobal')),
+                // La clave se llama `...7d` de cuando el ranking era una
+                // ventana de 7 días (045 lo pasó a acumulado de temporada). El
+                // texto traducido es "Reto diario" en los 12 idiomas; se
+                // conserva el nombre de la clave para no romper nada.
                 Tab(text: l10n.translate('rankingsDaily7d')),
                 Tab(text: l10n.translate('rankingsMyLeague')),
               ],
@@ -773,6 +777,11 @@ class RankingScreenState extends State<RankingScreen>
         slivers: [
           if (result.myRank != null || result.myLeaguePosition != null)
             SliverToBoxAdapter(child: _buildMyPositionCard(result, type, l10n)),
+
+          // Reto diario: resumen de temporada del jugador + qué se juega aquí.
+          if (type == 'daily')
+            SliverToBoxAdapter(
+                child: _buildChallengeSeasonCard(result.myRank, l10n)),
 
           if (type == 'league' && result.myLeague != null)
             SliverToBoxAdapter(
@@ -928,7 +937,7 @@ class RankingScreenState extends State<RankingScreen>
                 type == 'league'
                     ? 'ELO $score'
                     : type == 'daily'
-                        ? '$score ${l10n.translate('rankingsPtsToday')}'
+                        ? '$score ${l10n.translate('rankingsPtsChallenge')}'
                         : '$score ${l10n.translate('rankingsPtsSeason')}',
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.7),
@@ -939,6 +948,92 @@ class RankingScreenState extends State<RankingScreen>
           ),
         ],
       ),
+    );
+  }
+
+  // ── Reto diario: resumen de la temporada ───────────────────────────────────
+
+  /// Tarjeta del ranking del reto: explica que los puntos se ACUMULAN durante
+  /// la temporada (antes era una ventana de 7 días y la puntuación bajaba sola)
+  /// y enseña las tres cifras que el jugador puede mover: retos completados,
+  /// mejor reto y perfectos al primer intento.
+  Widget _buildChallengeSeasonCard(MyRankData? mine, AppLocalizations l10n) {
+    final days    = mine?.daysPlayed ?? 0;
+    final best    = mine?.bestPts ?? 0;
+    final perfect = mine?.perfectDays ?? 0;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.accent.withValues(alpha: 0.22),
+            AppColors.primary.withValues(alpha: 0.10),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text('🏅', style: TextStyle(fontSize: 16)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.translate('rankingsChallengeSeasonInfo'),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 11.5,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _challengeStat('📅', '$days',
+                  l10n.translate('rankingsChallengeDays'))),
+              Expanded(child: _challengeStat('⭐', '$best',
+                  l10n.translate('rankingsChallengeBest'))),
+              Expanded(child: _challengeStat('🎯', '$perfect',
+                  l10n.translate('rankingsChallengePerfect'))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _challengeStat(String emoji, String value, String label) {
+    return Column(
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 15)),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.55),
+            fontSize: 10,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 
@@ -1154,9 +1249,12 @@ class RankingScreenState extends State<RankingScreen>
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              if (type == 'daily' && entry.challengeAttempt != null)
+              // En el reto, debajo de los puntos van los días jugados: es lo
+              // que explica la diferencia entre dos jugadores (el intento del
+              // día ya no significa nada en un acumulado de temporada).
+              if (type == 'daily' && (entry.daysPlayed ?? 0) > 0)
                 Text(
-                  '${l10n.translate('rankingsAttempt')} ${entry.challengeAttempt}',
+                  '${entry.daysPlayed} ${l10n.translate('rankingsChallengeDays')}',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.4),
                     fontSize: 10,

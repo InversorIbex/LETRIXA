@@ -16,9 +16,10 @@
 -- Retenciones:
 --   game_rooms (+hijas)      → 'finished' o >24 h  (igual que 007/017)
 --   daily_game_counts        → >2 días             (igual que 007)
---   daily_scores             → >30 días  (el único consumidor es el ranking
---                              "Reto · 7 días" de get-rankings; 30 d de margen
---                              por si se añaden gráficas de historial)
+--   daily_scores             → >30 días  (desde la migración 045 el ranking del
+--                              reto NO se calcula aquí sino en
+--                              challenge_season_scores, que esta limpieza no
+--                              toca; estos 30 d son solo margen de historial)
 --   custom_leagues+members   → finalizadas hace >30 días (el archivo queda
 --                              en custom_league_history, que no se toca)
 --   submission_rate_limits   → >7 días             (igual que 018)
@@ -80,7 +81,7 @@ BEGIN
     RETURNING 1
   ) SELECT count(*) INTO n_counts FROM d;
 
-  -- ── 3. daily_scores: el ranking usa 7 días; retenemos 30 ──────────────────
+  -- ── 3. daily_scores: histórico corto; el ranking ya no sale de aquí (045) ──
   WITH d AS (
     DELETE FROM daily_scores WHERE date < CURRENT_DATE - 30
     RETURNING 1

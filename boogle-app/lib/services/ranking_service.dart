@@ -14,10 +14,13 @@ class RankingEntry {
   /// Qué mide `score` depende del ranking, y son cosas distintas a propósito:
   ///   • global → PUNTOS de temporada (cuánto has jugado y cómo te ha ido)
   ///   • liga   → ELO (cómo de bueno eres ahora; sube y baja)
-  ///   • diario → puntos del reto de ese día
+  ///   • reto   → puntos del reto diario ACUMULADOS en la temporada
   final int score;
 
-  final int? challengeAttempt; // solo ranking diario
+  final int? challengeAttempt; // solo ranking del reto
+
+  /// Retos completados en la temporada (solo ranking del reto).
+  final int? daysPlayed;
 
   const RankingEntry({
     required this.rank,
@@ -25,6 +28,7 @@ class RankingEntry {
     required this.leagueLevel,
     required this.score,
     this.challengeAttempt,
+    this.daysPlayed,
   });
 
   factory RankingEntry.fromGlobal(Map<String, dynamic> j) => RankingEntry(
@@ -42,6 +46,9 @@ class RankingEntry {
     challengeAttempt:  j['challenge_attempt'] == null
         ? null
         : _toInt(j['challenge_attempt']),
+    daysPlayed:        j['days_played'] == null
+        ? null
+        : _toInt(j['days_played']),
   );
 
   factory RankingEntry.fromLeague(Map<String, dynamic> j, int pos) => RankingEntry(
@@ -90,12 +97,23 @@ class MyRankData {
   /// (que viene de `current_league` en BD y puede quedar desincronizado).
   final int? elo;
 
+  // ── Solo ranking del reto diario ──────────────────────────────────────────
+  /// Retos completados en la temporada.
+  final int? daysPlayed;
+  /// Mejor reto de la temporada (puntos).
+  final int? bestPts;
+  /// Retos acertados al primer intento.
+  final int? perfectDays;
+
   const MyRankData({
     this.rank,
     required this.score,
     required this.leagueLevel,
     this.challengeAttempt,
     this.elo,
+    this.daysPlayed,
+    this.bestPts,
+    this.perfectDays,
   });
 }
 
@@ -219,6 +237,10 @@ class RankingService {
     }
   }
 
+  /// Ranking del RETO DIARIO acumulado durante la temporada (migración 045).
+  /// Antes era una ventana móvil de 7 días: la puntuación bajaba sola al salir
+  /// días de la ventana aunque siguieras jugando. Se conserva `type=daily` en
+  /// la Edge Function para no romper las versiones ya publicadas.
   static Future<RankingResult?> fetchDaily({
     required String language,
     String? playerId,
@@ -289,6 +311,9 @@ class RankingService {
           leagueLevel: mr['current_league'] as int? ?? 1,
           challengeAttempt: mr['challenge_attempt'] as int?,
           elo: mr['elo'] as int?,
+          daysPlayed: mr['days_played'] as int?,
+          bestPts: mr['best_pts'] as int?,
+          perfectDays: mr['perfect_days'] as int?,
         );
       }
 
