@@ -83,6 +83,11 @@ class _ReactionBarState extends State<ReactionBar> {
                     child: Center(
                       child: Text(
                         kind.emoji,
+                        // Sin escalado: el emoji aquí es un ICONO dentro de una
+                        // caja de tamaño fijo, no texto que haya que agrandar.
+                        // Con la fuente del sistema al máximo (tablets) el
+                        // glifo no cabía y se veía cortado por arriba y abajo.
+                        textScaler: TextScaler.noScaling,
                         style: TextStyle(fontSize: widget.compact ? 20 : 26),
                       ),
                     ),
@@ -182,7 +187,12 @@ class _ReactionBubbleState extends State<ReactionBubble>
               ),
             ],
           ),
-          child: Text(reaction.emoji, style: const TextStyle(fontSize: 24)),
+          child: Text(
+            reaction.emoji,
+            // Mismo motivo que en la botonera: es un icono, no texto.
+            textScaler: TextScaler.noScaling,
+            style: const TextStyle(fontSize: 24),
+          ),
         ),
       ),
     );

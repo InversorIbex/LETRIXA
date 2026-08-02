@@ -1,1 +1,7 @@
-Baru: 1 lawan 1 langsung dengan ELO, daftar teman, dan banyak peningkatan. Selamat bermain!
+Yang baru:
+• Skormu masuk ke peringkat SEKETIKA, tanpa menunggu hari berikutnya.
+• Pertandingan melawan bot kini menambah poin musim.
+• Liga Saya juga menampilkan pemain yang baru bergabung.
+• 5 avatar baru.
+• Aplikasi terbuka dalam bahasamu sejak layar pertama.
+• Iklan lebih sedikit di multipemain dan beberapa error diperbaiki.

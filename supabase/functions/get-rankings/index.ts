@@ -191,24 +191,44 @@ serve(async (req) => {
 
       // Dentro de la liga se ordena por ELO: la liga ES un tramo de ELO, así que
       // ordenarla por otra cosa sería contradictorio.
+      //
+      // NO se filtra por elo_matches > 0: ese filtro escondía a todo el que aún
+      // no hubiera jugado una partida puntuable (emparejamiento o duelo), o sea
+      // a los recién llegados — que abrían "Mi Liga" y no se veían ni a sí
+      // mismos. Los que empatan a 1000 (ELO de salida) se desempatan por puntos
+      // de temporada, para que arriba quede quien de verdad está jugando.
       const { data, error } = await supabase
         .from("public_players")
         .select("id, display_name, current_league, elo, elo_matches, season_score")
         .eq("current_league", player.current_league)
         .eq("language", player.language)
-        .gt("elo_matches", 0)
         .order("elo", { ascending: false })
+        .order("season_score", { ascending: false })
+        .order("display_name", { ascending: true })
         .limit(limit);
 
       if (error) throw error;
 
-      const myPos = (data ?? []).findIndex((p) => p.id === playerId) + 1;
+      // Mi puesto dentro de la liga. Buscarlo en `data` solo funcionaba si yo
+      // estaba entre los `limit` primeros; ahora que la liga puede tener más
+      // gente (sin el filtro de elo_matches) se cuenta a los que me superan.
+      let myPos: number | null =
+        (data ?? []).findIndex((p) => p.id === playerId) + 1 || null;
+      if (myPos === null) {
+        const { count } = await supabase
+          .from("public_players")
+          .select("id", { count: "exact", head: true })
+          .eq("current_league", player.current_league)
+          .eq("language", player.language)
+          .gt("elo", player.elo ?? 1000);
+        if (count !== null && count !== undefined) myPos = count + 1;
+      }
 
       return new Response(
         JSON.stringify({
           entries: data ?? [],
           my_league: player.current_league,
-          my_position: myPos > 0 ? myPos : null,
+          my_position: myPos,
           my_rank: {
             elo: player.elo ?? 1000,
             elo_matches: player.elo_matches ?? 0,

@@ -1,6 +1,7 @@
 Nouveautés :
-• NOUVEAU Mode Bot ! Joue en solo contre 17 adversaires au caractère unique, de Facile à Expert.
-• Monte de niveau (1 à 100) avec chaque bot en gagnant des points : plus tu joues, plus tu progresses.
-• Chaque bot te provoque avec ses propres répliques avant, pendant et après la partie.
-• Gagne des étoiles et débloque des succès en les battant.
-• Difficulté rééquilibrée et améliorations de performances.
+• Ton score entre au classement INSTANTANÉMENT, sans attendre le lendemain.
+• Les parties contre les bots comptent désormais pour tes points de saison.
+• Ma Ligue affiche aussi les nouveaux joueurs.
+• 5 nouveaux avatars.
+• L'app s'ouvre dans ta langue dès le premier écran.
+• Moins de pubs en multijoueur et plusieurs plantages corrigés.

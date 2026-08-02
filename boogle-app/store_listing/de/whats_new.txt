@@ -1,6 +1,7 @@
 Neu:
-• NEUER Bot-Modus! Spiele solo gegen 17 Gegner mit eigenem Charakter, von Leicht bis Experte.
-• Steige mit jedem Bot im Level auf (1 bis 100), indem du Punkte gewinnst: Je mehr du spielst, desto höher.
-• Jeder Bot fordert dich mit eigenen Sprüchen vor, während und nach dem Spiel heraus.
-• Verdiene Sterne und schalte Erfolge frei, indem du sie besiegst.
-• Neu ausbalancierte Schwierigkeit und Performance-Verbesserungen.
+• Deine Punkte landen SOFORT in der Rangliste, kein Warten bis zum nächsten Tag.
+• Spiele gegen Bots zählen jetzt für deine Saisonpunkte.
+• Meine Liga zeigt jetzt auch neue Spieler.
+• 5 neue Avatare.
+• Die App startet ab dem ersten Bildschirm in deiner Sprache.
+• Weniger Werbung im Mehrspieler und mehrere Abstürze behoben.

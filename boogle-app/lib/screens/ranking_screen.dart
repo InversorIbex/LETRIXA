@@ -94,8 +94,13 @@ class RankingScreenState extends State<RankingScreen>
     }
   }
 
+  // Los tres cargadores empiezan con un setState "estoy cargando", y se llaman
+  // desde `_init`/`refresh` DESPUÉS de varios await (temporada activa, envío de
+  // pendientes). Si el jugador sale de la pantalla en ese hueco, el State ya no
+  // tiene elemento y ese primer setState peta con "Null check operator used on
+  // a null value". De ahí el `!mounted` en la guarda de entrada.
   Future<void> _loadGlobal() async {
-    if (_loadingGlobal) return;
+    if (_loadingGlobal || !mounted) return;
     setState(() => _loadingGlobal = true);
     final result = await RankingService.fetchGlobal(
       language: _language,
@@ -106,7 +111,7 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   Future<void> _loadDaily() async {
-    if (_loadingDaily) return;
+    if (_loadingDaily || !mounted) return;
     setState(() => _loadingDaily = true);
     final result = await RankingService.fetchDaily(
       language: _language,
@@ -117,7 +122,7 @@ class RankingScreenState extends State<RankingScreen>
   }
 
   Future<void> _loadLeague() async {
-    if (_loadingLeague || _playerId == null) return;
+    if (_loadingLeague || _playerId == null || !mounted) return;
     setState(() => _loadingLeague = true);
     final result = await RankingService.fetchLeague(
       playerId: _playerId!,
@@ -166,6 +171,17 @@ class RankingScreenState extends State<RankingScreen>
         _leagueData = null;
       }
     }
+
+    // Antes de recargar, subir lo que hubiera quedado pendiente por un fallo de
+    // red: si no, el jugador ve un ranking sin sus últimas partidas y piensa
+    // que no cuentan. No hace nada si no hay pendientes.
+    if (_playerId != null && _playerId!.isNotEmpty) {
+      await ScoreSyncService.flushPending(
+        playerId: _playerId!,
+        language: _language,
+      );
+    }
+
     _loadCurrentTab();
   }
 

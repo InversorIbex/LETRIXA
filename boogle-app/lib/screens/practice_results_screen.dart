@@ -50,7 +50,7 @@ class _PracticeResultsScreenState extends State<PracticeResultsScreen> {
     await Future.delayed(const Duration(seconds: 1));
     if (!mounted) return;
     await AdService.maybeShowInterstitialEveryN(
-      counterKey: 'ad_solo_game_count',
+      counterKey: 'ad_solo_since',
       everyN: 10,
     );
   }

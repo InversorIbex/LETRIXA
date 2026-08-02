@@ -172,7 +172,11 @@ class AppUrls {
 
 /// Rutas de los assets de la app. Fuente única para evitar duplicar listas.
 class AppAssets {
-  /// Avatares disponibles para el jugador (Avatar_1..Avatar_20).
+  /// Avatares disponibles para el jugador (Avatar_1..Avatar_25).
+  ///
+  /// Los ficheros se empaquetan por carpeta (`assets/images/avatars/` en
+  /// pubspec), así que añadir uno nuevo NO basta: hay que listarlo aquí, que es
+  /// de donde tiran el onboarding y la pantalla de cambio de avatar.
   static const List<String> avatars = [
     'assets/images/avatars/Avatar_1.webp',
     'assets/images/avatars/Avatar_2.webp',
@@ -194,6 +198,11 @@ class AppAssets {
     'assets/images/avatars/Avatar_18.webp',
     'assets/images/avatars/Avatar_19.webp',
     'assets/images/avatars/Avatar_20.webp',
+    'assets/images/avatars/Avatar_21.webp',
+    'assets/images/avatars/Avatar_22.webp',
+    'assets/images/avatars/Avatar_23.webp',
+    'assets/images/avatars/Avatar_24.webp',
+    'assets/images/avatars/Avatar_25.webp',
   ];
 }
 

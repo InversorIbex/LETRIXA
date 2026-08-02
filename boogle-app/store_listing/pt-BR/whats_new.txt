@@ -1,6 +1,7 @@
 Novidades:
-• NOVO Modo Bot! Jogue sozinho contra 17 rivais com personalidade própria, do Fácil ao Especialista.
-• Suba de nível (1 a 100) com cada bot ganhando pontos: quanto mais joga, mais sobe.
-• Cada bot provoca você com frases próprias antes, durante e no fim da partida.
-• Ganhe estrelas e desbloqueie conquistas ao derrotá-los.
-• Dificuldade reequilibrada e melhorias de desempenho.
+• Sua pontuação entra no ranking NA HORA, sem esperar até o dia seguinte.
+• Partidas contra bots agora somam pontos da temporada.
+• Minha Liga também mostra os jogadores recém-chegados.
+• 5 novos avatares.
+• O app abre no seu idioma desde a primeira tela.
+• Menos anúncios no multijogador e vários travamentos corrigidos.

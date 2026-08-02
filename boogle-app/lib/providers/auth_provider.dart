@@ -52,7 +52,7 @@ class AuthProvider with ChangeNotifier {
 
     final languageStr = prefs.getString('player_language');
     if (languageStr != null && languageStr.isNotEmpty) {
-      final parsed = _parseStoredLanguage(languageStr);
+      final parsed = parseStoredLanguage(languageStr);
       _language = parsed;
       // Normalizar a enum.name si venía en formato antiguo (código de locale
       // como 'en_GB'/'pt_BR' o 'en'/'pt'). Así un usuario que actualiza la app
@@ -66,11 +66,13 @@ class AuthProvider with ChangeNotifier {
   }
 
   /// Convierte el valor guardado en `player_language` a [GameLanguage].
+  /// Pública porque `main()` la necesita antes de construir el árbol, para
+  /// arrancar ya con el idioma elegido (ver el locale inicial en main.dart).
   /// Acepta el formato actual (nombre del enum: 'es', 'enUS', 'enGB', ...),
   /// el código de locale de versiones anteriores ('en_US', 'pt_BR', ...) y
   /// los códigos cortos heredados ('en' → UK, 'pt' → PT). Devuelve null solo
   /// si no se reconoce el idioma (primera instalación mostrará el selector).
-  static GameLanguage? _parseStoredLanguage(String value) {
+  static GameLanguage? parseStoredLanguage(String value) {
     // 1) Nombre del enum (formato actual)
     for (final lang in GameLanguage.values) {
       if (lang.name == value) return lang;
