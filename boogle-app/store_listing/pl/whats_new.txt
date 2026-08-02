@@ -1,1 +1,7 @@
-Nowość: 1 na 1 na żywo z ELO, lista znajomych i wiele usprawnień. Miłej gry!
+Nowości:
+• Twój wynik trafia do rankingu NATYCHMIAST, bez czekania do następnego dnia.
+• Gry z botami liczą się teraz do punktów sezonu.
+• Moja Liga pokazuje też nowych graczy.
+• 5 nowych awatarów.
+• Aplikacja uruchamia się w Twoim języku już od pierwszego ekranu.
+• Mniej reklam w trybie wieloosobowym i naprawione awarie.

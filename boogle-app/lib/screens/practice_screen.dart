@@ -1152,29 +1152,21 @@ void _endGame() async {
       mode: GameMode.classic,
       timeRemainingRatio: timeRatio,
     );
-    // Premium: enviar inmediato (sin acumular local → evita duplicación).
-    // Free: acumular local → sync al día siguiente.
-    // Si syncImmediately falla, su catch acumula como fallback.
-    final isPremium = await ScoreSyncService.isPremium();
-    if (isPremium) {
-      final prefs = await SharedPreferences.getInstance();
-      final playerId = prefs.getString('player_id') ?? '';
-      final language = prefs.getString('player_language') ?? 'es';
-      if (playerId.isNotEmpty) {
-        unawaited(ScoreSyncService.syncImmediately(
-          playerId: playerId,
-          language: language,
-          score: PendingScore(soloPts: rankingScore),
-        ));
-      } else {
-        await ScoreService.addSoloScore(rankingScore, language: language);
-      }
+    // Envío inmediato para todo el mundo (sin acumular local → evita
+    // duplicación). Si syncImmediately falla, su catch acumula como fallback.
+    final prefs = await SharedPreferences.getInstance();
+    final playerId = prefs.getString('player_id') ?? '';
+    final language = prefs.getString('player_language') ?? 'es';
+    if (playerId.isNotEmpty) {
+      unawaited(ScoreSyncService.syncImmediately(
+        playerId: playerId,
+        language: language,
+        score: PendingScore(soloPts: rankingScore),
+      ));
     } else {
-      final prefs = await SharedPreferences.getInstance();
-      final language = prefs.getString('player_language') ?? 'es';
       await ScoreService.addSoloScore(rankingScore, language: language);
     }
-    debugPrint('📊 Solo score: $rankingScore pts (premium=$isPremium)');
+    debugPrint('📊 Solo score: $rankingScore pts');
   }
 
   await AchievementService.checkAchievements();
@@ -1265,23 +1257,16 @@ Future<void> _finishExplorerGame() async {
       totalPossibleWords: totalPossible,
     );
 
-    final isPremium = await ScoreSyncService.isPremium();
-    if (isPremium) {
-      final prefs = await SharedPreferences.getInstance();
-      final playerId = prefs.getString('player_id') ?? '';
-      final language = prefs.getString('player_language') ?? 'es';
-      if (playerId.isNotEmpty) {
-        unawaited(ScoreSyncService.syncImmediately(
-          playerId: playerId,
-          language: language,
-          score: PendingScore(soloPts: rankingScore),
-        ));
-      } else {
-        await ScoreService.addSoloScore(rankingScore, language: language);
-      }
+    final prefs = await SharedPreferences.getInstance();
+    final playerId = prefs.getString('player_id') ?? '';
+    final language = prefs.getString('player_language') ?? 'es';
+    if (playerId.isNotEmpty) {
+      unawaited(ScoreSyncService.syncImmediately(
+        playerId: playerId,
+        language: language,
+        score: PendingScore(soloPts: rankingScore),
+      ));
     } else {
-      final prefs = await SharedPreferences.getInstance();
-      final language = prefs.getString('player_language') ?? 'es';
       await ScoreService.addSoloScore(rankingScore, language: language);
     }
 
@@ -1832,23 +1817,16 @@ Future<void> showExitDialog() async {
           mode: GameMode.infinite,
         );
 
-        final isPremium = await ScoreSyncService.isPremium();
-        if (isPremium) {
-          final prefs = await SharedPreferences.getInstance();
-          final playerId = prefs.getString('player_id') ?? '';
-          final language = prefs.getString('player_language') ?? 'es';
-          if (playerId.isNotEmpty) {
-            unawaited(ScoreSyncService.syncImmediately(
-              playerId: playerId,
-              language: language,
-              score: PendingScore(soloPts: rankingScore),
-            ));
-          } else {
-            await ScoreService.addSoloScore(rankingScore, language: language);
-          }
+        final prefs = await SharedPreferences.getInstance();
+        final playerId = prefs.getString('player_id') ?? '';
+        final language = prefs.getString('player_language') ?? 'es';
+        if (playerId.isNotEmpty) {
+          unawaited(ScoreSyncService.syncImmediately(
+            playerId: playerId,
+            language: language,
+            score: PendingScore(soloPts: rankingScore),
+          ));
         } else {
-          final prefs = await SharedPreferences.getInstance();
-          final language = prefs.getString('player_language') ?? 'es';
           await ScoreService.addSoloScore(rankingScore, language: language);
         }
       }

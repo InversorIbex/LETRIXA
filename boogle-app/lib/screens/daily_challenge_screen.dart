@@ -150,6 +150,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
     _attemptWords = List.generate(5, (_) => '');
     _eliminatedLetters = {};
     
+    if (!mounted) return;
     setState(() {
       _dailyWord = word.toUpperCase();
     });
@@ -181,6 +182,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
         // antiguas con el contador desfasado) dispararía una reinicialización en
         // bucle infinito. El resultado está indexado por fecha, así que el reto
         // de hoy es siempre el de hoy.
+        if (!mounted) return;
         setState(() {
           _isCompleted = true;
           _isWon = won;
@@ -228,6 +230,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
       _updateEliminatedLetters();
     }
 
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
     });

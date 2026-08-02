@@ -1,6 +1,7 @@
 What's new:
-• NEW Bot Mode! Play solo against 17 rivals with their own personality, from Easy to Expert.
-• Level up (1 to 100) with each bot by winning points: the more you play, the higher you climb.
-• Every bot taunts you with its own lines before, during and after the match.
-• Earn stars and unlock achievements by beating them.
-• Rebalanced difficulty and performance improvements.
+• Your score hits the leaderboard INSTANTLY, no more waiting until the next day.
+• Games against bots now count towards your season points.
+• My League now shows newcomers too.
+• 5 new avatars.
+• The app opens in your language from the very first screen.
+• Fewer ads in multiplayer and several crashes fixed.

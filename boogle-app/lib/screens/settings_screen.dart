@@ -44,7 +44,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Cargar configuración de notificaciones
     final notificationsEnabled = await NotificationService.isEnabled();
     final time = await NotificationService.getPreferredTime();
-    
+
+    // Son varias lecturas asíncronas: si el jugador cierra Ajustes antes de que
+    // terminen, este setState peta ("Null check operator used on a null value").
+    if (!mounted) return;
     setState(() {
       _masterVolume = audioSettings['master'] ?? true;
       _tapSound = audioSettings['tap'] ?? true;

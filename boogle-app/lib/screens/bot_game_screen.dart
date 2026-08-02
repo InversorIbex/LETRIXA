@@ -16,11 +16,14 @@ import '../models/bot_player.dart';
 import '../models/game_room.dart';
 import '../providers/auth_provider.dart';
 import '../services/achievement_service.dart';
+import '../services/ad_service.dart';
 import '../services/audio_service.dart';
 import '../services/bot_engine.dart';
 import '../services/bot_progress_service.dart';
 import '../services/dictionary_service.dart';
 import '../services/matchmaking_service.dart';
+import '../services/score_service.dart';
+import '../services/score_sync_service.dart';
 import '../services/stats_service.dart';
 import '../services/game_service.dart';
 import '../services/haptic_service.dart';
@@ -377,7 +380,47 @@ class _BotGameScreenState extends State<BotGameScreen> {
       } catch (e) {
         debugPrint('BotGame ranked report error: $e');
       }
+      // También es una partida contra bot: cuenta para el mismo contador que
+      // el modo Bot del roster (no para el de multijugador, que lo lleva la
+      // pantalla de resultados y aquí no se pasa por ella).
+      await _maybeShowInterstitial();
       return;
+    }
+
+    // ── Puntos de ranking global ───────────────────────────────────────────
+    // El modo Bot del roster no registra partida en `matches` (no mueve ELO, a
+    // propósito: dos amigos no pueden farmear liga contra bots), pero SÍ suma
+    // puntos de temporada: hasta ahora una tarde entera contra bots no dejaba
+    // ni rastro en el ranking, y el jugador nuevo no aparecía por ningún lado.
+    // La ruta ranked (arriba) no pasa por aquí: esa ya cobra en servidor con el
+    // trigger de la migración 038, y pagarla también aquí sería doble.
+    try {
+      final botScore = ScoreService.calculateBotScore(
+        words: _humanWords,
+        won: won,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      final playerId = prefs.getString('player_id') ?? '';
+      // `.name` y no `.localeCode`: en `daily_scores` y en `public_players` el
+      // idioma se guarda con el nombre del enum ('enUS', 'ptBR'), que es lo que
+      // hay en `player_language` y lo que consulta el ranking. Mandar 'en_US'
+      // crearía una fila que ningún ranking mira.
+      final language = _language.name;
+      if (playerId.isNotEmpty) {
+        // multiWins queda a 0: las victorias que cuentan en el servidor son
+        // contra personas; la victoria contra el bot ya se guarda en las stats
+        // locales y en BotProgressService.
+        unawaited(ScoreSyncService.syncImmediately(
+          playerId: playerId,
+          language: language,
+          score: PendingScore(multiPts: botScore),
+        ));
+      } else {
+        await ScoreService.addMultiScore(
+            pts: botScore, won: false, language: language);
+      }
+    } catch (e) {
+      debugPrint('BotGame score sync error: $e');
     }
 
     // Persistencia + logros (no debe romper la pantalla final).
@@ -435,6 +478,25 @@ class _BotGameScreenState extends State<BotGameScreen> {
     } catch (e) {
       debugPrint('BotGame _endMatch audio error: $e');
     }
+
+    await _maybeShowInterstitial();
+  }
+
+  /// Intersticial cada 5 partidas contra bot (solo FREE). El contador es
+  /// persistente y ACUMULA entre sesiones y días: cinco partidas repartidas en
+  /// una semana disparan el anuncio igual que cinco seguidas.
+  ///
+  /// Va después del sonido de fin para no pisar el festejo, y respeta el hueco
+  /// mínimo global entre intersticiales que impone AdService.
+  Future<void> _maybeShowInterstitial() async {
+    if (!mounted) return;
+    if (context.read<AuthProvider>().isPremium) return;
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    await AdService.maybeShowInterstitialEveryN(
+      counterKey: 'ad_bot_since',
+      everyN: 5,
+    );
   }
 
   // ---------------------------------------------------------------------------

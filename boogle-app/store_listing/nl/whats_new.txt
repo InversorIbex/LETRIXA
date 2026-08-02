@@ -1,1 +1,7 @@
-Nieuw: 1 tegen 1 realtime met ELO, vriendenlijst en veel verbeteringen. Veel plezier!
+Nieuw:
+• Je score komt DIRECT in de ranglijst, zonder te wachten tot de volgende dag.
+• Potjes tegen bots tellen nu mee voor je seizoenspunten.
+• Mijn Competitie toont nu ook nieuwe spelers.
+• 5 nieuwe avatars.
+• De app opent vanaf het eerste scherm in jouw taal.
+• Minder advertenties in multiplayer en meerdere crashes opgelost.

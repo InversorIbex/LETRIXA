@@ -143,6 +143,10 @@ class ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderS
     debugPrint('📊 Daily stats: $dailyChallengeStats');
     debugPrint('📊 Total words: $totalWords, Top words: ${topWords.length}');
 
+    // Entre el inicio de la carga y aquí hay lecturas de disco y una llamada de
+    // red (el ranking): si el jugador ha salido del perfil mientras tanto, este
+    // setState peta con "Null check operator used on a null value".
+    if (!mounted) return;
     setState(() {
       _multiplayerWinRate = multiplayerStats['win_rate'] ?? 0.0;
       _multiplayerScore   = (multiplayerStats['total_score'] ?? 0) as int;

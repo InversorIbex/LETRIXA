@@ -2,6 +2,8 @@
 // Banner AdMob que solo se muestra a usuarios FREE.
 // Se auto-oculta si el usuario activa PREMIUM sin reiniciar la app.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
@@ -18,23 +20,42 @@ class BannerAdWidget extends StatefulWidget {
 class _BannerAdWidgetState extends State<BannerAdWidget> {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
+  bool _requested = false;
 
+  // La carga va en didChangeDependencies y no en initState porque el tamaño
+  // adaptativo necesita el ancho real de la pantalla (MediaQuery), que en
+  // initState todavía no está disponible. `_requested` evita recargarlo cada
+  // vez que cambie una dependencia.
   @override
-  void initState() {
-    super.initState();
-    final isPremium = context.read<AuthProvider>().isPremium;
-    if (!isPremium) {
-      AdService.loadBannerAd(
-        onLoaded: () {
-          if (mounted) setState(() => _isLoaded = true);
-        },
-      ).then((ad) {
-        if (mounted) {
-          _bannerAd = ad;
-        } else {
-          ad?.dispose();
-        }
-      });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_requested) return;
+    _requested = true;
+    if (context.read<AuthProvider>().isPremium) return;
+    unawaited(_load(MediaQuery.sizeOf(context).width.truncate()));
+  }
+
+  Future<void> _load(int screenWidth) async {
+    // Banner anclado adaptativo: ocupa el ancho del dispositivo con la altura
+    // que Google considera óptima para ese ancho. En móvil se parece al de
+    // siempre; en tablet deja de ser un recuadro perdido en la barra. Si el
+    // SDK no sabe darlo, se sigue con el clásico.
+    final adaptive =
+        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+      screenWidth,
+    );
+    if (!mounted) return;
+
+    final ad = await AdService.loadBannerAd(
+      size: adaptive,
+      onLoaded: () {
+        if (mounted) setState(() => _isLoaded = true);
+      },
+    );
+    if (mounted) {
+      _bannerAd = ad;
+    } else {
+      ad?.dispose();
     }
   }
 

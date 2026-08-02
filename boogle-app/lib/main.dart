@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:page_transition/page_transition.dart';
 import 'providers/auth_provider.dart';
@@ -131,13 +132,42 @@ void main() async {
   final themeProvider = ThemeProvider();
   await themeProvider.load();
 
-  runApp(LetrixaApp(themeProvider: themeProvider));
+  // Idioma de la interfaz ANTES del primer frame.
+  //
+  // Sin esto el splash ("Preparando todo para ti… ¡Listo!") salía en el idioma
+  // del SISTEMA: quien tuviera el móvil en español lo veía en español aunque
+  // hubiera elegido otro idioma en la app, porque el idioma elegido no se leía
+  // hasta que AuthProvider terminaba de cargar — bastante después del primer
+  // frame, cuando el splash ya había pintado sus textos.
+  //
+  // En la primera instalación todavía no hay idioma elegido: se arranca en
+  // inglés, que es el idioma franco hasta que el jugador elige el suyo en la
+  // pantalla de selección (lo primero que ve).
+  final prefs = await SharedPreferences.getInstance();
+  final storedLanguage = prefs.getString('player_language');
+  final initialLocale = (storedLanguage == null || storedLanguage.isEmpty)
+      ? const Locale('en', 'GB')
+      : AuthProvider.parseStoredLanguage(storedLanguage)?.toLocale() ??
+          const Locale('en', 'GB');
+
+  runApp(LetrixaApp(
+    themeProvider: themeProvider,
+    initialLocale: initialLocale,
+  ));
 }
 
 class LetrixaApp extends StatefulWidget {
-  const LetrixaApp({super.key, required this.themeProvider});
+  const LetrixaApp({
+    super.key,
+    required this.themeProvider,
+    required this.initialLocale,
+  });
 
   final ThemeProvider themeProvider;
+
+  /// Idioma con el que se pinta el PRIMER frame (splash incluido): el elegido
+  /// por el jugador, o inglés si aún no ha elegido ninguno.
+  final Locale initialLocale;
 
   @override
   State<LetrixaApp> createState() => _LetrixaAppState();
@@ -149,6 +179,7 @@ class _LetrixaAppState extends State<LetrixaApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _locale = widget.initialLocale;
     WidgetsBinding.instance.addObserver(this);
     // Diferir la inicialización del deep link hasta DESPUÉS del primer frame:
     // así Flutter ya está renderizando antes de tocar el plugin app_links.
@@ -220,6 +251,19 @@ class _LetrixaAppState extends State<LetrixaApp> with WidgetsBindingObserver {
             debugShowCheckedModeBanner: false,
             navigatorKey: DeepLinkService.navigatorKey,
             navigatorObservers: [appRouteObserver],
+
+            // Tope al tamaño de fuente del sistema.
+            //
+            // Android permite pedir hasta 2.0×, y en tablets es habitual dejarlo
+            // subido para ver mejor. La partida tiene cajas de alto fijo (la
+            // palabra en formación, los emojis de reacción, los chips del
+            // marcador) que a partir de ~1.7× se recortan: el jugador veía la
+            // palabra a medias. 1.3× sigue siendo una ayuda real para quien lo
+            // necesita y no rompe ninguna de esas cajas.
+            builder: (context, child) => MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: child ?? const SizedBox.shrink(),
+            ),
 
             // 🌍 CONFIGURACIÓN DE LOCALIZACIÓN
             locale: _locale,

@@ -70,7 +70,8 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
       
       final unlockedCount = achievements.where((a) => a.isUnlocked).length;
       final totalCount = achievements.length;
-      
+
+      if (!mounted) return;
       setState(() {
         _achievements = achievements;
         _totalPoints = totalPoints;
@@ -79,6 +80,7 @@ class AchievementsScreenState extends State<AchievementsScreen> with SingleTicke
       });
     } catch (e) {
       debugPrint('Error loading achievements: $e');
+      if (!mounted) return;
       setState(() {
         _achievements = [];
         _totalPoints = 0;

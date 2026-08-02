@@ -200,6 +200,25 @@ class ScoreService {
     return pts;
   }
 
+  /// Puntos de ranking de una partida contra un BOT del roster.
+  ///
+  /// Mismo cálculo que [calculateMultiScore] con dos diferencias, y las dos a
+  /// propósito:
+  ///   • La prima por ganar es la mitad, igual que hace `award_match_points`
+  ///     (migración 038) con las partidas contra bot: el bot es relleno cuando
+  ///     no hay nadie, y farmearlo no debe ser la vía rápida al ranking.
+  ///   • NO toca la racha de victorias del multijugador real: la racha es
+  ///     contra personas.
+  static int calculateBotScore({
+    required List<String> words,
+    required bool won,
+  }) {
+    int pts = words.fold(0, (sum, w) => sum + pointsForWord(w));
+    pts += 5;            // bonus participación
+    if (won) pts += 15;  // media prima de victoria
+    return pts;
+  }
+
   // -------------------------------------------------------------------------
   // GESTIÓN DE STREAK DE VICTORIAS MULTIJUGADOR
   // -------------------------------------------------------------------------
@@ -288,6 +307,49 @@ class ScoreService {
     await prefs.setString(_keyPendingDate, _today());
   }
 
+  /// Pone a cero UN modo ('solo' | 'multi' | 'challenge') dentro del bucket de
+  /// un idioma, tras haberlo enviado con éxito.
+  ///
+  /// El envío es por idioma Y por modo, porque el servidor solo acepta un modo
+  /// por llamada. Con ese reparto, borrar el pendiente entero al primer acierto
+  /// tiraría lo que aún no se ha enviado, y no borrar nada lo reenviaría en el
+  /// siguiente intento (pagando dos veces). De ahí el borrado a este detalle.
+  static Future<void> clearLanguageMode(String language, String mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    final buckets = await _readBuckets();
+    final cur = buckets[language];
+    if (cur == null) return;
+
+    late final PendingScore next;
+    if (mode == 'solo') {
+      next = cur.copyWith(soloPts: 0);
+    } else if (mode == 'multi') {
+      next = cur.copyWith(multiPts: 0, multiWins: 0, multiLosses: 0);
+    } else {
+      // challenge: se reconstruye para poder dejar los campos opcionales a null
+      next = PendingScore(
+        soloPts: cur.soloPts,
+        multiPts: cur.multiPts,
+        multiWins: cur.multiWins,
+        multiLosses: cur.multiLosses,
+      );
+    }
+
+    if (next.isEmpty) {
+      buckets.remove(language);
+    } else {
+      buckets[language] = next;
+    }
+
+    if (buckets.isEmpty) {
+      await prefs.remove(_keyPending);
+      await prefs.setString(_keyPendingDate, _today());
+      return;
+    }
+    final encoded = buckets.map((k, v) => MapEntry(k, v.toJson()));
+    await prefs.setString(_keyPending, jsonEncode(encoded));
+  }
+
   // -------------------------------------------------------------------------
   // PRIVADOS
   // -------------------------------------------------------------------------
@@ -327,11 +389,15 @@ class ScoreService {
     final prefs = await SharedPreferences.getInstance();
     final today = _today();
 
+    // Al cambiar de día NO se tira lo pendiente: si el envío de ayer falló (sin
+    // red), vaciarlo aquí borraba esos puntos para siempre. Se conservan los
+    // buckets y su fecha original; el envío los subirá bajo esa fecha, que es
+    // justo cuando se jugaron. Solo se reinicia la fecha cuando no queda nada
+    // pendiente que arrastrar.
     final savedDate = prefs.getString(_keyPendingDate);
-    Map<String, PendingScore> buckets;
-    if (savedDate == today) {
-      buckets = await _readBuckets(legacyFallback: language);
-    } else {
+    var buckets = await _readBuckets(legacyFallback: language);
+    final hasPending = buckets.values.any((p) => !p.isEmpty);
+    if (savedDate != today && !hasPending) {
       buckets = {};
       await prefs.setString(_keyPendingDate, today);
     }

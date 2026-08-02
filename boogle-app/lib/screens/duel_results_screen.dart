@@ -101,7 +101,7 @@ class _DuelResultsScreenState extends State<DuelResultsScreen> {
     await Future.delayed(const Duration(seconds: 3));
     if (!mounted) return;
     await AdService.maybeShowInterstitialEveryN(
-      counterKey: 'ad_duel_game_count',
+      counterKey: 'ad_duel_since',
       everyN: 3,
     );
   }

@@ -1,1 +1,7 @@
-Yeni: ELO'lu gerçek zamanlı 1v1, arkadaş listesi ve birçok iyileştirme. İyi eğlenceler!
+Yenilikler:
+• Puanın sıralamaya ANINDA yansıyor, ertesi günü beklemene gerek yok.
+• Botlara karşı oynadığın maçlar artık sezon puanı kazandırıyor.
+• Ligim, yeni katılan oyuncuları da gösteriyor.
+• 5 yeni avatar.
+• Uygulama ilk ekrandan itibaren senin dilinde açılıyor.
+• Çok oyunculuda daha az reklam ve çeşitli çökme hataları giderildi.

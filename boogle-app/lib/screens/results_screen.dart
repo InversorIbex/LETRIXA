@@ -45,6 +45,11 @@ class _ResultsScreenState extends State<ResultsScreen>
   bool _statsUpdated = false;
 
   List<Player> _sortedPlayers = [];
+  /// True cuando ya se ha intentado cargar la lista de jugadores. Distingue
+  /// "todavía no sé" (primer frame → spinner) de "no hay partida que enseñar"
+  /// (→ mensaje y salida). Sin esa distinción, el caso anómalo dejaba la
+  /// pantalla girando para siempre.
+  bool _playersLoaded = false;
   String? _currentPlayerId;
   // Indica el criterio que rompió el empate del primer puesto (si aplica),
   // para mostrarlo al usuario debajo del podio.
@@ -104,7 +109,7 @@ class _ResultsScreenState extends State<ResultsScreen>
           _detectTiebreakReason(_sortedPlayers, AppLocalizations.of(context));
     }
 
-    setState(() {});
+    setState(() => _playersLoaded = true);
 
     // Defensa: si la lista está vacía (caso anómalo, p.ej. navegación a
     // /results sin estado de partida) no continuar para evitar excepciones
@@ -130,26 +135,32 @@ class _ResultsScreenState extends State<ResultsScreen>
       await AudioService.play('game_over');
     }
     
-    // Animaciones
+    // Animaciones. El `mounted` no es decorativo: entre el sonido de victoria y
+    // este punto hay varios `await`, y si el jugador sale de la pantalla
+    // mientras tanto los controladores ya están dispose() — moverlos revienta
+    // con "Null check operator used on a null value" dentro del Ticker.
+    if (!mounted) return;
     _scaleController.forward();
     await Future.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
     _slideController.forward();
-    
+
     // Actualizar estadísticas y logros
     if (!_statsUpdated) {
       await _updateStatsAndAchievements();
+      if (!mounted) return;
       setState(() => _statsUpdated = true);
     }
 
     // Intersticial para usuarios FREE, entre partidas y NO en cada una: el
     // multijugador se repite mucho (sobre todo el 1v1) y un anuncio tras cada
-    // partida cansa. Uno de cada 2 mantiene el ingreso y el incentivo a premium
-    // ("sin anuncios") sin agobiar. (Práctica: cada 10; duelo: cada 3.)
+    // partida cansa. Uno de cada 4 mantiene el ingreso y el incentivo a premium
+    // ("sin anuncios") sin agobiar. (Práctica: cada 10; duelo: cada 3; bot: 5.)
     if (!authProvider.isPremium && mounted) {
       await Future.delayed(const Duration(seconds: 2));
       await AdService.maybeShowInterstitialEveryN(
-        counterKey: 'ad_multi_game_count',
-        everyN: 2,
+        counterKey: 'ad_multi_since',
+        everyN: 4,
       );
     }
   }
@@ -193,28 +204,23 @@ class _ResultsScreenState extends State<ResultsScreen>
         words: currentPlayer.wordsFound,
         won: isWinner,
       );
-      final isPremium = await ScoreSyncService.isPremium();
-      if (isPremium) {
-        final prefs = await SharedPreferences.getInstance();
-        final playerId = prefs.getString('player_id') ?? '';
-        final language = prefs.getString('player_language') ?? 'es';
-        if (playerId.isNotEmpty) {
-          unawaited(ScoreSyncService.syncImmediately(
-            playerId: playerId,
-            language: language,
-            score: PendingScore(
-              multiPts: multiScore,
-              multiWins: isWinner ? 1 : 0,
-              multiLosses: isLast ? 1 : 0,
-            ),
-          ));
-        } else {
-          await ScoreService.addMultiScore(
-              pts: multiScore, won: isWinner, lost: isLast, language: language);
-        }
+      // Envío inmediato para todo el mundo (antes solo premium): el ranking se
+      // mueve al acabar la partida. Si falla, syncImmediately lo acumula en
+      // local y se reintenta al abrir la app.
+      final prefs = await SharedPreferences.getInstance();
+      final playerId = prefs.getString('player_id') ?? '';
+      final language = prefs.getString('player_language') ?? 'es';
+      if (playerId.isNotEmpty) {
+        unawaited(ScoreSyncService.syncImmediately(
+          playerId: playerId,
+          language: language,
+          score: PendingScore(
+            multiPts: multiScore,
+            multiWins: isWinner ? 1 : 0,
+            multiLosses: isLast ? 1 : 0,
+          ),
+        ));
       } else {
-        final prefs = await SharedPreferences.getInstance();
-        final language = prefs.getString('player_language') ?? 'es';
         await ScoreService.addMultiScore(
             pts: multiScore, won: isWinner, lost: isLast, language: language);
       }
@@ -302,7 +308,16 @@ class _ResultsScreenState extends State<ResultsScreen>
   @override
   Widget build(BuildContext context) {
     final gameProvider = context.watch<GameProvider>();
-    
+
+    // Sin jugadores no hay resultados que pintar. Media pantalla los daba por
+    // supuestos: `_buildGameStats` hacía `firstWhere(..., orElse: () => list.first)`
+    // sobre la lista vacía y reventaba con "Bad state: No element" antes de que
+    // nadie pudiera hacer nada. Se corta aquí, una vez, en lugar de repetir la
+    // comprobación en cada _buildX.
+    if (_sortedPlayers.isEmpty) {
+      return _buildEmptyState(context);
+    }
+
     return ConfettiAnimation(
       shouldPlay: _showConfetti,
       child: Scaffold(
@@ -445,6 +460,56 @@ class _ResultsScreenState extends State<ResultsScreen>
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Pantalla de resultados sin jugadores: mientras se cargan, un spinner; si
+  /// ya se intentó y no hay nada, un aviso con salida (antes se quedaba
+  /// colgada, porque `_initializeResults` también se rinde en ese caso).
+  Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradientFor(context),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: _playersLoaded
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.sentiment_dissatisfied_rounded,
+                          color: Colors.white, size: 48),
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Text(
+                          l10n.translate('errorLoadingGame'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          context.read<GameProvider>().reset();
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
+                        },
+                        icon: const Icon(Icons.home),
+                        label: Text(l10n.translate('backToHome')),
+                      ),
+                    ],
+                  )
+                : const CircularProgressIndicator(color: Colors.white),
+          ),
+        ),
       ),
     );
   }
