@@ -15,7 +15,8 @@ permisos se ven siempre 0777 e `initdb` se niega a arrancar ahí (exige
 0700/0750, error *"data directory has invalid permissions"*).
 
 ```bash
-PGDATA_DIR=/tmp/letrixa_pgdata PGDATA_CONC_DIR=/tmp/letrixa_pgdata_conc npm test
+PGDATA_DIR=/tmp/letrixa_pgdata PGDATA_CONC_DIR=/tmp/letrixa_pgdata_conc \
+PGDATA_GHOST_DIR=/tmp/letrixa_pgdata_ghosts npm test
 ```
 
 **Al añadir una migración del emparejador, métela en la lista de las dos
@@ -40,6 +41,13 @@ que estuvo desplegada sin una sola prueba porque la lista se quedó en la 034.
   el orden y la numeración por idioma, y que al cerrar temporada el TOP 3 de
   **cada idioma** reciba insignia y la temporada nueva empiece a cero sin
   borrar el histórico.
+- `ghost_players_test.mjs` — jugadores de relleno (046): que el alta cree el
+  número pedido por idioma con los nombres del roster de 1v1 (saltándose los
+  que ya tenga un humano), que sea idempotente y ampliable, que el pase diario
+  sume puntos globales y **como mucho un reto al día** por muchos pases que
+  haya, que el ELO suba, baje y nunca se salga de la horquilla de su nivel
+  (con la liga siguiéndolo), que la limpieza de inactivos no se los lleve y
+  que `anon` no pueda ejecutar ni el alta ni el pase.
 
 Estas pruebas ya han cazado un bug que ni el parser de PostgreSQL ni el análisis
 estático podían ver: una variable `code` dentro de `mm_generate_room_code()` era
