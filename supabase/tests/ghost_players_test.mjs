@@ -209,6 +209,42 @@ try {
   await db.query(readFileSync(`${MIG}/047_ghost_rookies.sql`, 'utf8'));
   ok('Migración 047 aplicada (novatos)');
 
+  await db.query(readFileSync(`${MIG}/048_bot_names_like_real_players.sql`, 'utf8'));
+  ok('Migración 048 aplicada (nombres con formato de jugador real)');
+
+  // El nombre de un ghost tiene que ser tecleable por una cuenta free: base de
+  // 4-8 caracteres y sufijo de 2 dígitos + 1 letra (sin I ni O). Es el detalle
+  // que delata el decorado si se descuida.
+  const PLAYER_RE =
+    /^[A-Z][A-Z0-9]{3,7}-(?:[0-9]{2}[A-HJ-NP-Z]|[0-9][A-HJ-NP-Z][0-9]|[A-HJ-NP-Z][0-9]{2})$/;
+  const { rows: names } = await db.query(
+    `SELECT display_name FROM public_players WHERE is_synthetic`);
+  const badNames = names.filter((r) => !PLAYER_RE.test(r.display_name));
+  eq(badNames.length, 0,
+     `Todos los ghosts tienen nombre posible para una cuenta free${
+       badNames.length ? ` (p.ej. ${badNames.slice(0, 3).map((r) => r.display_name)})` : ''}`);
+
+  const { rows: botNames } = await db.query(`SELECT display_name FROM bot_profiles`);
+  eq(botNames.filter((r) => !PLAYER_RE.test(r.display_name)).length, 0,
+     'Y los 540 bots del 1v1 también');
+
+  // El ghost y su bot de 1v1 siguen siendo la misma persona tras el renombrado.
+  const { rows: sync } = await db.query(`
+    SELECT COUNT(*)::INT n FROM bot_profiles b
+      JOIN public_players pp ON pp.id = b.player_id
+     WHERE pp.display_name <> b.display_name`);
+  eq(sync[0].n, 0, 'El renombrado no desparejó a ningún ghost de su bot');
+
+  // El CHECK impide que vuelva a colarse un nombre imposible.
+  try {
+    await db.query(
+      `INSERT INTO bot_profiles (id, language, display_name, avatar, level)
+       VALUES ('bot_zz_99', 'es', 'LEO-TZ4', 'Avatar_1', 'easy')`);
+    bad('El CHECK debería rechazar LEO-TZ4');
+  } catch {
+    ok('El CHECK rechaza un nombre imposible (LEO-TZ4)');
+  }
+
   // ── 1. Alta: número variable por idioma, nombres del roster 1v1 ───────────
   const countByLang = async (lang) => (await db.query(
     `SELECT COUNT(*)::INT n FROM public_players WHERE is_synthetic AND language = $1`,
@@ -294,9 +330,17 @@ try {
     `UPDATE public_players SET season_score = 200 WHERE ghost_tier = 'rookie'`);
 
   // ── 2. Idempotencia y ampliación ──────────────────────────────────────────
+  // Ojo: la 048 le cambió el sufijo al bot cuyo nombre tenía cogido el humano,
+  // así que ese hueco vuelve a estar libre y un resembrado SÍ puede llenarlo
+  // (es lo correcto). Se siembra una vez para cerrar eso y ese total es la
+  // base contra la que se mide la idempotencia de verdad.
+  const ghostCount = async () => Number((await db.query(
+    `SELECT COUNT(*)::INT n FROM public_players WHERE is_synthetic`)).rows[0].n);
+
   await db.query(`SELECT seed_ghost_players()`);
-  eq((await db.query(`SELECT COUNT(*)::INT n FROM public_players WHERE is_synthetic`)).rows[0].n,
-     totalGhosts[0].n, 'Volver a sembrar no duplica a nadie');
+  const baseline = await ghostCount();
+  await db.query(`SELECT seed_ghost_players()`);
+  eq(await ghostCount(), baseline, 'Volver a sembrar no duplica a nadie');
 
   const itBefore = (await db.query(
     `SELECT array_agg(display_name ORDER BY display_name) a FROM public_players
@@ -330,8 +374,7 @@ try {
   const { rows: tick1 } = await db.query(
     `SELECT simulate_ghost_activity(1.0) AS r`);   // 1.0 = juegan todos
   const r1 = tick1[0].r;
-  eq(r1.played, Number(totalGhosts[0].n) + 4,
-     'Con play_chance=1 juegan todos los ghosts');
+  eq(r1.played, await ghostCount(), 'Con play_chance=1 juegan todos los ghosts');
   assert(BigInt(await sumScores()) > BigInt(before), 'El tick suma puntos de ranking global');
   assert(r1.points_awarded > 0, 'El tick reporta los puntos repartidos');
 
@@ -398,11 +441,11 @@ try {
   }), 'Pero el reto del día sí se contabiliza');
 
   // ── 6. Limpieza y permisos ────────────────────────────────────────────────
+  const beforeCleanup = await ghostCount();
   await db.query(`UPDATE public_players SET last_played_at = NOW() - INTERVAL '400 days'`);
   const { rows: cleaned } = await db.query(`SELECT cleanup_inactive_free_players(100) AS n`);
   eq(cleaned[0].n, 1, 'La limpieza se lleva al humano abandonado…');
-  eq((await db.query(`SELECT COUNT(*)::INT n FROM public_players WHERE is_synthetic`)).rows[0].n,
-     totalGhosts[0].n + 4, '…y no toca a ningún ghost');
+  eq(await ghostCount(), beforeCleanup, '…y no toca a ningún ghost');
 
   await db.query(`SET ROLE anon`);
   for (const sql of [`SELECT simulate_ghost_activity()`, `SELECT seed_ghost_players()`]) {
