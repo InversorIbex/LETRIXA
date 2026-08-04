@@ -1,0 +1,46 @@
+name: Ghost activity (relleno de rankings)
+
+# Mueve la puntuación de los jugadores sintéticos (migración 046): puntos del
+# ranking global, un reto diario como mucho al día y una partida de ELO que a
+# veces sube y a veces baja. Dos pases al día, mañana y tarde, para que la tabla
+# no cambie de golpe una vez al día sino que "vaya pasando algo".
+#
+# Cada ghost decide en cada pase si juega (play_chance), así que con 0.55 × 2
+# pases aparece ~el 80% cada día y el resto descansa.
+#
+# pg_cron no está disponible en este tier de Supabase: el cron lo pone GitHub
+# Actions, igual que db-janitor y expire-duels. OJO: los cron de GitHub son
+# "best effort" y pueden retrasarse; da igual, aquí nadie espera puntualidad.
+
+on:
+  schedule:
+    - cron: '25 8 * * *'   # 08:25 UTC — pase de mañana
+    - cron: '55 18 * * *'  # 18:55 UTC — pase de tarde
+  workflow_dispatch:
+    inputs:
+      play_chance:
+        description: 'Probabilidad de que cada ghost juegue en este pase (0-1)'
+        required: false
+        default: '0.55'
+
+jobs:
+  ghosts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ejecutar simulate_ghost_activity()
+        run: |
+          chance="${{ github.event.inputs.play_chance || '0.55' }}"
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/simulate_ghost_activity" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"p_play_chance\": $chance}")
+          body=$(echo "$response" | head -n -1)
+          status=$(echo "$response" | tail -n 1)
+          echo "HTTP $status — $body"
+          if [ "${status:0:1}" != "2" ]; then
+            echo "❌ Error ejecutando simulate_ghost_activity"
+            exit 1
+          fi
+          echo "✅ Pase completado"
