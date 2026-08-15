@@ -12,5 +12,17 @@
         "51:3F:FD:4E:58:77:36:4D:31:CE:74:B4:A8:0E:96:AE:C5:E5:E8:D1:FF:C1:95:0A:B4:5B:69:50:39:50:BB:B3"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.lexiblitz.app",
+      "sha256_cert_fingerprints": [
+        "E1:10:14:53:6B:38:A3:6A:B7:F4:96:85:01:21:D6:AF:81:C8:A1:19:6E:04:25:02:21:B0:56:A7:2F:53:4C:81"
+      ]
+    }
   }
 ]

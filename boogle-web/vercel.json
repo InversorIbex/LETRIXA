@@ -9,11 +9,25 @@
   ],
   "rewrites": [
     {
+      "source": "/lexiblitz",
+      "destination": "https://lexi-blitz.vercel.app/lexiblitz"
+    },
+    {
+      "source": "/lexiblitz/:path*",
+      "destination": "https://lexi-blitz.vercel.app/lexiblitz/:path*"
+    },
+    {
       "source": "/((?!api/|assets/|.*\\.(?:txt|xml|json|png|jpg|jpeg|svg|webp|ico|js|css|map|webmanifest)$).*)",
       "destination": "/"
     }
   ],
   "headers": [
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json" }
+      ]
+    },
     {
       "source": "/version.json",
       "headers": [
