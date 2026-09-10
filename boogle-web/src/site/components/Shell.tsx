@@ -5,13 +5,26 @@ import { GUIDE_IDS, LANGS, LANG_META, lexiblitzPath, pathFor, type PageId } from
 import { CONTACT_EMAIL, LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL, SOCIAL } from '../config'
 import { PlayBadge } from './Visuals'
 
-/** Enlaces principales: los mismos en la barra de escritorio y en el menú móvil. */
-function useNavLinks() {
-  const { lang, page } = useSite()
-  return [
-    { href: pathFor('letrixa', lang), label: 'LETRIXA', current: page === 'letrixa' },
-    { href: lexiblitzPath(lang), label: 'LexiBlitz', current: false },
-  ]
+/**
+ * Las dos marcas, cada una con su icono y su logotipo en color: LETRIXA lleva a
+ * la home de letrixa.app y LexiBlitz a su web. La web de LexiBlitz pinta la
+ * misma cabecera (web/src/sections/site_header.ts, proyecto LexiBlitz): si
+ * cambia aquí, cambia allí.
+ */
+function Brands() {
+  const { c, lang, page } = useSite()
+  return (
+    <nav className="brands" aria-label={c.ui.navGames}>
+      <a className="brand" href={pathFor('home', lang)} aria-current={page === 'home' ? 'page' : undefined}>
+        <img src="/img/letrixa-icon-96.webp" alt="" width="36" height="36" />
+        <span className="brand__name">LETRIXA</span>
+      </a>
+      <a className="brand" href={lexiblitzPath(lang)}>
+        <img src="/img/lexiblitz-icon-96.webp" alt="" width="36" height="36" />
+        <span className="brand__name brand__name--lexi">LexiBlitz</span>
+      </a>
+    </nav>
+  )
 }
 
 /**
@@ -62,26 +75,13 @@ function LangMenu() {
 }
 
 export function Header() {
-  const { c, lang } = useSite()
-  const links = useNavLinks()
+  const { c, lang, page } = useSite()
   const downloads = useDownloads()
   return (
     <header className="hdr">
       <a className="skip" href="#main">{c.ui.skipToContent}</a>
       <div className="wrap hdr__in">
-        <a className="brand" href={pathFor('home', lang)}>
-          <img src="/img/letrixa-icon-96.webp" alt="" width="36" height="36" />
-          <span className="brand__name">LETRIXA</span>
-        </a>
-        <nav className="hdr__nav" aria-label={c.ui.navGames}>
-          <ul>
-            {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <Brands />
         <div className="hdr__actions">
           <LangMenu />
           {downloads.map((d) => (
@@ -96,14 +96,27 @@ export function Header() {
             </summary>
             <div className="menu__panel">
               <ul>
-                {links.map((l) => (
-                  <li key={l.href}><a href={l.href}>{l.label}</a></li>
-                ))}
                 {downloads.map((d) => (
                   <li key={d.key}>
                     <a className={`menu__dl menu__dl--${d.key}`} href={d.href} rel="noopener">
                       {d.label}
                       {d.beta && <span className="beta-tag">Beta</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {/* En pantallas estrechas el selector de idioma no cabe junto a las dos marcas: pasa aquí. */}
+              <ul className="menu__langs">
+                {LANGS.map((l) => (
+                  <li key={l}>
+                    <a
+                      href={pathFor(page, l)}
+                      hrefLang={LANG_META[l].htmlLang}
+                      lang={LANG_META[l].htmlLang}
+                      data-lang={l}
+                      aria-current={l === lang ? 'true' : undefined}
+                    >
+                      {LANG_META[l].name}
                     </a>
                   </li>
                 ))}
