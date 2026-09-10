@@ -9,9 +9,10 @@
 // servidor (validación por palabra y reloj del lado del servidor) pasará a ser
 // fiable. Cada idioma se carga por separado: sólo se descarga el que se juega.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useLanguage, useT } from '../i18n/LanguageContext'
 import { localeByUrlPath } from '../i18n/locales'
+import { pathFor } from '../site/routes'
 import type { DailyBoard, BoardLang } from '../data/types'
 
 const TOTAL_SECONDS = 300
@@ -187,7 +188,8 @@ export default function DailyChallenge() {
   // pt-BR/pt-PT portugués, así que comparten tablero y clasificación.
   const boardLang = active.content as BoardLang
 
-  return <DailyGame key={boardLang} boardLang={boardLang} homePath={active.code.toLowerCase()} />
+  // La home es HTML estático (una URL por idioma de contenido), no una ruta React.
+  return <DailyGame key={boardLang} boardLang={boardLang} homePath={pathFor('home', boardLang)} />
 }
 
 function DailyGame({ boardLang, homePath }: { boardLang: BoardLang; homePath: string }) {
@@ -408,9 +410,9 @@ function DailyGame({ boardLang, homePath }: { boardLang: BoardLang; homePath: st
             }}
           />
         </label>
-        <Link to={`/${homePath}`} style={{ color: C.cyan, fontSize: 13, fontWeight: 700 }}>
+        <a href={homePath} style={{ color: C.cyan, fontSize: 13, fontWeight: 700 }}>
           {t.daily.home}
-        </Link>
+        </a>
       </div>
 
       {!over && (

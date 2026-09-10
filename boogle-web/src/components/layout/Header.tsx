@@ -1,15 +1,22 @@
-import { Link, useLocation } from 'react-router-dom'
-import { useT } from '../../i18n/LanguageContext'
+import { Link } from 'react-router-dom'
+import { useLanguage } from '../../i18n/LanguageContext'
 import { LanguageSelector } from '../LanguageSelector'
 import { useIsMobile } from '../../hooks/useMediaQuery'
+import { pathFor } from '../../site/routes'
+import { LETRIXA_PLAY_URL } from '../../site/config'
 
-const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.letrixa.app'
+const navLinkStyle = {
+  fontSize: 13, fontWeight: 600,
+  color: 'rgba(238,240,248,0.6)',
+  textDecoration: 'none',
+}
 
+// Cabecera de la SPA. Solo /reto es una ruta React (<Link>); la home y las
+// legales son páginas estáticas y se enlazan con <a> para cargarlas enteras.
 export function Header() {
-  const location = useLocation()
-  const isLanding = location.pathname === '/'
-  const t = useT()
+  const { t, locale } = useLanguage()
   const isMobile = useIsMobile()
+  const lang = locale.content
 
   return (
     <header
@@ -17,7 +24,7 @@ export function Header() {
         position: 'sticky',
         top: 0,
         zIndex: 50,
-        background: isLanding ? 'rgba(15,23,42,0.65)' : 'rgba(15,23,42,0.92)',
+        background: 'rgba(15,23,42,0.92)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         borderBottom: '1px solid rgba(168,85,247,0.12)',
@@ -37,11 +44,10 @@ export function Header() {
       >
         {/* Reto diario web: centrado de verdad (absoluto), para que no lo
             desplacen el logo ni los botones de la derecha. Oculto en móvil
-            porque ahí no cabe junto al selector de idioma y Descargar; en móvil
-            se llega por /<idioma>/reto. */}
+            porque ahí no cabe junto al selector de idioma y Descargar. */}
         {!isMobile && (
           <Link
-            to="/reto"
+            to={lang === 'en' ? '/reto' : `/${lang}/reto`}
             style={{
               position: 'absolute',
               left: '50%',
@@ -66,10 +72,12 @@ export function Header() {
             {t.daily.navCta}
           </Link>
         )}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+        <a href={pathFor('home', lang)} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <img
-            src="/icono_launch.png"
+            src="/img/letrixa-icon-96.webp"
             alt=""
+            width={36}
+            height={36}
             style={{ width: 36, height: 36, borderRadius: 10, objectFit: 'cover' }}
           />
           <span
@@ -85,36 +93,18 @@ export function Header() {
           >
             LETRIXA
           </span>
-        </Link>
+        </a>
 
         <nav style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 10 : 18 }}>
           {!isMobile && (
             <>
-              <Link
-                to="/privacy"
-                style={{
-                  fontSize: 13, fontWeight: 600,
-                  color: 'rgba(238,240,248,0.6)',
-                  textDecoration: 'none',
-                }}
-              >
-                {t.nav.privacy}
-              </Link>
-              <Link
-                to="/terms"
-                style={{
-                  fontSize: 13, fontWeight: 600,
-                  color: 'rgba(238,240,248,0.6)',
-                  textDecoration: 'none',
-                }}
-              >
-                {t.nav.terms}
-              </Link>
+              <a href={pathFor('privacy', lang)} style={navLinkStyle}>{t.nav.privacy}</a>
+              <a href={pathFor('terms', lang)} style={navLinkStyle}>{t.nav.terms}</a>
             </>
           )}
           <LanguageSelector />
           <a
-            href={PLAY_URL}
+            href={LETRIXA_PLAY_URL}
             target="_blank"
             rel="noopener"
             style={{

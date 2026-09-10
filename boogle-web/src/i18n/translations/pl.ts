@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const pl: Translations = {
-  seo: {
-    title: 'LETRIXA — Gry słowne za darmo, online po polsku',
-    description: 'Gry słowne za darmo po polsku: łącz litery w słowa, graj online ze znajomymi, pojedynki 1v1, codzienne wyzwanie i ligi. Bez reklam w wersji premium. 12 języków.',
-    keywords: 'gry słowne, gry słowne online, gry słowne online za darmo, gra w słowa, gra w słowa po polsku, gry słowne po polsku, gry słowne dla dorosłych, darmowa gra słowna, gra słowna dla wielu graczy, gra w słowa na 5 liter, literaki, boggle',
-  },
   daily: {
     nameLabel: 'Twoja nazwa',
     nameHint: 'Zapisane tylko na tym urządzeniu.',
@@ -52,111 +47,6 @@ export const pl: Translations = {
   },
   nav: { privacy: 'Prywatność', terms: 'Regulamin', download: 'Pobierz' },
   footer: { privacy: 'Polityka prywatności', terms: 'Regulamin', contact: 'Kontakt' },
-  hero: {
-    badge: 'Dostępne w Google Play',
-    titleLine1: 'Gry słowne za darmo.',
-    titleLine2: 'Graj ze znajomymi.',
-    desc: 'Gra w słowa w stylu Boggle, w której łączysz litery na planszy w słowa: tryb wieloosobowy online w czasie rzeczywistym, pojedynki 1v1, tryb przeciw botom, codzienne wyzwanie i ligi prywatne. 12 języków, 100 osiągnięć, globalny ranking.',
-    ctaSecondary: 'Dowiedz się więcej',
-    scrollCue: 'Przewiń',
-  },
-  playStore: { label: 'POBIERZ Z', googlePlay: 'Google Play' },
-  stats: { languages: 'języków', achievements: 'osiągnięć', levels: 'poziomów', words: 'słów' },
-  modes: {
-    kicker: 'Tryby gry',
-    titleStart: 'Sześć sposobów ',
-    titleHighlight: 'na grę',
-    lead: 'Solo, przeciw botom, na czas albo przeciw przyjaciołom. To ty wybierasz, jak rywalizować.',
-    list: [
-      {
-        tag: 'Przeciw nieznajomym · ELO',
-        title: '1 na 1 na żywo',
-        desc: 'Od razu łączymy Cię z przeciwnikiem na Twoim poziomie — na żywo. Każda partia podnosi lub obniża Twoje ELO i rangę.',
-        features: ['Matchmaking ELO', 'Gra na żywo', 'Od Brązu do Legendy'],
-      },
-      {
-        tag: 'Do 8 graczy',
-        title: 'Tryb wieloosobowy',
-        desc: 'Utwórz pokój z kodem QR. Udostępnij go znajomym i rywalizujcie w 5 rundach na wspólnej planszy z rankingiem na żywo.',
-        features: ['Prywatne pokoje z QR', '5 zsynchronizowanych rund', 'Ranking w czasie rzeczywistym'],
-      },
-      {
-        tag: 'Asynchroniczne wyzwanie 1v1',
-        title: 'Pojedynek',
-        desc: 'Rzuć wyzwanie znajomemu: udostępnij link, zagrajcie tę samą planszę, kiedy chcecie, a wyniki zostaną porównane.',
-        features: ['Udostępnij przez link', 'Ta sama plansza', 'Do 6 dni na odpowiedź'],
-      },
-      {
-        tag: '17 rywali · 4 poziomy',
-        title: 'Tryb Bot',
-        desc: 'Graj solo przeciw 17 przeciwnikom z własną osobowością, od Łatwego do Eksperta. Awansuj na poziomy (1 do 100), zdobywając punkty przeciw każdemu botowi.',
-        features: ['Od Łatwego do Eksperta', 'Progresja poziomów', 'Gwiazdki i osiągnięcia'],
-      },
-      {
-        tag: 'Jedno słowo dziennie',
-        title: 'Codzienne wyzwanie',
-        desc: 'Jedno ukryte 7-literowe słowo. 5 prób, by je odgadnąć. Utrzymaj swoją codzienną serię i podziel się wynikiem.',
-        features: ['To samo globalne wyzwanie', 'Codzienna seria', 'Udostępnij wynik'],
-      },
-      {
-        tag: 'Ćwicz solo',
-        title: 'Tryb solo',
-        desc: 'Plansze 4×4, 5×5 i 6×6 w trybie klasycznym, nieskończonym lub odkrywcy. We własnym tempie poprawiaj statystyki.',
-        features: ['3 tryby · 3 rozmiary', 'Bez presji czasu', 'Podpowiedzi i słowa bonusowe'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Stworzone na telefon',
-    titleStart: 'Nowoczesny wygląd, ',
-    titleHighlight: 'intuicyjne sterowanie',
-    desc: 'Przeciągaj, aby łączyć litery, lub dotykaj je pojedynczo. Własna maskotka, efekty dźwiękowe, wibracje, dopracowane animacje. Dopracowane doświadczenie, które szanuje twój czas.',
-    items: [
-      'Błyskawiczne czasy ładowania',
-      'Bez obowiązkowego logowania — zacznij od razu',
-      'Opcjonalna jednorazowa płatność premium (nie subskrypcja)',
-    ],
-  },
-  features: {
-    kicker: 'Funkcje',
-    titleLine1: 'Wszystko, czego potrzebujesz',
-    titleLine2: 'i nic zbędnego',
-    lead: 'Bez bzdur. Bez sztuczek. Tylko słowa, rywalizacja i zabawa.',
-    list: [
-      { title: 'Globalny ranking', desc: 'Każda partia zmienia Twoje ELO. Wspinaj się w rangach od Brązu do Legendy, sezon po sezonie.' },
-      { title: 'Znajomi', desc: 'Dodawaj znajomych, sprawdzaj ich ELO i wyzywaj ich, kiedy chcesz.' },
-      { title: 'Ligi prywatne', desc: 'Utwórz swoją ligę (premium) na 7, 14 lub 30 dni. Udostępnij kod swojej grupie.' },
-      { title: '12 języków', desc: 'Hiszpański, angielski (US/UK), francuski, niemiecki, włoski, portugalski (BR/PT), niderlandzki, indonezyjski, turecki i polski. Prawdziwe słowniki.' },
-      { title: '100 osiągnięć · 15 poz.', desc: 'System progresji nagradzający każde znalezione słowo.' },
-      { title: 'Bez wymuszonego logowania', desc: 'Zacznij grać od razu. Załóż konto tylko, jeśli chcesz synchronizować.' },
-      { title: 'Premium jednorazowo', desc: 'To nie subskrypcja. Jedna płatność usuwa reklamy i odblokowuje ligi prywatne.' },
-    ],
-  },
-  premium: {
-    badge: 'Płatność jednorazowa · Nie subskrypcja',
-    titleLine1: 'Bez reklam.',
-    titleLine2: 'Twórz własne ligi.',
-    desc: 'Jedna płatność usuwa reklamy na zawsze i odblokowuje tworzenie prywatnych lig na 7, 14 lub 30 dni, aby rzucić wyzwanie grupie znajomych.',
-  },
-  faq: {
-    kicker: 'Pytania',
-    title: 'Najczęstsze pytania',
-    lead: 'Jeśli masz więcej, napisz do nas.',
-    items: [
-      { q: 'Czy jest darmowa?', a: 'Tak. Aplikacja jest darmowa z reklamami. Plan premium to jednorazowa płatność (nie subskrypcja) i usuwa reklamy + odblokowuje ligi prywatne.' },
-      { q: 'Czy potrzebuję konta?', a: 'Nie. Zacznij grać od razu. Jeśli chcesz synchronizować statystyki między urządzeniami lub piąć się w globalnym rankingu, możesz się zarejestrować.' },
-      { q: 'W jakich językach jest dostępna?', a: 'Hiszpański, angielski (US i UK), francuski, niemiecki, włoski, portugalski (Brazylia i Portugalia), niderlandzki, indonezyjski, turecki i polski. Każdy język ma własny słownik.' },
-      { q: 'Czy działa offline?', a: 'Tryb treningu, codzienne wyzwanie i tryb przeciw botom działają offline po pobraniu słownika. Tryb wieloosobowy w czasie rzeczywistym i pojedynki wymagają połączenia.' },
-      { q: 'Czy będzie wersja na iPhone’a?', a: 'Na razie tylko Android. iOS jest rozważany w przyszłych wersjach.' },
-      { q: 'Jak liczona jest punktacja?', a: 'Każde słowo daje punkty według długości: 3 litery = 1 pkt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 i 8 lub więcej = 15 pkt. Im dłuższe słowo, tym więcej punktów.' },
-    ],
-  },
-  finalCta: {
-    titleStart: 'Gotów ',
-    titleHighlight: 'znajdować słowa?',
-    desc: 'Pobierz LETRIXA za darmo na swój Android. Bez logowania, bez czekania, bez bzdur.',
-    releaseNote: 'Już dostępne w Google Play.',
-  },
   notFound: {
     title: 'Nie znaleziono strony',
     desc: 'Wygląda na to, że ta strona zgubiła się na planszy...',

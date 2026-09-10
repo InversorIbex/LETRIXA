@@ -1,0 +1,461 @@
+import type { SiteContent } from '../types'
+
+export const pl: SiteContent = {
+  ui: {
+    skipToContent: 'Przejdź do treści',
+    menu: 'Menu',
+    language: 'Język',
+    navGames: 'Menu główne',
+    navHowToPlay: 'Jak grać',
+    download: 'Pobierz',
+    playBadgeTop: 'Pobierz z',
+    discoverTpl: 'Poznaj {app}',
+    joinWaitlist: 'Dołącz do listy oczekujących',
+    statusFree: 'Za darmo w Google Play',
+    statusBeta: 'Zamknięte testy',
+    breadcrumbHome: 'Strona główna',
+    onThisPage: 'Na tej stronie',
+    faqTitle: 'Najczęstsze pytania',
+    relatedTitle: 'Odkrywaj dalej',
+    footerTagline: 'Darmowe gry słowne na Androida: szukaj słów, rzucaj wyzwania znajomym i wspinaj się w rankingu.',
+    footerGames: 'Gry',
+    footerGuides: 'Poradniki',
+    footerLegal: 'Informacje prawne',
+    browserDemo: 'Wypróbuj planszę w przeglądarce',
+    privacy: 'Polityka prywatności',
+    terms: 'Regulamin',
+    deleteAccount: 'Usuń konto',
+    contact: 'Kontakt',
+    legalDesc: {
+      privacy: 'Jak LETRIXA zbiera, wykorzystuje i chroni Twoje dane: co zostaje na telefonie, co przechowujemy na serwerach i jakie masz prawa zgodnie z RODO.',
+      terms: 'Regulamin korzystania z LETRIXA: dozwolone użytkowanie, zakupy Premium, zasady trybu wieloosobowego i ograniczenie odpowiedzialności.',
+      deleteAccount: 'Jak usunąć konto LETRIXA wraz ze wszystkimi danymi, w aplikacji lub mailowo, i co dokładnie zostaje usunięte.',
+    },
+    notFoundTitle: 'Nie znaleziono strony',
+    notFoundDesc: 'Ta strona zgubiła się gdzieś na planszy. Wróć na stronę główną albo wybierz swój język.',
+    notFoundCta: 'Wróć na stronę główną',
+  },
+
+  home: {
+    title: 'Darmowe gry słowne online | LETRIXA i LexiBlitz',
+    description: 'Dwie darmowe gry słowne na Androida: LETRIXA, plansza z literami w stylu Boggle z pojedynkami 1 na 1 i ELO, oraz LexiBlitz – szybkie rundy z zakazanymi literami.',
+    eyebrow: 'Gry słowne · Android',
+    h1: 'Darmowe gry słowne do grania online',
+    lead: 'Dwie gry, dwa sposoby na zabawę słowami. LETRIXA to plansza z literami w stylu Boggle z pojedynkami 1 na 1 w czasie rzeczywistym, pokojami dla znajomych i codziennym wyzwaniem. LexiBlitz stawia na szybkość: litery obowiązkowe, litery zakazane i zegar, który nie czeka.',
+    letrixa: {
+      tagline: 'Szukaj słów na planszy. Pokonaj znajomych.',
+      desc: 'Łącz sąsiednie litery w słowa, zanim skończy się czas – samodzielnie, przeciwko 17 botom albo prawdziwym graczom, w 12 wersjach językowych.',
+      points: ['Dobieranie rywali 1 na 1 w czasie rzeczywistym z ELO', 'Prywatne pokoje i pojedynki przez link', 'Codziennie słowo z 7 liter'],
+    },
+    lexiblitz: {
+      tagline: 'Twórz słowa szybko. Wygraj rundę.',
+      desc: 'Każda runda odsłania litery, których musisz użyć w kolejności, i litery, których użyć nie wolno. Układaj szybko poprawne słowa i uruchom mnożnik Wir.',
+      points: ['300 poziomów kampanii', 'Arena w czasie rzeczywistym i codzienne turnieje', '7 języków, każdy z własnym słownikiem'],
+    },
+    compareTitle: 'Która gra słowna jest dla Ciebie?',
+    compareLead: 'Obie są darmowe. Różni je tempo i rodzaj wyzwania.',
+    compareRows: [
+      { label: 'Jak się gra', letrixa: 'Łączysz sąsiednie litery na planszy 4×4, 5×5 lub 6×6', lexiblitz: 'Wpisujesz słowa zgodne z zasadami liter danej rundy' },
+      { label: 'Tempo', letrixa: 'Od 1 do 2 minut na planszę albo bez limitu czasu', lexiblitz: 'Rundy trwają kilka sekund; szybkie słowa liczą się podwójnie' },
+      { label: 'Z innymi', letrixa: 'Rankingowe 1 na 1, pokoje ze znajomymi i pojedynki przez link', lexiblitz: 'Arena na żywo, prywatne pokoje i pojedynki turowe' },
+      { label: 'Codzienne wyzwanie', letrixa: 'Odgadnij słowo z 7 liter w 5 próbach', lexiblitz: 'Ta sama łamigłówka dla wszystkich, z serią' },
+      { label: 'Języki', letrixa: '12 wersji językowych', lexiblitz: '7 języków' },
+    ],
+    compareAvailability: 'Dostępność',
+    guidesTitle: 'Poznaj LETRIXA: zasady, tryby i porady',
+    guidesLead: 'Wszystko, co warto wiedzieć przed pierwszą partią – od tabeli punktów po ligi ELO.',
+    whyTitle: 'Stworzone dla miłośników słów',
+    why: [
+      { title: 'Prawdziwe słowniki w każdym języku', desc: 'Każdy język ma własną listę słów i rozkład liter, więc zawsze grasz w języku, którym naprawdę mówisz.' },
+      { title: 'Za darmo i bez subskrypcji', desc: 'Obie gry są darmowe. Opcja premium to jednorazowy zakup, który usuwa reklamy – nigdy miesięczna opłata.' },
+      { title: 'Niezależne i tworzone w Hiszpanii', desc: 'LETRIXA i LexiBlitz projektuje i rozwija niezależny twórca z Ponferrady w Hiszpanii, a obie gry są regularnie aktualizowane.' },
+    ],
+    faq: [
+      { q: 'Czy LETRIXA i LexiBlitz są darmowe?', a: 'Tak. LETRIXA jest darmowa w Google Play z reklamami, a opcjonalny jednorazowy zakup Premium je usuwa. LexiBlitz działa w tym samym modelu: całą grę można grać za darmo.' },
+      { q: 'Czy mogę grać na iPhonie albo na komputerze?', a: 'Jeszcze nie. Na razie obie gry są aplikacjami na Androida i nie ma wersji na iOS.' },
+      { q: 'Od której gry zacząć?', a: 'Jeśli lubisz szukać ukrytych słów w siatce liter, zacznij od [LETRIXA](page:letrixa). Jeśli wolisz szybki refleks i krótkie rundy, spróbuj LexiBlitz. W obu możesz rzucać wyzwania znajomym.' },
+      { q: 'W jakich językach mogę grać?', a: 'LETRIXA ma 12 wersji językowych: hiszpańską, angielską (USA i Wielka Brytania), francuską, niemiecką, włoską, portugalską (Brazylia i Portugalia), niderlandzką, indonezyjską, turecką i polską. LexiBlitz jest dostępny po hiszpańsku, angielsku, niemiecku, francusku, włosku, portugalsku i turecku.' },
+    ],
+    ctaTitle: 'Wybierz grę i zacznij grać',
+    ctaDesc: 'LETRIXA nie wymaga rejestracji, żeby grać. Pobierz ją już dziś albo zobacz, co szykuje LexiBlitz.',
+  },
+
+  letrixa: {
+    title: 'LETRIXA: darmowa wieloosobowa gra słowna na Androida',
+    description: 'Łącz litery w słowa na planszach od 4×4 do 6×6. Pojedynki 1 na 1 z ELO, pokoje ze znajomymi, 17 botów i codzienne wyzwanie. Za darmo na Androida.',
+    eyebrow: 'Darmowa gra słowna na Androida',
+    h1: 'LETRIXA: gra słowna w stylu Boggle do grania ze znajomymi',
+    lead: 'Łącz sąsiednie litery w słowa, zanim skończy się czas. Trenuj sam lub z botami, wspinaj się w rankingu ELO w pojedynkach 1 na 1 na żywo i utrzymuj serię dzięki nowemu słowu z 7 liter każdego dnia.',
+    stats: [
+      { value: '12', label: 'języków' },
+      { value: '100', label: 'osiągnięć' },
+      { value: '17', label: 'botów' },
+      { value: '11', label: 'lig ELO' },
+    ],
+    howTitle: 'Jak grać w LETRIXA',
+    howLead: 'Zasady mieszczą się w trzech krokach. Pełne zasady, tabelę punktów i porady znajdziesz w naszym [poradniku gry typu Boggle](page:howToPlay).',
+    howSteps: [
+      { title: 'Łącz litery', desc: 'Stukaj lub przesuwaj palcem po literach, które się stykają: poziomo, pionowo lub po skosie. Każdego pola można użyć w słowie tylko raz.' },
+      { title: 'Twórz poprawne słowa', desc: 'Słowo musi mieć co najmniej trzy litery i znajdować się w słowniku języka, w którym grasz. Poprawne słowa podświetlają się na zielono.' },
+      { title: 'Stawiaj na długie słowa', desc: 'Słowo z 3 liter to 1 punkt, a z 8 liter aż 15. Długie słowa się opłacają, więc zwracaj uwagę na przedrostki i końcówki.' },
+    ],
+    modesTitle: 'Sześć sposobów na grę',
+    modesLead: 'Samodzielnie, z botami, na czas albo z prawdziwymi ludźmi. To Ty wybierasz, jak rywalizować.',
+    modes: [
+      { tag: 'Rankingowy · ELO', title: '1 na 1 w czasie rzeczywistym', desc: 'Dobieramy Ci rywala na Twoim poziomie i gracie na żywo, runda po rundzie. Każda partia zmienia Twoje ELO.', guide: 'competitive' },
+      { tag: 'Do 4 graczy (10 z Premium)', title: 'Pokoje ze znajomymi', desc: 'Utwórz pokój, udostępnij kod lub QR i zagrajcie od 1 do 5 rund na tej samej planszy z wynikami na żywo.', guide: 'friends' },
+      { tag: 'Asynchroniczne 1 na 1', title: 'Pojedynki', desc: 'Rzuć wyzwanie znajomemu przez link. Gracie na tej samej planszy, kiedy chcecie, a wygrywa wyższy wynik.', guide: 'friends' },
+      { tag: '17 przeciwników', title: 'Tryb z botami', desc: 'Zmierz się z 17 botami o własnym charakterze, od łatwych po ekspertów, i zdobądź do trzech gwiazdek z każdym z nich.', guide: 'offline' },
+      { tag: 'Jedno słowo dziennie', title: 'Codzienne wyzwanie', desc: 'Odgadnij ukryte słowo z 7 liter w pięciu próbach. Wszyscy grający w Twoim języku mają to samo słowo.', guide: 'daily' },
+      { tag: 'Trening', title: 'Tryb solo', desc: 'Tryby Klasyczny, Nieskończony i Odkrywca na planszach 4×4, 5×5 i 6×6, we własnym tempie.', guide: 'howToPlay' },
+    ],
+    featuresTitle: 'Wszystko wokół gry',
+    features: [
+      { title: 'Ranking globalny i według języka', desc: 'Awansuj od Nowicjusza do Legendy w 11 ligach. Sezony trwają trzy miesiące, a pierwsza trójka w każdym języku dostaje odznakę.' },
+      { title: 'Lista znajomych', desc: 'Dodawaj znajomych przez link, sprawdzaj ich ELO i wyzywaj ich na pojedynek, kiedy chcesz.' },
+      { title: 'Prywatne ligi', desc: 'Gracz Premium tworzy ligę, a znajomi dołączają kodem z 6 znaków, nawet w darmowej wersji.' },
+      { title: '100 osiągnięć i 15 poziomów', desc: 'Odblokowuj osiągnięcia za słowa, serie, pojedynki i boty, a z każdym znalezionym słowem awansuj na wyższy poziom.' },
+      { title: 'Bez obowiązkowej rejestracji', desc: 'Zacznij grać od razu. Konto jest potrzebne tylko do zakupu Premium i synchronizacji postępów.' },
+      { title: 'Stukaj lub przesuwaj', desc: 'Wybierz sposób zaznaczania liter, z efektami dźwiękowymi, wibracjami i przyciskiem podpowiedzi, gdy utkniesz.' },
+    ],
+    premiumTitle: 'Premium: jedna płatność, bez subskrypcji',
+    premiumDesc: 'LETRIXA jest darmowa z reklamami. Jeśli chcesz więcej, Premium to jednorazowa płatność ważna przez pięć lat. Cenę w Twoim kraju zobaczysz w Google Play.',
+    premiumPoints: ['Bez reklam', 'Nielimitowane gry wieloosobowe (za darmo: 15 partii dziennie)', 'Pokoje do 10 graczy', 'Tworzenie prywatnych lig', 'Ekskluzywne boty', 'Postępy zapisane w chmurze'],
+    languagesTitle: 'Graj w 12 wersjach językowych',
+    languagesDesc: 'Każda wersja ma własny słownik i rozkład liter, dzięki czemu plansze wyglądają naturalnie w każdym języku. Rankingi również są podzielone według języka.',
+    faq: [
+      { q: 'Czy LETRIXA jest darmowa?', a: 'Tak. LETRIXA jest darmowa do pobrania i grania, z reklamami. Premium to opcjonalna jednorazowa płatność, która usuwa reklamy i odblokowuje dodatki na pięć lat.' },
+      { q: 'Czy muszę zakładać konto?', a: 'Nie. Możesz zacząć grać od razu. Konto jest potrzebne tylko do zakupu Premium i zachowania postępów na kilku urządzeniach.' },
+      { q: 'Czy LETRIXA działa bez internetu?', a: 'Trening, tryb z botami i codzienne wyzwanie działają offline. Pojedynki 1 na 1, pokoje, pojedynki przez link i rankingi wymagają internetu. Więcej w poradniku [gra słowna bez internetu](page:offline).' },
+      { q: 'Czy jest wersja na iPhone’a?', a: 'Jeszcze nie. Na razie LETRIXA jest dostępna tylko na Androida, w Google Play.' },
+      { q: 'Jak liczone są punkty?', a: 'Każde słowo daje punkty zależnie od długości: 3 litery = 1 punkt, 4 = 3, 5 = 5, 6 = 7, 7 = 10, a 8 i więcej = 15.' },
+      { q: 'Czy LETRIXA to to samo co Boggle?', a: 'Nie. LETRIXA to oryginalna gra inspirowana klasyczną siatką liter, z trybem wieloosobowym online, rankingiem ELO i słownikami w 12 wersjach językowych. Nie jest powiązana z Boggle ani z firmą Hasbro.' },
+    ],
+    ctaTitle: 'Gotowy na szukanie słów?',
+    ctaDesc: 'Pobierz LETRIXA za darmo na Androida i rzuć wyzwanie znajomym jeszcze dziś.',
+  },
+
+  guides: {
+    howToPlay: {
+      title: 'Gra typu Boggle online: zasady i porady | LETRIXA',
+      description: 'Jak grać w grę słowną typu Boggle online po polsku: zasady, punktacja, plansze od 4×4 do 6×6 i porady, jak znaleźć więcej słów. Za darmo w LETRIXA.',
+      crumb: 'Zasady i porady',
+      card: { title: 'Jak grać w grę typu Boggle', desc: 'Zasady, tabela punktów, rozmiary planszy i porady, jak znaleźć więcej słów.' },
+      eyebrow: 'Zasady · punkty · porady',
+      h1: 'Jak grać w grę słowną typu Boggle online',
+      lead: 'Jeśli grałeś kiedyś w klasyczną grę z kostkami z literami, znasz już pomysł: znaleźć jak najwięcej słów w siatce liter, zanim skończy się czas. Oto jak działa to w LETRIXA – z rywalami online i słownikami w 12 wersjach językowych, także po polsku.',
+      sections: [
+        {
+          id: 'czym-jest',
+          h2: 'Czym jest gra typu Boggle?',
+          body: [
+            'To coś jak wykreślanka, ale z haczykiem: słowa nie są ukryte w prostych liniach. Budujesz je sam, łącząc litery, które stykają się na kwadratowej planszy. Im więcej słów znajdziesz – i im są dłuższe – tym więcej punktów zdobędziesz.',
+            'LETRIXA przenosi ten format na telefon. Nie trzeba potrząsać kostkami, nie ma klepsydry ani kłótni o to, czy słowo się liczy: gra od razu sprawdza każde słowo w słowniku.',
+          ],
+        },
+        {
+          id: 'zasady',
+          h2: 'Zasady',
+          body: ['Na każdej planszy obowiązują te same proste zasady:'],
+          list: [
+            'Łącz litery, które sąsiadują ze sobą: poziomo, pionowo lub **po skosie**.',
+            'Każdego pola możesz użyć **tylko raz** w jednym słowie.',
+            'Słowa muszą mieć **co najmniej 3 litery**.',
+            'Liczą się tylko słowa ze słownika języka, w którym grasz.',
+            'Stukaj litery po kolei albo przesuwaj po nich palcem – jak wolisz.',
+          ],
+        },
+        {
+          id: 'punktacja',
+          h2: 'Punktacja: dlaczego długie słowa się liczą',
+          body: ['Punkty rosną znacznie szybciej niż długość słowa, więc jedno długie słowo może być warte więcej niż kilka krótkich.'],
+          table: {
+            head: ['Długość słowa', 'Punkty'],
+            rows: [['3 litery', '1'], ['4 litery', '3'], ['5 liter', '5'], ['6 liter', '7'], ['7 liter', '10'], ['8 liter i więcej', '15']],
+          },
+        },
+        {
+          id: 'plansze',
+          h2: 'Rozmiary planszy i tryby treningowe',
+          body: [
+            'W trybie solo wybierasz planszę 4×4, 5×5 lub 6×6. W trybie Klasycznym czas zależy od rozmiaru: 1 minuta dla 4×4, 1 minuta i 30 sekund dla 5×5 oraz 2 minuty dla 6×6. Większe plansze skrywają więcej słów, i to dłuższych.',
+          ],
+          list: [
+            '**Klasyczny**: ograniczony czas i słowa bonusowe.',
+            '**Nieskończony**: bez limitu czasu, a planszę zmieniasz, kiedy chcesz.',
+            '**Odkrywca**: spróbuj znaleźć wszystkie możliwe słowa na planszy.',
+          ],
+        },
+        {
+          id: 'roznice',
+          h2: 'Czym różni się od gry planszowej?',
+          body: ['Podstawa jest ta sama, ale gra online pozwala na rzeczy, których nie da się zrobić z pudełkiem z tektury:'],
+          list: [
+            'Pojedynki 1 na 1 w czasie rzeczywistym z graczami na Twoim poziomie, z [rankingiem ELO](page:competitive).',
+            'Prywatne pokoje i pojedynki przez link, żeby [grać ze znajomymi](page:friends), gdziekolwiek są.',
+            '[Codzienne wyzwanie słowne](page:daily) z serią i rankingiem sezonowym.',
+            '17 botów do treningu, nawet [bez połączenia z internetem](page:offline).',
+            'Słowniki w 12 wersjach językowych.',
+          ],
+        },
+        {
+          id: 'porady',
+          h2: 'Porady, jak znaleźć więcej słów',
+          list: [
+            'Szukaj częstych przedrostków i końcówek w języku polskim – PRZE-, PO-, NIE-, -OWY, -ANIE, -OŚĆ – i buduj wokół nich.',
+            'Nie zapominaj o skosach: to połączenia, które gracze przeoczają najczęściej.',
+            'Gdy znajdziesz krótkie słowo, spróbuj je wydłużyć. W słowie z 4 liter może kryć się słowo z 6.',
+            'Samogłoski to mosty planszy. Kiedy utkniesz, zacznij od nich.',
+            'Użyj przycisku podpowiedzi, gdy nic już nie widzisz: pokaże słowo, które jest na planszy.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Czy słowa po skosie się liczą?', a: 'Tak. Litery stykające się rogami też są sąsiadami, więc połączenia po skosie są poprawne.' },
+        { q: 'Czy mogę użyć tej samej litery dwa razy w słowie?', a: 'Tylko jeśli ta litera występuje na dwóch różnych polach. Tego samego pola nie można użyć ponownie w jednym słowie.' },
+        { q: 'Czy to jest darmowe?', a: 'Tak, LETRIXA jest darmowa na Androida. [Zobacz wszystko, co oferuje LETRIXA](page:letrixa).' },
+      ],
+      note: 'Boggle jest zastrzeżonym znakiem towarowym firmy Hasbro. LETRIXA to niezależna gra, niepowiązana z firmą Hasbro ani przez nią nierekomendowana.',
+    },
+
+    friends: {
+      title: 'Gra słowna ze znajomymi online | LETRIXA',
+      description: 'Wieloosobowa gra słowna do grania ze znajomymi: prywatne pokoje z kodem lub QR, pojedynki przez link, lista znajomych i prywatne ligi. Za darmo na Androida.',
+      crumb: 'Gra ze znajomymi',
+      card: { title: 'Zagraj w grę słowną ze znajomymi', desc: 'Prywatne pokoje, pojedynki przez link, lista znajomych i prywatne ligi.' },
+      eyebrow: 'Gra wieloosobowa · pokoje · pojedynki',
+      h1: 'Wieloosobowa gra słowna do grania ze znajomymi',
+      lead: 'Niezależnie od tego, czy siedzicie na jednej kanapie, czy mieszkacie w różnych krajach, LETRIXA daje Ci trzy sposoby na grę z ludźmi, których znasz: pokoje na żywo, pojedynki rozgrywane w dogodnej chwili i prywatne ligi.',
+      sections: [
+        {
+          id: 'pokoje',
+          h2: 'Pokoje na żywo z kodem lub QR',
+          body: [
+            'Utwórz pokój, wybierz liczbę rund (od 1 do 5) i udostępnij kod. Jeśli znajomi siedzą obok, wystarczy, że zeskanują kod QR z Twojego ekranu.',
+            'Wszyscy grają na tej samej planszy w tym samym czasie, a ranking aktualizuje się na żywo. Pokoje darmowych graczy mieszczą do 4 osób; z Premium do 10.',
+          ],
+        },
+        {
+          id: 'pojedynki',
+          h2: 'Pojedynki: graj, kiedy Ci pasuje',
+          body: [
+            'Nie możecie zagrać w tym samym czasie? Wyślij pojedynek. Udostępniasz link lub kod, każdy gra na tej samej planszy, kiedy może, a wygrywa wyższy wynik.',
+            'Pojedynek pozostaje otwarty nawet przez tydzień, a pojedynki dają też punkty sezonowe.',
+          ],
+        },
+        {
+          id: 'lista-znajomych',
+          h2: 'Twoja lista znajomych',
+          body: [
+            'Zaproś znajomych linkiem: gdy go otworzą i zaakceptują, pojawicie się nawzajem na swoich listach. Stamtąd zobaczysz ich ELO, sprawdzisz ranking wśród znajomych i wyzwiesz ich na pojedynek.',
+          ],
+        },
+        {
+          id: 'ligi',
+          h2: 'Prywatne ligi dla Twojej paczki',
+          body: [
+            'Dla grup, które grają regularnie, prywatna liga to własny ranking na 7, 14 lub 30 dni. Tworzy ją gracz Premium i udostępnia kod z 6 znaków; dołączyć może każdy, także w darmowej wersji.',
+          ],
+        },
+        {
+          id: 'jak-zaczac',
+          h2: 'Jak zacząć grać ze znajomymi',
+          ordered: true,
+          list: [
+            'Zainstaluj LETRIXA na telefonie z Androidem. To nic nie kosztuje.',
+            'Wejdź w tryb wieloosobowy i utwórz pokój albo rozpocznij pojedynek.',
+            'Wyślij znajomym kod, QR lub link.',
+            'Zagrajcie na tej samej planszy i porównajcie wyniki.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Czy moi znajomi potrzebują aplikacji?', a: 'Tak, wszyscy grają w aplikacji LETRIXA na Androida. Jeśli ktoś otworzy Twój link z zaproszeniem bez zainstalowanej aplikacji, trafi do Google Play, żeby ją pobrać.' },
+        { q: 'Czy możemy grać w różnych językach?', a: 'Każdy pokój ma swój język. Jeśli Twoja aplikacja jest ustawiona na inny, LETRIXA ostrzeże Cię przed dołączeniem, a partia będzie rozgrywana w języku pokoju.' },
+        { q: 'Czy jest limit partii?', a: 'Darmowi gracze mogą rozegrać 15 partii wieloosobowych dziennie. Premium znosi limit. Chcesz więcej rywalizacji? Wypróbuj [rankingowe pojedynki 1 na 1](page:competitive).' },
+      ],
+    },
+
+    competitive: {
+      title: 'Gra słowna 1 na 1 online z rankingiem ELO | LETRIXA',
+      description: 'Rankingowe pojedynki słowne 1 na 1 w czasie rzeczywistym: dobieranie rywali według ELO, 11 lig od Nowicjusza do Legendy, trzymiesięczne sezony i rankingi według języka.',
+      crumb: '1 na 1 i ELO',
+      card: { title: 'Rankingowe pojedynki słowne 1 na 1 z ELO', desc: 'Dobieranie rywali, ranking ELO, 11 lig i sezony.' },
+      eyebrow: 'Rankingowo · na żywo',
+      h1: 'Rywalizacyjna gra słowna: pojedynki 1 na 1 online z ELO',
+      lead: 'Szukasz czegoś więcej niż luźnych partii? W trybie rankingowym LETRIXA grasz z prawdziwymi ludźmi na swoim poziomie, każda partia się liczy, a Twój wynik decyduje, w jakiej lidze grasz.',
+      sections: [
+        {
+          id: 'dobieranie',
+          h2: 'Dobieranie rywali 1 na 1 na żywo',
+          body: [
+            'Wybierz format partii, a LETRIXA dobierze Ci gracza o podobnym poziomie, który szuka tego samego. Gracie na żywo na tej samej planszy, runda po rundzie, z oboma wynikami na ekranie, a rywalowi możesz wysłać szybką reakcję.',
+          ],
+        },
+        {
+          id: 'elo',
+          h2: 'Jak działa ranking ELO',
+          body: [
+            'Każdy zaczyna z 1000 ELO. Wygrana z silniejszym graczem daje więcej punktów niż wygrana ze słabszym, a porażka z rywalem o niższym rankingu kosztuje więcej. Liczba rund w partii też wpływa na to, jak bardzo zmienia się Twój wynik.',
+            'ELO zmieniają tylko partie wieloosobowe. Jeśli pod koniec partii stracisz połączenie, wynik zostanie zapisany po ponownym połączeniu.',
+          ],
+        },
+        {
+          id: 'ligi',
+          h2: '11 lig: od Nowicjusza do Legendy',
+          body: ['Twoje ELO umieszcza Cię w jednej z jedenastu lig, od najniższej do najwyższej:'],
+          ordered: true,
+          list: ['Nowicjusz', 'Uczeń', 'Brąz', 'Srebro', 'Złoto', 'Szafir', 'Rubin', 'Diament', 'Mistrz', 'Arcymistrz', 'Legenda'],
+        },
+        {
+          id: 'sezony',
+          h2: 'Trzymiesięczne sezony i odznaki',
+          body: [
+            'Rankingi działają w sezonach trwających trzy miesiące. Po zakończeniu sezonu trzej najlepsi gracze w każdym języku otrzymują ekskluzywną odznakę.',
+          ],
+        },
+        {
+          id: 'rankingi',
+          h2: 'Ranking globalny i według języka',
+          body: [
+            'Jest ranking globalny i osobny dla każdego języka, więc porównujesz się z osobami grającymi z tym samym słownikiem. Własny ranking sezonowy ma też [codzienne wyzwanie](page:daily).',
+          ],
+        },
+        {
+          id: 'boty',
+          h2: 'Rozgrzewka z botami',
+          body: [
+            'Przed partią rankingową potrenuj z 17 botami o własnym charakterze, od łatwych po ekspertów. Partie z botami nie zmieniają ELO, ale dają punkty sezonowe – i możesz grać w nie [bez internetu](page:offline).',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Czy rankingowe 1 na 1 jest darmowe?', a: 'Tak. Darmowi gracze mogą rozegrać 15 partii wieloosobowych dziennie; z Premium bez limitu.' },
+        { q: 'Czy trafię na kogoś na moim poziomie?', a: 'System dobierania daje pierwszeństwo graczom o podobnym ELO, którzy wybrali ten sam format.' },
+        { q: 'Czy mogę grać też z osobami, które znam?', a: 'Oczywiście. Prywatne pokoje i pojedynki nie korzystają z dobierania rywali: zobacz, jak [grać ze znajomymi](page:friends).' },
+      ],
+    },
+
+    daily: {
+      title: 'Codzienne wyzwanie słowne: słowo z 7 liter | LETRIXA',
+      description: 'Codziennie nowe słowo z 7 liter, pięć prób i ta sama łamigłówka dla wszystkich w Twoim języku. Utrzymaj serię i wspinaj się w rankingu sezonu.',
+      crumb: 'Codzienne wyzwanie',
+      card: { title: 'Codzienne wyzwanie słowne', desc: 'Jedno słowo z 7 liter dziennie, pięć prób i ranking sezonowy.' },
+      eyebrow: 'Jedno słowo dziennie',
+      h1: 'Codzienne wyzwanie słowne: znajdź słowo z 7 liter',
+      lead: 'Każdego dnia LETRIXA ukrywa jedno słowo z 7 liter. Masz pięć prób, żeby je znaleźć, a im szybciej to zrobisz, tym więcej punktów zdobędziesz. Zajmuje to kilka minut i wszyscy grający w Twoim języku mają to samo słowo.',
+      sections: [
+        {
+          id: 'jak-dziala',
+          h2: 'Jak działa codzienne wyzwanie',
+          body: [
+            'Ułóż słowo z 7 liter i zatwierdź je. Po każdej próbie litery pokazują, czy są na właściwym miejscu, czy występują w słowie, ale gdzie indziej, więc każda próba przybliża Cię do rozwiązania. Masz pięć prób.',
+            'Słowo zmienia się o północy i jest takie samo dla wszystkich grających w Twoim języku, dzięki czemu łatwo porównać wyniki ze znajomymi.',
+          ],
+        },
+        {
+          id: 'punkty',
+          h2: 'Jak liczone są punkty',
+          body: [
+            'Wynik zależy od próby, w której zgadniesz słowo, plus bonus za czas do 35 punktów, który co minutę maleje o 7 i znika po pięciu minutach. Maksymalnie można zdobyć 135 punktów.',
+          ],
+          table: {
+            head: ['Odgadnięte w', 'Punkty bazowe'],
+            rows: [['1. próbie', '100'], ['2. próbie', '80'], ['3. próbie', '60'], ['4. próbie', '40'], ['5. próbie', '20']],
+          },
+        },
+        {
+          id: 'seria',
+          h2: 'Serie i przypomnienia',
+          body: [
+            'Graj codziennie, żeby wydłużać serię. Są osiągnięcia za serie od 3 do 180 dni, a do tego możesz ustawić codzienne przypomnienie, żeby nie przegapić żadnego słowa.',
+          ],
+        },
+        {
+          id: 'ranking',
+          h2: 'Ranking sezonowy wyzwania',
+          body: [
+            'Punkty z codziennego wyzwania sumują się przez cały sezon. Na koniec trzej najlepsi gracze w każdym języku dostają odznakę, więc systematyczność liczy się bardziej niż jeden szczęśliwy dzień. Sezony działają tak samo jak w [rankingowym 1 na 1](page:competitive).',
+          ],
+        },
+        {
+          id: 'udostepnij',
+          h2: 'Udostępnij wynik bez zdradzania słowa',
+          body: [
+            'Po zakończeniu możesz udostępnić siatkę kolorowych kwadratów, która pokazuje, ilu prób potrzebowałeś – bez ujawniania słowa.',
+          ],
+        },
+        {
+          id: 'slowa',
+          h2: 'Starannie dobrane słowa',
+          body: [
+            'Słowa dnia pochodzą ze sprawdzonych list dla każdego języka, a nie z przypadkowych haseł słownikowych, więc nie trafisz na dziwne skróty. Występują w stałej kolejności, dzięki czemu żadne słowo nie powtórzy się przez lata.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'O której zmienia się słowo?', a: 'O północy, według daty w Twoim telefonie.' },
+        { q: 'Czy mogę rozwiązać codzienne wyzwanie bez internetu?', a: 'Tak. Listy słów są w aplikacji, więc wyzwanie działa bez połączenia. Sprawdź, w co jeszcze możesz [grać bez internetu](page:offline).' },
+        { q: 'Czy mogę powtórzyć dzisiejsze wyzwanie?', a: 'Nie. Każde codzienne wyzwanie można rozegrać tylko raz, żeby wszyscy rywalizowali na równych zasadach.' },
+      ],
+    },
+
+    offline: {
+      title: 'Gra słowna bez internetu: graj offline | LETRIXA',
+      description: 'Gra słowna, w którą zagrasz bez internetu: trening na planszach od 4×4 do 6×6, 17 botów od łatwych po ekspertów i codzienne wyzwanie. Za darmo na Androida.',
+      crumb: 'Gra bez internetu',
+      card: { title: 'Zagraj w grę słowną bez internetu', desc: 'Tryby treningowe, 17 botów i codzienne wyzwanie bez połączenia.' },
+      eyebrow: 'Solo · bez połączenia',
+      h1: 'Gra słowna bez internetu na chwile bez zasięgu',
+      lead: 'W samolocie, w metrze albo po prostu, żeby oszczędzać dane: słowniki LETRIXA są w aplikacji, więc możesz dalej szukać słów bez połączenia z internetem.',
+      sections: [
+        {
+          id: 'offline',
+          h2: 'W co zagrasz offline',
+          body: ['Wszystko, w czym nie biorą udziału inni gracze, działa bez internetu:'],
+          list: [
+            '**Trening solo** w trybie Klasycznym, Nieskończonym lub Odkrywca.',
+            '**Tryb z botami** – przeciwko 17 rywalom.',
+            '**[Codzienne wyzwanie](page:daily)** ze słowem z 7 liter.',
+          ],
+        },
+        {
+          id: 'trening',
+          h2: 'Trenuj we własnym tempie',
+          body: [
+            'Wybierz planszę 4×4, 5×5 lub 6×6 i tryb. Klasyczny dodaje zegar i słowa bonusowe; Nieskończony nie ma limitu czasu i pozwala dowolnie zmieniać plansze; Odkrywca rzuca Ci wyzwanie, by znaleźć wszystkie słowa na planszy.',
+            'To najlepszy sposób, by poznać częste połączenia liter, zanim zagrasz z ludźmi. Zasady opisuje nasz [poradnik gry typu Boggle](page:howToPlay).',
+          ],
+        },
+        {
+          id: 'boty',
+          h2: '17 botów o własnym charakterze',
+          body: [
+            'Boty obejmują cztery poziomy trudności, od łatwych po ekspertów. Pokonuj je, by zdobyć do trzech gwiazdek z każdym, awansować na wyższy poziom i odblokować osiągnięcia. Niektóre boty są dostępne tylko dla graczy Premium.',
+          ],
+        },
+        {
+          id: 'online',
+          h2: 'Co wymaga połączenia',
+          body: [
+            'Wszystko, co wiąże się z innymi graczami, wymaga internetu: 1 na 1 na żywo, pokoje, pojedynki, znajomi i rankingi. Gdy znów będziesz online, możesz od razu zagrać [partię ze znajomymi](page:friends) albo [rankingowe 1 na 1](page:competitive).',
+          ],
+        },
+        {
+          id: 'porady',
+          h2: 'Jak najlepiej wykorzystać grę offline',
+          list: [
+            'Korzystaj z trybu Odkrywca, żeby zobaczyć, jakie słowa przegapiłeś na każdej planszy.',
+            'Trenuj na planszach 6×6, by wyłapywać długie słowa warte nawet 15 punktów.',
+            'Wracaj do botów pokonanych z jedną gwiazdką i walcz o wszystkie trzy.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Czy muszę pobierać coś dodatkowo?', a: 'Nie. Słowniki są w aplikacji od momentu instalacji.' },
+        { q: 'Czy postępy zapisują się podczas gry offline?', a: 'Tak. Statystyki i osiągnięcia zapisują się w telefonie. Z Premium są też kopiowane do chmury.' },
+        { q: 'Czy gra offline jest darmowa?', a: 'Tak. Trening, boty i codzienne wyzwanie są darmowe; tylko niektóre ekskluzywne boty wymagają Premium.' },
+      ],
+    },
+  },
+}

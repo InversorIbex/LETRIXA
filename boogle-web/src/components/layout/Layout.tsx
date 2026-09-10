@@ -1,13 +1,16 @@
-import { Outlet, Link } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import { Header } from './Header'
-import { Seo } from '../Seo'
-import { useT } from '../../i18n/LanguageContext'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { pathFor } from '../../site/routes'
 
+const linkStyle = { fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }
+
+// Marco de la SPA (/duel, /join, /friend, /reto). Los enlaces a privacidad y
+// términos son <a> y no <Link>: esas páginas son HTML estático, no rutas React.
 export function Layout() {
-  const t = useT()
+  const { t, locale } = useLanguage()
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Seo />
       <Header />
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Outlet />
@@ -21,16 +24,13 @@ export function Layout() {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginBottom: 12, flexWrap: 'wrap' }}>
-          <Link to="/privacy" style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}>
+          <a href={pathFor('privacy', locale.content)} style={linkStyle}>
             {t.footer.privacy}
-          </Link>
-          <Link to="/terms" style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}>
+          </a>
+          <a href={pathFor('terms', locale.content)} style={linkStyle}>
             {t.footer.terms}
-          </Link>
-          <a
-            href="mailto:letrixagame@gmail.com"
-            style={{ fontSize: 12, color: 'rgba(238,240,248,0.5)', textDecoration: 'none' }}
-          >
+          </a>
+          <a href="mailto:letrixagame@gmail.com" style={linkStyle}>
             {t.footer.contact}
           </a>
         </div>

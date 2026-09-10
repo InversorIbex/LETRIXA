@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const de: Translations = {
-  seo: {
-    title: 'LETRIXA — Wortspiele kostenlos, ohne Werbung und online',
-    description: 'Wortspiele kostenlos auf Deutsch: Buchstaben verbinden und Wörter finden, Online-Mehrspieler mit Freunden, 1vs1-Duelle, tägliche Aufgabe und Ligen. Premium ohne Werbung.',
-    keywords: 'Wortspiele kostenlos, Wortspiele kostenlos ohne Werbung, Wortspiele für Erwachsene kostenlos, Wortspiel, Wörter suchen Spiel kostenlos, Wortspiele kostenlos deutsch, Wortspiele kostenlos offline, Buchstabenspiel, Mehrspieler Wortspiel, Wortspiele kostenlos herunterladen, Boggle',
-  },
   daily: {
     nameLabel: 'Dein Name',
     nameHint: 'Nur auf diesem Gerät gespeichert.',
@@ -52,111 +47,6 @@ export const de: Translations = {
   },
   nav: { privacy: 'Datenschutz', terms: 'AGB', download: 'Herunterladen' },
   footer: { privacy: 'Datenschutzerklärung', terms: 'AGB', contact: 'Kontakt' },
-  hero: {
-    badge: 'Verfügbar bei Google Play',
-    titleLine1: 'Wortspiele kostenlos.',
-    titleLine2: 'Spiel gegen Freunde.',
-    desc: 'Das Buchstabenspiel im Boggle-Stil, bei dem du Buchstaben verbindest und Wörter findest: Echtzeit-Mehrspieler online, 1vs1-Duelle, Bot-Modus, tägliche Herausforderung und private Ligen. 12 Sprachen, 100 Erfolge, globale Rangliste.',
-    ctaSecondary: 'Mehr entdecken',
-    scrollCue: 'Scrollen',
-  },
-  playStore: { label: 'JETZT BEI', googlePlay: 'Google Play' },
-  stats: { languages: 'Sprachen', achievements: 'Erfolge', levels: 'Stufen', words: 'Wörter' },
-  modes: {
-    kicker: 'Spielmodi',
-    titleStart: 'Sechs Arten ',
-    titleHighlight: 'zu spielen',
-    lead: 'Allein, gegen Bots, gegen die Uhr oder gegen deine Freunde. Du entscheidest, wie du antrittst.',
-    list: [
-      {
-        tag: 'Gegen Fremde · ELO',
-        title: '1 gegen 1 in Echtzeit',
-        desc: 'Wir matchen dich sofort mit einem Gegner auf deinem Niveau – live. Jede Partie hebt oder senkt dein ELO und deinen Rang.',
-        features: ['ELO-Matchmaking', 'Live-Partie', 'Von Bronze bis Legende'],
-      },
-      {
-        tag: 'Bis zu 8 Spieler',
-        title: 'Mehrspieler',
-        desc: 'Erstelle einen Raum mit QR-Code. Teile ihn mit deinen Freunden und tritt in 5 Runden mit geteiltem Spielfeld und Live-Rangliste an.',
-        features: ['Private Räume mit QR', '5 synchrone Runden', 'Rangliste in Echtzeit'],
-      },
-      {
-        tag: 'Asynchrones 1v1',
-        title: 'Duell',
-        desc: 'Fordere einen Freund heraus: Teile einen Link, spielt dasselbe Spielfeld, wann ihr wollt, und die Punkte werden verglichen.',
-        features: ['Per Link teilen', 'Gleiches Spielfeld', 'Bis zu 6 Tage zum Antworten'],
-      },
-      {
-        tag: '17 Gegner · 4 Stufen',
-        title: 'Bot-Modus',
-        desc: 'Spiele allein gegen 17 Gegner mit eigener Persönlichkeit, von Leicht bis Experte. Steige im Level auf (1 bis 100), indem du gegen jeden Bot Punkte sammelst.',
-        features: ['Von Leicht bis Experte', 'Level-Progression', 'Sterne und Erfolge'],
-      },
-      {
-        tag: 'Ein Wort pro Tag',
-        title: 'Tägliche Herausforderung',
-        desc: 'Ein verstecktes 7-Buchstaben-Wort. 5 Versuche, es zu erraten. Halte deine tägliche Serie und teile dein Ergebnis.',
-        features: ['Gleiche globale Aufgabe', 'Tägliche Serie', 'Ergebnis teilen'],
-      },
-      {
-        tag: 'Allein üben',
-        title: 'Solo-Modus',
-        desc: '4×4-, 5×5- und 6×6-Spielfelder im klassischen, Endlos- oder Erkunder-Modus. In deinem Tempo, verbessere deine Statistiken.',
-        features: ['3 Modi · 3 Größen', 'Kein Zeitdruck', 'Tipps und Bonuswörter'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Für Mobilgeräte gemacht',
-    titleStart: 'Modernes Design, ',
-    titleHighlight: 'intuitive Steuerung',
-    desc: 'Ziehe, um Buchstaben zu verbinden, oder tippe sie einzeln an. Eigenes Maskottchen, Soundeffekte, Haptik, gepflegte Animationen. Ein ausgefeiltes Erlebnis, das deine Zeit respektiert.',
-    items: [
-      'Ultraschnelle Ladezeiten',
-      'Kein Pflicht-Login — sofort loslegen',
-      'Optionale Einmalzahlung für Premium (kein Abo)',
-    ],
-  },
-  features: {
-    kicker: 'Funktionen',
-    titleLine1: 'Alles, was du brauchst',
-    titleLine2: 'und nichts Überflüssiges',
-    lead: 'Kein Schnickschnack. Keine Tricks. Nur Wörter, Wettbewerb und Spaß.',
-    list: [
-      { title: 'Globale Rangliste', desc: 'Jede Partie bewegt dein ELO. Steige auf, von Bronze bis Legende, Season für Season.' },
-      { title: 'Freunde', desc: 'Füge Freunde hinzu, sieh ihr ELO und fordere sie jederzeit heraus.' },
-      { title: 'Private Ligen', desc: 'Erstelle deine Liga (Premium) für 7, 14 oder 30 Tage. Teile den Code mit deiner Gruppe.' },
-      { title: '12 Sprachen', desc: 'Spanisch, Englisch (US/UK), Französisch, Deutsch, Italienisch, Portugiesisch (BR/PT), Niederländisch, Indonesisch, Türkisch und Polnisch. Echte Wörterbücher.' },
-      { title: '100 Erfolge · 15 St.', desc: 'Ein Fortschrittssystem, das jedes gefundene Wort belohnt.' },
-      { title: 'Kein Zwangs-Login', desc: 'Spiele sofort los. Erstelle nur ein Konto, wenn du synchronisieren willst.' },
-      { title: 'Premium per Einmalzahlung', desc: 'Kein Abo. Eine einzige Zahlung entfernt Werbung und schaltet private Ligen frei.' },
-    ],
-  },
-  premium: {
-    badge: 'Einmalzahlung · Kein Abo',
-    titleLine1: 'Keine Werbung.',
-    titleLine2: 'Erstelle eigene Ligen.',
-    desc: 'Eine einzige Zahlung entfernt die Werbung für immer und schaltet die Erstellung privater Ligen für 7, 14 oder 30 Tage frei, um deine Freundesgruppe herauszufordern.',
-  },
-  faq: {
-    kicker: 'Fragen',
-    title: 'Häufige Fragen',
-    lead: 'Wenn du weitere hast, schreib uns.',
-    items: [
-      { q: 'Ist es kostenlos?', a: 'Ja. Die App ist kostenlos mit Werbung. Der Premium-Plan ist eine Einmalzahlung (kein Abo) und entfernt Werbung + schaltet private Ligen frei.' },
-      { q: 'Brauche ich ein Konto?', a: 'Nein. Spiele sofort los. Wenn du deine Statistiken geräteübergreifend synchronisieren oder in der globalen Rangliste aufsteigen willst, kannst du dich registrieren.' },
-      { q: 'In welchen Sprachen ist es?', a: 'Spanisch, Englisch (US und UK), Französisch, Deutsch, Italienisch, Portugiesisch (Brasilien und Portugal), Niederländisch, Indonesisch, Türkisch und Polnisch. Jede Sprache hat ihr eigenes Wörterbuch.' },
-      { q: 'Funktioniert es offline?', a: 'Der Übungsmodus, die tägliche Herausforderung und der Bot-Modus funktionieren offline, sobald das Wörterbuch heruntergeladen ist. Echtzeit-Mehrspieler und Duelle benötigen eine Verbindung.' },
-      { q: 'Wird es eine iPhone-Version geben?', a: 'Vorerst nur Android. iOS wird für zukünftige Versionen geprüft.' },
-      { q: 'Wie wird die Punktzahl berechnet?', a: 'Jedes Wort gibt Punkte je nach Länge: 3 Buchstaben = 1 Pkt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 und 8 oder mehr = 15 Pkt. Je länger das Wort, desto mehr Punkte.' },
-    ],
-  },
-  finalCta: {
-    titleStart: 'Bereit, ',
-    titleHighlight: 'Wörter zu finden?',
-    desc: 'Lade LETRIXA kostenlos auf dein Android. Kein Login, kein Warten, kein Schnickschnack.',
-    releaseNote: 'Ab sofort bei Google Play verfügbar.',
-  },
   notFound: {
     title: 'Seite nicht gefunden',
     desc: 'Sieht so aus, als hätte sich diese Seite auf dem Spielfeld verlaufen...',

@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const id: Translations = {
-  seo: {
-    title: 'LETRIXA — Game Kata Gratis, Susun Kata Online Multiplayer',
-    description: 'Game kata gratis bahasa Indonesia: sambungkan huruf jadi kata, main online bareng teman, duel 1v1, tantangan harian, dan liga. Tanpa iklan dengan premium. 12 bahasa.',
-    keywords: 'game kata, game kata online, permainan kata, game susun kata, game susun kata online, game tebak kata, game tebak kata online bahasa indonesia, game susun kata indonesia, game kata gratis, permainan kata online, game kata multiplayer, boggle',
-  },
   daily: {
     nameLabel: 'Namamu',
     nameHint: 'Disimpan hanya di perangkat ini.',
@@ -52,111 +47,6 @@ export const id: Translations = {
   },
   nav: { privacy: 'Privasi', terms: 'Ketentuan', download: 'Unduh' },
   footer: { privacy: 'Kebijakan privasi', terms: 'Ketentuan', contact: 'Kontak' },
-  hero: {
-    badge: 'Tersedia di Google Play',
-    titleLine1: 'Game kata gratis.',
-    titleLine2: 'Main bareng teman.',
-    desc: 'Game susun kata bergaya Boggle: sambungkan huruf di papan jadi kata, multipemain online waktu nyata, duel 1v1, mode lawan bot, tantangan harian, dan liga privat. 12 bahasa, 100 pencapaian, peringkat global.',
-    ctaSecondary: 'Selengkapnya',
-    scrollCue: 'Geser',
-  },
-  playStore: { label: 'DAPATKAN DI', googlePlay: 'Google Play' },
-  stats: { languages: 'bahasa', achievements: 'pencapaian', levels: 'level', words: 'kata' },
-  modes: {
-    kicker: 'Mode permainan',
-    titleStart: 'Enam cara ',
-    titleHighlight: 'bermain',
-    lead: 'Sendiri, melawan bot, melawan waktu, atau melawan temanmu. Kamu yang memilih cara bersaing.',
-    list: [
-      {
-        tag: 'Lawan orang asing · ELO',
-        title: '1 lawan 1 langsung',
-        desc: 'Kami langsung mencocokkanmu dengan lawan selevel dan main secara langsung. Setiap pertandingan menambah atau mengurangi ELO dan peringkatmu.',
-        features: ['Pencocokan ELO', 'Main langsung', 'Dari Perunggu ke Legenda'],
-      },
-      {
-        tag: 'Hingga 8 pemain',
-        title: 'Multipemain',
-        desc: 'Buat ruangan dengan kode QR. Bagikan ke temanmu dan bersainglah dalam 5 ronde dengan papan bersama dan peringkat langsung.',
-        features: ['Ruangan privat dengan QR', '5 ronde tersinkron', 'Peringkat waktu nyata'],
-      },
-      {
-        tag: 'Tantangan asinkron 1v1',
-        title: 'Duel',
-        desc: 'Tantang seorang teman: bagikan tautan, mainkan papan yang sama kapan pun kalian mau, dan skor dibandingkan.',
-        features: ['Bagikan lewat tautan', 'Papan yang sama', 'Hingga 6 hari untuk membalas'],
-      },
-      {
-        tag: '17 lawan · 4 level',
-        title: 'Mode Bot',
-        desc: 'Main sendiri melawan 17 lawan berkepribadian sendiri, dari Mudah hingga Ahli. Naik level (1 sampai 100) dengan mengumpulkan poin melawan tiap bot.',
-        features: ['Dari Mudah hingga Ahli', 'Progres per level', 'Bintang dan pencapaian'],
-      },
-      {
-        tag: 'Satu kata per hari',
-        title: 'Tantangan harian',
-        desc: 'Satu kata tersembunyi 7 huruf. 5 percobaan untuk menebaknya. Pertahankan rentetan harianmu dan bagikan hasilmu.',
-        features: ['Tantangan global yang sama', 'Rentetan harian', 'Bagikan hasil'],
-      },
-      {
-        tag: 'Berlatih sendiri',
-        title: 'Mode solo',
-        desc: 'Papan 4×4, 5×5, dan 6×6 dalam mode klasik, tak terbatas, atau penjelajah. Sesuai kecepatanmu, tingkatkan statistikmu.',
-        features: ['3 mode · 3 ukuran', 'Tanpa tekanan waktu', 'Petunjuk dan kata bonus'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Dirancang untuk ponsel',
-    titleStart: 'Desain modern, ',
-    titleHighlight: 'kontrol intuitif',
-    desc: 'Seret untuk menghubungkan huruf atau ketuk satu per satu. Maskot khusus, efek suara, haptik, animasi yang rapi. Pengalaman yang halus dan menghargai waktumu.',
-    items: [
-      'Waktu muat sangat cepat',
-      'Tanpa login wajib — langsung mulai',
-      'Pembayaran sekali premium opsional (bukan langganan)',
-    ],
-  },
-  features: {
-    kicker: 'Fitur',
-    titleLine1: 'Semua yang kamu butuhkan',
-    titleLine2: 'tanpa yang berlebihan',
-    lead: 'Tanpa basa-basi. Tanpa trik. Hanya kata, kompetisi, dan keseruan.',
-    list: [
-      { title: 'Peringkat global', desc: 'Setiap pertandingan menggerakkan ELO-mu. Naik peringkat dari Perunggu ke Legenda tiap musim.' },
-      { title: 'Teman', desc: 'Tambahkan teman, lihat ELO mereka, dan tantang kapan saja.' },
-      { title: 'Liga privat', desc: 'Buat ligamu (premium) selama 7, 14, atau 30 hari. Bagikan kodenya ke grupmu.' },
-      { title: '12 bahasa', desc: 'Spanyol, Inggris (US/UK), Prancis, Jerman, Italia, Portugis (BR/PT), Belanda, Indonesia, Turki, dan Polandia. Kamus asli.' },
-      { title: '100 pencapaian · 15 lvl', desc: 'Sistem progres yang menghargai tiap kata yang kamu temukan.' },
-      { title: 'Tanpa login paksa', desc: 'Langsung main. Buat akun hanya jika ingin sinkronisasi.' },
-      { title: 'Premium bayar sekali', desc: 'Bukan langganan. Satu pembayaran menghapus iklan dan membuka liga privat.' },
-    ],
-  },
-  premium: {
-    badge: 'Bayar sekali · Bukan langganan',
-    titleLine1: 'Tanpa iklan.',
-    titleLine2: 'Buat ligamu sendiri.',
-    desc: 'Satu pembayaran menghapus iklan selamanya dan membuka pembuatan liga privat 7, 14, atau 30 hari untuk menantang grup temanmu.',
-  },
-  faq: {
-    kicker: 'Pertanyaan',
-    title: 'Pertanyaan umum',
-    lead: 'Kalau ada lagi, tulis ke kami.',
-    items: [
-      { q: 'Apakah gratis?', a: 'Ya. Aplikasinya gratis dengan iklan. Paket premium adalah pembayaran sekali (bukan langganan) dan menghapus iklan + membuka liga privat.' },
-      { q: 'Perlu buat akun?', a: 'Tidak. Langsung main. Jika ingin menyinkronkan statistik antarperangkat atau naik di peringkat global, kamu bisa mendaftar.' },
-      { q: 'Tersedia dalam bahasa apa?', a: 'Spanyol, Inggris (US dan UK), Prancis, Jerman, Italia, Portugis (Brasil dan Portugal), Belanda, Indonesia, Turki, dan Polandia. Tiap bahasa punya kamus sendiri.' },
-      { q: 'Apakah berfungsi tanpa internet?', a: 'Mode latihan, tantangan harian, dan mode lawan bot berfungsi offline setelah kamus diunduh. Multipemain waktu nyata dan duel membutuhkan koneksi.' },
-      { q: 'Akan ada versi iPhone?', a: 'Untuk saat ini hanya Android. iOS sedang dievaluasi untuk versi mendatang.' },
-      { q: 'Bagaimana skor dihitung?', a: 'Tiap kata memberi poin sesuai panjangnya: 3 huruf = 1 poin, 4 = 3, 5 = 5, 6 = 7, 7 = 10, dan 8 atau lebih = 15 poin. Makin panjang katanya, makin banyak poinnya.' },
-    ],
-  },
-  finalCta: {
-    titleStart: 'Siap ',
-    titleHighlight: 'menemukan kata?',
-    desc: 'Unduh LETRIXA gratis di Android-mu. Tanpa login, tanpa menunggu, tanpa basa-basi.',
-    releaseNote: 'Sudah tersedia di Google Play.',
-  },
   notFound: {
     title: 'Halaman tidak ditemukan',
     desc: 'Sepertinya halaman ini tersesat di papan...',

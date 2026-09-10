@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const nl: Translations = {
-  seo: {
-    title: 'LETRIXA — Gratis woordspelletjes online met vrienden',
-    description: 'Gratis woordspelletjes in het Nederlands: verbind letters tot woorden, online multiplayer met vrienden, 1v1-duels, dagelijkse uitdaging en competities. Premium zonder reclame.',
-    keywords: 'woordspelletjes, gratis woordspelletjes, woordspelletjes online, woordspelletjes nederlands gratis, gratis woordspelletjes voor volwassenen, woordspelletjes app, woordspelletjes gratis downloaden, multiplayer woordspel, letterspel, woordzoeker, boggle',
-  },
   daily: {
     nameLabel: 'Jouw naam',
     nameHint: 'Alleen op dit apparaat opgeslagen.',
@@ -52,111 +47,6 @@ export const nl: Translations = {
   },
   nav: { privacy: 'Privacy', terms: 'Voorwaarden', download: 'Downloaden' },
   footer: { privacy: 'Privacybeleid', terms: 'Voorwaarden', contact: 'Contact' },
-  hero: {
-    badge: 'Beschikbaar op Google Play',
-    titleLine1: 'Gratis woordspelletjes.',
-    titleLine2: 'Speel met vrienden.',
-    desc: 'Het letterspel in Boggle-stijl waarin je letters tot woorden verbindt: realtime multiplayer online, 1v1-duels, botmodus, een dagelijkse uitdaging en privécompetities. 12 talen, 100 prestaties, wereldwijde ranglijst.',
-    ctaSecondary: 'Ontdek meer',
-    scrollCue: 'Scroll',
-  },
-  playStore: { label: 'TE VINDEN OP', googlePlay: 'Google Play' },
-  stats: { languages: 'talen', achievements: 'prestaties', levels: 'niveaus', words: 'woorden' },
-  modes: {
-    kicker: 'Spelmodi',
-    titleStart: 'Zes manieren ',
-    titleHighlight: 'om te spelen',
-    lead: 'Solo, tegen bots, tegen de klok of tegen je vrienden. Jij kiest hoe je strijdt.',
-    list: [
-      {
-        tag: 'Tegen onbekenden · ELO',
-        title: '1 tegen 1 realtime',
-        desc: 'We koppelen je meteen aan een tegenstander van jouw niveau, live. Elke partij verhoogt of verlaagt je ELO en je rang.',
-        features: ['ELO-matchmaking', 'Live partij', 'Van Brons tot Legende'],
-      },
-      {
-        tag: 'Tot 8 spelers',
-        title: 'Multiplayer',
-        desc: 'Maak een kamer met een QR-code. Deel hem met je vrienden en strijd in 5 rondes met een gedeeld bord en een live ranglijst.',
-        features: ['Privékamers met QR', '5 gesynchroniseerde rondes', 'Realtime ranglijst'],
-      },
-      {
-        tag: 'Asynchrone 1v1-uitdaging',
-        title: 'Duel',
-        desc: 'Daag een vriend uit: deel een link, speel hetzelfde bord wanneer jullie willen en de scores worden vergeleken.',
-        features: ['Delen via link', 'Zelfde bord', 'Tot 6 dagen om te reageren'],
-      },
-      {
-        tag: '17 rivalen · 4 niveaus',
-        title: 'Botmodus',
-        desc: 'Speel solo tegen 17 tegenstanders met een eigen persoonlijkheid, van Makkelijk tot Expert. Stijg in level (1 tot 100) door punten te verdienen tegen elke bot.',
-        features: ['Van Makkelijk tot Expert', 'Levelprogressie', 'Sterren en prestaties'],
-      },
-      {
-        tag: 'Eén woord per dag',
-        title: 'Dagelijkse uitdaging',
-        desc: 'Eén verborgen woord van 7 letters. 5 pogingen om het te raden. Houd je dagelijkse reeks vast en deel je resultaat.',
-        features: ['Dezelfde wereldwijde uitdaging', 'Dagelijkse reeks', 'Resultaat delen'],
-      },
-      {
-        tag: 'Oefen solo',
-        title: 'Solomodus',
-        desc: 'Borden van 4×4, 5×5 en 6×6 in klassieke, oneindige of verkennermodus. In je eigen tempo, verbeter je statistieken.',
-        features: ['3 modi · 3 maten', 'Geen tijdsdruk', 'Hints en bonuswoorden'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Gemaakt voor mobiel',
-    titleStart: 'Modern ontwerp, ',
-    titleHighlight: 'intuïtieve bediening',
-    desc: 'Sleep om letters te verbinden of tik ze één voor één aan. Eigen mascotte, geluidseffecten, haptiek, verzorgde animaties. Een gepolijste ervaring die je tijd respecteert.',
-    items: [
-      'Ultrasnelle laadtijden',
-      'Geen verplichte login — begin meteen',
-      'Optionele eenmalige premiumbetaling (geen abonnement)',
-    ],
-  },
-  features: {
-    kicker: 'Functies',
-    titleLine1: 'Alles wat je nodig hebt',
-    titleLine2: 'en niets overbodigs',
-    lead: 'Geen onzin. Geen trucs. Alleen woorden, competitie en plezier.',
-    list: [
-      { title: 'Wereldwijde ranglijst', desc: 'Elke partij beweegt je ELO. Klim door de rangen, van Brons tot Legende, seizoen na seizoen.' },
-      { title: 'Vrienden', desc: 'Voeg vrienden toe, bekijk hun ELO en daag ze uit wanneer je wilt.' },
-      { title: 'Privécompetities', desc: 'Maak je competitie (premium) van 7, 14 of 30 dagen. Deel de code met je groep.' },
-      { title: '12 talen', desc: 'Spaans, Engels (US/UK), Frans, Duits, Italiaans, Portugees (BR/PT), Nederlands, Indonesisch, Turks en Pools. Echte woordenboeken.' },
-      { title: '100 prestaties · 15 niv.', desc: 'Een progressiesysteem dat elk gevonden woord beloont.' },
-      { title: 'Geen verplichte login', desc: 'Speel meteen. Maak alleen een account aan als je wilt synchroniseren.' },
-      { title: 'Premium eenmalige betaling', desc: 'Geen abonnement. Eén betaling verwijdert advertenties en ontgrendelt privécompetities.' },
-    ],
-  },
-  premium: {
-    badge: 'Eenmalige betaling · Geen abonnement',
-    titleLine1: 'Geen advertenties.',
-    titleLine2: 'Maak je eigen competities.',
-    desc: 'Eén betaling verwijdert de advertenties voorgoed en ontgrendelt het maken van privécompetities van 7, 14 of 30 dagen om je vriendengroep uit te dagen.',
-  },
-  faq: {
-    kicker: 'Vragen',
-    title: 'Veelgestelde vragen',
-    lead: 'Heb je er nog meer, schrijf ons.',
-    items: [
-      { q: 'Is het gratis?', a: 'Ja. De app is gratis met advertenties. Het premiumplan is een eenmalige betaling (geen abonnement) en verwijdert advertenties + ontgrendelt privécompetities.' },
-      { q: 'Heb ik een account nodig?', a: 'Nee. Speel meteen. Als je je statistieken tussen apparaten wilt synchroniseren of in de wereldwijde ranglijst wilt stijgen, kun je je registreren.' },
-      { q: 'In welke talen is het?', a: 'Spaans, Engels (US en UK), Frans, Duits, Italiaans, Portugees (Brazilië en Portugal), Nederlands, Indonesisch, Turks en Pools. Elke taal heeft een eigen woordenboek.' },
-      { q: 'Werkt het offline?', a: 'De oefenmodus, de dagelijkse uitdaging en de botmodus werken offline zodra het woordenboek is gedownload. Realtime multiplayer en duels vereisen een verbinding.' },
-      { q: 'Komt er een iPhone-versie?', a: 'Voorlopig alleen Android. iOS wordt geëvalueerd voor toekomstige versies.' },
-      { q: 'Hoe wordt de score berekend?', a: 'Elk woord levert punten op naar lengte: 3 letters = 1 pt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 en 8 of meer = 15 pt. Hoe langer het woord, hoe meer punten.' },
-    ],
-  },
-  finalCta: {
-    titleStart: 'Klaar om ',
-    titleHighlight: 'woorden te vinden?',
-    desc: 'Download LETRIXA gratis op je Android. Geen login, geen wachten, geen onzin.',
-    releaseNote: 'Nu beschikbaar op Google Play.',
-  },
   notFound: {
     title: 'Pagina niet gevonden',
     desc: 'Het lijkt erop dat deze pagina verdwaald is op het bord...',

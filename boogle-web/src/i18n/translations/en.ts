@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const en: Translations = {
-  seo: {
-    title: 'LETRIXA — Free Word Games to Play with Friends, No Ads',
-    description: 'Play free word games online: connect letters to find words, 1v1 multiplayer duels with friends, a daily word puzzle and private leagues. Ad-free premium, 12 languages.',
-    keywords: 'word games, free word games, word games to play with friends, word games online free, multiplayer word game, daily word game, word games without ads, free word game apps, word games for adults, multiplayer word games android, word puzzle, boggle',
-  },
   daily: {
     nameLabel: 'Your name',
     nameHint: 'Saved on this device only.',
@@ -52,111 +47,6 @@ export const en: Translations = {
   },
   nav: { privacy: 'Privacy', terms: 'Terms', download: 'Download' },
   footer: { privacy: 'Privacy policy', terms: 'Terms', contact: 'Contact' },
-  hero: {
-    badge: 'Available on Google Play',
-    titleLine1: 'Free word games.',
-    titleLine2: 'Play with friends.',
-    desc: 'The Boggle-style word puzzle where you connect letters to find words: real-time online multiplayer, 1v1 duels, bot mode, a daily word challenge and private leagues. 12 languages, 100 achievements, global ranking.',
-    ctaSecondary: 'Discover more',
-    scrollCue: 'Scroll',
-  },
-  playStore: { label: 'GET IT ON', googlePlay: 'Google Play' },
-  stats: { languages: 'languages', achievements: 'achievements', levels: 'levels', words: 'words' },
-  modes: {
-    kicker: 'Game modes',
-    titleStart: 'Six ways ',
-    titleHighlight: 'to play',
-    lead: 'Solo, against bots, against the clock or against your friends. You choose how to compete.',
-    list: [
-      {
-        tag: 'Against strangers · ELO',
-        title: 'Real-time 1v1',
-        desc: 'We instantly match you with an opponent at your level and you play live. Every match raises or lowers your ELO and moves you up the ranks.',
-        features: ['ELO matchmaking', 'Live game', 'From Bronze to Legend'],
-      },
-      {
-        tag: 'Up to 8 players',
-        title: 'Multiplayer',
-        desc: 'Create a room with a QR code. Share it with your friends and compete over 5 rounds with a shared board and a live ranking.',
-        features: ['Private QR rooms', '5 synced rounds', 'Real-time ranking'],
-      },
-      {
-        tag: 'Async 1v1 challenge',
-        title: 'Duel',
-        desc: 'Challenge a friend: share a link, play the same board whenever you want and your scores are compared.',
-        features: ['Share by link', 'Same board', 'Up to 6 days to reply'],
-      },
-      {
-        tag: '17 rivals · 4 levels',
-        title: 'Bot Mode',
-        desc: 'Play solo against 17 opponents, each with their own personality, from Easy to Expert. Level up (1 to 100) by earning points against each bot.',
-        features: ['Easy to Expert', 'Level progression', 'Stars and achievements'],
-      },
-      {
-        tag: 'One word a day',
-        title: 'Daily Challenge',
-        desc: 'One hidden 7-letter word. 5 tries to guess it. Keep your daily streak alive and share your result.',
-        features: ['Same global challenge', 'Daily streak', 'Share your result'],
-      },
-      {
-        tag: 'Practice solo',
-        title: 'Solo Mode',
-        desc: '4×4, 5×5 and 6×6 boards in classic, infinite or explorer mode. At your own pace, improve your stats.',
-        features: ['3 modes · 3 sizes', 'No time pressure', 'Hints and bonus words'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Designed for mobile',
-    titleStart: 'Modern design, ',
-    titleHighlight: 'intuitive controls',
-    desc: 'Drag to connect letters or tap them one by one. Custom mascot, sound effects, haptics, polished animations. A refined experience that respects your time.',
-    items: [
-      'Ultra-fast loading times',
-      'No mandatory login — start instantly',
-      'Optional one-time premium payment (no subscription)',
-    ],
-  },
-  features: {
-    kicker: 'Features',
-    titleLine1: 'Everything you need',
-    titleLine2: 'and nothing you don’t',
-    lead: 'No nonsense. No tricks. Just words, competition and fun.',
-    list: [
-      { title: 'Global ranking', desc: 'Every match moves your ELO. Climb the ranks from Bronze to Legend, season by season.' },
-      { title: 'Friends', desc: 'Add friends, see their ELO and challenge them anytime.' },
-      { title: 'Private leagues', desc: 'Create your league (premium) for 7, 14 or 30 days. Share the code with your group.' },
-      { title: '12 languages', desc: 'Spanish, English (US/UK), French, German, Italian, Portuguese (BR/PT), Dutch, Indonesian, Turkish and Polish. Real dictionaries.' },
-      { title: '100 achievements · 15 lv.', desc: 'A progression system that rewards every word you find.' },
-      { title: 'No forced login', desc: 'Start playing instantly. Create an account only if you want to sync.' },
-      { title: 'One-time premium', desc: 'Not a subscription. A single payment removes ads and unlocks private leagues.' },
-    ],
-  },
-  premium: {
-    badge: 'One-time payment · Not a subscription',
-    titleLine1: 'No ads.',
-    titleLine2: 'Create your own leagues.',
-    desc: 'A single payment removes ads forever and unlocks the creation of private 7, 14 or 30-day leagues to challenge your group of friends.',
-  },
-  faq: {
-    kicker: 'Questions',
-    title: 'Frequently asked questions',
-    lead: 'If you have any more, write to us.',
-    items: [
-      { q: 'Is it free?', a: 'Yes. The app is free with ads. The premium plan is a one-time payment (not a subscription) and removes ads + unlocks private leagues.' },
-      { q: 'Do I need an account?', a: 'No. Start playing instantly. If you want to sync your stats across devices or climb the global ranking, you can sign up.' },
-      { q: 'What languages is it in?', a: 'Spanish, English (US and UK), French, German, Italian, Portuguese (Brazil and Portugal), Dutch, Indonesian, Turkish and Polish. Each language has its own dictionary.' },
-      { q: 'Does it work offline?', a: 'Practice mode, the daily challenge and bot mode work offline once the dictionary is downloaded. Real-time multiplayer and duels require a connection.' },
-      { q: 'Will there be an iPhone version?', a: 'For now Android only. iOS is under evaluation for future versions.' },
-      { q: 'How is the score calculated?', a: 'Each word scores points based on its length: 3 letters = 1 pt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 and 8 or more = 15 pts. The longer the word, the more it scores.' },
-    ],
-  },
-  finalCta: {
-    titleStart: 'Ready to ',
-    titleHighlight: 'find words?',
-    desc: 'Download LETRIXA free on your Android. No login, no waiting, no nonsense.',
-    releaseNote: 'Now available on Google Play.',
-  },
   notFound: {
     title: 'Page not found',
     desc: 'Looks like this page got lost on the board...',
