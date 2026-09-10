@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const es: Translations = {
-  seo: {
-    title: 'LETRIXA — Juego de palabras gratis, online y multijugador',
-    description: 'Juega gratis a LETRIXA: une letras para formar palabras, multijugador online con amigos, duelos 1v1, reto diario y ligas. Sin anuncios con premium. 12 idiomas.',
-    keywords: 'juego de palabras, juegos de palabras gratis, juegos de palabras online gratis, juego de letras para formar palabras, juego de palabras multijugador, juegos de palabras para adultos, juego de palabras diario, juegos de palabras para móvil gratis, juegos de palabras sin anuncios, juego de palabras en español, sopa de letras, boggle',
-  },
   daily: {
     nameLabel: 'Tu nombre',
     nameHint: 'Se guarda sólo en este dispositivo.',
@@ -52,111 +47,6 @@ export const es: Translations = {
   },
   nav: { privacy: 'Privacidad', terms: 'Términos', download: 'Descargar' },
   footer: { privacy: 'Política de privacidad', terms: 'Términos', contact: 'Contacto' },
-  hero: {
-    badge: 'Disponible en Google Play',
-    titleLine1: 'Juego de palabras gratis.',
-    titleLine2: 'Juega online con amigos.',
-    desc: 'El juego de letras para formar palabras estilo Boggle: une letras en el tablero, juega multijugador online en tiempo real, duelos 1v1, modo contra bots, reto diario y ligas privadas. 12 idiomas, 100 logros y ranking global.',
-    ctaSecondary: 'Descubrir más',
-    scrollCue: 'Desliza',
-  },
-  playStore: { label: 'DISPONIBLE EN', googlePlay: 'Google Play' },
-  stats: { languages: 'idiomas', achievements: 'logros', levels: 'niveles', words: 'palabras' },
-  modes: {
-    kicker: 'Modos de juego',
-    titleStart: 'Seis formas ',
-    titleHighlight: 'de jugar',
-    lead: 'Solo, contra bots, contra el reloj o contra tus amigos. Tú eliges cómo competir.',
-    list: [
-      {
-        tag: 'Contra desconocidos · ELO',
-        title: '1 vs 1 en tiempo real',
-        desc: 'Te emparejamos al instante con un rival de tu nivel y jugáis en directo. Cada partida suma o resta ELO y te sube de nivel.',
-        features: ['Emparejamiento por ELO', 'Partida en vivo', 'De Bronce a Leyenda'],
-      },
-      {
-        tag: 'Hasta 8 jugadores',
-        title: 'Multijugador',
-        desc: 'Crea una sala con código QR. Comparte con tus amigos y compite en 5 rondas con tablero compartido y ranking en vivo.',
-        features: ['Salas privadas con QR', '5 rondas sincronizadas', 'Ranking en tiempo real'],
-      },
-      {
-        tag: 'Reto asíncrono 1v1',
-        title: 'Duelo',
-        desc: 'Desafía a un amigo: comparte un enlace, jugáis el mismo tablero cuando queráis y se comparan las puntuaciones.',
-        features: ['Comparte por enlace', 'Mismo tablero', 'Hasta 6 días para responder'],
-      },
-      {
-        tag: '17 rivales · 4 niveles',
-        title: 'Modo Bot',
-        desc: 'Juega en solitario contra 17 oponentes con personalidad propia, de Fácil a Experto. Sube de nivel (1 a 100) con cada bot ganando puntos.',
-        features: ['De Fácil a Experto', 'Progresión por nivel', 'Estrellas y logros'],
-      },
-      {
-        tag: 'Una palabra al día',
-        title: 'Reto diario',
-        desc: 'Una palabra oculta de 7 letras. 5 intentos para acertarla. Mantén tu racha diaria y comparte tu resultado.',
-        features: ['Mismo reto global', 'Racha diaria', 'Compartir resultado'],
-      },
-      {
-        tag: 'Practica solo',
-        title: 'Modo solitario',
-        desc: 'Tableros de 4×4, 5×5 y 6×6 en modo clásico, infinito o explorador. A tu ritmo, mejora tus stats.',
-        features: ['3 modos · 3 tamaños', 'Sin presión de tiempo', 'Pistas y palabras bonus'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Diseñado para móvil',
-    titleStart: 'Diseño moderno, ',
-    titleHighlight: 'controles intuitivos',
-    desc: 'Arrastra para conectar letras o tócalas una a una. Mascota personalizada, efectos de sonido, hápticos, animaciones cuidadas. Una experiencia pulida que respeta tu tiempo.',
-    items: [
-      'Tiempos de carga ultra rápidos',
-      'Sin login obligatorio — empieza al instante',
-      'Pago único opcional para premium (no suscripción)',
-    ],
-  },
-  features: {
-    kicker: 'Características',
-    titleLine1: 'Todo lo que necesitas',
-    titleLine2: 'y nada de lo que sobra',
-    lead: 'Sin tonterías. Sin trucos. Solo palabras, competición y diversión.',
-    list: [
-      { title: 'Ranking global', desc: 'Cada partida mueve tu ELO. Sube de nivel, de Bronce a Leyenda, por temporadas.' },
-      { title: 'Amigos', desc: 'Añade amigos, mira su ELO y rétales cuando quieras.' },
-      { title: 'Ligas privadas', desc: 'Crea tu liga (premium) de 7, 14 o 30 días. Comparte el código con tu grupo.' },
-      { title: '12 idiomas', desc: 'Español, inglés (US/UK), francés, alemán, italiano, portugués (BR/PT), neerlandés, indonesio, turco y polaco. Diccionarios reales.' },
-      { title: '100 logros · 15 nv.', desc: 'Sistema de progresión que recompensa cada palabra encontrada.' },
-      { title: 'Sin login forzado', desc: 'Empieza a jugar al instante. Crea cuenta solo si quieres sincronizar.' },
-      { title: 'Pago único premium', desc: 'No es suscripción. Un único pago elimina anuncios y desbloquea las ligas privadas.' },
-    ],
-  },
-  premium: {
-    badge: 'Pago único · No es suscripción',
-    titleLine1: 'Sin anuncios.',
-    titleLine2: 'Crea tus propias ligas.',
-    desc: 'Un único pago elimina los anuncios para siempre y desbloquea la creación de ligas privadas de 7, 14 o 30 días para retar a tu grupo de amigos.',
-  },
-  faq: {
-    kicker: 'Preguntas',
-    title: 'Preguntas frecuentes',
-    lead: 'Si tienes alguna más, escríbenos.',
-    items: [
-      { q: '¿Es gratis?', a: 'Sí. La app es gratis con anuncios. El plan premium es un único pago (no suscripción) y elimina los anuncios + desbloquea ligas privadas.' },
-      { q: '¿Necesito crear cuenta?', a: 'No. Empieza a jugar al instante. Si quieres sincronizar tus stats entre dispositivos o subir al ranking global, puedes registrarte.' },
-      { q: '¿En qué idiomas está?', a: 'Español, inglés (US y UK), francés, alemán, italiano, portugués (Brasil y Portugal), neerlandés, indonesio, turco y polaco. Cada idioma tiene su propio diccionario.' },
-      { q: '¿Funciona sin internet?', a: 'El modo práctica, el reto diario y el modo contra bots funcionan offline una vez descargado el diccionario. El multijugador en tiempo real y los duelos requieren conexión.' },
-      { q: '¿Tendrá versión para iPhone?', a: 'De momento solo Android. iOS está en evaluación para futuras versiones.' },
-      { q: '¿Cómo se calcula la puntuación?', a: 'Cada palabra suma puntos según su longitud: 3 letras = 1 pt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 y 8 o más = 15 pts. Cuanto más larga, más puntúa.' },
-    ],
-  },
-  finalCta: {
-    titleStart: '¿Listo para ',
-    titleHighlight: 'encontrar palabras?',
-    desc: 'Descarga LETRIXA gratis en tu Android. Sin login, sin esperas, sin tonterías.',
-    releaseNote: 'Ya disponible en Google Play.',
-  },
   notFound: {
     title: 'Página no encontrada',
     desc: 'Parece que esta página se perdió en el tablero...',
@@ -165,21 +55,21 @@ export const es: Translations = {
   duel: {
     title: 'Te han retado en LETRIXA',
     descAndroid: 'Abriendo el reto… Si no tienes LETRIXA instalada, te llevamos a Google Play.',
-    descDesktop: 'Abre este reto desde la app LETRIXA en tu móvil Android para jugar el mismo tablero.',
+    descDesktop: 'Abre este reto desde la app LETRIXA en tu teléfono Android para jugar el mismo tablero.',
     download: 'Descargar LETRIXA',
     challengeLabel: 'Reto:',
   },
   join: {
     title: 'Te han invitado a una partida de LETRIXA',
     descAndroid: 'Abriendo la partida… Si no tienes LETRIXA instalada, te llevamos a Google Play.',
-    descDesktop: 'Únete desde la app LETRIXA en tu móvil Android introduciendo este código.',
+    descDesktop: 'Únete desde la app LETRIXA en tu teléfono Android introduciendo este código.',
     download: 'Descargar LETRIXA',
     codeLabel: 'Código:',
   },
   friend: {
     title: 'Una solicitud de amistad en LETRIXA',
     descAndroid: 'Abriendo LETRIXA… Acepta la solicitud en la app para ser amigos. Si no la tienes instalada, te llevamos a Google Play.',
-    descDesktop: 'Alguien quiere ser tu amigo en LETRIXA. Abre este enlace en tu móvil Android con LETRIXA instalada para aceptar.',
+    descDesktop: 'Alguien quiere ser tu amigo en LETRIXA. Abre este enlace en tu teléfono Android con LETRIXA instalada para aceptar.',
     download: 'Descargar LETRIXA',
     codeLabel: 'Código:',
   },

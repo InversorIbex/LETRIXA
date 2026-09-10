@@ -1,11 +1,12 @@
 User-agent: *
 Allow: /
 
-# Páginas puente de deep link: no tienen contenido indexable y generan
-# infinitas URLs con parámetros (?code=...). Mejor fuera del índice.
-Disallow: /duel
-Disallow: /join
-Disallow: /friend
+# Páginas puente de los enlaces que comparte la app: sin contenido propio y con
+# infinitas URL (un código por sala, duelo o amistad). /reto no se bloquea: se
+# puede rastrear, pero lleva noindex (necesita sus JS/CSS para verse bien).
+Disallow: /duel/
+Disallow: /join/
+Disallow: /friend/
 
 Sitemap: https://www.letrixa.app/sitemap.xml
 

@@ -1,11 +1,26 @@
 {
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/:path((?!\\.well-known/).*)",
       "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
       "destination": "https://www.letrixa.app/:path",
       "permanent": true
-    }
+    },
+    { "source": "/:lang(en|en-us|en-gb)", "destination": "/", "permanent": true },
+    { "source": "/:lang(en|en-us|en-gb)/:path*", "destination": "/:path*", "permanent": true },
+    { "source": "/:lang(pt-br|pt-pt)", "destination": "/pt", "permanent": true },
+    { "source": "/:lang(pt-br|pt-pt)/:path*", "destination": "/pt/:path*", "permanent": true },
+
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^es(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/es", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^fr(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/fr", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^de(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/de", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^it(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/it", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^pt(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/pt", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^nl(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/nl", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^(id|in)(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/id", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^tr(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/tr", "permanent": false },
+    { "source": "/", "has": [{ "type": "header", "key": "accept-language", "value": "^pl(-[A-Za-z0-9]{2,4})?([,;].*)?$" }], "missing": [{ "type": "cookie", "key": "lx_lang" }, { "type": "header", "key": "referer", "value": "^https://www\\.letrixa\\.app/.*" }], "destination": "/pl", "permanent": false }
   ],
   "rewrites": [
     {
@@ -16,10 +31,11 @@
       "source": "/lexiblitz/:path*",
       "destination": "https://lexi-blitz.vercel.app/lexiblitz/:path*"
     },
-    {
-      "source": "/((?!api/|assets/|.*\\.(?:txt|xml|json|png|jpg|jpeg|svg|webp|ico|js|css|map|webmanifest)$).*)",
-      "destination": "/"
-    }
+    { "source": "/duel/:path*", "destination": "/app.html" },
+    { "source": "/join/:path*", "destination": "/app.html" },
+    { "source": "/friend/:path*", "destination": "/app.html" },
+    { "source": "/reto", "destination": "/app.html" },
+    { "source": "/:lang(es|fr|de|it|pt|nl|id|tr|pl)/reto", "destination": "/app.html" }
   ],
   "headers": [
     {
@@ -33,6 +49,24 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(img|og)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
       ]
     }
   ],

@@ -1,11 +1,6 @@
 import type { Translations } from '../types'
 
 export const tr: Translations = {
-  seo: {
-    title: 'LETRIXA — Ücretsiz Kelime Oyunu, Online Oyna ve İndir',
-    description: 'Ücretsiz kelime oyunu: harfleri birleştirip kelime bul, arkadaşlarınla online çok oyunculu oyna, 1v1 düello, günlük görev ve ligler. Premium ile reklamsız. 12 dil.',
-    keywords: 'kelime oyunu, kelime oyunları ücretsiz, kelime oyunu oyna, kelime oyunu indir, kelime oyunu indir ücretsiz, kelime oyunları oyna, kelime oyunu internetsiz, harf oyunu, çok oyunculu kelime oyunu, kelime bulmaca, reklamsız kelime oyunu, boggle',
-  },
   daily: {
     nameLabel: 'Adın',
     nameHint: 'Yalnızca bu cihazda saklanır.',
@@ -52,111 +47,6 @@ export const tr: Translations = {
   },
   nav: { privacy: 'Gizlilik', terms: 'Koşullar', download: 'İndir' },
   footer: { privacy: 'Gizlilik politikası', terms: 'Koşullar', contact: 'İletişim' },
-  hero: {
-    badge: "Google Play'de mevcut",
-    titleLine1: 'Ücretsiz kelime oyunu.',
-    titleLine2: 'Arkadaşlarınla oyna.',
-    desc: "Harfleri birleştirip kelime bulduğun Boggle tarzı harf oyunu: gerçek zamanlı online çok oyunculu, 1v1 düellolar, bota karşı mod, günlük meydan okuma ve özel ligler. 12 dil, 100 başarım, küresel sıralama.",
-    ctaSecondary: 'Daha fazla keşfet',
-    scrollCue: 'Kaydır',
-  },
-  playStore: { label: "ŞURADAN İNDİR:", googlePlay: 'Google Play' },
-  stats: { languages: 'dil', achievements: 'başarım', levels: 'seviye', words: 'kelime' },
-  modes: {
-    kicker: 'Oyun modları',
-    titleStart: 'Oynamanın ',
-    titleHighlight: 'altı yolu',
-    lead: 'Tek başına, botlara karşı, zamana karşı veya arkadaşlarına karşı. Nasıl yarışacağına sen karar ver.',
-    list: [
-      {
-        tag: 'Yabancılara karşı · ELO',
-        title: 'Gerçek zamanlı 1v1',
-        desc: 'Seni hemen seviyene uygun bir rakiple canlı eşleştiririz. Her maç ELO\'nu ve seviyeni artırır ya da azaltır.',
-        features: ['ELO eşleştirme', 'Canlı maç', 'Bronzdan Efsaneye'],
-      },
-      {
-        tag: '8 oyuncuya kadar',
-        title: 'Çok oyunculu',
-        desc: 'QR kodlu bir oda oluştur. Arkadaşlarınla paylaş ve ortak tahta ile canlı sıralamada 5 turda yarış.',
-        features: ['QR ile özel odalar', '5 senkron tur', 'Gerçek zamanlı sıralama'],
-      },
-      {
-        tag: 'Asenkron 1v1 meydan okuma',
-        title: 'Düello',
-        desc: 'Bir arkadaşına meydan oku: bir bağlantı paylaş, aynı tahtayı istediğiniz zaman oynayın ve puanlar karşılaştırılsın.',
-        features: ['Bağlantıyla paylaş', 'Aynı tahta', 'Yanıtlamak için 6 güne kadar'],
-      },
-      {
-        tag: '17 rakip · 4 seviye',
-        title: 'Bot Modu',
-        desc: 'Kendine özgü kişiliği olan 17 rakibe karşı tek başına oyna, Kolaydan Uzmana. Her bota karşı puan kazanarak seviye atla (1’den 100’e).',
-        features: ['Kolaydan Uzmana', 'Seviye ilerlemesi', 'Yıldızlar ve başarımlar'],
-      },
-      {
-        tag: 'Günde bir kelime',
-        title: 'Günlük meydan okuma',
-        desc: 'Gizli 7 harfli bir kelime. Bulmak için 5 deneme. Günlük serini koru ve sonucunu paylaş.',
-        features: ['Aynı küresel görev', 'Günlük seri', 'Sonucu paylaş'],
-      },
-      {
-        tag: 'Tek başına çalış',
-        title: 'Tek kişilik mod',
-        desc: 'Klasik, sonsuz veya kâşif modunda 4×4, 5×5 ve 6×6 tahtalar. Kendi temponda istatistiklerini geliştir.',
-        features: ['3 mod · 3 boyut', 'Zaman baskısı yok', 'İpuçları ve bonus kelimeler'],
-      },
-    ],
-  },
-  showcase: {
-    badge: 'Mobil için tasarlandı',
-    titleStart: 'Modern tasarım, ',
-    titleHighlight: 'sezgisel kontroller',
-    desc: 'Harfleri birleştirmek için sürükle ya da teker teker dokun. Özel maskot, ses efektleri, dokunsal geri bildirim, özenli animasyonlar. Zamanına saygı duyan rafine bir deneyim.',
-    items: [
-      'Ultra hızlı yükleme süreleri',
-      'Zorunlu giriş yok — hemen başla',
-      'İsteğe bağlı tek seferlik premium ödeme (abonelik değil)',
-    ],
-  },
-  features: {
-    kicker: 'Özellikler',
-    titleLine1: 'İhtiyacın olan her şey',
-    titleLine2: 'fazlası yok',
-    lead: 'Saçmalık yok. Hile yok. Sadece kelimeler, rekabet ve eğlence.',
-    list: [
-      { title: 'Küresel sıralama', desc: 'Her maç ELO\'nu değiştirir. Bronzdan Efsaneye, sezon sezon yüksel.' },
-      { title: 'Arkadaşlar', desc: 'Arkadaş ekle, ELO\'larını gör ve istediğin zaman meydan oku.' },
-      { title: 'Özel ligler', desc: '7, 14 veya 30 günlük ligini (premium) oluştur. Kodu grubunla paylaş.' },
-      { title: '12 dil', desc: 'İspanyolca, İngilizce (US/UK), Fransızca, Almanca, İtalyanca, Portekizce (BR/PT), Felemenkçe, Endonezce, Türkçe ve Lehçe. Gerçek sözlükler.' },
-      { title: '100 başarım · 15 sv.', desc: 'Bulduğun her kelimeyi ödüllendiren bir ilerleme sistemi.' },
-      { title: 'Zorunlu giriş yok', desc: 'Hemen oynamaya başla. Yalnızca senkronizasyon istersen hesap oluştur.' },
-      { title: 'Tek seferlik premium', desc: 'Abonelik değil. Tek ödeme reklamları kaldırır ve özel ligleri açar.' },
-    ],
-  },
-  premium: {
-    badge: 'Tek seferlik ödeme · Abonelik değil',
-    titleLine1: 'Reklam yok.',
-    titleLine2: 'Kendi liglerini oluştur.',
-    desc: 'Tek bir ödeme reklamları sonsuza dek kaldırır ve arkadaş grubuna meydan okumak için 7, 14 veya 30 günlük özel lig oluşturmayı açar.',
-  },
-  faq: {
-    kicker: 'Sorular',
-    title: 'Sıkça sorulan sorular',
-    lead: 'Başka sorun varsa bize yaz.',
-    items: [
-      { q: 'Ücretsiz mi?', a: 'Evet. Uygulama reklamlarla ücretsizdir. Premium plan tek seferlik bir ödemedir (abonelik değil) ve reklamları kaldırır + özel ligleri açar.' },
-      { q: 'Hesap oluşturmam gerekir mi?', a: 'Hayır. Hemen oynamaya başla. İstatistiklerini cihazlar arasında senkronlamak veya küresel sıralamada yükselmek istersen kaydolabilirsin.' },
-      { q: 'Hangi dillerde?', a: 'İspanyolca, İngilizce (US ve UK), Fransızca, Almanca, İtalyanca, Portekizce (Brezilya ve Portekiz), Felemenkçe, Endonezce, Türkçe ve Lehçe. Her dilin kendi sözlüğü var.' },
-      { q: 'İnternetsiz çalışır mı?', a: 'Alıştırma modu, günlük meydan okuma ve bota karşı mod, sözlük indirildikten sonra çevrimdışı çalışır. Gerçek zamanlı çok oyunculu ve düellolar bağlantı gerektirir.' },
-      { q: 'iPhone sürümü olacak mı?', a: 'Şimdilik yalnızca Android. iOS gelecekteki sürümler için değerlendiriliyor.' },
-      { q: 'Puan nasıl hesaplanır?', a: 'Her kelime uzunluğuna göre puan verir: 3 harf = 1 puan, 4 = 3, 5 = 5, 6 = 7, 7 = 10 ve 8 veya daha fazlası = 15 puan. Kelime ne kadar uzunsa o kadar çok puan.' },
-    ],
-  },
-  finalCta: {
-    titleStart: 'Kelimeleri ',
-    titleHighlight: 'bulmaya hazır mısın?',
-    desc: "LETRIXA'yı Android'ine ücretsiz indir. Giriş yok, bekleme yok, saçmalık yok.",
-    releaseNote: "Google Play'de yayında.",
-  },
   notFound: {
     title: 'Sayfa bulunamadı',
     desc: 'Görünüşe göre bu sayfa tahtada kaybolmuş...',

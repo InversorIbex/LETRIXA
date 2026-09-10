@@ -67,10 +67,13 @@ export function localeByCode(code: string): LocaleDef {
 }
 
 /**
- * Resuelve un locale desde el segmento de URL para las páginas por idioma
- * (p. ej. "es", "en-us", "pt-br"). Devuelve undefined si no es un idioma válido.
+ * Resuelve un locale desde el segmento de URL (p. ej. "es", "pt", "en-gb").
+ * La web usa ya un segmento por idioma de contenido ("en", "pt"): se aceptan
+ * también y se resuelven a su variante por defecto. Undefined si no es válido.
  */
 export function localeByUrlPath(param: string): LocaleDef | undefined {
   const lower = param.toLowerCase()
+  if (lower === 'en') return localeByCode('en-GB')
+  if (lower === 'pt') return localeByCode('pt-PT')
   return LOCALES.find((l) => l.code.toLowerCase() === lower)
 }

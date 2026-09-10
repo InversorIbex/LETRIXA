@@ -1,0 +1,461 @@
+import type { SiteContent } from '../types'
+
+export const de: SiteContent = {
+  ui: {
+    skipToContent: 'Zum Inhalt springen',
+    menu: 'Menü',
+    language: 'Sprache',
+    navGames: 'Hauptmenü',
+    navHowToPlay: 'So wird gespielt',
+    download: 'Herunterladen',
+    playBadgeTop: 'Jetzt bei',
+    discoverTpl: '{app} entdecken',
+    joinWaitlist: 'Auf die Warteliste',
+    statusFree: 'Kostenlos bei Google Play',
+    statusBeta: 'Geschlossener Test',
+    breadcrumbHome: 'Startseite',
+    onThisPage: 'Auf dieser Seite',
+    faqTitle: 'Häufige Fragen',
+    relatedTitle: 'Weiterlesen',
+    footerTagline: 'Kostenlose Wortspiele für Android: Wörter finden, Freunde herausfordern und in der Rangliste aufsteigen.',
+    footerGames: 'Spiele',
+    footerGuides: 'Ratgeber',
+    footerLegal: 'Rechtliches',
+    browserDemo: 'Ein Brett im Browser ausprobieren',
+    privacy: 'Datenschutzerklärung',
+    terms: 'Nutzungsbedingungen',
+    deleteAccount: 'Konto löschen',
+    contact: 'Kontakt',
+    legalDesc: {
+      privacy: 'Wie LETRIXA deine Daten erhebt, nutzt und schützt: was auf deinem Handy bleibt, was auf unseren Servern liegt und deine Rechte nach der DSGVO.',
+      terms: 'Nutzungsbedingungen von LETRIXA: erlaubte Nutzung, Premium-Käufe, Regeln für den Mehrspielermodus und Haftungsbeschränkung.',
+      deleteAccount: 'So löschst du dein LETRIXA-Konto und alle zugehörigen Daten, in der App oder per E-Mail, und was dabei genau gelöscht wird.',
+    },
+    notFoundTitle: 'Seite nicht gefunden',
+    notFoundDesc: 'Diese Seite hat sich irgendwo auf dem Spielbrett verirrt. Geh zurück zur Startseite oder wähle deine Sprache.',
+    notFoundCta: 'Zur Startseite',
+  },
+
+  home: {
+    title: 'Kostenlose Wortspiele online | LETRIXA und LexiBlitz',
+    description: 'Zwei kostenlose Wortspiele für Android: LETRIXA, das Buchstabenbrett im Boggle-Stil mit Duellen und ELO, und LexiBlitz mit schnellen Runden und verbotenen Buchstaben.',
+    eyebrow: 'Wortspiele · Android',
+    h1: 'Kostenlose Wortspiele zum Online-Spielen',
+    lead: 'Zwei Spiele, zwei Arten, mit Wörtern zu spielen. LETRIXA ist ein Buchstabenbrett im Boggle-Stil mit 1-gegen-1-Partien in Echtzeit, Räumen mit Freunden und einer täglichen Herausforderung. Bei LexiBlitz zählt Tempo: Pflichtbuchstaben, verbotene Buchstaben und eine gnadenlose Uhr.',
+    letrixa: {
+      tagline: 'Finde Wörter auf dem Brett. Schlag deine Freunde.',
+      desc: 'Verbinde benachbarte Buchstaben zu Wörtern, bevor die Zeit abläuft – allein, gegen 17 Bots oder gegen echte Spieler, in 12 Sprachversionen.',
+      points: ['1-gegen-1-Matchmaking in Echtzeit mit ELO', 'Private Räume und Duelle per Link', 'Jeden Tag ein Wort mit 7 Buchstaben'],
+    },
+    lexiblitz: {
+      tagline: 'Bilde schnell Wörter. Gewinne die Runde.',
+      desc: 'Jede Runde zeigt Buchstaben, die du der Reihe nach verwenden musst, und Buchstaben, die tabu sind. Reihe schnelle, gültige Wörter aneinander und entfessle den Vortex-Multiplikator.',
+      points: ['300 Kampagnenlevel', 'Echtzeit-Arena und tägliche Turniere', '7 Sprachen, jede mit eigenem Wörterbuch'],
+    },
+    compareTitle: 'Welches Wortspiel passt zu dir?',
+    compareLead: 'Beide sind kostenlos. Der Unterschied liegt im Tempo und in der Art der Herausforderung.',
+    compareRows: [
+      { label: 'Spielprinzip', letrixa: 'Benachbarte Buchstaben auf einem 4×4-, 5×5- oder 6×6-Brett verbinden', lexiblitz: 'Wörter tippen, die die Buchstabenregeln der Runde erfüllen' },
+      { label: 'Tempo', letrixa: '1 bis 2 Minuten pro Brett oder ganz ohne Uhr', lexiblitz: 'Runden von wenigen Sekunden; schnelle Wörter zählen doppelt' },
+      { label: 'Mit anderen', letrixa: 'Gewertetes 1 gegen 1, Räume mit Freunden und Duelle per Link', lexiblitz: 'Echtzeit-Arena, private Räume und rundenbasierte Duelle' },
+      { label: 'Tägliche Herausforderung', letrixa: 'Ein Wort mit 7 Buchstaben in 5 Versuchen finden', lexiblitz: 'Dasselbe Rätsel für alle, mit Serie' },
+      { label: 'Sprachen', letrixa: '12 Sprachversionen', lexiblitz: '7 Sprachen' },
+    ],
+    compareAvailability: 'Verfügbarkeit',
+    guidesTitle: 'LETRIXA lernen: Regeln, Modi und Tipps',
+    guidesLead: 'Alles, was du vor deiner ersten Partie wissen musst – von der Punktetabelle bis zu den ELO-Ligen.',
+    whyTitle: 'Gemacht für alle, die Wörter lieben',
+    why: [
+      { title: 'Echte Wörterbücher in jeder Sprache', desc: 'Jede Sprache hat ihre eigene Wortliste und Buchstabenverteilung. So spielst du immer in der Sprache, die du wirklich sprichst.' },
+      { title: 'Kostenlos und ohne Abo', desc: 'Beide Spiele sind gratis. Die Premium-Option ist ein Einmalkauf, der die Werbung entfernt – nie eine monatliche Gebühr.' },
+      { title: 'Unabhängig und aus Spanien', desc: 'LETRIXA und LexiBlitz werden von einem unabhängigen Entwickler aus Ponferrada in Spanien gestaltet, programmiert und regelmäßig aktualisiert.' },
+    ],
+    faq: [
+      { q: 'Sind LETRIXA und LexiBlitz kostenlos?', a: 'Ja. LETRIXA ist bei Google Play kostenlos und enthält Werbung; ein optionaler Premium-Einmalkauf entfernt sie. LexiBlitz folgt demselben Modell: Das ganze Spiel ist kostenlos spielbar.' },
+      { q: 'Kann ich auf dem iPhone oder am Computer spielen?', a: 'Noch nicht. Beide Spiele sind derzeit Android-Apps, eine iOS-Version gibt es nicht.' },
+      { q: 'Mit welchem Spiel soll ich anfangen?', a: 'Wenn du gern versteckte Wörter in einem Raster suchst, fang mit [LETRIXA](page:letrixa) an. Magst du lieber schnelle Reflexe und kurze Runden, probier LexiBlitz. Mit beiden kannst du deine Freunde herausfordern.' },
+      { q: 'In welchen Sprachen kann ich spielen?', a: 'LETRIXA gibt es in 12 Sprachversionen: Spanisch, Englisch (USA und Großbritannien), Französisch, Deutsch, Italienisch, Portugiesisch (Brasilien und Portugal), Niederländisch, Indonesisch, Türkisch und Polnisch. LexiBlitz gibt es auf Spanisch, Englisch, Deutsch, Französisch, Italienisch, Portugiesisch und Türkisch.' },
+    ],
+    ctaTitle: 'Such dir ein Spiel aus und leg los',
+    ctaDesc: 'Bei LETRIXA musst du dich zum Spielen nicht registrieren. Lade es noch heute herunter oder schau, was LexiBlitz zu bieten hat.',
+  },
+
+  letrixa: {
+    title: 'LETRIXA: kostenloses Multiplayer-Wortspiel für Android',
+    description: 'Verbinde Buchstaben zu Wörtern auf Brettern von 4×4 bis 6×6. 1 gegen 1 mit ELO, Räume mit Freunden, 17 Bots und eine tägliche Herausforderung. Gratis für Android.',
+    eyebrow: 'Kostenloses Wortspiel für Android',
+    h1: 'LETRIXA: das Wortspiel im Boggle-Stil für dich und deine Freunde',
+    lead: 'Verbinde benachbarte Buchstaben zu Wörtern, bevor die Uhr abläuft. Trainiere allein oder gegen Bots, steig in 1-gegen-1-Partien in Echtzeit in der ELO-Wertung auf und halte deine Serie mit einem neuen Wort aus 7 Buchstaben pro Tag.',
+    stats: [
+      { value: '12', label: 'Sprachen' },
+      { value: '100', label: 'Erfolge' },
+      { value: '17', label: 'Bots' },
+      { value: '11', label: 'ELO-Ligen' },
+    ],
+    howTitle: 'So spielst du LETRIXA',
+    howLead: 'Die Regeln passen in drei Schritte. Alle Regeln, die Punktetabelle und Tipps findest du in unserem [Ratgeber zur Boggle-Alternative](page:howToPlay).',
+    howSteps: [
+      { title: 'Buchstaben verbinden', desc: 'Tippe oder wische über Buchstaben, die sich berühren – waagerecht, senkrecht oder diagonal. Jedes Feld darf pro Wort nur einmal verwendet werden.' },
+      { title: 'Gültige Wörter bilden', desc: 'Ein Wort braucht mindestens drei Buchstaben und muss im Wörterbuch der gewählten Sprache stehen. Gültige Wörter leuchten grün auf.' },
+      { title: 'Auf lange Wörter setzen', desc: 'Ein Wort mit 3 Buchstaben bringt 1 Punkt, eines mit 8 Buchstaben 15. Lange Wörter lohnen sich – achte auf Vorsilben und Endungen.' },
+    ],
+    modesTitle: 'Sechs Arten zu spielen',
+    modesLead: 'Allein, gegen Bots, gegen die Uhr oder gegen echte Menschen. Du entscheidest, wie du dich misst.',
+    modes: [
+      { tag: 'Gewertet · ELO', title: '1 gegen 1 in Echtzeit', desc: 'Wir finden einen Gegner auf deinem Niveau und ihr spielt live, Runde für Runde. Jede Partie verändert deine ELO-Wertung.', guide: 'competitive' },
+      { tag: 'Bis zu 4 Spieler (10 mit Premium)', title: 'Räume mit Freunden', desc: 'Erstelle einen Raum, teile Code oder QR-Code und spielt 1 bis 5 Runden auf demselben Brett mit Live-Rangliste.', guide: 'friends' },
+      { tag: 'Asynchrones 1 gegen 1', title: 'Duelle', desc: 'Fordere einen Freund per Link heraus. Ihr spielt dasselbe Brett, wann ihr wollt, und die höhere Punktzahl gewinnt.', guide: 'friends' },
+      { tag: '17 Gegner', title: 'Bot-Modus', desc: 'Tritt gegen 17 Bots mit eigener Persönlichkeit an, von leicht bis Experte, und hol dir bis zu drei Sterne pro Bot.', guide: 'offline' },
+      { tag: 'Ein Wort pro Tag', title: 'Tägliche Herausforderung', desc: 'Finde das versteckte Wort mit 7 Buchstaben in fünf Versuchen. Alle, die in deiner Sprache spielen, haben dasselbe Wort.', guide: 'daily' },
+      { tag: 'Training', title: 'Einzelspieler', desc: 'Die Modi Klassisch, Unendlich und Erforscher auf 4×4-, 5×5- und 6×6-Brettern, in deinem eigenen Tempo.', guide: 'howToPlay' },
+    ],
+    featuresTitle: 'Alles rund ums Spiel',
+    features: [
+      { title: 'Globale Rangliste und Rangliste pro Sprache', desc: 'Steig in 11 Ligen vom Anfänger zur Legende auf. Saisons dauern drei Monate, die Top 3 jeder Sprache erhalten ein Abzeichen.' },
+      { title: 'Freundesliste', desc: 'Füge Freunde per Link hinzu, sieh dir ihre ELO an und fordere sie jederzeit zum Duell heraus.' },
+      { title: 'Private Ligen', desc: 'Ein Premium-Spieler erstellt die Liga, deine Freunde treten mit einem 6-stelligen Code bei – auch mit der Gratisversion.' },
+      { title: '100 Erfolge und 15 Level', desc: 'Schalte Erfolge für Wörter, Serien, Duelle und Bots frei und steig mit jedem gefundenen Wort im Level auf.' },
+      { title: 'Keine Registrierungspflicht', desc: 'Leg sofort los. Ein Konto brauchst du nur, um Premium zu kaufen und deinen Fortschritt zu synchronisieren.' },
+      { title: 'Tippen oder wischen', desc: 'Wähle, wie du Buchstaben auswählst – mit Soundeffekten, Vibration und einem Tipp-Button, wenn du nicht weiterkommst.' },
+    ],
+    premiumTitle: 'Premium: einmal zahlen, kein Abo',
+    premiumDesc: 'LETRIXA ist kostenlos mit Werbung. Wer mehr will, zahlt für Premium einmalig 4,99 € – gültig für fünf Jahre.',
+    premiumPoints: ['Keine Werbung', 'Unbegrenzt Mehrspieler (gratis: 15 Partien pro Tag)', 'Räume für bis zu 10 Spieler', 'Private Ligen erstellen', 'Exklusive Bots', 'Fortschritt in der Cloud gespeichert'],
+    languagesTitle: 'Spiele in 12 Sprachversionen',
+    languagesDesc: 'Jede Version hat ihr eigenes Wörterbuch und ihre eigene Buchstabenverteilung, damit sich die Bretter in jeder Sprache natürlich anfühlen. Auch die Ranglisten sind nach Sprachen getrennt.',
+    faq: [
+      { q: 'Ist LETRIXA kostenlos?', a: 'Ja. LETRIXA lässt sich kostenlos herunterladen und spielen, mit Werbung. Premium ist ein optionaler Einmalkauf, der die Werbung entfernt und fünf Jahre lang Extras freischaltet.' },
+      { q: 'Brauche ich ein Konto?', a: 'Nein. Du kannst sofort spielen. Ein Konto brauchst du nur für Premium und um deinen Fortschritt auf mehreren Geräten zu behalten.' },
+      { q: 'Funktioniert LETRIXA ohne Internet?', a: 'Training, Bot-Modus und die tägliche Herausforderung funktionieren offline. Für 1 gegen 1, Räume, Duelle und Ranglisten brauchst du Internet. Mehr dazu im Ratgeber zum [Wortspiel ohne Internet](page:offline).' },
+      { q: 'Gibt es eine iPhone-Version?', a: 'Noch nicht. LETRIXA gibt es vorerst nur für Android, über Google Play.' },
+      { q: 'Wie werden die Punkte berechnet?', a: 'Jedes Wort bringt Punkte nach seiner Länge: 3 Buchstaben = 1 Punkt, 4 = 3, 5 = 5, 6 = 7, 7 = 10 und 8 oder mehr = 15.' },
+      { q: 'Ist LETRIXA dasselbe wie Boggle?', a: 'Nein. LETRIXA ist ein eigenständiges Spiel, inspiriert vom klassischen Buchstabenraster, mit Online-Mehrspielermodus, ELO-Rangliste und Wörterbüchern in 12 Sprachversionen. Es steht in keiner Verbindung zu Boggle oder Hasbro.' },
+    ],
+    ctaTitle: 'Bereit, Wörter zu finden?',
+    ctaDesc: 'Lade LETRIXA kostenlos für Android herunter und fordere noch heute deine Freunde heraus.',
+  },
+
+  guides: {
+    howToPlay: {
+      title: 'Boggle-Alternative online: Regeln und Tipps | LETRIXA',
+      description: 'Die Boggle-Alternative online auf Deutsch: Regeln, Punktetabelle, Bretter von 4×4 bis 6×6 und Tipps, um mehr Wörter zu finden. Kostenlos mit LETRIXA.',
+      crumb: 'Regeln und Tipps',
+      card: { title: 'So spielst du die Boggle-Alternative', desc: 'Regeln, Punktetabelle, Brettgrößen und Tipps für mehr Wörter.' },
+      eyebrow: 'Regeln · Punkte · Tipps',
+      h1: 'Boggle-Alternative online: so wird gespielt',
+      lead: 'Wenn du den Klassiker mit den Buchstabenwürfeln kennst, kennst du auch die Idee: in einem Buchstabenraster so viele Wörter wie möglich finden, bevor die Zeit abläuft. So funktioniert es bei LETRIXA – mit Online-Gegnern und Wörterbüchern in 12 Sprachversionen, natürlich auch auf Deutsch.',
+      sections: [
+        {
+          id: 'prinzip',
+          h2: 'Was ist ein Spiel im Boggle-Stil?',
+          body: [
+            'Es ist ein Suchsel mit Kniff: Die Wörter stehen nicht in geraden Linien. Du baust sie selbst, indem du Buchstaben verbindest, die sich auf einem quadratischen Brett berühren. Je mehr Wörter du findest – und je länger sie sind –, desto mehr Punkte bekommst du.',
+            'LETRIXA bringt dieses Prinzip aufs Handy. Keine Würfel zum Schütteln, keine Sanduhr und keine Diskussion darüber, ob ein Wort zählt: Das Spiel prüft jedes Wort sofort im Wörterbuch.',
+          ],
+        },
+        {
+          id: 'regeln',
+          h2: 'Die Regeln',
+          body: ['Für jedes Brett gelten dieselben einfachen Regeln:'],
+          list: [
+            'Verbinde benachbarte Buchstaben: waagerecht, senkrecht oder **diagonal**.',
+            'Jedes Feld darf im selben Wort **nur einmal** vorkommen.',
+            'Wörter müssen **mindestens 3 Buchstaben** haben.',
+            'Es zählen nur Wörter aus dem Wörterbuch der gewählten Sprache.',
+            'Tippe die Buchstaben einzeln an oder wische mit dem Finger darüber – ganz wie du magst.',
+          ],
+        },
+        {
+          id: 'punkte',
+          h2: 'Punkte: warum lange Wörter zählen',
+          body: ['Die Punkte steigen viel schneller als die Wortlänge. Ein einziges langes Wort kann mehr wert sein als mehrere kurze.'],
+          table: {
+            head: ['Wortlänge', 'Punkte'],
+            rows: [['3 Buchstaben', '1'], ['4 Buchstaben', '3'], ['5 Buchstaben', '5'], ['6 Buchstaben', '7'], ['7 Buchstaben', '10'], ['8 Buchstaben oder mehr', '15']],
+          },
+        },
+        {
+          id: 'bretter',
+          h2: 'Brettgrößen und Trainingsmodi',
+          body: [
+            'Im Einzelspieler wählst du ein 4×4-, 5×5- oder 6×6-Brett. Im Modus Klassisch hängt die Zeit von der Größe ab: 1 Minute bei 4×4, 1 Minute 30 Sekunden bei 5×5 und 2 Minuten bei 6×6. Größere Bretter verstecken mehr und längere Wörter.',
+          ],
+          list: [
+            '**Klassisch**: Zeitlimit mit Bonuswörtern.',
+            '**Unendlich**: keine Uhr, und du kannst das Brett jederzeit wechseln.',
+            '**Erforscher**: Versuche, alle möglichen Wörter des Bretts zu finden.',
+          ],
+        },
+        {
+          id: 'unterschiede',
+          h2: 'Was ist anders als beim Brettspiel?',
+          body: ['Das Grundprinzip bleibt, aber online geht mehr, als eine Pappschachtel kann:'],
+          list: [
+            '1-gegen-1-Partien in Echtzeit gegen Spieler auf deinem Niveau, mit [ELO-Wertung](page:competitive).',
+            'Private Räume und Duelle per Link, um [mit Freunden zu spielen](page:friends), egal wo sie sind.',
+            'Ein [tägliches Worträtsel](page:daily) mit Serie und Saison-Rangliste.',
+            '17 Bots zum Üben, sogar [ohne Internetverbindung](page:offline).',
+            'Wörterbücher in 12 Sprachversionen.',
+          ],
+        },
+        {
+          id: 'tipps',
+          h2: 'Tipps, um mehr Wörter zu finden',
+          list: [
+            'Achte auf häufige Vorsilben und Endungen im Deutschen – VER-, BE-, GE-, -EN, -ER, -UNG – und baue darum herum.',
+            'Vergiss die Diagonalen nicht: Das sind die Verbindungen, die man am häufigsten übersieht.',
+            'Hast du ein kurzes Wort gefunden, versuch es zu verlängern. In einem Wort mit 4 Buchstaben kann eines mit 6 stecken.',
+            'Vokale sind die Brücken des Bretts. Wenn du feststeckst, fang bei ihnen an.',
+            'Nutze den Tipp-Button, wenn du nichts mehr siehst: Er zeigt dir ein Wort, das auf dem Brett liegt.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Zählen diagonale Wörter?', a: 'Ja. Buchstaben, die sich an den Ecken berühren, sind ebenfalls Nachbarn – diagonale Verbindungen sind also gültig.' },
+        { q: 'Darf ich denselben Buchstaben zweimal in einem Wort verwenden?', a: 'Nur, wenn der Buchstabe auf zwei verschiedenen Feldern liegt. Ein Feld kann im selben Wort nicht erneut verwendet werden.' },
+        { q: 'Ist das Spiel kostenlos?', a: 'Ja, LETRIXA ist für Android kostenlos. [Hier siehst du alles, was LETRIXA bietet](page:letrixa).' },
+      ],
+      note: 'Boggle ist eine eingetragene Marke von Hasbro. LETRIXA ist ein unabhängiges Spiel und steht in keiner Verbindung zu Hasbro.',
+    },
+
+    friends: {
+      title: 'Wortspiel mit Freunden online spielen | LETRIXA',
+      description: 'Ein Multiplayer-Wortspiel für dich und deine Freunde: private Räume mit Code oder QR, Duelle per Link, Freundesliste und private Ligen. Gratis für Android.',
+      crumb: 'Mit Freunden spielen',
+      card: { title: 'Ein Wortspiel mit Freunden spielen', desc: 'Private Räume, Duelle per Link, Freundesliste und private Ligen.' },
+      eyebrow: 'Mehrspieler · Räume · Duelle',
+      h1: 'Ein Multiplayer-Wortspiel, das du mit Freunden spielst',
+      lead: 'Ob ihr auf demselben Sofa sitzt oder in verschiedenen Ländern lebt: LETRIXA bietet dir drei Wege, mit Leuten zu spielen, die du kennst – Live-Räume, Duelle, die jeder spielt, wann er kann, und private Ligen.',
+      sections: [
+        {
+          id: 'raeume',
+          h2: 'Live-Räume mit Code oder QR-Code',
+          body: [
+            'Erstelle einen Raum, wähle die Anzahl der Runden (1 bis 5) und teile den Code. Sitzen deine Freunde neben dir, scannen sie einfach den QR-Code auf deinem Bildschirm.',
+            'Alle spielen gleichzeitig dasselbe Brett, und die Rangliste aktualisiert sich live. Räume von Gratisspielern fassen bis zu 4 Personen, mit Premium bis zu 10.',
+          ],
+        },
+        {
+          id: 'duelle',
+          h2: 'Duelle: spielen, wann es passt',
+          body: [
+            'Ihr findet keinen gemeinsamen Zeitpunkt? Schick ein Duell. Du teilst einen Link oder Code, jeder spielt dasselbe Brett, wann er kann, und die höhere Punktzahl gewinnt.',
+            'Ein Duell bleibt bis zu eine Woche offen, und Duelle bringen auch Saisonpunkte.',
+          ],
+        },
+        {
+          id: 'freundesliste',
+          h2: 'Deine Freundesliste',
+          body: [
+            'Lade Freunde per Link ein: Sobald sie ihn öffnen und annehmen, steht ihr gegenseitig in eurer Liste. Von dort siehst du ihre ELO, die Rangliste unter Freunden und kannst sie zum Duell herausfordern.',
+          ],
+        },
+        {
+          id: 'ligen',
+          h2: 'Private Ligen für deine Gruppe',
+          body: [
+            'Für Gruppen, die regelmäßig spielen, gibt es private Ligen mit eigener Rangliste für 7, 14 oder 30 Tage. Ein Premium-Spieler erstellt sie und teilt einen 6-stelligen Code; beitreten kann jeder, auch mit der Gratisversion.',
+          ],
+        },
+        {
+          id: 'loslegen',
+          h2: 'So spielst du mit Freunden',
+          ordered: true,
+          list: [
+            'Installiere LETRIXA auf deinem Android-Handy. Es ist kostenlos.',
+            'Öffne den Mehrspielermodus und erstelle einen Raum oder starte ein Duell.',
+            'Schick deinen Freunden den Code, den QR-Code oder den Link.',
+            'Spielt dasselbe Brett und vergleicht eure Punkte.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Brauchen meine Freunde die App?', a: 'Ja, alle spielen in der LETRIXA-App für Android. Öffnet jemand deinen Einladungslink ohne installierte App, landet er bei Google Play, um sie herunterzuladen.' },
+        { q: 'Können wir in verschiedenen Sprachen spielen?', a: 'Jeder Raum wird in seiner eigenen Sprache gespielt. Ist deine App auf eine andere Sprache eingestellt, weist LETRIXA dich vor dem Beitritt darauf hin, und die Partie läuft in der Sprache des Raums.' },
+        { q: 'Gibt es ein Limit für Partien?', a: 'Gratisspieler können 15 Mehrspielerpartien pro Tag spielen. Mit Premium entfällt das Limit. Lust auf mehr Wettkampf? Probier das [gewertete 1 gegen 1](page:competitive).' },
+      ],
+    },
+
+    competitive: {
+      title: 'Wortspiel 1 gegen 1 online mit ELO-Rangliste | LETRIXA',
+      description: 'Gewertete Wortduelle 1 gegen 1 in Echtzeit: Matchmaking nach ELO, 11 Ligen vom Anfänger zur Legende, dreimonatige Saisons und Ranglisten pro Sprache.',
+      crumb: '1 gegen 1 und ELO',
+      card: { title: 'Gewertete 1-gegen-1-Wortduelle mit ELO', desc: 'Matchmaking, ELO-Wertung, 11 Ligen und Saisons.' },
+      eyebrow: 'Gewertet · Echtzeit',
+      h1: 'Das Wortspiel für Ehrgeizige: 1 gegen 1 online mit ELO',
+      lead: 'Du willst mehr als lockere Partien? Im gewerteten Modus von LETRIXA triffst du auf echte Menschen deines Niveaus, jede Partie zählt, und deine Wertung entscheidet, in welcher Liga du spielst.',
+      sections: [
+        {
+          id: 'matchmaking',
+          h2: '1-gegen-1-Matchmaking in Echtzeit',
+          body: [
+            'Wähle das Partieformat, und LETRIXA sucht dir einen Gegner mit ähnlichem Niveau, der dasselbe sucht. Ihr spielt live dasselbe Brett, Runde für Runde, mit beiden Punktständen auf dem Bildschirm – und du kannst deinem Gegner eine Reaktion schicken.',
+          ],
+        },
+        {
+          id: 'elo',
+          h2: 'So funktioniert die ELO-Wertung',
+          body: [
+            'Alle starten mit 1000 ELO. Ein Sieg gegen einen stärkeren Spieler bringt mehr Punkte als gegen einen schwächeren, und eine Niederlage gegen einen niedriger eingestuften Gegner kostet mehr. Auch die Rundenzahl der Partie beeinflusst, wie stark sich deine Wertung verändert.',
+            'Nur Mehrspielerpartien verändern deine ELO. Brichst die Verbindung am Ende einer Partie ab, wird das Ergebnis gespeichert, sobald du wieder online bist.',
+          ],
+        },
+        {
+          id: 'ligen',
+          h2: '11 Ligen, vom Anfänger zur Legende',
+          body: ['Deine ELO bestimmt, in welcher der elf Ligen du spielst – von unten nach oben:'],
+          ordered: true,
+          list: ['Anfänger', 'Lehrling', 'Bronze', 'Silber', 'Gold', 'Saphir', 'Rubin', 'Diamant', 'Meister', 'Großmeister', 'Legende'],
+        },
+        {
+          id: 'saisons',
+          h2: 'Dreimonatige Saisons und Abzeichen',
+          body: [
+            'Die Ranglisten laufen in Saisons von drei Monaten. Zum Saisonende erhalten die drei Besten jeder Sprache ein exklusives Abzeichen.',
+          ],
+        },
+        {
+          id: 'ranglisten',
+          h2: 'Globale Rangliste und Rangliste pro Sprache',
+          body: [
+            'Es gibt eine globale Rangliste und eine pro Sprache. So misst du dich mit Leuten, die mit demselben Wörterbuch spielen. Auch das [tägliche Worträtsel](page:daily) hat seine eigene Saison-Rangliste.',
+          ],
+        },
+        {
+          id: 'bots',
+          h2: 'Aufwärmen gegen Bots',
+          body: [
+            'Vor einer gewerteten Partie kannst du gegen 17 Bots mit eigener Persönlichkeit trainieren, von leicht bis Experte. Bot-Partien verändern deine ELO nicht, bringen aber Saisonpunkte – und du kannst sie [ohne Internet](page:offline) spielen.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Ist das 1 gegen 1 kostenlos?', a: 'Ja. Gratisspieler können 15 Mehrspielerpartien pro Tag spielen, mit Premium unbegrenzt.' },
+        { q: 'Spiele ich gegen jemanden auf meinem Niveau?', a: 'Das Matchmaking bevorzugt Spieler mit ähnlicher ELO, die dasselbe Format gewählt haben.' },
+        { q: 'Kann ich auch mit Leuten spielen, die ich kenne?', a: 'Klar. Private Räume und Duelle laufen ohne Matchmaking: So kannst du [mit Freunden spielen](page:friends).' },
+      ],
+    },
+
+    daily: {
+      title: 'Tägliches Worträtsel: Finde das Wort mit 7 Buchstaben | LETRIXA',
+      description: 'Jeden Tag ein neues Wort mit 7 Buchstaben, fünf Versuche und dasselbe Rätsel für alle in deiner Sprache. Halte deine Serie und steig in der Rangliste auf.',
+      crumb: 'Tägliches Worträtsel',
+      card: { title: 'Das tägliche Worträtsel', desc: 'Ein Wort mit 7 Buchstaben pro Tag, fünf Versuche und eine Saison-Rangliste.' },
+      eyebrow: 'Ein Wort pro Tag',
+      h1: 'Tägliches Worträtsel: Finde das Wort mit 7 Buchstaben',
+      lead: 'Jeden Tag versteckt LETRIXA ein Wort mit 7 Buchstaben. Du hast fünf Versuche, und je schneller du es findest, desto mehr Punkte bekommst du. Das dauert nur ein paar Minuten, und alle, die in deiner Sprache spielen, haben dasselbe Wort.',
+      sections: [
+        {
+          id: 'ablauf',
+          h2: 'So funktioniert die tägliche Herausforderung',
+          body: [
+            'Bilde ein Wort mit 7 Buchstaben und bestätige es. Nach jedem Versuch zeigen dir die Buchstaben, ob sie an der richtigen Stelle stehen oder zwar im Wort vorkommen, aber woanders – so kommst du mit jedem Versuch näher. Du hast fünf Versuche.',
+            'Das Wort wechselt um Mitternacht und ist für alle in deiner Sprache gleich. So kannst du deine Ergebnisse leicht mit Freunden vergleichen.',
+          ],
+        },
+        {
+          id: 'punkte',
+          h2: 'So werden die Punkte berechnet',
+          body: [
+            'Deine Punktzahl hängt davon ab, im wievielten Versuch du das Wort findest, plus ein Zeitbonus von bis zu 35 Punkten, der jede Minute um 7 sinkt und nach fünf Minuten weg ist. Maximal sind 135 Punkte möglich.',
+          ],
+          table: {
+            head: ['Gelöst im …', 'Grundpunkte'],
+            rows: [['1. Versuch', '100'], ['2. Versuch', '80'], ['3. Versuch', '60'], ['4. Versuch', '40'], ['5. Versuch', '20']],
+          },
+        },
+        {
+          id: 'serie',
+          h2: 'Serien und Erinnerungen',
+          body: [
+            'Spiel jeden Tag, um deine Serie zu verlängern. Es gibt Erfolge für Serien von 3 bis 180 Tagen, und du kannst eine tägliche Erinnerung einstellen, damit du kein Wort verpasst.',
+          ],
+        },
+        {
+          id: 'rangliste',
+          h2: 'Eine Saison-Rangliste für das Rätsel',
+          body: [
+            'Die Punkte der täglichen Herausforderung werden über die ganze Saison addiert. Am Ende erhalten die drei Besten jeder Sprache ein Abzeichen – Beständigkeit zählt also mehr als ein Glückstag. Die Saisons funktionieren wie beim [gewerteten 1 gegen 1](page:competitive).',
+          ],
+        },
+        {
+          id: 'teilen',
+          h2: 'Ergebnis teilen, ohne zu spoilern',
+          body: [
+            'Wenn du fertig bist, kannst du ein Raster aus farbigen Quadraten teilen, das zeigt, wie viele Versuche du gebraucht hast – ohne das Wort zu verraten.',
+          ],
+        },
+        {
+          id: 'woerter',
+          h2: 'Sorgfältig ausgewählte Wörter',
+          body: [
+            'Die Tageswörter stammen aus geprüften Listen für jede Sprache, nicht aus zufälligen Wörterbucheinträgen – obskure Abkürzungen bleiben dir erspart. Sie folgen einer festen Reihenfolge, sodass sich jahrelang kein Wort wiederholt.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Wann wechselt das Wort?', a: 'Um Mitternacht, nach dem Datum auf deinem Handy.' },
+        { q: 'Kann ich das tägliche Worträtsel offline spielen?', a: 'Ja. Die Wortlisten sind in der App enthalten, deshalb funktioniert die Herausforderung ohne Verbindung. Sieh dir an, was du sonst noch [ohne Internet spielen](page:offline) kannst.' },
+        { q: 'Kann ich das Rätsel des Tages wiederholen?', a: 'Nein. Jede tägliche Herausforderung kann nur einmal gespielt werden, damit alle die gleichen Chancen haben.' },
+      ],
+    },
+
+    offline: {
+      title: 'Wortspiel ohne Internet: offline spielen | LETRIXA',
+      description: 'Ein Wortspiel ohne Internet: Training auf Brettern von 4×4 bis 6×6, 17 Bots von leicht bis Experte und die tägliche Herausforderung. Kostenlos für Android.',
+      crumb: 'Ohne Internet spielen',
+      card: { title: 'Ein Wortspiel ohne Internet spielen', desc: 'Trainingsmodi, 17 Bots und die tägliche Herausforderung offline.' },
+      eyebrow: 'Allein · ohne Verbindung',
+      h1: 'Ein Wortspiel ohne Internet für Momente ohne Empfang',
+      lead: 'Im Flugzeug, in der U-Bahn oder einfach, um Datenvolumen zu sparen: Die Wörterbücher von LETRIXA sind in der App enthalten. So kannst du auch ohne Internetverbindung weiter Wörter finden.',
+      sections: [
+        {
+          id: 'offline-spielen',
+          h2: 'Was du offline spielen kannst',
+          body: ['Alles, woran keine anderen Spieler beteiligt sind, funktioniert ohne Internet:'],
+          list: [
+            'Das **Training im Einzelspieler**, in den Modi Klassisch, Unendlich oder Erforscher.',
+            'Der **Bot-Modus** gegen 17 Gegner.',
+            'Die **[tägliche Herausforderung](page:daily)** mit ihrem Wort aus 7 Buchstaben.',
+          ],
+        },
+        {
+          id: 'training',
+          h2: 'Trainiere in deinem Tempo',
+          body: [
+            'Wähle ein 4×4-, 5×5- oder 6×6-Brett und einen Modus. Klassisch bringt eine Uhr und Bonuswörter; Unendlich hat kein Zeitlimit und lässt dich das Brett frei wechseln; Erforscher fordert dich heraus, alle Wörter des Bretts zu finden.',
+            'So lernst du häufige Buchstabenkombinationen am besten, bevor du gegen Menschen spielst. Die Regeln erklärt unser [Ratgeber zur Boggle-Alternative](page:howToPlay).',
+          ],
+        },
+        {
+          id: 'bots',
+          h2: '17 Bots mit eigener Persönlichkeit',
+          body: [
+            'Die Bots decken vier Schwierigkeitsstufen ab, von leicht bis Experte. Besiege sie, um bis zu drei Sterne pro Bot zu holen, im Level aufzusteigen und Erfolge freizuschalten. Einige Bots sind Premium-Spielern vorbehalten.',
+          ],
+        },
+        {
+          id: 'online',
+          h2: 'Was eine Verbindung braucht',
+          body: [
+            'Alles mit anderen Spielern braucht Internet: 1 gegen 1 in Echtzeit, Räume, Duelle, Freunde und Ranglisten. Sobald du wieder online bist, kannst du direkt eine [Partie mit Freunden](page:friends) oder ein [gewertetes 1 gegen 1](page:competitive) starten.',
+          ],
+        },
+        {
+          id: 'tipps',
+          h2: 'Das Beste aus dem Offline-Spiel herausholen',
+          list: [
+            'Nutze den Modus Erforscher, um zu sehen, welche Wörter dir auf jedem Brett entgangen sind.',
+            'Trainiere auf 6×6-Brettern, um lange Wörter zu entdecken – sie bringen bis zu 15 Punkte.',
+            'Tritt noch einmal gegen Bots an, die du nur mit einem Stern besiegt hast, und hol dir alle drei.',
+          ],
+        },
+      ],
+      faq: [
+        { q: 'Muss ich zusätzlich etwas herunterladen?', a: 'Nein. Die Wörterbücher sind bei der Installation bereits in der App enthalten.' },
+        { q: 'Wird mein Fortschritt offline gespeichert?', a: 'Ja. Deine Statistiken und Erfolge werden auf deinem Handy gespeichert. Mit Premium werden sie zusätzlich in der Cloud gesichert.' },
+        { q: 'Ist das Offline-Spielen kostenlos?', a: 'Ja. Training, Bots und die tägliche Herausforderung sind kostenlos; nur einige exklusive Bots erfordern Premium.' },
+      ],
+    },
+  },
+}
