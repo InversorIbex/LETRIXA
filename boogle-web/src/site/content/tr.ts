@@ -7,7 +7,7 @@ export const tr: SiteContent = {
     language: 'Dil',
     navGames: 'Ana menü',
     navHowToPlay: 'Nasıl oynanır',
-    download: 'İndir',
+    downloadTpl: 'İndir: {app}',
     playBadgeTop: 'Hemen edinin',
     discoverTpl: '{app} hakkında',
     joinWaitlist: 'Bekleme listesine katıl',

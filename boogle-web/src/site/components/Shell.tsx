@@ -2,16 +2,34 @@ import type { ReactNode } from 'react'
 import { ChevronDown, Globe, Menu } from 'lucide-react'
 import { useSite } from '../useSite'
 import { GUIDE_IDS, LANGS, LANG_META, lexiblitzPath, pathFor, type PageId } from '../routes'
-import { CONTACT_EMAIL, LETRIXA_PLAY_URL, SOCIAL } from '../config'
+import { CONTACT_EMAIL, LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL, SOCIAL } from '../config'
 import { PlayBadge } from './Visuals'
 
 /** Enlaces principales: los mismos en la barra de escritorio y en el menú móvil. */
 function useNavLinks() {
-  const { c, lang, page } = useSite()
+  const { lang, page } = useSite()
   return [
     { href: pathFor('letrixa', lang), label: 'LETRIXA', current: page === 'letrixa' },
     { href: lexiblitzPath(lang), label: 'LexiBlitz', current: false },
-    { href: pathFor('howToPlay', lang), label: c.ui.navHowToPlay, current: page === 'howToPlay' },
+  ]
+}
+
+/**
+ * Un botón de descarga por juego. Mientras LexiBlitz siga en prueba cerrada su
+ * ficha de Play no es pública, así que el botón lleva a la sección de su web
+ * que explica cómo entrar en las pruebas (y lleva la etiqueta "Beta").
+ */
+function useDownloads() {
+  const { c, lang } = useSite()
+  const label = (app: string) => c.ui.downloadTpl.replace('{app}', app)
+  return [
+    { key: 'lx', href: LETRIXA_PLAY_URL, label: label('LETRIXA'), beta: false },
+    {
+      key: 'lexi',
+      href: LEXIBLITZ_IS_LIVE ? LEXIBLITZ_PLAY_URL : `${lexiblitzPath(lang)}#pruebas`,
+      label: label('LexiBlitz'),
+      beta: !LEXIBLITZ_IS_LIVE,
+    },
   ]
 }
 
@@ -46,6 +64,7 @@ function LangMenu() {
 export function Header() {
   const { c, lang } = useSite()
   const links = useNavLinks()
+  const downloads = useDownloads()
   return (
     <header className="hdr">
       <a className="skip" href="#main">{c.ui.skipToContent}</a>
@@ -65,9 +84,12 @@ export function Header() {
         </nav>
         <div className="hdr__actions">
           <LangMenu />
-          <a className="btn btn--primary btn--sm hdr__cta" href={LETRIXA_PLAY_URL} rel="noopener">
-            {c.ui.download}
-          </a>
+          {downloads.map((d) => (
+            <a key={d.key} className={`btn btn--sm hdr__cta btn--${d.key}`} href={d.href} rel="noopener">
+              {d.label}
+              {d.beta && <span className="beta-tag">Beta</span>}
+            </a>
+          ))}
           <details className="menu" data-close="">
             <summary className="menu__btn" aria-label={c.ui.menu}>
               <Menu size={20} aria-hidden="true" />
@@ -77,7 +99,14 @@ export function Header() {
                 {links.map((l) => (
                   <li key={l.href}><a href={l.href}>{l.label}</a></li>
                 ))}
-                <li><a href={LETRIXA_PLAY_URL} rel="noopener">{c.ui.download} · Google Play</a></li>
+                {downloads.map((d) => (
+                  <li key={d.key}>
+                    <a className={`menu__dl menu__dl--${d.key}`} href={d.href} rel="noopener">
+                      {d.label}
+                      {d.beta && <span className="beta-tag">Beta</span>}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
           </details>

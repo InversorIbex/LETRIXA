@@ -7,7 +7,7 @@ export const nl: SiteContent = {
     language: 'Taal',
     navGames: 'Hoofdmenu',
     navHowToPlay: 'Zo speel je',
-    download: 'Downloaden',
+    downloadTpl: '{app} downloaden',
     playBadgeTop: 'Ontdek het op',
     discoverTpl: 'Ontdek {app}',
     joinWaitlist: 'Op de wachtlijst',

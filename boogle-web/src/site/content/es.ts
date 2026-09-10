@@ -7,7 +7,7 @@ export const es: SiteContent = {
     language: 'Idioma',
     navGames: 'Menú principal',
     navHowToPlay: 'Cómo se juega',
-    download: 'Descargar',
+    downloadTpl: 'Descargar {app}',
     playBadgeTop: 'Disponible en',
     discoverTpl: 'Descubrir {app}',
     joinWaitlist: 'Unirme a la lista de espera',

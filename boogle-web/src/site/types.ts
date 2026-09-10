@@ -62,7 +62,8 @@ export interface SiteContent {
     language: string
     navGames: string
     navHowToPlay: string
-    download: string
+    /** "Descargar {app}": botones de descarga de la cabecera. */
+    downloadTpl: string
     playBadgeTop: string
     discoverTpl: string
     joinWaitlist: string

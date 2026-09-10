@@ -251,11 +251,27 @@ body.site::after { content: none; }
 .menu__panel ul { list-style: none; margin: 0; padding: 0; }
 .site .menu__panel a { padding: 13px 14px; font-weight: 700; }
 
-@media (max-width: 860px) {
+/* Dos botones de descarga no caben junto a la navegación en tablet: el menú entra antes. */
+@media (max-width: 1080px) {
   .hdr__nav,
   .hdr__cta { display: none; }
   .menu { display: block; }
 }
+.hdr__cta { white-space: nowrap; }
+.beta-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  font: 800 10px/1.4 var(--font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.site .menu__panel .menu__dl { font-weight: 800; }
+.site .menu__panel .menu__dl--lx { color: var(--lx-ink); }
+.site .menu__panel .menu__dl--lexi { color: var(--coral-ink); }
+.menu__dl .beta-tag { background: rgba(255, 92, 122, 0.14); }
 
 /* ── Migas ────────────────────────────────────────────────────────────────── */
 .crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--text-2); }

@@ -7,7 +7,7 @@ export const id: SiteContent = {
     language: 'Bahasa',
     navGames: 'Menu utama',
     navHowToPlay: 'Cara bermain',
-    download: 'Unduh',
+    downloadTpl: 'Unduh {app}',
     playBadgeTop: 'Tersedia di',
     discoverTpl: 'Kenali {app}',
     joinWaitlist: 'Gabung daftar tunggu',
