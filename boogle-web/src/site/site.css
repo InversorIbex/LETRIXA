@@ -210,10 +210,14 @@ body.site::after { content: none; }
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
 }
-.hdr__nav ul { display: flex; gap: 4px; list-style: none; margin: 0 0 0 8px; padding: 0; }
-.site .hdr__nav a { display: block; padding: 8px 14px; border-radius: 999px; color: var(--text); font-weight: 700; font-size: 15px; text-decoration: none; }
-.site .hdr__nav a:hover,
-.site .hdr__nav a[aria-current='page'] { background: var(--surface-2); color: var(--primary-ink); }
+/* Las dos marcas de la cabecera (idéntica a la de la web de LexiBlitz). */
+.brands { display: flex; align-items: center; gap: 22px; }
+.brand__name--lexi {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0;
+  background-image: var(--grad-lexi);
+}
 .hdr__actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
 .lang { position: relative; }
@@ -253,9 +257,17 @@ body.site::after { content: none; }
 
 /* Dos botones de descarga no caben junto a la navegación en tablet: el menú entra antes. */
 @media (max-width: 1080px) {
-  .hdr__nav,
   .hdr__cta { display: none; }
   .menu { display: block; }
+}
+.menu__langs { display: none; margin: 6px 0 0; padding: 6px 0 0; list-style: none; border-top: 1px solid var(--border); }
+@media (max-width: 560px) {
+  .brands { gap: 12px; }
+  .hdr .brand img { width: 30px; height: 30px; }
+  .hdr .brand__name { font-size: 17px; letter-spacing: 2px; }
+  .hdr .brand__name--lexi { letter-spacing: 0; }
+  .hdr__actions .lang { display: none; }
+  .menu__langs { display: block; }
 }
 .hdr__cta { white-space: nowrap; }
 .beta-tag {
