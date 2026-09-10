@@ -7,7 +7,7 @@ export const en: SiteContent = {
     language: 'Language',
     navGames: 'Main menu',
     navHowToPlay: 'How to play',
-    download: 'Download',
+    downloadTpl: 'Download {app}',
     playBadgeTop: 'Get it on',
     discoverTpl: 'Discover {app}',
     joinWaitlist: 'Join the waitlist',
@@ -63,7 +63,13 @@ export const en: SiteContent = {
     ],
     compareAvailability: 'Availability',
     guidesTitle: 'Learn LETRIXA: rules, modes and tips',
-    guidesLead: 'Everything you need before your first match, from the scoring table to ELO leagues.',
+    learnTitle: 'Learn to play: rules, modes and tips',
+    learnLead: 'Guides for both games, from LETRIXA’s scoring table to LexiBlitz’s letter rules.',
+    lexiGuides: [
+      { title: 'How to play LexiBlitz', desc: 'Blue letters in order, red letters banned, the Vortex and the golden letter.' },
+      { title: 'LexiBlitz game modes', desc: 'Campaign, real-time Arena, tournaments, daily challenge, rooms and power cards.' },
+      { title: 'LexiBlitz FAQ', desc: 'Price, languages, playing with friends and the daily challenge.' },
+    ],
     whyTitle: 'Made for people who love words',
     why: [
       { title: 'Real dictionaries in every language', desc: 'Each language has its own word list and letter distribution, so you always play in the language you actually speak.' },

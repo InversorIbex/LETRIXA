@@ -7,7 +7,7 @@ export const it: SiteContent = {
     language: 'Lingua',
     navGames: 'Menu principale',
     navHowToPlay: 'Come si gioca',
-    download: 'Scarica',
+    downloadTpl: 'Scarica {app}',
     playBadgeTop: 'Disponibile su',
     discoverTpl: 'Scopri {app}',
     joinWaitlist: 'Iscriviti alla lista d’attesa',
@@ -63,7 +63,13 @@ export const it: SiteContent = {
     ],
     compareAvailability: 'Disponibilità',
     guidesTitle: 'Impara LETRIXA: regole, modalità e trucchi',
-    guidesLead: 'Tutto quello che ti serve prima della prima partita, dalla tabella dei punti alle leghe ELO.',
+    learnTitle: 'Impara a giocare: regole, modalità e trucchi',
+    learnLead: 'Guide per entrambi i giochi, dalla tabella dei punti di LETRIXA alle regole delle lettere di LexiBlitz.',
+    lexiGuides: [
+      { title: 'Come si gioca a LexiBlitz', desc: 'Lettere blu in ordine, rosse vietate, il Vortice e la lettera dorata.' },
+      { title: 'Le modalità di LexiBlitz', desc: 'Campagna, Arena in tempo reale, tornei, sfida quotidiana, stanze e carte potere.' },
+      { title: 'Domande frequenti su LexiBlitz', desc: 'Prezzo, lingue, giocare con gli amici e sfida quotidiana.' },
+    ],
     whyTitle: 'Pensati per chi ama le parole',
     why: [
       { title: 'Dizionari veri in ogni lingua', desc: 'Ogni lingua ha la sua lista di parole e la sua distribuzione di lettere, così giochi sempre nella lingua che parli davvero.' },

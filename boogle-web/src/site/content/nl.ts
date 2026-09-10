@@ -7,7 +7,7 @@ export const nl: SiteContent = {
     language: 'Taal',
     navGames: 'Hoofdmenu',
     navHowToPlay: 'Zo speel je',
-    download: 'Downloaden',
+    downloadTpl: '{app} downloaden',
     playBadgeTop: 'Ontdek het op',
     discoverTpl: 'Ontdek {app}',
     joinWaitlist: 'Op de wachtlijst',
@@ -63,7 +63,13 @@ export const nl: SiteContent = {
     ],
     compareAvailability: 'Beschikbaarheid',
     guidesTitle: 'LETRIXA leren: regels, modi en tips',
-    guidesLead: 'Alles wat je moet weten voor je eerste potje, van de puntentabel tot de ELO-competities.',
+    learnTitle: 'Leren spelen: regels, modi en tips',
+    learnLead: 'Handleidingen voor beide spellen, van de puntentabel van LETRIXA tot de letterregels van LexiBlitz.',
+    lexiGuides: [
+      { title: 'Zo speel je LexiBlitz', desc: 'Blauwe letters op volgorde, rode verboden, de Vortex en de gouden letter.' },
+      { title: 'De spelmodi van LexiBlitz', desc: 'Campagne, realtime Arena, toernooien, dagelijkse uitdaging, kamers en krachtkaarten.' },
+      { title: 'Veelgestelde vragen over LexiBlitz', desc: 'Prijs, talen, spelen met vrienden en de dagelijkse uitdaging.' },
+    ],
     whyTitle: 'Gemaakt voor iedereen die van woorden houdt',
     why: [
       { title: 'Echte woordenboeken in elke taal', desc: 'Elke taal heeft een eigen woordenlijst en letterverdeling, dus je speelt altijd in de taal die je echt spreekt.' },

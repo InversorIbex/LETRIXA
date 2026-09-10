@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Sparkles, Swords, Users, WifiOff } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, CircleHelp, Layers, Sparkles, Swords, Users, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { RichText } from '../context'
 import { useSite } from '../useSite'
@@ -26,6 +26,32 @@ export function GuideCards({ ids = [...GUIDE_IDS] }: { ids?: GuideId[] }) {
             <span className="card-link__icon">{GUIDE_ICONS[id]}</span>
             <span className="card-link__title">{c.guides[id].card.title}</span>
             <span className="card-link__desc">{c.guides[id].card.desc}</span>
+            <ArrowRight className="card-link__arrow" size={18} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Secciones de la web de LexiBlitz a las que enlazan sus tarjetas (ids de sus <section>).
+const LEXI_SECTIONS = [
+  { anchor: 'como-se-juega', icon: <BookOpen size={22} /> },
+  { anchor: 'modos', icon: <Layers size={22} /> },
+  { anchor: 'faq', icon: <CircleHelp size={22} /> },
+]
+
+/** Tarjetas de LexiBlitz: sus guías viven en su propia web, bajo /lexiblitz. */
+function LexiCards() {
+  const { c, lang } = useSite()
+  return (
+    <ul className="cards">
+      {c.home.lexiGuides.map((g, i) => (
+        <li key={LEXI_SECTIONS[i].anchor}>
+          <a className="card-link card-link--lexi" href={`${lexiblitzPath(lang)}#${LEXI_SECTIONS[i].anchor}`}>
+            <span className="card-link__icon">{LEXI_SECTIONS[i].icon}</span>
+            <span className="card-link__title">{g.title}</span>
+            <span className="card-link__desc">{g.desc}</span>
             <ArrowRight className="card-link__arrow" size={18} aria-hidden="true" />
           </a>
         </li>
@@ -136,10 +162,17 @@ export function HomePage() {
       <section className="section section--alt">
         <div className="wrap">
           <div className="section__head">
-            <h2>{h.guidesTitle}</h2>
-            <p className="lead">{h.guidesLead}</p>
+            <h2>{h.learnTitle}</h2>
+            <p className="lead">{h.learnLead}</p>
           </div>
-          <GuideCards />
+          <div className="learn-group">
+            <h3 className="learn-group__title learn-group__title--lx">LETRIXA</h3>
+            <GuideCards />
+          </div>
+          <div className="learn-group">
+            <h3 className="learn-group__title learn-group__title--lexi">LexiBlitz</h3>
+            <LexiCards />
+          </div>
         </div>
       </section>
 
