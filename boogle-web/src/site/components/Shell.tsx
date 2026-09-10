@@ -145,6 +145,7 @@ export function Footer() {
               {GUIDE_IDS.map((id) => (
                 <li key={id}><a href={pathFor(id, lang)}>{c.guides[id].crumb}</a></li>
               ))}
+              <li><a href={`${lexiblitzPath(lang)}#como-se-juega`}>{c.home.lexiGuides[0].title}</a></li>
             </ul>
           </nav>
           <nav className="ftr__col" aria-label={c.ui.footerLegal}>

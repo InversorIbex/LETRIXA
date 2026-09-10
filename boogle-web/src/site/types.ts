@@ -98,8 +98,12 @@ export interface SiteContent {
     compareRows: { label: string; letrixa: string; lexiblitz: string }[]
     /** Etiqueta de la última fila; sus celdas salen de LEXIBLITZ_IS_LIVE (config.ts). */
     compareAvailability: string
+    /** Título de la sección de guías en la ficha de LETRIXA. */
     guidesTitle: string
-    guidesLead: string
+    /** Sección "Aprende a jugar" de la home: guías de LETRIXA + secciones de la web de LexiBlitz. */
+    learnTitle: string
+    learnLead: string
+    lexiGuides: [TitledText, TitledText, TitledText]
     whyTitle: string
     why: [TitledText, TitledText, TitledText]
     faq: Faq[]

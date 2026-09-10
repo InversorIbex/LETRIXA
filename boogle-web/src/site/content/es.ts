@@ -63,7 +63,13 @@ export const es: SiteContent = {
     ],
     compareAvailability: 'Disponibilidad',
     guidesTitle: 'Aprende a jugar a LETRIXA: reglas, modos y trucos',
-    guidesLead: 'Todo lo que necesitas antes de tu primera partida, desde la tabla de puntos hasta las ligas ELO.',
+    learnTitle: 'Aprende a jugar: reglas, modos y trucos',
+    learnLead: 'Guías de los dos juegos, desde la tabla de puntos de LETRIXA hasta las reglas de letras de LexiBlitz.',
+    lexiGuides: [
+      { title: 'Cómo se juega a LexiBlitz', desc: 'Letras azules en orden, rojas prohibidas, el Vórtice y la letra dorada.' },
+      { title: 'Modos de juego de LexiBlitz', desc: 'Campaña, Arena en tiempo real, torneos, reto diario, salas y cartas de poder.' },
+      { title: 'Preguntas frecuentes de LexiBlitz', desc: 'Precio, idiomas, jugar con amigos y el reto diario.' },
+    ],
     whyTitle: 'Hechos para quien disfruta de las palabras',
     why: [
       { title: 'Diccionarios reales en cada idioma', desc: 'Cada idioma tiene su propia lista de palabras y su distribución de letras, así que siempre juegas en el idioma que hablas de verdad.' },

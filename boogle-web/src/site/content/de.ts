@@ -63,7 +63,13 @@ export const de: SiteContent = {
     ],
     compareAvailability: 'Verfügbarkeit',
     guidesTitle: 'LETRIXA lernen: Regeln, Modi und Tipps',
-    guidesLead: 'Alles, was du vor deiner ersten Partie wissen musst – von der Punktetabelle bis zu den ELO-Ligen.',
+    learnTitle: 'Spielen lernen: Regeln, Modi und Tipps',
+    learnLead: 'Ratgeber für beide Spiele – von der Punktetabelle von LETRIXA bis zu den Buchstabenregeln von LexiBlitz.',
+    lexiGuides: [
+      { title: 'So spielst du LexiBlitz', desc: 'Blaue Buchstaben der Reihe nach, rote verboten, der Vortex und der goldene Buchstabe.' },
+      { title: 'Die Spielmodi von LexiBlitz', desc: 'Kampagne, Echtzeit-Arena, Turniere, tägliche Herausforderung, Räume und Powerkarten.' },
+      { title: 'LexiBlitz: häufige Fragen', desc: 'Preis, Sprachen, mit Freunden spielen und die tägliche Herausforderung.' },
+    ],
     whyTitle: 'Gemacht für alle, die Wörter lieben',
     why: [
       { title: 'Echte Wörterbücher in jeder Sprache', desc: 'Jede Sprache hat ihre eigene Wortliste und Buchstabenverteilung. So spielst du immer in der Sprache, die du wirklich sprichst.' },

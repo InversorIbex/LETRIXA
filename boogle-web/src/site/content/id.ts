@@ -63,7 +63,13 @@ export const id: SiteContent = {
     ],
     compareAvailability: 'Ketersediaan',
     guidesTitle: 'Pelajari LETRIXA: aturan, mode, dan tips',
-    guidesLead: 'Semua yang perlu kamu tahu sebelum pertandingan pertama, dari tabel poin sampai liga ELO.',
+    learnTitle: 'Belajar bermain: aturan, mode, dan tips',
+    learnLead: 'Panduan untuk kedua game, dari tabel poin LETRIXA sampai aturan huruf LexiBlitz.',
+    lexiGuides: [
+      { title: 'Cara bermain LexiBlitz', desc: 'Huruf biru berurutan, huruf merah terlarang, Vortex, dan huruf emas.' },
+      { title: 'Mode permainan LexiBlitz', desc: 'Kampanye, Arena real-time, turnamen, tantangan harian, ruang, dan kartu kekuatan.' },
+      { title: 'Pertanyaan umum LexiBlitz', desc: 'Harga, bahasa, bermain bersama teman, dan tantangan harian.' },
+    ],
     whyTitle: 'Dibuat untuk pencinta kata',
     why: [
       { title: 'Kamus asli di setiap bahasa', desc: 'Setiap bahasa punya daftar kata dan sebaran huruf sendiri, jadi kamu selalu bermain dalam bahasa yang benar-benar kamu gunakan.' },

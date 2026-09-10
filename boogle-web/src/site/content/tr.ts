@@ -63,7 +63,13 @@ export const tr: SiteContent = {
     ],
     compareAvailability: 'Durum',
     guidesTitle: 'LETRIXA’yı öğren: kurallar, modlar ve ipuçları',
-    guidesLead: 'İlk maçından önce bilmen gereken her şey: puan tablosundan ELO liglerine kadar.',
+    learnTitle: 'Oynamayı öğren: kurallar, modlar ve ipuçları',
+    learnLead: 'İki oyun için rehberler: LETRIXA’nın puan tablosundan LexiBlitz’in harf kurallarına.',
+    lexiGuides: [
+      { title: 'LexiBlitz nasıl oynanır', desc: 'Sırayla kullanılacak mavi harfler, yasaklı kırmızı harfler, Girdap ve altın harf.' },
+      { title: 'LexiBlitz oyun modları', desc: 'Kampanya, gerçek zamanlı Arena, turnuvalar, günlük meydan okuma, odalar ve güç kartları.' },
+      { title: 'LexiBlitz hakkında sık sorulanlar', desc: 'Fiyat, diller, arkadaşlarla oynamak ve günlük meydan okuma.' },
+    ],
     whyTitle: 'Kelimeleri sevenler için tasarlandı',
     why: [
       { title: 'Her dilde gerçek sözlükler', desc: 'Her dilin kendi kelime listesi ve harf dağılımı var; böylece her zaman gerçekten konuştuğun dilde oynarsın.' },

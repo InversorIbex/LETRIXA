@@ -63,7 +63,13 @@ export const pl: SiteContent = {
     ],
     compareAvailability: 'Dostępność',
     guidesTitle: 'Poznaj LETRIXA: zasady, tryby i porady',
-    guidesLead: 'Wszystko, co warto wiedzieć przed pierwszą partią – od tabeli punktów po ligi ELO.',
+    learnTitle: 'Naucz się grać: zasady, tryby i porady',
+    learnLead: 'Poradniki do obu gier – od tabeli punktów LETRIXA po zasady liter w LexiBlitz.',
+    lexiGuides: [
+      { title: 'Jak grać w LexiBlitz', desc: 'Niebieskie litery po kolei, czerwone zakazane, Wir i złota litera.' },
+      { title: 'Tryby gry w LexiBlitz', desc: 'Kampania, Arena na żywo, turnieje, codzienne wyzwanie, pokoje i karty mocy.' },
+      { title: 'LexiBlitz: najczęstsze pytania', desc: 'Cena, języki, gra ze znajomymi i codzienne wyzwanie.' },
+    ],
     whyTitle: 'Stworzone dla miłośników słów',
     why: [
       { title: 'Prawdziwe słowniki w każdym języku', desc: 'Każdy język ma własną listę słów i rozkład liter, więc zawsze grasz w języku, którym naprawdę mówisz.' },
