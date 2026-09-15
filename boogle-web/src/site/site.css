@@ -189,8 +189,9 @@ body.site::after { content: none; }
 .play__name { font: 600 18px/1.1 var(--font-display); }
 
 .chip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.03em; }
+/* --free va sobre la tarjeta oscura de LETRIXA; --lexi sobre la clara de LexiBlitz. */
 .chip--free { background: rgba(132, 204, 22, 0.16); border: 1px solid rgba(132, 204, 22, 0.4); color: #D9F99D; }
-.chip--beta { background: #fff; border: 1px solid #FFD0DA; color: var(--coral-ink); }
+.chip--lexi { background: #fff; border: 1px solid #FFD0DA; color: var(--coral-ink); }
 
 /* ── Cabecera ─────────────────────────────────────────────────────────────── */
 .hdr {
@@ -335,7 +336,13 @@ body.site::after { content: none; }
 @media (max-width: 1100px) { .hub-hero__tiles { display: none; } }
 
 .portals { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 32px); }
-@media (max-width: 860px) { .portals { grid-template-columns: 1fr; } }
+/* Apiladas (móvil) LexiBlitz va primero: es el lanzamiento nuevo y es lo que
+   queremos que se vea al abrir la web en el teléfono. En dos columnas el orden
+   del HTML manda: LETRIXA a la izquierda, LexiBlitz a la derecha. */
+@media (max-width: 860px) {
+  .portals { grid-template-columns: 1fr; }
+  .portal--lexi { order: -1; }
+}
 
 .portal {
   position: relative; overflow: hidden;

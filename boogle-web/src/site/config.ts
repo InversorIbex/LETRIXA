@@ -4,12 +4,13 @@
 export const LETRIXA_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.letrixa.app'
 
 /**
- * LexiBlitz sigue en prueba cerrada (IS_LIVE_ON_PLAY = false en su proyecto).
- * Mientras sea `false`, la home ofrece su lista de espera y NO un botón de
- * descarga que llevaría a una ficha de Play que el público no puede ver.
+ * LexiBlitz ya está publicado en Google Play (IS_LIVE_ON_PLAY = true en su
+ * proyecto). Con `true` la home y la cabecera enlazan a su ficha de Play; con
+ * `false` volverían a ofrecer la lista de espera y la etiqueta "Beta", porque
+ * una ficha en prueba cerrada no la puede abrir el público.
  * Cámbialo a la vez que su web/src/config.ts.
  */
-export const LEXIBLITZ_IS_LIVE = false
+export const LEXIBLITZ_IS_LIVE = true
 export const LEXIBLITZ_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lexiblitz.app'
 
 export const CONTACT_EMAIL = 'letrixagame@gmail.com'
