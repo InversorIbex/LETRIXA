@@ -103,7 +103,7 @@ export function HomePage() {
             <article className="portal portal--lexi">
               <div className="portal__top">
                 <img className="portal__logo" src="/img/lexiblitz-icon-96.webp" alt="" width="56" height="56" />
-                <span className="chip chip--beta">{LEXIBLITZ_IS_LIVE ? c.ui.statusFree : c.ui.statusBeta}</span>
+                <span className="chip chip--lexi">{LEXIBLITZ_IS_LIVE ? c.ui.statusFree : c.ui.statusBeta}</span>
               </div>
               <h2 className="portal__name portal__name--lexi">LexiBlitz</h2>
               <p className="portal__tagline">{h.lexiblitz.tagline}</p>
