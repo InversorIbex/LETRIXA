@@ -21,11 +21,11 @@ class AuthProvider with ChangeNotifier {
   String? get avatar      => _avatar;
   GameLanguage? get language => _language;
   /// Ventajas premium activas: compra verificada (SharedPreferences) o la
-  /// promoción gratuita para todos hasta el 31-dic ([PremiumPromo]).
-  bool get isPremium => _isPremium || PremiumPromo.isActive;
+  /// promoción: Premium de por vida para quien entró antes del corte
+  /// ([PremiumPromo]).
+  bool get isPremium => _isPremium || PremiumPromo.grantsPremium;
 
-  /// Solo la compra verificada de Google Play, sin contar la promoción. Para
-  /// decidir si tiene sentido seguir ofreciendo la compra.
+  /// Solo la compra verificada de Google Play, sin contar la promoción.
   bool get isPaidPremium => _isPremium;
 
   /// Cargar información del jugador desde SharedPreferences

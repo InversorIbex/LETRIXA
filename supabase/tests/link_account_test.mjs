@@ -9,6 +9,7 @@
 //   4. Un premium de pago (device_id NULL) vincula desde un dispositivo de
 //      premium_devices y sigue premium.
 //   5. Una cuenta no puede quedarse con el jugador de otra, y anon no ejecuta.
+//   6. (052) La limpieza de inactivos no borra cuentas vinculadas.
 import EmbeddedPostgres from 'embedded-postgres';
 import { readFileSync } from 'fs';
 
@@ -57,7 +58,8 @@ try {
         CHECK (account_type IN ('free', 'premium')),
       device_id TEXT,
       auth_user_id UUID,
-      is_synthetic BOOLEAN NOT NULL DEFAULT false
+      is_synthetic BOOLEAN NOT NULL DEFAULT false,
+      last_played_at TIMESTAMPTZ DEFAULT NOW()
     );
     CREATE TABLE premium_devices (
       order_id TEXT NOT NULL, device_id TEXT NOT NULL, player_id UUID,
@@ -67,7 +69,8 @@ try {
   `);
   await db.query(readFileSync(`${MIG}/014_upgrade_premium.sql`, 'utf8'));
   await db.query(readFileSync(`${MIG}/050_link_account_without_premium.sql`, 'utf8'));
-  ok('Migraciones 014 + 050 aplicadas');
+  await db.query(readFileSync(`${MIG}/052_keep_linked_accounts.sql`, 'utf8'));
+  ok('Migraciones 014 + 050 + 052 aplicadas');
 
   const ins = async (name, type, device) =>
     (await db.query(
@@ -117,6 +120,16 @@ try {
   eq(r.error, 'auth_already_linked', 'Una cuenta no se vincula a dos jugadores');
   r = await link(free, A2, 'dev-B');
   eq(r.error, 'player_already_linked', 'Otra cuenta no se queda con un jugador vinculado');
+
+  // 6. Limpieza: todos inactivos; solo debe caer el anónimo
+  await db.query(`UPDATE public_players SET last_played_at = NOW() - INTERVAL '200 days'`);
+  const anon = await ins('NADIE-7QQ', 'free', 'dev-N');
+  await db.query(`UPDATE public_players SET last_played_at = NOW() - INTERVAL '200 days' WHERE id = $1`, [anon]);
+  const del = (await db.query('SELECT public.cleanup_inactive_free_players(100) AS n')).rows[0].n;
+  eq(await row(anon), undefined, 'La limpieza borra al anónimo inactivo');
+  assert((await row(free)) !== undefined, 'La limpieza NO borra al free con cuenta vinculada');
+  assert((await row(prem)) !== undefined, 'Ni al premium de pago');
+  assert(del >= 1, `Borrados: ${del}`);
 
   const grant = (await db.query(`
     SELECT has_function_privilege('anon', 'public.link_player_to_auth(uuid,uuid,text)', 'EXECUTE') AS anon,

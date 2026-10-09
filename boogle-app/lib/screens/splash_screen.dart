@@ -8,6 +8,7 @@ import '../services/initialization_service.dart';
 import '../services/notification_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/upgrade_service.dart';
+import '../services/premium_promo.dart';
 import '../services/sync_service.dart';
 import '../services/score_sync_service.dart';
 import '../services/tutorial_service.dart';
@@ -129,20 +130,30 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       // account_type es la verdad del servidor y solo lo concede la compra
       // verificada de Google Play, así que esto NO es un agujero: sobrevive a
       // reinstalar la app sin tener que iniciar sesión ni restaurar la compra.
+      //
+      // En la misma consulta, el Premium de por vida de la promoción: si el
+      // jugador se dio de alta antes del corte (created_at del servidor), lo
+      // conserva aunque abra esta versión después del 31-dic o reinstale.
       final recoveredPlayerId = prefs.getString('player_id');
       if (recoveredPlayerId != null &&
           recoveredPlayerId.isNotEmpty &&
-          (prefs.getBool('is_premium') ?? false) == false) {
+          ((prefs.getBool('is_premium') ?? false) == false ||
+              !PremiumPromo.grantsPremium)) {
         try {
           final row = await Supabase.instance.client
               .from('public_players')
-              .select('account_type')
+              .select('account_type, created_at')
               .eq('id', recoveredPlayerId)
               .maybeSingle();
           if (row != null && row['account_type'] == 'premium') {
             await prefs.setBool('is_premium', true);
             await authProvider.reloadPremiumStatus();
             debugPrint('✅ Premium restaurado por device_id (account_type=premium)');
+          }
+          if (row != null &&
+              await PremiumPromo.markIfJoinedBefore(row['created_at'] as String?)) {
+            await authProvider.reloadPremiumStatus();
+            debugPrint('✅ Premium de por vida (alta anterior al corte)');
           }
         } catch (e) {
           debugPrint('⚠️ restore premium by device error: $e');

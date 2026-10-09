@@ -67,6 +67,7 @@ serve(async (req) => {
       account_type: string;
       display_name: string;
       device_id: string | null;
+      created_at: string | null;
     } | null = null;
 
     const authHeader = req.headers.get("Authorization");
@@ -83,7 +84,7 @@ serve(async (req) => {
       if (user) {
         const { data: row } = await admin
           .from("public_players")
-          .select("id, account_type, display_name, device_id")
+          .select("id, account_type, display_name, device_id, created_at")
           .eq("auth_user_id", user.id)
           .maybeSingle();
         if (row) player = row as typeof player;
@@ -93,7 +94,7 @@ serve(async (req) => {
     if (!player && fallbackPlayerId) {
       const { data: row } = await admin
         .from("public_players")
-        .select("id, account_type, display_name, device_id")
+        .select("id, account_type, display_name, device_id, created_at")
         .eq("id", fallbackPlayerId)
         .maybeSingle();
       if (row) {
@@ -116,10 +117,10 @@ serve(async (req) => {
 
     let finalName: string;
 
-    // Ventaja premium (pago o promoción hasta 31-dic-2026). La comprobación
+    // Ventaja premium (pago o promoción: alta antes del 1-ene-2027). La comprobación
     // de dispositivo de arriba sigue mirando account_type: la promo no exime
     // de demostrar que el jugador es tuyo.
-    if (hasPremiumBenefits(player.account_type)) {
+    if (hasPremiumBenefits(player.account_type, player.created_at)) {
       // Premium puede definir el nombre completo sin sufijo
       if (!PREMIUM_NAME_REGEX.test(newName)) {
         return bad("invalid_name_format");

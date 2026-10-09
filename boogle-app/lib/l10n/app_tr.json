@@ -1198,10 +1198,10 @@
   "noAdsPromoTag": "YENİ",
   "noAdsPromoTitle": "Elveda reklamlar!",
   "noAdsPromoSubtitle": "LETRIXA'da artık reklam yok. Ne banner ne tam ekran reklam: sadece sen ve harfler.",
-  "noAdsPromoPremiumTitle": "Dahası var… artık PREMIUM'sun!",
-  "noAdsPromoPremiumDesc": "31 Aralık'a kadar tüm oyuncular tamamen ücretsiz Premium. Ödeme yok, kayıt yok.",
-  "noAdsPromoDaysLeft": "{n} gün kaldı",
-  "noAdsPromoLastDay": "Son gün!",
+  "noAdsPromoPremiumTitle": "Dahası var… artık ömür boyu PREMIUM'sun!",
+  "noAdsPromoPremiumDesc": "31 Aralık'tan önce LETRIXA'ya katılan herkes ömür boyu ücretsiz Premium. Ödeme yok, kayıt yok. Bitmeden arkadaşlarına haber ver!",
+  "noAdsPromoDaysLeft": "Katılmak için {n} gün kaldı",
+  "noAdsPromoLastDay": "Katılmak için son gün!",
   "noAdsPromoPerkLeagues": "Özel ligler",
   "noAdsPromoPerkRooms": "10 kişilik odalar",
   "noAdsPromoPerkName": "İstediğin isim",
@@ -1210,9 +1210,7 @@
   "noAdsPromoPerkCloud": "Bulut yedeği",
   "noAdsPromoShare": "Arkadaşlarınla paylaş",
   "noAdsPromoPlay": "Hadi oynayalım!",
-  "noAdsPromoShareMessage": "LETRIXA'da artık reklam yok ve 31 Aralık'a kadar herkes ücretsiz Premium! Özel ligler, 10 kişilik odalar, özel botlar… İndir ve benimle oyna:",
-  "noAdsPromoShareSubject": "LETRIXA: reklamsız ve ücretsiz Premium",
-  "premPromoBadge": "31 Aralık'a kadar ücretsiz Premium",
-  "premPromoKeepTitle": "Sonrasında da Premium kalmak ister misin?",
-  "premPromoKeepDesc": "31 Aralık'a kadar her şey zaten ücretsiz. Avantajları sonrasında da korumak istersen tek seferlik ödemeyle Premium olabilirsin."
+  "noAdsPromoShareMessage": "LETRIXA'da artık reklam yok ve 31 Aralık'tan önce indirirsen ÖMÜR BOYU ücretsiz Premium olursun! Özel ligler, 10 kişilik odalar, özel botlar… İndir ve benimle oyna:",
+  "noAdsPromoShareSubject": "LETRIXA: reklamsız ve ömür boyu ücretsiz Premium",
+  "premPromoBadge": "Ömür boyu ücretsiz Premium"
 }

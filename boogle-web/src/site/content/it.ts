@@ -3,9 +3,9 @@ import type { SiteContent } from '../types'
 export const it: SiteContent = {
   promo: {
     badge: 'PUBBLICITÀ ELIMINATA',
-    strip: 'Fino al 31 dicembre tutti sono utenti Premium completamente gratis.',
-    title: 'Addio pubblicità. E Premium gratis per tutti.',
-    desc: 'LETRIXA non mostra più pubblicità: niente banner né annunci tra una partita e l’altra. E fino al 31 dicembre tutti i giocatori — vecchi e nuovi — sono utenti Premium completamente gratis, senza pagare e senza registrarsi.',
+    strip: 'Entra prima del 31 dicembre e sarai Premium gratis per sempre.',
+    title: 'Addio pubblicità. E Premium gratis per sempre.',
+    desc: 'LETRIXA non mostra più pubblicità: niente banner né annunci tra una partita e l’altra. E chi entra prima del 31 dicembre — vecchi e nuovi giocatori — è utente Premium gratis per sempre, senza pagare e senza registrarsi. Chi arriverà dopo dovrà acquistarlo.',
     points: ['Leghe private', 'Stanze fino a 10 giocatori', 'Multiplayer illimitato', 'Nome senza suffisso', 'Bot esclusivi', 'Backup nel cloud'],
     cta: 'Scarica gratis su Google Play',
   },
@@ -85,7 +85,7 @@ export const it: SiteContent = {
       { title: 'Indipendenti e fatti in Spagna', desc: 'LETRIXA e LexiBlitz sono ideati e sviluppati da uno sviluppatore indipendente di Ponferrada, in Spagna, e aggiornati regolarmente.' },
     ],
     faq: [
-      { q: 'LETRIXA e LexiBlitz sono gratis?', a: 'Sì. LETRIXA è gratis su Google Play e non ha più pubblicità; fino al 31 dicembre, inoltre, tutti i giocatori sono Premium gratis. Anche LexiBlitz si gioca interamente gratis.' },
+      { q: 'LETRIXA e LexiBlitz sono gratis?', a: 'Sì. LETRIXA è gratis su Google Play e non ha più pubblicità; inoltre, chi entra prima del 31 dicembre è Premium gratis per sempre. Anche LexiBlitz si gioca interamente gratis.' },
       { q: 'Si può giocare su iPhone o sul computer?', a: 'Non ancora. Per ora entrambi i giochi sono app per Android e non esiste una versione per iOS.' },
       { q: 'Da quale gioco comincio?', a: 'Se ti piace cercare parole nascoste in una griglia, inizia da [LETRIXA](page:letrixa). Se preferisci riflessi pronti e round brevi, prova LexiBlitz. Con entrambi puoi sfidare i tuoi amici.' },
       { q: 'In quali lingue si può giocare?', a: 'LETRIXA ha 12 versioni linguistiche: spagnolo, inglese (USA e Regno Unito), francese, tedesco, italiano, portoghese (Brasile e Portogallo), olandese, indonesiano, turco e polacco. LexiBlitz è disponibile in spagnolo, inglese, tedesco, francese, italiano, portoghese e turco.' },
@@ -133,12 +133,12 @@ export const it: SiteContent = {
       { title: 'Tocca o trascina', desc: 'Scegli come selezionare le lettere, con effetti sonori, vibrazione e un pulsante suggerimento quando ti blocchi.' },
     ],
     premiumTitle: 'Premium: un solo pagamento, niente abbonamento',
-    premiumDesc: 'LETRIXA è gratis e senza pubblicità. Se vuoi di più, Premium è un pagamento unico di 4,99 € valido cinque anni. Fino al 31 dicembre Premium è gratis per tutti.',
+    premiumDesc: 'LETRIXA è gratis e senza pubblicità. Se vuoi di più, Premium è un pagamento unico di 4,99 € valido cinque anni. Chi entra prima del 31 dicembre lo ha gratis per sempre.',
     premiumPoints: ['Multiplayer illimitato (gratis: 15 partite al giorno)', 'Stanze fino a 10 giocatori', 'Crea leghe private', 'Bot esclusivi', 'Progressi salvati nel cloud'],
     languagesTitle: 'Gioca in 12 versioni linguistiche',
     languagesDesc: 'Ogni versione ha il suo dizionario e la sua distribuzione di lettere, così i tabelloni risultano naturali in ogni lingua. Anche le classifiche sono separate per lingua.',
     faq: [
-      { q: 'LETRIXA è gratis?', a: 'Sì. LETRIXA si scarica e si gioca gratis, senza pubblicità. Premium è un pagamento unico facoltativo che sblocca extra per cinque anni, e fino al 31 dicembre è gratis per tutti.' },
+      { q: 'LETRIXA è gratis?', a: 'Sì. LETRIXA si scarica e si gioca gratis, senza pubblicità. Premium è un pagamento unico facoltativo che sblocca extra per cinque anni, ma chi entra prima del 31 dicembre lo ha gratis per sempre.' },
       { q: 'Devo creare un account?', a: 'No. Puoi iniziare a giocare subito. L’account serve solo per acquistare Premium e conservare i progressi su più dispositivi.' },
       { q: 'LETRIXA funziona senza internet?', a: 'L’allenamento, la modalità bot e la sfida quotidiana si giocano offline. L’1 contro 1, le stanze, i duelli e le classifiche richiedono internet. Trovi di più nella guida al [gioco di parole senza internet](page:offline).' },
       { q: 'Esiste una versione per iPhone?', a: 'Non ancora. Per ora LETRIXA è disponibile solo per Android, su Google Play.' },

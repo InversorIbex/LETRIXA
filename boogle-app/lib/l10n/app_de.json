@@ -1197,10 +1197,10 @@
   "noAdsPromoTag": "NEU",
   "noAdsPromoTitle": "Tschüss, Werbung!",
   "noAdsPromoSubtitle": "LETRIXA hat keine Werbung mehr. Keine Banner, keine Vollbild-Anzeigen: nur du und die Buchstaben.",
-  "noAdsPromoPremiumTitle": "Und das ist nicht alles … du bist jetzt PREMIUM!",
-  "noAdsPromoPremiumDesc": "Bis zum 31. Dezember sind alle Spieler komplett kostenlos Premium. Ohne zu zahlen und ohne Anmeldung.",
-  "noAdsPromoDaysLeft": "Noch {n} Tage",
-  "noAdsPromoLastDay": "Letzter Tag!",
+  "noAdsPromoPremiumTitle": "Und das ist nicht alles … du bist PREMIUM für immer!",
+  "noAdsPromoPremiumDesc": "Alle, die LETRIXA vor dem 31. Dezember beitreten, sind für immer kostenlos Premium. Ohne zu zahlen und ohne Anmeldung. Sag es deinen Freunden, bevor es endet!",
+  "noAdsPromoDaysLeft": "Noch {n} Tage zum Mitmachen",
+  "noAdsPromoLastDay": "Letzter Tag zum Mitmachen!",
   "noAdsPromoPerkLeagues": "Private Ligen",
   "noAdsPromoPerkRooms": "Räume für 10",
   "noAdsPromoPerkName": "Freie Namenswahl",
@@ -1209,9 +1209,7 @@
   "noAdsPromoPerkCloud": "Cloud-Backup",
   "noAdsPromoShare": "Mit Freunden teilen",
   "noAdsPromoPlay": "Los geht's!",
-  "noAdsPromoShareMessage": "LETRIXA hat keine Werbung mehr und bis zum 31. Dezember sind alle gratis Premium! Private Ligen, Räume für 10, exklusive Bots … Lade es herunter und spiel mit mir:",
-  "noAdsPromoShareSubject": "LETRIXA: ohne Werbung und Premium gratis",
-  "premPromoBadge": "Premium gratis bis 31. Dezember",
-  "premPromoKeepTitle": "Willst du danach Premium bleiben?",
-  "premPromoKeepDesc": "Bis zum 31. Dezember hast du schon alles gratis. Wenn du die Vorteile danach behalten willst, wirst du mit einer Einmalzahlung Premium."
+  "noAdsPromoShareMessage": "LETRIXA hat keine Werbung mehr, und wer es vor dem 31. Dezember lädt, ist FÜR IMMER gratis Premium! Private Ligen, Räume für 10, exklusive Bots … Lade es herunter und spiel mit mir:",
+  "noAdsPromoShareSubject": "LETRIXA: ohne Werbung und Premium für immer gratis",
+  "premPromoBadge": "Premium für immer gratis"
 }

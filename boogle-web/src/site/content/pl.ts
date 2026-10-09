@@ -3,9 +3,9 @@ import type { SiteContent } from '../types'
 export const pl: SiteContent = {
   promo: {
     badge: 'REKLAMY USUNIĘTE',
-    strip: 'Do 31 grudnia wszyscy mają Premium całkowicie za darmo.',
-    title: 'Żegnajcie, reklamy. I Premium za darmo dla wszystkich.',
-    desc: 'LETRIXA nie wyświetla już reklam: żadnych banerów ani reklam między partiami. A do 31 grudnia wszyscy gracze — dotychczasowi i nowi — mają Premium całkowicie za darmo, bez płacenia i bez rejestracji.',
+    strip: 'Dołącz przed 31 grudnia, a Premium będzie Twoje za darmo na zawsze.',
+    title: 'Żegnajcie, reklamy. I Premium za darmo na zawsze.',
+    desc: 'LETRIXA nie wyświetla już reklam: żadnych banerów ani reklam między partiami. A każdy, kto dołączy przed 31 grudnia — dotychczasowi i nowi gracze — ma Premium za darmo na zawsze, bez płacenia i bez rejestracji. Kto przyjdzie później, będzie musiał je kupić.',
     points: ['Prywatne ligi', 'Pokoje do 10 graczy', 'Nielimitowane gry wieloosobowe', 'Nazwa bez sufiksu', 'Ekskluzywne boty', 'Kopia w chmurze'],
     cta: 'Pobierz za darmo z Google Play',
   },
@@ -85,7 +85,7 @@ export const pl: SiteContent = {
       { title: 'Niezależne i tworzone w Hiszpanii', desc: 'LETRIXA i LexiBlitz projektuje i rozwija niezależny twórca z Ponferrady w Hiszpanii, a obie gry są regularnie aktualizowane.' },
     ],
     faq: [
-      { q: 'Czy LETRIXA i LexiBlitz są darmowe?', a: 'Tak. LETRIXA jest darmowa w Google Play i nie ma już reklam; do 31 grudnia wszyscy gracze mają też Premium za darmo. W LexiBlitz również zagrasz całkowicie za darmo.' },
+      { q: 'Czy LETRIXA i LexiBlitz są darmowe?', a: 'Tak. LETRIXA jest darmowa w Google Play i nie ma już reklam; do tego każdy, kto dołączy przed 31 grudnia, ma Premium za darmo na zawsze. W LexiBlitz również zagrasz całkowicie za darmo.' },
       { q: 'Czy mogę grać na iPhonie albo na komputerze?', a: 'Jeszcze nie. Na razie obie gry są aplikacjami na Androida i nie ma wersji na iOS.' },
       { q: 'Od której gry zacząć?', a: 'Jeśli lubisz szukać ukrytych słów w siatce liter, zacznij od [LETRIXA](page:letrixa). Jeśli wolisz szybki refleks i krótkie rundy, spróbuj LexiBlitz. W obu możesz rzucać wyzwania znajomym.' },
       { q: 'W jakich językach mogę grać?', a: 'LETRIXA ma 12 wersji językowych: hiszpańską, angielską (USA i Wielka Brytania), francuską, niemiecką, włoską, portugalską (Brazylia i Portugalia), niderlandzką, indonezyjską, turecką i polską. LexiBlitz jest dostępny po hiszpańsku, angielsku, niemiecku, francusku, włosku, portugalsku i turecku.' },
@@ -133,12 +133,12 @@ export const pl: SiteContent = {
       { title: 'Stukaj lub przesuwaj', desc: 'Wybierz sposób zaznaczania liter, z efektami dźwiękowymi, wibracjami i przyciskiem podpowiedzi, gdy utkniesz.' },
     ],
     premiumTitle: 'Premium: jedna płatność, bez subskrypcji',
-    premiumDesc: 'LETRIXA jest darmowa i bez reklam. Jeśli chcesz więcej, Premium to jednorazowa płatność ważna przez pięć lat. Cenę w Twoim kraju zobaczysz w Google Play. Do 31 grudnia Premium jest za darmo dla wszystkich.',
+    premiumDesc: 'LETRIXA jest darmowa i bez reklam. Jeśli chcesz więcej, Premium to jednorazowa płatność ważna przez pięć lat. Cenę w Twoim kraju zobaczysz w Google Play. Kto dołączy przed 31 grudnia, ma je za darmo na zawsze.',
     premiumPoints: ['Nielimitowane gry wieloosobowe (za darmo: 15 partii dziennie)', 'Pokoje do 10 graczy', 'Tworzenie prywatnych lig', 'Ekskluzywne boty', 'Postępy zapisane w chmurze'],
     languagesTitle: 'Graj w 12 wersjach językowych',
     languagesDesc: 'Każda wersja ma własny słownik i rozkład liter, dzięki czemu plansze wyglądają naturalnie w każdym języku. Rankingi również są podzielone według języka.',
     faq: [
-      { q: 'Czy LETRIXA jest darmowa?', a: 'Tak. LETRIXA jest darmowa do pobrania i grania, bez reklam. Premium to opcjonalna jednorazowa płatność, która odblokowuje dodatki na pięć lat, a do 31 grudnia jest za darmo dla wszystkich.' },
+      { q: 'Czy LETRIXA jest darmowa?', a: 'Tak. LETRIXA jest darmowa do pobrania i grania, bez reklam. Premium to opcjonalna jednorazowa płatność, która odblokowuje dodatki na pięć lat, ale kto dołączy przed 31 grudnia, ma je za darmo na zawsze.' },
       { q: 'Czy muszę zakładać konto?', a: 'Nie. Możesz zacząć grać od razu. Konto jest potrzebne tylko do zakupu Premium i zachowania postępów na kilku urządzeniach.' },
       { q: 'Czy LETRIXA działa bez internetu?', a: 'Trening, tryb z botami i codzienne wyzwanie działają offline. Pojedynki 1 na 1, pokoje, pojedynki przez link i rankingi wymagają internetu. Więcej w poradniku [gra słowna bez internetu](page:offline).' },
       { q: 'Czy jest wersja na iPhone’a?', a: 'Jeszcze nie. Na razie LETRIXA jest dostępna tylko na Androida, w Google Play.' },

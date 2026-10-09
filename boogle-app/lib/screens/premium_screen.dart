@@ -655,8 +655,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
   Widget _buildActiveView() {
     final l10n = AppLocalizations.of(context);
-    // Premium por la promoción (hasta el 31-dic) y no por compra: seguimos
-    // ofreciendo la compra para conservar las ventajas después.
+    // Premium por la promoción (de por vida, sin compra): lo dice el badge.
     final soloPromo = !context.watch<AuthProvider>().isPaidPremium;
     return Column(
       key: const ValueKey('active'),
@@ -679,63 +678,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
           child: Text(l10n.translate('premPlayNow'),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ),
-        if (soloPromo) ...[
-          const SizedBox(height: 32),
-          _buildMantenerPremium(),
-        ],
         const SizedBox(height: 24),
       ],
-    );
-  }
-
-  /// Bajo la promoción gratuita: invitación (sin presión) a comprar para
-  /// seguir siendo Premium después del 31-dic.
-  Widget _buildMantenerPremium() {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: Column(
-        children: [
-          Text(
-            l10n.translate('premPromoKeepTitle'),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.translate('premPromoKeepDesc'),
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
-              fontSize: 13,
-              height: 1.4,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          _buildBotonComprar(),
-          TextButton.icon(
-            onPressed: _isPurchasing ? null : _onRestorePressed,
-            icon: const Icon(Icons.restore, color: Colors.white70, size: 18),
-            label: Text(
-              l10n.translate('premRestore'),
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: _isPurchasing ? 0.4 : 0.85),
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

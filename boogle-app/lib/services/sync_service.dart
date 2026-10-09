@@ -24,9 +24,9 @@ class SyncService {
   // ============================================================================
 
   /// Verificar si el usuario tiene las ventajas premium (compra verificada
-  /// en SharedPreferences, o la promoción gratuita hasta el 31-dic).
+  /// en SharedPreferences, o la promoción de por vida).
   static Future<bool> isPremium(String playerId) async {
-    if (PremiumPromo.isActive) return true;
+    if (PremiumPromo.grantsPremium) return true;
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('is_premium') == true;
   }

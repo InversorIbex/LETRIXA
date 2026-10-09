@@ -3,9 +3,9 @@ import type { SiteContent } from '../types'
 export const nl: SiteContent = {
   promo: {
     badge: 'ADVERTENTIES VERWIJDERD',
-    strip: 'Tot 31 december is iedereen helemaal gratis Premium.',
-    title: 'Dag, advertenties. En gratis Premium voor iedereen.',
-    desc: 'LETRIXA toont geen advertenties meer: geen banners, geen reclame tussen potjes. En tot 31 december is iedere speler — bestaand en nieuw — helemaal gratis Premium, zonder te betalen en zonder account.',
+    strip: 'Doe vóór 31 december mee en word voor altijd gratis Premium.',
+    title: 'Dag, advertenties. En voor altijd gratis Premium.',
+    desc: 'LETRIXA toont geen advertenties meer: geen banners, geen reclame tussen potjes. En iedereen die vóór 31 december meedoet — bestaande en nieuwe spelers — is voor altijd gratis Premium, zonder te betalen en zonder account. Wie later komt, moet het kopen.',
     points: ['Privécompetities', 'Kamers voor maximaal 10 spelers', 'Onbeperkt multiplayer', 'Naam zonder achtervoegsel', 'Exclusieve bots', 'Cloudback-up'],
     cta: 'Gratis downloaden op Google Play',
   },
@@ -85,7 +85,7 @@ export const nl: SiteContent = {
       { title: 'Onafhankelijk en gemaakt in Spanje', desc: 'LETRIXA en LexiBlitz worden ontworpen en gebouwd door een onafhankelijke ontwikkelaar uit Ponferrada, Spanje, en regelmatig bijgewerkt.' },
     ],
     faq: [
-      { q: 'Zijn LETRIXA en LexiBlitz gratis?', a: 'Ja. LETRIXA is gratis op Google Play en heeft geen advertenties meer; tot 31 december is bovendien iedere speler gratis Premium. Ook LexiBlitz is helemaal gratis te spelen.' },
+      { q: 'Zijn LETRIXA en LexiBlitz gratis?', a: 'Ja. LETRIXA is gratis op Google Play en heeft geen advertenties meer; bovendien is iedereen die vóór 31 december meedoet voor altijd gratis Premium. Ook LexiBlitz is helemaal gratis te spelen.' },
       { q: 'Kan ik op een iPhone of computer spelen?', a: 'Nog niet. Beide spellen zijn voorlopig Android-apps en er is geen iOS-versie.' },
       { q: 'Met welk spel begin ik?', a: 'Zoek je graag verborgen woorden in een raster, begin dan met [LETRIXA](page:letrixa). Hou je meer van snelle reflexen en korte rondes, probeer dan LexiBlitz. Met allebei kun je je vrienden uitdagen.' },
       { q: 'In welke talen kan ik spelen?', a: 'LETRIXA heeft 12 taalversies: Spaans, Engels (VS en VK), Frans, Duits, Italiaans, Portugees (Brazilië en Portugal), Nederlands, Indonesisch, Turks en Pools. LexiBlitz is er in het Spaans, Engels, Duits, Frans, Italiaans, Portugees en Turks.' },
@@ -133,12 +133,12 @@ export const nl: SiteContent = {
       { title: 'Tikken of vegen', desc: 'Kies hoe je letters selecteert, met geluidseffecten, trillingen en een hintknop als je vastzit.' },
     ],
     premiumTitle: 'Premium: één keer betalen, geen abonnement',
-    premiumDesc: 'LETRIXA is gratis en zonder advertenties. Wil je meer, dan is Premium een eenmalige betaling van € 4,99 die vijf jaar geldig is. Tot 31 december is Premium gratis voor iedereen.',
+    premiumDesc: 'LETRIXA is gratis en zonder advertenties. Wil je meer, dan is Premium een eenmalige betaling van € 4,99 die vijf jaar geldig is. Wie vóór 31 december meedoet, krijgt het voor altijd gratis.',
     premiumPoints: ['Onbeperkt multiplayer (gratis: 15 potjes per dag)', 'Kamers voor maximaal 10 spelers', 'Privécompetities aanmaken', 'Exclusieve bots', 'Voortgang opgeslagen in de cloud'],
     languagesTitle: 'Speel in 12 taalversies',
     languagesDesc: 'Elke versie heeft een eigen woordenboek en letterverdeling, zodat de borden in elke taal natuurlijk aanvoelen. Ook de ranglijsten zijn per taal gescheiden.',
     faq: [
-      { q: 'Is LETRIXA gratis?', a: 'Ja. LETRIXA download en speel je gratis, zonder advertenties. Premium is een optionele eenmalige betaling die vijf jaar lang extra’s ontgrendelt, en tot 31 december is het gratis voor iedereen.' },
+      { q: 'Is LETRIXA gratis?', a: 'Ja. LETRIXA download en speel je gratis, zonder advertenties. Premium is een optionele eenmalige betaling die vijf jaar lang extra’s ontgrendelt, maar wie vóór 31 december meedoet, krijgt het voor altijd gratis.' },
       { q: 'Heb ik een account nodig?', a: 'Nee. Je kunt meteen spelen. Een account is alleen nodig om Premium te kopen en je voortgang op meerdere apparaten te bewaren.' },
       { q: 'Werkt LETRIXA zonder internet?', a: 'Oefenen, de botmodus en de dagelijkse uitdaging werken offline. Voor 1 tegen 1, kamers, duels en ranglijsten heb je internet nodig. Lees meer in de handleiding over het [woordspel zonder internet](page:offline).' },
       { q: 'Is er een iPhone-versie?', a: 'Nog niet. LETRIXA is voorlopig alleen beschikbaar voor Android, via Google Play.' },

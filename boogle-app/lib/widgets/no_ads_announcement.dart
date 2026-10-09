@@ -1,6 +1,6 @@
 // widgets/no_ads_announcement.dart
-// Anuncio de la "revolución": LETRIXA elimina la publicidad y, hasta el 31 de
-// diciembre, todos los jugadores son Premium gratis. Se muestra UNA vez, la
+// Anuncio de la "revolución": LETRIXA elimina la publicidad y quien entre antes
+// del 31 de diciembre es Premium gratis para siempre. Se muestra UNA vez, la
 // primera vez que se abre la versión que trae el cambio (también a las altas
 // nuevas, antes del recorrido guiado).
 //
@@ -26,10 +26,10 @@ class NoAdsAnnouncement extends StatefulWidget {
 
   static const String _seenKey = 'announce_no_ads_premium_2026_seen';
 
-  /// Muestra el anuncio si no se ha visto ya y la promoción sigue en marcha.
+  /// Muestra el anuncio si no se ha visto ya y la promoción sigue abierta.
   /// Devuelve cuando el jugador lo cierra (o al instante si no toca).
   static Future<void> maybeShow(BuildContext context) async {
-    if (!PremiumPromo.isActive) return;
+    if (!PremiumPromo.isOpen) return;
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_seenKey) ?? false) return;
     // Se marca ANTES de mostrarlo: si la app se cierra con el diálogo abierto
@@ -125,7 +125,7 @@ class _NoAdsAnnouncementState extends State<NoAdsAnnouncement>
   }
 
   int get _daysLeft {
-    final diff = PremiumPromo.endsAt.difference(DateTime.now().toUtc());
+    final diff = PremiumPromo.cutoff.difference(DateTime.now().toUtc());
     return max(0, (diff.inHours / 24).ceil());
   }
 
@@ -448,12 +448,17 @@ class _NoAdsAnnouncementState extends State<NoAdsAnnouncement>
                 children: [
                   const Icon(Icons.timer_outlined, color: _gold, size: 16),
                   const SizedBox(width: 6),
-                  Text(
-                    countdown,
-                    style: const TextStyle(
-                      color: _gold,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                  // Flexible: en algunos idiomas la cuenta atrás no cabe en una
+                  // línea de un móvil estrecho y debe partirse, no desbordar.
+                  Flexible(
+                    child: Text(
+                      countdown,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: _gold,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

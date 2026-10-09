@@ -63,7 +63,7 @@ serve(async (req) => {
     // 2) Si no hay JWT pero sí player_id+device_id en body (modo promo dev,
     //    o cuando el cliente premium aún no ha completado el OAuth flow),
     //    autenticamos por device_id y exigimos account_type='premium'.
-    let player: { id: string; account_type: string } | null = null;
+    let player: { id: string; account_type: string; created_at: string | null } | null = null;
 
     const authHeader = req.headers.get("Authorization");
     // Distinguir un Bearer real de auth-user del anon key fijo. Heurística
@@ -82,7 +82,7 @@ serve(async (req) => {
       if (user) {
         const { data: row } = await admin
           .from("public_players")
-          .select("id, account_type")
+          .select("id, account_type, created_at")
           .eq("auth_user_id", user.id)
           .maybeSingle();
         if (row) player = row as typeof player;
@@ -93,17 +93,21 @@ serve(async (req) => {
     if (!player && fallbackPlayerId && fallbackDeviceId) {
       const { data: row } = await admin
         .from("public_players")
-        .select("id, account_type, device_id")
+        .select("id, account_type, device_id, created_at")
         .eq("id", fallbackPlayerId)
         .maybeSingle();
       if (row && row.device_id === fallbackDeviceId) {
-        player = { id: row.id as string, account_type: row.account_type as string };
+        player = {
+          id: row.id as string,
+          account_type: row.account_type as string,
+          created_at: row.created_at as string | null,
+        };
       }
     }
 
     if (!player) return bad("invalid_token", 401);
-    // Premium de pago o promoción "Publicidad eliminada" (hasta 31-dic-2026).
-    if (!hasPremiumBenefits(player.account_type)) return bad("not_premium", 403);
+    // Premium de pago o promoción (alta antes del 1-ene-2027 = de por vida).
+    if (!hasPremiumBenefits(player.account_type, player.created_at)) return bad("not_premium", 403);
 
     // Generar código único (reintentos por si colisiona)
     let code = "";

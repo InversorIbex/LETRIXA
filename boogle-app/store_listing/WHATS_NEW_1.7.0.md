@@ -6,7 +6,7 @@ límite de 500 caracteres de Play.
 <es-ES>
 Novedades:
 • ¡SIN NINGUNA PUBLICIDAD! Adiós a los anuncios para siempre.
-• Hasta el 31 de diciembre, TODOS sois Premium totalmente gratis.
+• Premium GRATIS PARA SIEMPRE para quien entre antes del 31/12.
 • Tu puntuación entra en el ranking AL INSTANTE.
 • Las partidas contra bots ya suman puntos de temporada.
 • Mi Liga muestra también a los jugadores recién llegados.
@@ -18,7 +18,7 @@ Novedades:
 <en-US>
 What's new:
 • NO ADS AT ALL! Goodbye to ads, for good.
-• Until December 31, EVERYONE gets Premium completely free.
+• Premium FREE FOREVER for everyone who joins before December 31.
 • Your score hits the leaderboard INSTANTLY.
 • Games against bots now count towards your season points.
 • My League now shows newcomers too.
@@ -29,7 +29,7 @@ What's new:
 <en-GB>
 What's new:
 • NO ADS AT ALL! Goodbye to ads, for good.
-• Until 31 December, EVERYONE gets Premium completely free.
+• Premium FREE FOREVER for everyone who joins before 31 December.
 • Your score hits the leaderboard INSTANTLY.
 • Games against bots now count towards your season points.
 • My League now shows newcomers too.
@@ -40,7 +40,7 @@ What's new:
 <fr-FR>
 Nouveautés :
 • PLUS AUCUNE PUBLICITÉ ! Adieu les pubs, pour de bon.
-• Jusqu'au 31 décembre, TOUT LE MONDE est Premium gratuitement.
+• Premium GRATUIT À VIE pour tous ceux qui arrivent avant le 31/12.
 • Ton score entre au classement INSTANTANÉMENT.
 • Les parties contre les bots comptent pour tes points de saison.
 • Ma Ligue affiche aussi les nouveaux joueurs.
@@ -52,7 +52,7 @@ Nouveautés :
 <de-DE>
 Neu:
 • KEINERLEI WERBUNG! Tschüss, Werbung – für immer.
-• Bis zum 31. Dezember sind ALLE komplett kostenlos Premium.
+• Premium FÜR IMMER GRATIS für alle, die vor dem 31.12. dabei sind.
 • Deine Punkte landen SOFORT in der Rangliste.
 • Spiele gegen Bots zählen jetzt für deine Saisonpunkte.
 • Meine Liga zeigt jetzt auch neue Spieler.
@@ -63,7 +63,7 @@ Neu:
 <it-IT>
 Novità:
 • NESSUNA PUBBLICITÀ! Addio agli annunci, per sempre.
-• Fino al 31 dicembre, TUTTI sono Premium completamente gratis.
+• Premium GRATIS PER SEMPRE per chi entra prima del 31/12.
 • Il tuo punteggio entra in classifica ALL'ISTANTE.
 • Le partite contro i bot ora danno punti stagionali.
 • La mia Lega mostra anche i giocatori appena arrivati.
@@ -74,7 +74,7 @@ Novità:
 <pt-BR>
 Novidades:
 • SEM NENHUM ANÚNCIO! Adeus à publicidade, para sempre.
-• Até 31 de dezembro, TODOS são Premium totalmente grátis.
+• Premium GRÁTIS PARA SEMPRE para quem entrar até 31/12.
 • Sua pontuação entra no ranking NA HORA.
 • Partidas contra bots agora somam pontos da temporada.
 • Minha Liga também mostra os jogadores recém-chegados.
@@ -85,7 +85,7 @@ Novidades:
 <pt-PT>
 Novidades:
 • SEM QUALQUER PUBLICIDADE! Adeus aos anúncios, para sempre.
-• Até 31 de dezembro, TODOS são Premium totalmente grátis.
+• Premium GRÁTIS PARA SEMPRE para quem entrar até 31/12.
 • A tua pontuação entra no ranking NA HORA.
 • As partidas contra bots já somam pontos da temporada.
 • A Minha Liga mostra também os jogadores acabados de chegar.
@@ -96,7 +96,7 @@ Novidades:
 <nl-NL>
 Nieuw:
 • HELEMAAL GEEN ADVERTENTIES! Dag reclame, voorgoed.
-• Tot 31 december is IEDEREEN helemaal gratis Premium.
+• VOOR ALTIJD GRATIS Premium voor wie vóór 31/12 meedoet.
 • Je score komt DIRECT in de ranglijst.
 • Potjes tegen bots tellen nu mee voor je seizoenspunten.
 • Mijn Competitie toont nu ook nieuwe spelers.
@@ -107,7 +107,7 @@ Nieuw:
 <id>
 Yang baru:
 • TANPA IKLAN SAMA SEKALI! Selamat tinggal iklan, selamanya.
-• Sampai 31 Desember, SEMUA pemain dapat Premium gratis.
+• Premium GRATIS SELAMANYA bagi yang bergabung sebelum 31/12.
 • Skormu masuk ke peringkat SEKETIKA.
 • Pertandingan melawan bot kini menambah poin musim.
 • Liga Saya juga menampilkan pemain yang baru bergabung.
@@ -118,7 +118,7 @@ Yang baru:
 <tr-TR>
 Yenilikler:
 • HİÇ REKLAM YOK! Reklamlara sonsuza dek elveda.
-• 31 Aralık'a kadar HERKES tamamen ücretsiz Premium.
+• 31/12'den önce katılan herkese ÖMÜR BOYU ÜCRETSİZ Premium.
 • Puanın sıralamaya ANINDA yansıyor.
 • Botlara karşı maçlar artık sezon puanı kazandırıyor.
 • Ligim, yeni katılan oyuncuları da gösteriyor.
@@ -130,7 +130,7 @@ Yenilikler:
 <pl-PL>
 Nowości:
 • ZERO REKLAM! Żegnajcie, reklamy – na zawsze.
-• Do 31 grudnia WSZYSCY mają Premium całkowicie za darmo.
+• Premium ZA DARMO NA ZAWSZE dla dołączających przed 31.12.
 • Twój wynik trafia do rankingu NATYCHMIAST.
 • Gry z botami liczą się teraz do punktów sezonu.
 • Moja Liga pokazuje też nowych graczy.

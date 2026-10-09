@@ -1198,10 +1198,10 @@
   "noAdsPromoTag": "NOVEDAD",
   "noAdsPromoTitle": "¡Adiós a la publicidad!",
   "noAdsPromoSubtitle": "LETRIXA ya no tiene anuncios. Ni banners ni pantallazos: solo tú y las letras.",
-  "noAdsPromoPremiumTitle": "Y además… ¡ahora eres PREMIUM!",
-  "noAdsPromoPremiumDesc": "Hasta el 31 de diciembre todos los jugadores son Premium totalmente gratis. Sin pagar y sin registrarte.",
-  "noAdsPromoDaysLeft": "Quedan {n} días",
-  "noAdsPromoLastDay": "¡Último día!",
+  "noAdsPromoPremiumTitle": "Y además… ¡eres PREMIUM para siempre!",
+  "noAdsPromoPremiumDesc": "Todos los que entren en LETRIXA antes del 31 de diciembre son Premium gratis para siempre. Sin pagar y sin registrarte. ¡Avisa a tus amigos antes de que acabe!",
+  "noAdsPromoDaysLeft": "Quedan {n} días para unirse",
+  "noAdsPromoLastDay": "¡Último día para unirse!",
   "noAdsPromoPerkLeagues": "Ligas privadas",
   "noAdsPromoPerkRooms": "Salas de 10",
   "noAdsPromoPerkName": "Nombre a tu gusto",
@@ -1210,9 +1210,7 @@
   "noAdsPromoPerkCloud": "Copia en la nube",
   "noAdsPromoShare": "Compartir con amigos",
   "noAdsPromoPlay": "¡A jugar!",
-  "noAdsPromoShareMessage": "¡LETRIXA ya no tiene publicidad y hasta el 31 de diciembre todos somos Premium gratis! Ligas privadas, salas de 10, bots exclusivos… Descárgalo y juega conmigo:",
-  "noAdsPromoShareSubject": "LETRIXA: sin publicidad y Premium gratis",
-  "premPromoBadge": "Premium gratis hasta el 31 de diciembre",
-  "premPromoKeepTitle": "¿Quieres seguir siendo Premium después?",
-  "premPromoKeepDesc": "Hasta el 31 de diciembre ya lo tienes todo gratis. Si quieres conservar las ventajas después, puedes hacerte Premium con un pago único."
+  "noAdsPromoShareMessage": "¡LETRIXA ya no tiene publicidad y si la descargas antes del 31 de diciembre serás Premium gratis PARA SIEMPRE! Ligas privadas, salas de 10, bots exclusivos… Descárgalo y juega conmigo:",
+  "noAdsPromoShareSubject": "LETRIXA: sin publicidad y Premium gratis para siempre",
+  "premPromoBadge": "Premium gratis para siempre"
 }
