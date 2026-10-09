@@ -227,7 +227,7 @@ class LetterDistribution {
   static const Map<String, int> _fr = {
     'E': 17, 'A': 9, 'S': 8, 'I': 8, 'T': 7, 'N': 7, 'R': 7, 'U': 6,
     'L': 6, 'O': 6, 'D': 4, 'C': 4, 'M': 3, 'P': 3, 'V': 2, 'H': 2,
-    'F': 2, 'G': 2, 'B': 1, 'J': 1, 'Q': 1, 'X': 1, 'Z': 1,
+    'F': 2, 'G': 2, 'B': 1, 'J': 1, 'Q': 1, 'X': 1, 'Z': 1, 'Y': 1,
   };
 
   // Distribución alemana (con Ü, Ö, Ä)

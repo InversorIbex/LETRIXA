@@ -86,7 +86,23 @@ class DailyChallengeService {
       return fb[challengeIndex % fb.length];
     }
 
-    return words[challengeIndex % words.length].toUpperCase();
+    final word = words[challengeIndex % words.length].toUpperCase();
+    return language == GameLanguage.fr ? _withoutFrenchAccents(word) : word;
+  }
+
+  /// El tablero y el diccionario franceses van SIN acentos (como el español):
+  /// la lista curada sí los lleva, así que se quitan al servir la palabra. Se
+  /// hace aquí y no en la lista para no alterar la permutación: el reto de cada
+  /// día sigue siendo el mismo en versiones viejas y nuevas. Si quitar la
+  /// ligadura cambia la longitud (rancœur → RANCOEUR, 8), se deja como estaba.
+  static String _withoutFrenchAccents(String word) {
+    const map = {
+      'À': 'A', 'Â': 'A', 'Ä': 'A', 'Ç': 'C', 'É': 'E', 'È': 'E', 'Ê': 'E',
+      'Ë': 'E', 'Î': 'I', 'Ï': 'I', 'Ô': 'O', 'Ö': 'O', 'Ù': 'U', 'Û': 'U',
+      'Ü': 'U', 'Ÿ': 'Y',
+    };
+    final plain = word.split('').map((c) => map[c] ?? c).join();
+    return plain.length == word.length ? plain : word;
   }
 
   /// Día 1 del reto diario: el reto del 2026-07-13 es el #1. Mover esta fecha

@@ -45,6 +45,7 @@ Nouveautés :
 • Ma Ligue affiche aussi les nouveaux joueurs.
 • 5 nouveaux avatars.
 • L'app s'ouvre dans ta langue dès le premier écran.
+• Dictionnaire français refait : pluriels, conjugaisons et mots accentués acceptés.
 • Plusieurs plantages corrigés.
 </fr-FR>
 <de-DE>
