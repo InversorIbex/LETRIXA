@@ -86,8 +86,16 @@ class DailyChallengeService {
       return fb[challengeIndex % fb.length];
     }
 
-    final word = words[challengeIndex % words.length].toUpperCase();
-    return language == GameLanguage.fr ? _withoutFrenchAccents(word) : word;
+    final raw = words[challengeIndex % words.length];
+    switch (language) {
+      case GameLanguage.fr:
+        return _withoutFrenchAccents(raw.toUpperCase());
+      case GameLanguage.tr:
+        // toUpperCase() no conoce el turco: 'i' → 'I' en vez de 'İ'.
+        return raw.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase();
+      default:
+        return raw.toUpperCase();
+    }
   }
 
   /// El tablero y el diccionario franceses van SIN acentos (como el español):

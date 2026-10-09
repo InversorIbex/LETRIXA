@@ -12,6 +12,7 @@ Novedades:
 • Mi Liga muestra también a los jugadores recién llegados.
 • 5 avatares nuevos.
 • La app abre en tu idioma desde la primera pantalla.
+• Diccionario mejorado: ya valen plurales y verbos conjugados.
 • Varios cierres inesperados corregidos.
 </es-ES>
 <en-US>
@@ -123,6 +124,7 @@ Yenilikler:
 • Ligim, yeni katılan oyuncuları da gösteriyor.
 • 5 yeni avatar.
 • Uygulama ilk ekrandan itibaren senin dilinde açılıyor.
+• Sözlük düzeltildi: İ harfli kelimeler artık geçerli.
 • Çeşitli çökme hataları giderildi.
 </tr-TR>
 <pl-PL>

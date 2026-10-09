@@ -6,4 +6,5 @@ Yenilikler:
 • Ligim, yeni katılan oyuncuları da gösteriyor.
 • 5 yeni avatar.
 • Uygulama ilk ekrandan itibaren senin dilinde açılıyor.
+• Sözlük düzeltildi: İ harfli kelimeler artık geçerli.
 • Çeşitli çökme hataları giderildi.
