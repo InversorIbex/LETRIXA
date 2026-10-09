@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/auth_provider.dart';
 import '../services/audio_service.dart';
 import '../services/notification_service.dart';
 import '../services/rate_service.dart';
@@ -162,7 +163,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       color: Colors.amber, size: 18),
                                   const SizedBox(width: 8),
                                   Text(
-                                    l10n.translate('premActiveBadge'),
+                                    l10n.translate(
+                                        context.read<AuthProvider>().isPaidPremium
+                                            ? 'premActiveBadge'
+                                            : 'premPromoBadge'),
                                     style: const TextStyle(
                                         color: Colors.amber,
                                         fontSize: 13,

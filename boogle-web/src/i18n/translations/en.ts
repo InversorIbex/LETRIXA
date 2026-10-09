@@ -122,7 +122,6 @@ We do NOT collect:
 - Enable real-time multiplayer matches
 - Calculate ranking, seasons and custom leagues
 - Validate the premium subscription against Google Play Billing
-- Show non-personalized ads (Google AdMob) to non-premium users
 
 We do NOT use your information for:
 - Personalized advertising without your explicit consent
@@ -162,9 +161,6 @@ Google Sign-In (only to link a premium account):
 - https://policies.google.com/privacy
 
 Google Play Billing (premium purchases):
-- https://policies.google.com/privacy
-
-Google AdMob (ads for non-premium users; may use the device advertising identifier, AD_ID, and your IP address for ad measurement and frequency capping). We show personalized ads only if you accept in Google's consent message; otherwise non-personalized:
 - https://policies.google.com/privacy
 
 Google Firebase (usage analytics and crash reports/Crashlytics), only if you accept analytics in the consent dialog; may process an installation identifier and your IP address:

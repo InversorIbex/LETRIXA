@@ -6,9 +6,9 @@ import '../utils/app_localizations.dart';
 import '../utils/constants.dart';
 import '../utils/walkthrough_keys.dart';
 import '../widgets/app_bottom_bar.dart';
-import '../widgets/banner_ad_widget.dart';
 import '../widgets/coach_mark.dart';
 import '../widgets/confetti_animation.dart';
+import '../widgets/no_ads_announcement.dart';
 import '../mixins/achievement_checker_mixin.dart';
 import 'home_screen.dart';
 import 'daily_challenge_screen.dart';
@@ -82,7 +82,12 @@ class MainScreenState extends State<MainScreen>
     WidgetsBinding.instance.addObserver(this);
     // Mostrar pendientes acumulados (p. ej. logros desbloqueados al salir
     // de una pantalla anterior antes de que pudieran mostrarse).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Anuncio de "Publicidad eliminada + Premium gratis" (una sola vez).
+      // Va primero y se espera a que lo cierre: si no, el recorrido guiado de
+      // las altas nuevas o un logro pendiente saldrían encima.
+      await NoAdsAnnouncement.maybeShow(context);
+      if (!mounted) return;
       checkPendingAchievements();
       _maybeStartWalkthrough();
     });
@@ -414,7 +419,6 @@ class MainScreenState extends State<MainScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (tourBar != null) tourBar,
-                const BannerAdWidget(),
                 AppBottomBar(
                   walkthroughKeys: _wtKeys,
                   currentIndex: _currentIndex,

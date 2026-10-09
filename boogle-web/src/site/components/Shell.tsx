@@ -4,6 +4,7 @@ import { useSite } from '../useSite'
 import { GUIDE_IDS, LANGS, LANG_META, lexiblitzPath, pathFor, type PageId } from '../routes'
 import { CONTACT_EMAIL, LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL, SOCIAL } from '../config'
 import { PlayBadge } from './Visuals'
+import { PromoStrip } from './Promo'
 
 /**
  * Las dos marcas, cada una con su icono y su logotipo en color: LETRIXA lleva a
@@ -219,6 +220,7 @@ export function Breadcrumbs({ trail }: { trail: { page: PageId; label: string }[
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
+      <PromoStrip />
       <Header />
       <main id="main">{children}</main>
       <Footer />

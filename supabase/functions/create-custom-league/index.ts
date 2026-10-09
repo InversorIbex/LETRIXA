@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPremiumBenefits } from "../_shared/premium.ts";
 
 // ============================================================================
 // create-custom-league
@@ -101,7 +102,8 @@ serve(async (req) => {
     }
 
     if (!player) return bad("invalid_token", 401);
-    if (player.account_type !== "premium") return bad("not_premium", 403);
+    // Premium de pago o promoción "Publicidad eliminada" (hasta 31-dic-2026).
+    if (!hasPremiumBenefits(player.account_type)) return bad("not_premium", 403);
 
     // Generar código único (reintentos por si colisiona)
     let code = "";

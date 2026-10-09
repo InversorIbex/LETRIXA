@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'score_service.dart';
 import 'player_registration_service.dart';
+import 'premium_promo.dart';
 
 /// Rechazo de `submit-daily-score` con su código HTTP, para poder distinguir un
 /// "no" definitivo (4xx) de un fallo pasajero (sin red, 5xx).
@@ -233,7 +234,9 @@ class ScoreSyncService {
   // -------------------------------------------------------------------------
   // Helper
   // -------------------------------------------------------------------------
+  /// Ventajas premium: compra verificada o promoción hasta el 31-dic.
   static Future<bool> isPremium() async {
+    if (PremiumPromo.isActive) return true;
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('is_premium') ?? false;
   }

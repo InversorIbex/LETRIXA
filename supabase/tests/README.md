@@ -16,7 +16,7 @@ permisos se ven siempre 0777 e `initdb` se niega a arrancar ahí (exige
 
 ```bash
 PGDATA_DIR=/tmp/letrixa_pgdata PGDATA_CONC_DIR=/tmp/letrixa_pgdata_conc \
-PGDATA_GHOST_DIR=/tmp/letrixa_pgdata_ghosts npm test
+PGDATA_GHOST_DIR=/tmp/letrixa_pgdata_ghosts PGDATA_LINK_DIR=/tmp/letrixa_pgdata_link npm test
 ```
 
 **Al añadir una migración del emparejador, métela en la lista de las dos
@@ -48,6 +48,11 @@ que estuvo desplegada sin una sola prueba porque la lista se quedó en la 034.
   haya, que el ELO suba, baje y nunca se salga de la horquilla de su nivel
   (con la liga siguiéndolo), que la limpieza de inactivos no se los lleve y
   que `anon` no pueda ejecutar ni el alta ni el pase.
+- `link_account_test.mjs` — vincular cuenta (050): que vincular NO conceda
+  premium ni borre el device_id, que restaurar en un móvil nuevo re-ate el
+  jugador a ese dispositivo (y el de usar y tirar suelte su device_id), que un
+  premium de pago vincule desde `premium_devices`, y que nadie se quede con el
+  jugador de otra cuenta.
 
 Estas pruebas ya han cazado un bug que ni el parser de PostgreSQL ni el análisis
 estático podían ver: una variable `code` dentro de `mm_generate_room_code()` era

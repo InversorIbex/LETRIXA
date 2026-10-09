@@ -6,6 +6,7 @@ import { GUIDE_IDS, lexiblitzPath, pathFor, type GuideId } from '../routes'
 import { LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL } from '../config'
 import { LetrixaBoard, LexiDemo, PlayBadge } from '../components/Visuals'
 import { FaqList } from './shared'
+import { PromoSpotlight } from '../components/Promo'
 
 const GUIDE_ICONS: Record<GuideId, ReactNode> = {
   howToPlay: <BookOpen size={22} />,
@@ -124,6 +125,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <PromoSpotlight />
 
       <section className="section">
         <div className="wrap">

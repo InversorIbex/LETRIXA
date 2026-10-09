@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/game_room.dart';
+import '../services/premium_promo.dart';
 import 'dart:ui';
 
 class AuthProvider with ChangeNotifier {
@@ -19,8 +20,13 @@ class AuthProvider with ChangeNotifier {
   String? get displayName => _playerName;
   String? get avatar      => _avatar;
   GameLanguage? get language => _language;
-  /// Indica si el usuario tiene premium activo (leído de SharedPreferences)
-  bool get isPremium => _isPremium;
+  /// Ventajas premium activas: compra verificada (SharedPreferences) o la
+  /// promoción gratuita para todos hasta el 31-dic ([PremiumPromo]).
+  bool get isPremium => _isPremium || PremiumPromo.isActive;
+
+  /// Solo la compra verificada de Google Play, sin contar la promoción. Para
+  /// decidir si tiene sentido seguir ofreciendo la compra.
+  bool get isPaidPremium => _isPremium;
 
   /// Cargar información del jugador desde SharedPreferences
   Future<void> loadPlayerInfo() async {

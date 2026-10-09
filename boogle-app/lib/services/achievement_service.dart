@@ -8,6 +8,7 @@ import '../models/player_level.dart';
 import '../services/stats_service.dart';
 import '../services/daily_challenge_service.dart';
 import '../services/sync_service.dart';
+import '../services/premium_promo.dart';
 import '../models/game_room.dart';
 
 class AchievementService {
@@ -1116,7 +1117,7 @@ class AchievementService {
     // Si es premium y hay sesión, sincronizar en background (no bloquea el
     // juego). El backup va ligado a la cuenta autenticada; uploadToCloud se
     // omite solo si no hay sesión.
-    if (prefs.getBool('is_premium') == true) {
+    if (PremiumPromo.isActive || prefs.getBool('is_premium') == true) {
       unawaited(SyncService.uploadToCloud());
     }
   }

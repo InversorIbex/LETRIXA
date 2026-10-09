@@ -664,3 +664,23 @@ body.site::after { content: none; }
   .site *::after { animation: none !important; transition: none !important; }
   .board__path polyline { stroke-dashoffset: 0; }
 }
+
+/* ── Promo "Publicidad eliminada + Premium gratis" (components/Promo.tsx) ── */
+.promo-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 9px 16px; background: linear-gradient(90deg, #DC2626, #DB2777 45%, #7C3AED); color: #fff; text-align: center; text-decoration: none; font-size: 14px; line-height: 1.35; }
+.promo-strip:hover { filter: brightness(1.08); }
+.promo-strip,.promo-strip:hover,.promo-strip:visited { color: #fff; }
+.promo-strip__badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #B91C1C; font-weight: 900; letter-spacing: 0.06em; font-size: 13px; }
+.promo-strip__text { font-weight: 700; color: #fff; }
+.promo-sec { padding-block: clamp(28px, 5vw, 56px); }
+.promo { position: relative; display: flex; align-items: center; gap: clamp(20px, 4vw, 40px); padding: clamp(24px, 4vw, 48px); border-radius: 28px; background: radial-gradient(120% 140% at 0% 0%, #312E81 0%, #0F172A 55%, #042F2E 100%); color: #E2E8F0; border: 2px solid #FCD34D; box-shadow: 0 20px 60px rgba(124, 58, 237, 0.28); overflow: hidden; }
+.promo__emblem { position: relative; flex-shrink: 0; width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(from 0deg, #FCD34D, #A855F7, #06B6D4, #FCD34D); }
+.promo__emblem::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #0F172A; }
+.promo__crown { position: relative; z-index: 1; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(135deg, #FDE68A, #F59E0B); color: #1E1B4B; box-shadow: 0 0 28px rgba(252, 211, 77, 0.55); }
+.promo__badge { display: inline-block; margin-bottom: 12px; padding: 6px 14px; border-radius: 999px; background: #DC2626; color: #fff; font-weight: 900; letter-spacing: 0.08em; font-size: clamp(14px, 1.6vw, 17px); }
+.promo h2 { color: #FDE68A; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.15; margin-bottom: 12px; }
+.promo__desc { color: #E2E8F0; font-size: clamp(16px, 1.7vw, 18px); margin-bottom: 16px; }
+.promo__points { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+.promo__points li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(252, 211, 77, 0.35); font-size: 14px; font-weight: 700; }
+.promo__points svg { color: #FCD34D; }
+.promo__cta { background: linear-gradient(90deg, #FCD34D, #F59E0B); color: #1E1B4B; font-weight: 900; }
+@media (max-width: 640px) { .promo { flex-direction: column; text-align: center; } .promo__points { justify-content: center; } }

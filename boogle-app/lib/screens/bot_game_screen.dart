@@ -16,7 +16,6 @@ import '../models/bot_player.dart';
 import '../models/game_room.dart';
 import '../providers/auth_provider.dart';
 import '../services/achievement_service.dart';
-import '../services/ad_service.dart';
 import '../services/audio_service.dart';
 import '../services/bot_engine.dart';
 import '../services/bot_progress_service.dart';
@@ -380,10 +379,6 @@ class _BotGameScreenState extends State<BotGameScreen> {
       } catch (e) {
         debugPrint('BotGame ranked report error: $e');
       }
-      // También es una partida contra bot: cuenta para el mismo contador que
-      // el modo Bot del roster (no para el de multijugador, que lo lleva la
-      // pantalla de resultados y aquí no se pasa por ella).
-      await _maybeShowInterstitial();
       return;
     }
 
@@ -478,25 +473,6 @@ class _BotGameScreenState extends State<BotGameScreen> {
     } catch (e) {
       debugPrint('BotGame _endMatch audio error: $e');
     }
-
-    await _maybeShowInterstitial();
-  }
-
-  /// Intersticial cada 5 partidas contra bot (solo FREE). El contador es
-  /// persistente y ACUMULA entre sesiones y días: cinco partidas repartidas en
-  /// una semana disparan el anuncio igual que cinco seguidas.
-  ///
-  /// Va después del sonido de fin para no pisar el festejo, y respeta el hueco
-  /// mínimo global entre intersticiales que impone AdService.
-  Future<void> _maybeShowInterstitial() async {
-    if (!mounted) return;
-    if (context.read<AuthProvider>().isPremium) return;
-    await Future.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    await AdService.maybeShowInterstitialEveryN(
-      counterKey: 'ad_bot_since',
-      everyN: 5,
-    );
   }
 
   // ---------------------------------------------------------------------------

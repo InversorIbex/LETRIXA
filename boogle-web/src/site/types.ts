@@ -55,7 +55,20 @@ export interface PortalCopy {
   points: [string, string, string]
 }
 
+/** Promoción "Publicidad eliminada + Premium gratis hasta el 31-dic" (config.ts). */
+export interface PromoCopy {
+  /** Rótulo gritón: "PUBLICIDAD ELIMINADA". */
+  badge: string
+  /** Frase de la franja superior, junto al rótulo. */
+  strip: string
+  title: string
+  desc: string
+  points: string[]
+  cta: string
+}
+
 export interface SiteContent {
+  promo: PromoCopy
   ui: {
     skipToContent: string
     menu: string

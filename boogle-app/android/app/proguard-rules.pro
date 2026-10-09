@@ -37,11 +37,8 @@
 -keep class org.phoenixframework.** { *; }
 -dontwarn org.phoenixframework.**
 
-# --- google_mobile_ads (AdMob) ---
--keep class com.google.android.gms.ads.** { *; }
+# --- Google Play services (común a varios plugins) ---
 -keep class com.google.android.gms.common.** { *; }
--keep class com.google.android.gms.internal.ads.** { *; }
--dontwarn com.google.android.gms.ads.**
 
 # --- in_app_purchase / Play Billing ---
 -keep class com.android.vending.billing.** { *; }

@@ -1,6 +1,14 @@
 import type { SiteContent } from '../types'
 
 export const tr: SiteContent = {
+  promo: {
+    badge: 'REKLAMLAR KALDIRILDI',
+    strip: '31 Aralık’a kadar herkes tamamen ücretsiz Premium.',
+    title: 'Elveda reklamlar. Herkese ücretsiz Premium.',
+    desc: 'LETRIXA artık reklam göstermiyor: ne banner ne de maçlar arasında reklam. Ve 31 Aralık’a kadar tüm oyuncular — eskiler de yeniler de — ödeme ve kayıt olmadan tamamen ücretsiz Premium.',
+    points: ['Özel ligler', '10 oyuncuya kadar odalar', 'Sınırsız çok oyunculu', 'Soneksiz isim', 'Özel botlar', 'Bulut yedeği'],
+    cta: 'Google Play’den ücretsiz indir',
+  },
   ui: {
     skipToContent: 'İçeriğe geç',
     menu: 'Menü',
@@ -73,11 +81,11 @@ export const tr: SiteContent = {
     whyTitle: 'Kelimeleri sevenler için tasarlandı',
     why: [
       { title: 'Her dilde gerçek sözlükler', desc: 'Her dilin kendi kelime listesi ve harf dağılımı var; böylece her zaman gerçekten konuştuğun dilde oynarsın.' },
-      { title: 'Ücretsiz ve abonelik yok', desc: 'İki oyun da ücretsiz. Premium seçenekleri reklamları kaldıran tek seferlik bir satın alma; asla aylık ücret değil.' },
+      { title: 'Ücretsiz ve abonelik yok', desc: 'İki oyun da ücretsiz ve LETRIXA’da artık reklam yok. Premium seçeneği tek seferlik bir satın alma; asla aylık ücret değil.' },
       { title: 'Bağımsız ve İspanya’da geliştirildi', desc: 'LETRIXA ve LexiBlitz, İspanya’nın Ponferrada şehrinde bağımsız bir geliştirici tarafından tasarlanıp geliştiriliyor ve düzenli olarak güncelleniyor.' },
     ],
     faq: [
-      { q: 'LETRIXA ve LexiBlitz ücretsiz mi?', a: 'Evet. LETRIXA Google Play’de reklamlı ve ücretsiz; isteğe bağlı tek seferlik Premium satın alımı reklamları kaldırır. LexiBlitz de aynı modeli izler: oyunun tamamı ücretsiz oynanır.' },
+      { q: 'LETRIXA ve LexiBlitz ücretsiz mi?', a: 'Evet. LETRIXA Google Play’de ücretsiz ve artık reklamsız; 31 Aralık’a kadar ayrıca tüm oyuncular ücretsiz Premium. LexiBlitz de tamamen ücretsiz oynanır.' },
       { q: 'iPhone’da veya bilgisayarda oynanabilir mi?', a: 'Henüz değil. Şimdilik iki oyun da Android uygulaması ve iOS sürümü yok.' },
       { q: 'Hangi oyunla başlamalıyım?', a: 'Harf tablosunda gizli kelimeler aramayı seviyorsan [LETRIXA](page:letrixa) ile başla. Hızlı refleksleri ve kısa turları tercih ediyorsan LexiBlitz’i dene. İkisinde de arkadaşlarına meydan okuyabilirsin.' },
       { q: 'Hangi dillerde oynayabilirim?', a: 'LETRIXA’nın 12 dil sürümü var: İspanyolca, İngilizce (ABD ve Birleşik Krallık), Fransızca, Almanca, İtalyanca, Portekizce (Brezilya ve Portekiz), Felemenkçe, Endonezce, Türkçe ve Lehçe. LexiBlitz ise İspanyolca, İngilizce, Almanca, Fransızca, İtalyanca, Portekizce ve Türkçe olarak sunuluyor.' },
@@ -125,12 +133,12 @@ export const tr: SiteContent = {
       { title: 'Dokun ya da kaydır', desc: 'Harfleri nasıl seçeceğini sen belirle; ses efektleri, titreşim ve takıldığında bir ipucu düğmesi seni bekliyor.' },
     ],
     premiumTitle: 'Premium: tek ödeme, abonelik yok',
-    premiumDesc: 'LETRIXA reklamlı olarak ücretsizdir. Daha fazlasını istersen Premium, beş yıl geçerli tek seferlik bir ödemedir. Ülkene özel fiyat Google Play’de görünür.',
-    premiumPoints: ['Reklam yok', 'Sınırsız çok oyunculu (ücretsiz: günde 15 maç)', '10 oyuncuya kadar odalar', 'Özel lig kurma', 'Özel botlar', 'Buluta kaydedilen ilerleme'],
+    premiumDesc: 'LETRIXA ücretsiz ve reklamsızdır. Daha fazlasını istersen Premium, beş yıl geçerli tek seferlik bir ödemedir. Ülkene özel fiyat Google Play’de görünür. 31 Aralık’a kadar Premium herkese ücretsiz.',
+    premiumPoints: ['Sınırsız çok oyunculu (ücretsiz: günde 15 maç)', '10 oyuncuya kadar odalar', 'Özel lig kurma', 'Özel botlar', 'Buluta kaydedilen ilerleme'],
     languagesTitle: '12 dil sürümünde oyna',
     languagesDesc: 'Her sürümün kendi sözlüğü ve harf dağılımı vardır; böylece tahtalar her dilde doğal görünür. Sıralamalar da dile göre ayrıdır.',
     faq: [
-      { q: 'LETRIXA ücretsiz mi?', a: 'Evet. LETRIXA’yı ücretsiz indirip reklamlı olarak oynayabilirsin. Premium, reklamları kaldıran ve beş yıl boyunca ekstraların kilidini açan isteğe bağlı tek seferlik bir ödemedir.' },
+      { q: 'LETRIXA ücretsiz mi?', a: 'Evet. LETRIXA’yı ücretsiz indirip reklamsız oynayabilirsin. Premium, beş yıl boyunca ekstraların kilidini açan isteğe bağlı tek seferlik bir ödemedir ve 31 Aralık’a kadar herkese ücretsizdir.' },
       { q: 'Hesap oluşturmam gerekiyor mu?', a: 'Hayır. Hemen oynamaya başlayabilirsin. Hesap yalnızca Premium satın almak ve ilerlemeni cihazlar arasında korumak için gerekir.' },
       { q: 'LETRIXA internetsiz çalışır mı?', a: 'Antrenman, bot modu ve günlük meydan okuma çevrimdışı oynanabilir. 1’e 1, odalar, düellolar ve sıralamalar internet ister. Ayrıntılar [internetsiz kelime oyunu](page:offline) rehberinde.' },
       { q: 'iPhone sürümü var mı?', a: 'Henüz yok. LETRIXA şimdilik yalnızca Android için, Google Play üzerinden sunuluyor.' },

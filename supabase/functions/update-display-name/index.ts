@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { hasPremiumBenefits } from "../_shared/premium.ts";
 
 // ============================================================================
 // update-display-name
@@ -115,7 +116,10 @@ serve(async (req) => {
 
     let finalName: string;
 
-    if (player.account_type === "premium") {
+    // Ventaja premium (pago o promoción hasta 31-dic-2026). La comprobación
+    // de dispositivo de arriba sigue mirando account_type: la promo no exime
+    // de demostrar que el jugador es tuyo.
+    if (hasPremiumBenefits(player.account_type)) {
       // Premium puede definir el nombre completo sin sufijo
       if (!PREMIUM_NAME_REGEX.test(newName)) {
         return bad("invalid_name_format");

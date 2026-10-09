@@ -1721,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialPremiumDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'One-time purchase, no subscription: remove ads, unlock the exclusive bots and sync your score instantly. Support the game.'**
+  /// **'One-time purchase, no subscription: unlock the exclusive bots, create private leagues and keep your progress backed up in the cloud. Support the game.'**
   String get tutorialPremiumDesc;
 
   /// No description provided for @bottomHome.
@@ -3905,7 +3905,7 @@ abstract class AppLocalizations {
   /// No description provided for @rankingsNoDailyYet.
   ///
   /// In en_GB, this message translates to:
-  /// **'No one has completed the challenge this week yet'**
+  /// **'No one has completed the challenge this season yet'**
   String get rankingsNoDailyYet;
 
   /// No description provided for @rankingsNoPlayersYet.
@@ -3973,6 +3973,48 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Daily Challenge'**
   String get rankingsDaily7d;
+
+  /// No description provided for @rankingsPtsChallenge.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'challenge pts'**
+  String get rankingsPtsChallenge;
+
+  /// No description provided for @rankingsChallengeDays.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'challenges'**
+  String get rankingsChallengeDays;
+
+  /// No description provided for @rankingsChallengeBest.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'best'**
+  String get rankingsChallengeBest;
+
+  /// No description provided for @rankingsChallengePerfect.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'perfect'**
+  String get rankingsChallengePerfect;
+
+  /// No description provided for @rankingsChallengeSeasonInfo.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily challenge points add up all season long. The TOP 3 of each language earn a badge.'**
+  String get rankingsChallengeSeasonInfo;
+
+  /// No description provided for @badgesGlobalSection.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Global ranking'**
+  String get badgesGlobalSection;
+
+  /// No description provided for @badgesChallengeSection.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Daily challenge'**
+  String get badgesChallengeSection;
 
   /// No description provided for @leagueClay.
   ///
@@ -5117,13 +5159,13 @@ abstract class AppLocalizations {
   /// No description provided for @premWelcomeSyncTitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'Instant sync'**
+  /// **'Cloud backup'**
   String get premWelcomeSyncTitle;
 
   /// No description provided for @premWelcomeSyncDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Your points go up the ranking as soon as the game ends.'**
+  /// **'Your progress and achievements follow you to a new phone.'**
   String get premWelcomeSyncDesc;
 
   /// No description provided for @premPlayNow.
@@ -5225,7 +5267,7 @@ abstract class AppLocalizations {
   /// No description provided for @premAlreadySubtitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'Your progress is synced and protected in the cloud. No ads. No limits.'**
+  /// **'Your progress is synced and protected in the cloud. No limits.'**
   String get premAlreadySubtitle;
 
   /// No description provided for @premHeroTitle.
@@ -6251,7 +6293,7 @@ abstract class AppLocalizations {
   /// No description provided for @upBenefitRanking.
   ///
   /// In en_GB, this message translates to:
-  /// **'Ranking updated in real time'**
+  /// **'Private leagues with your friends'**
   String get upBenefitRanking;
 
   /// No description provided for @upBenefitNoAds.
@@ -7213,6 +7255,126 @@ abstract class AppLocalizations {
   /// In en_GB, this message translates to:
   /// **'Couldn\'t delete the account. Please try again.'**
   String get deleteAccountError;
+
+  /// No description provided for @noAdsPromoTag.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'NEW'**
+  String get noAdsPromoTag;
+
+  /// No description provided for @noAdsPromoTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Goodbye, ads!'**
+  String get noAdsPromoTitle;
+
+  /// No description provided for @noAdsPromoSubtitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA no longer has ads. No banners, no pop-ups: just you and the letters.'**
+  String get noAdsPromoSubtitle;
+
+  /// No description provided for @noAdsPromoPremiumTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'And that\'s not all… you\'re now PREMIUM!'**
+  String get noAdsPromoPremiumTitle;
+
+  /// No description provided for @noAdsPromoPremiumDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Until 31 December every player gets Premium completely free. No payment and no sign-up.'**
+  String get noAdsPromoPremiumDesc;
+
+  /// No description provided for @noAdsPromoDaysLeft.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'{n} days left'**
+  String get noAdsPromoDaysLeft;
+
+  /// No description provided for @noAdsPromoLastDay.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Last day!'**
+  String get noAdsPromoLastDay;
+
+  /// No description provided for @noAdsPromoPerkLeagues.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Private leagues'**
+  String get noAdsPromoPerkLeagues;
+
+  /// No description provided for @noAdsPromoPerkRooms.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Rooms of 10'**
+  String get noAdsPromoPerkRooms;
+
+  /// No description provided for @noAdsPromoPerkName.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Pick your name'**
+  String get noAdsPromoPerkName;
+
+  /// No description provided for @noAdsPromoPerkUnlimited.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Unlimited games'**
+  String get noAdsPromoPerkUnlimited;
+
+  /// No description provided for @noAdsPromoPerkBots.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Exclusive bots'**
+  String get noAdsPromoPerkBots;
+
+  /// No description provided for @noAdsPromoPerkCloud.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Cloud backup'**
+  String get noAdsPromoPerkCloud;
+
+  /// No description provided for @noAdsPromoShare.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Share with friends'**
+  String get noAdsPromoShare;
+
+  /// No description provided for @noAdsPromoPlay.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Let\'s play!'**
+  String get noAdsPromoPlay;
+
+  /// No description provided for @noAdsPromoShareMessage.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA has dropped ads and until 31 December everyone gets Premium for free! Private leagues, rooms of 10, exclusive bots… Download it and play with me:'**
+  String get noAdsPromoShareMessage;
+
+  /// No description provided for @noAdsPromoShareSubject.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'LETRIXA: no ads and free Premium'**
+  String get noAdsPromoShareSubject;
+
+  /// No description provided for @premPromoBadge.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Free Premium until 31 December'**
+  String get premPromoBadge;
+
+  /// No description provided for @premPromoKeepTitle.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Want to stay Premium afterwards?'**
+  String get premPromoKeepTitle;
+
+  /// No description provided for @premPromoKeepDesc.
+  ///
+  /// In en_GB, this message translates to:
+  /// **'Until 31 December you already have everything for free. To keep the perks afterwards, you can go Premium with a one-time payment.'**
+  String get premPromoKeepDesc;
 }
 
 class _AppLocalizationsDelegate

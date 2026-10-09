@@ -122,7 +122,6 @@ Sunucuda (Supabase) işlenen bilgiler:
 - Gerçek zamanlı çok oyunculu maçları mümkün kılmak
 - Sıralama, sezon ve özel ligleri hesaplamak
 - Premium aboneliği Google Play Billing ile doğrulamak
-- Premium olmayan kullanıcılara kişiselleştirilmemiş reklam (Google AdMob) göstermek
 
 Bilgilerini şunlar için KULLANMAYIZ:
 - Açık rızan olmadan kişiselleştirilmiş reklam
@@ -162,9 +161,6 @@ Google Sign-In (yalnızca premium hesabı bağlamak için):
 - https://policies.google.com/privacy
 
 Google Play Billing (premium satın almalar):
-- https://policies.google.com/privacy
-
-Google AdMob (premium olmayan kullanıcılara kişiselleştirilmemiş reklamlar):
 - https://policies.google.com/privacy
 
 Google Firebase (kullanım analizi ve çökme raporları/Crashlytics, yalnızca analizi kabul edersen; bir kurulum tanımlayıcısını ve IP adresini işleyebilir):

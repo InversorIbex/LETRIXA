@@ -122,7 +122,6 @@ Wir erfassen NICHT:
 - Echtzeit-Mehrspielerpartien zu ermöglichen
 - Rangliste, Saisons und benutzerdefinierte Ligen zu berechnen
 - Das Premium-Abo gegen Google Play Billing zu prüfen
-- Nicht personalisierte Werbung (Google AdMob) für Nicht-Premium-Nutzer anzuzeigen
 
 Wir verwenden deine Informationen NICHT für:
 - Personalisierte Werbung ohne deine ausdrückliche Zustimmung
@@ -162,9 +161,6 @@ Google Sign-In (nur zum Verknüpfen eines Premium-Kontos):
 - https://policies.google.com/privacy
 
 Google Play Billing (Premium-Käufe):
-- https://policies.google.com/privacy
-
-Google AdMob (nicht personalisierte Werbung für Nicht-Premium-Nutzer):
 - https://policies.google.com/privacy
 
 Google Firebase (Nutzungsanalyse und Absturzberichte/Crashlytics, nur wenn du der Analyse zustimmst; kann eine Installations-ID und deine IP-Adresse verarbeiten):

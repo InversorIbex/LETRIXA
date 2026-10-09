@@ -122,7 +122,6 @@ Kami TIDAK mengumpulkan:
 - Memungkinkan pertandingan multipemain waktu nyata
 - Menghitung peringkat, musim, dan liga khusus
 - Memvalidasi langganan premium melalui Google Play Billing
-- Menampilkan iklan non-personal (Google AdMob) kepada pengguna non-premium
 
 Kami TIDAK menggunakan informasimu untuk:
 - Iklan personal tanpa persetujuan eksplisitmu
@@ -162,9 +161,6 @@ Google Sign-In (hanya untuk menautkan akun premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (pembelian premium):
-- https://policies.google.com/privacy
-
-Google AdMob (iklan non-personal untuk pengguna non-premium):
 - https://policies.google.com/privacy
 
 Google Firebase (analitik penggunaan dan laporan kerusakan/Crashlytics, hanya jika kamu menerima analitik; dapat memproses pengenal instalasi dan alamat IP-mu):
