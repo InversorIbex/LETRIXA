@@ -1,7 +1,9 @@
 Nouveautés :
-• Ton score entre au classement INSTANTANÉMENT, sans attendre le lendemain.
-• Les parties contre les bots comptent désormais pour tes points de saison.
+• PLUS AUCUNE PUBLICITÉ ! Adieu les pubs, pour de bon.
+• Jusqu'au 31 décembre, TOUT LE MONDE est Premium gratuitement.
+• Ton score entre au classement INSTANTANÉMENT.
+• Les parties contre les bots comptent pour tes points de saison.
 • Ma Ligue affiche aussi les nouveaux joueurs.
 • 5 nouveaux avatars.
 • L'app s'ouvre dans ta langue dès le premier écran.
-• Moins de pubs en multijoueur et plusieurs plantages corrigés.
+• Plusieurs plantages corrigés.
