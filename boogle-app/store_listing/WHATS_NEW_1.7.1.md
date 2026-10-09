@@ -1,4 +1,4 @@
-LETRIXA 1.7.0+27 — Novedades de la versión, por idioma
+LETRIXA 1.7.1+28 — Novedades de la versión, por idioma
 Formato Google Play (etiquetas <locale>…</locale>), listo para copiar y pegar.
 Mismo texto que store_listing/<locale>/whats_new.txt. Todos por debajo del
 límite de 500 caracteres de Play.

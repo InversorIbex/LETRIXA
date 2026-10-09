@@ -5,7 +5,7 @@
 **LETRIXA** es un juego multijugador de busqueda de palabras en tablero (estilo Boggle) para Android. Los jugadores forman palabras conectando letras adyacentes en un tablero de NxN. Soporta tres modos principales: **multijugador en tiempo real**, **practica en solitario** y **reto diario** (estilo Wordle para palabras de 7 letras).
 
 - **Nombre del paquete**: `com.letrixa.app`
-- **Version**: 1.7.0+27
+- **Version**: 1.7.1+28
 - **Plataforma**: Android (iOS desactivado intencionalmente)
 - **Publico objetivo**: Jugadores de palabras multijugador, 7 idiomas soportados
 
