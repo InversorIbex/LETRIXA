@@ -36,7 +36,6 @@ import 'screens/gdpr_consent_screen.dart';
 import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
 import 'app_config.dart';
-import 'services/consent_service.dart';
 import 'services/analytics_consent_service.dart';
 import 'services/matchmaking_service.dart';
 import 'services/reconnection_service.dart';
@@ -122,11 +121,6 @@ void main() async {
     () => MatchmakingService.retryPendingReports(),
   );
 
-  // AdMob se inicializa MÁS TARDE, dentro del flujo de consentimiento (UMP):
-  // no se puede solicitar ningún anuncio hasta que ConsentInformation
-  // confirme canRequestAds() (RGPD/EEE+UK y regulaciones de EEUU). Ver
-  // ConsentService.gatherConsentAndInitAds(), disparado tras el primer frame.
-
   // Cargar la preferencia de tema antes del primer frame para evitar
   // un parpadeo claro→oscuro al arrancar.
   final themeProvider = ThemeProvider();
@@ -185,11 +179,6 @@ class _LetrixaAppState extends State<LetrixaApp> with WidgetsBindingObserver {
     // así Flutter ya está renderizando antes de tocar el plugin app_links.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(DeepLinkService.init());
-      // Consentimiento de privacidad de Google (UMP): muestra el formulario de
-      // AdMob a usuarios del EEE/UK y EEUU cuando corresponde, y solo entonces
-      // inicializa el SDK de anuncios. Debe ir tras el primer frame porque el
-      // formulario es una superposición nativa sobre la app ya renderizada.
-      unawaited(ConsentService.gatherConsentAndInitAds());
       // Latido de presencia: al arrancar la app marcamos "en línea" para que los
       // amigos lo vean (throttled dentro del servicio).
       unawaited(PlayerRegistrationService.touchPresence());

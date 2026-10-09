@@ -302,7 +302,13 @@
       "Bash(\"/mnt/c/Program Files/Google/Chrome/Application/chrome.exe\" --headless=new --disable-gpu --hide-scrollbars --user-data-dir=\"C:\\\\\\\\Temp\\\\\\\\lx-prod\" --window-size=1280,780 --virtual-time-budget=10000 --screenshot=\"C:\\\\\\\\Users\\\\\\\\manul\\\\\\\\Documents\\\\\\\\_proyectos_personales\\\\\\\\Letrixa\\\\\\\\LETRIXA\\\\\\\\boogle-web\\\\\\\\.prod.png\" \"http://localhost:4321/es/reto\")",
       "Bash(timeout 20 vercel whoami)",
       "Bash(git status *)",
-      "Bash(PGDATA_DIR=/tmp/pgdata-challenge node challenge_season_test.mjs)"
+      "Bash(PGDATA_DIR=/tmp/pgdata-challenge node challenge_season_test.mjs)",
+      "Bash(git *)",
+      "Bash(PGDATA_GHOST_DIR=/tmp/letrixa_pgdata_ghosts node ghost_players_test.mjs)",
+      "Bash(PGDATA_DIR=/tmp/letrixa_pgdata PGDATA_CONC_DIR=/tmp/letrixa_pgdata_conc PGDATA_GHOST_DIR=/tmp/letrixa_pgdata_ghosts npm test)",
+      "Bash(gh run *)",
+      "Bash(cp /tmp/claude-1000/dbg.mjs supabase/tests/_dbg.mjs)",
+      "Bash(PGDATA_GHOST_DIR=/tmp/letrixa_pgdata_ghosts node _dbg.mjs)"
     ]
   }
 }

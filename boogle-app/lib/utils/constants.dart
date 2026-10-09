@@ -227,15 +227,15 @@ class LetterDistribution {
   static const Map<String, int> _fr = {
     'E': 17, 'A': 9, 'S': 8, 'I': 8, 'T': 7, 'N': 7, 'R': 7, 'U': 6,
     'L': 6, 'O': 6, 'D': 4, 'C': 4, 'M': 3, 'P': 3, 'V': 2, 'H': 2,
-    'F': 2, 'G': 2, 'B': 1, 'J': 1, 'Q': 1, 'X': 1, 'Z': 1,
+    'F': 2, 'G': 2, 'B': 1, 'J': 1, 'Q': 1, 'X': 1, 'Z': 1, 'Y': 1,
   };
 
-  // Distribución alemana (con Ü, Ö, Ä)
+  // Sin Ä Ö Ü: el diccionario alemán las escribe como A O U (SCHÖN → SCHON),
+  // así que esas fichas nunca formaban palabra. Su peso pasa a A, O y U.
   static const Map<String, int> _de = {
-    'E': 17, 'N': 10, 'S': 8, 'I': 8, 'R': 8, 'A': 7, 'T': 7, 'D': 6,
-    'H': 5, 'U': 5, 'L': 5, 'C': 4, 'G': 4, 'M': 4, 'O': 4, 'B': 2,
+    'E': 17, 'N': 10, 'S': 8, 'I': 8, 'R': 8, 'A': 8, 'T': 7, 'D': 6,
+    'H': 5, 'U': 6, 'L': 5, 'C': 4, 'G': 4, 'M': 4, 'O': 5, 'B': 2,
     'W': 2, 'F': 2, 'K': 2, 'Z': 2, 'V': 1, 'P': 1, 'J': 1, 'Y': 1,
-    'Ü': 1, 'Ö': 1, 'Ä': 1,
   };
 
   // Distribución italiana (sin J, K, W, X, Y — ausentes en italiano nativo)
@@ -245,12 +245,12 @@ class LetterDistribution {
     'B': 2, 'F': 2, 'Z': 2, 'H': 1, 'Q': 1,
   };
 
-  // Distribución portuguesa (pt_BR / pt_PT — con Ã, Ç, Õ)
+  // Sin Ã Ç Õ: el diccionario portugués va sin diacríticos (MÃE → MAE), así
+  // que esas fichas nunca formaban palabra. Su peso pasa a A, C y O.
   static const Map<String, int> _pt = {
-    'A': 15, 'E': 13, 'O': 11, 'S': 8, 'I': 7, 'R': 7, 'N': 6, 'T': 6,
-    'M': 5, 'D': 5, 'U': 5, 'L': 4, 'C': 4, 'P': 3, 'V': 2, 'F': 2,
-    'Ã': 2, 'Ç': 1, 'Õ': 1, 'H': 1, 'G': 1, 'B': 1, 'J': 1, 'Z': 1,
-    'Q': 1,
+    'A': 17, 'E': 13, 'O': 12, 'S': 8, 'I': 7, 'R': 7, 'N': 6, 'T': 6,
+    'M': 5, 'D': 5, 'U': 5, 'L': 4, 'C': 5, 'P': 3, 'V': 2, 'F': 2,
+    'H': 1, 'G': 1, 'B': 1, 'J': 1, 'Z': 1, 'Q': 1,
   };
 
   // Distribución neerlandesa (A–Z; sin acentos en juego)

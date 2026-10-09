@@ -54,14 +54,6 @@ android {
         }
     }
 
-    // AdMob App ID injection — debug/release swap.
-    // Production IDs must be passed via -PADMOB_APP_ID_RELEASE on the build CLI
-    // or set in ~/.gradle/gradle.properties (never commit them).
-    val admobAppIdDebug = (project.findProperty("ADMOB_APP_ID_DEBUG") as String?)
-        ?: "ca-app-pub-3940256099942544~3347511713"
-    val admobAppIdRelease = (project.findProperty("ADMOB_APP_ID_RELEASE") as String?)
-        ?: admobAppIdDebug
-
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
@@ -74,12 +66,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-
-            manifestPlaceholders["admobAppId"] = admobAppIdRelease
         }
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
-            manifestPlaceholders["admobAppId"] = admobAppIdDebug
         }
     }
 }

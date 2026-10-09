@@ -18,7 +18,6 @@ import '../utils/constants.dart';
 import '../widgets/avatar_widget.dart';
 import '../widgets/confetti_animation.dart';
 import '../mixins/achievement_checker_mixin.dart';
-import '../services/ad_service.dart';
 
 class ResultsScreen extends StatefulWidget {
   const ResultsScreen({super.key});
@@ -150,18 +149,6 @@ class _ResultsScreenState extends State<ResultsScreen>
       await _updateStatsAndAchievements();
       if (!mounted) return;
       setState(() => _statsUpdated = true);
-    }
-
-    // Intersticial para usuarios FREE, entre partidas y NO en cada una: el
-    // multijugador se repite mucho (sobre todo el 1v1) y un anuncio tras cada
-    // partida cansa. Uno de cada 4 mantiene el ingreso y el incentivo a premium
-    // ("sin anuncios") sin agobiar. (Práctica: cada 10; duelo: cada 3; bot: 5.)
-    if (!authProvider.isPremium && mounted) {
-      await Future.delayed(const Duration(seconds: 2));
-      await AdService.maybeShowInterstitialEveryN(
-        counterKey: 'ad_multi_since',
-        everyN: 4,
-      );
     }
   }
 

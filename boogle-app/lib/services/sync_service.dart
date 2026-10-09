@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'achievement_service.dart';
+import 'premium_promo.dart';
 import 'stats_service.dart';
 
 class SyncService {
@@ -22,8 +23,10 @@ class SyncService {
   // VERIFICACIÓN DE ESTADO PREMIUM
   // ============================================================================
 
-  /// Verificar si el usuario es premium (consulta local SharedPreferences)
+  /// Verificar si el usuario tiene las ventajas premium (compra verificada
+  /// en SharedPreferences, o la promoción gratuita hasta el 31-dic).
   static Future<bool> isPremium(String playerId) async {
+    if (PremiumPromo.isActive) return true;
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('is_premium') == true;
   }

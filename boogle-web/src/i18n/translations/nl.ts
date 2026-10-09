@@ -122,7 +122,6 @@ We verzamelen NIET:
 - Realtime multiplayer-potjes mogelijk te maken
 - Ranglijst, seizoenen en aangepaste competities te berekenen
 - Het premiumabonnement te valideren via Google Play Billing
-- Niet-gepersonaliseerde advertenties (Google AdMob) aan niet-premiumgebruikers te tonen
 
 We gebruiken je informatie NIET voor:
 - Gepersonaliseerde advertenties zonder je uitdrukkelijke toestemming
@@ -162,9 +161,6 @@ Google Sign-In (alleen om een premiumaccount te koppelen):
 - https://policies.google.com/privacy
 
 Google Play Billing (premiumaankopen):
-- https://policies.google.com/privacy
-
-Google AdMob (niet-gepersonaliseerde advertenties voor niet-premiumgebruikers):
 - https://policies.google.com/privacy
 
 Google Firebase (gebruiksanalyse en crashrapporten/Crashlytics, alleen als je analyse accepteert; kan een installatie-identificatie en je IP-adres verwerken):

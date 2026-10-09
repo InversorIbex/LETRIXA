@@ -13,27 +13,6 @@ class AppConfig {
     defaultValue: '',
   );
 
-  // ── AdMob ──────────────────────────────────────────────────────────────────
-  // Test IDs públicos de Google. En release pasa los reales con --dart-define:
-  //   --dart-define=ADMOB_BANNER_ID=ca-app-pub-XXX/YYY
-  //   --dart-define=ADMOB_INTERSTITIAL_ID=ca-app-pub-XXX/YYY
-  // El App ID (manifest) se inyecta vía manifestPlaceholders en build.gradle.kts.
-  static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String _testInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
-
-  static const String admobBannerId = String.fromEnvironment(
-    'ADMOB_BANNER_ID',
-    defaultValue: _testBannerId,
-  );
-
-  static const String admobInterstitialId = String.fromEnvironment(
-    'ADMOB_INTERSTITIAL_ID',
-    defaultValue: _testInterstitialId,
-  );
-
-  static bool get usingTestAds =>
-      admobBannerId == _testBannerId || admobInterstitialId == _testInterstitialId;
-
   // Validación
   static bool get isConfigured {
     return supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

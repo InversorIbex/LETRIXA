@@ -103,6 +103,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     final l10n = AppLocalizations.of(context);
     switch (error) {
       case 'auth_already_linked':
+      case 'player_already_linked':
         return l10n.translate('upErrAlreadyLinked');
       case 'player_not_found_or_device_mismatch':
         return l10n.translate('upErrDeviceVerify');
@@ -339,7 +340,6 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           _buildBenefitRow(Icons.cloud_done_rounded, l10n.translate('upBenefitCloud')),
           _buildBenefitRow(Icons.devices_rounded, l10n.translate('upBenefitAnyDevice')),
           _buildBenefitRow(Icons.leaderboard_rounded, l10n.translate('upBenefitRanking')),
-          _buildBenefitRow(Icons.block_rounded, l10n.translate('upBenefitNoAds')),
           const SizedBox(height: 28),
 
           // Botón Google

@@ -129,6 +129,20 @@ try {
   // ── Migración bajo prueba ────────────────────────────────────────────────
   await db.query(readFileSync(`${MIG}/045_challenge_season_ranking.sql`, 'utf8'));
   ok('Migración 045 aplicada');
+  await db.query(readFileSync(`${MIG}/049_fix_close_season_safeupdate.sql`, 'utf8'));
+  ok('Migración 049 aplicada');
+
+  // pg-safeupdate (activo en la API de Supabase, no aquí) aborta todo UPDATE o
+  // DELETE sin WHERE. Aquí no se puede cargar, así que se revisa el código:
+  // cada sentencia UPDATE/DELETE del cierre tiene que llevar su WHERE.
+  const { rows: src } = await db.query(
+    `SELECT prosrc FROM pg_proc WHERE proname = 'close_season_manually'`);
+  const stmts = src[0].prosrc
+    .replace(/--[^\n]*/g, '')
+    .split(';')
+    .filter((st) => /\b(UPDATE|DELETE)\b/i.test(st));
+  eq(stmts.filter((st) => !/\bWHERE\b/i.test(st)).length, 0,
+     'Ningún UPDATE/DELETE del cierre va sin WHERE (pg-safeupdate)');
 
   // 5) Backfill
   const { rows: bf } = await db.query(

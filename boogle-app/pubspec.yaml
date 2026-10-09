@@ -1,7 +1,7 @@
 name: letrixa
 description: LETRIXA - Juego multijugador de palabras en español
 publish_to: 'none'
-version: 1.6.1+26
+version: 1.7.0+27
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -75,9 +75,6 @@ dependencies:
 
   # Deep links / App Links (enlaces de Duelo: https://letrixa.vercel.app/duel/<id>)
   app_links: ^6.3.0
-
-  # Anuncios AdMob (solo para usuarios FREE)
-  google_mobile_ads: ^5.1.0
 
   # In-App Purchase (Google Play Billing)
   # Requiere configurar el producto "letrixa_premium_5y" en Google Play

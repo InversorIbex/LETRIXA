@@ -122,7 +122,6 @@ NIE zbieramy:
 - Umożliwienia rozgrywek wieloosobowych w czasie rzeczywistym
 - Obliczania rankingu, sezonów i lig niestandardowych
 - Weryfikacji subskrypcji premium w Google Play Billing
-- Wyświetlania reklam niespersonalizowanych (Google AdMob) użytkownikom bez premium
 
 NIE wykorzystujemy twoich informacji do:
 - Reklam spersonalizowanych bez twojej wyraźnej zgody
@@ -162,9 +161,6 @@ Google Sign-In (tylko do powiązania konta premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (zakupy premium):
-- https://policies.google.com/privacy
-
-Google AdMob (reklamy niespersonalizowane dla użytkowników bez premium):
 - https://policies.google.com/privacy
 
 Google Firebase (analiza użytkowania i raporty awarii/Crashlytics, tylko jeśli zaakceptujesz analitykę; może przetwarzać identyfikator instalacji i twój adres IP):

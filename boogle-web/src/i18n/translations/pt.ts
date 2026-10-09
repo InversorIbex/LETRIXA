@@ -122,7 +122,6 @@ NÃO coletamos:
 - Permitir partidas multijogador em tempo real
 - Calcular ranking, temporadas e ligas personalizadas
 - Validar a assinatura premium com o Google Play Billing
-- Mostrar anúncios não personalizados (Google AdMob) a usuários não premium
 
 NÃO usamos suas informações para:
 - Publicidade personalizada sem seu consentimento explícito
@@ -162,9 +161,6 @@ Google Sign-In (apenas para vincular conta premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (compras premium):
-- https://policies.google.com/privacy
-
-Google AdMob (anúncios não personalizados para usuários não premium):
 - https://policies.google.com/privacy
 
 Google Firebase (análise de uso e relatórios de falhas/Crashlytics, apenas se você aceitar a análise; pode processar um identificador de instalação e seu endereço IP):

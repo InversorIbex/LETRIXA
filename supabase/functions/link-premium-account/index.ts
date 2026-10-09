@@ -75,19 +75,24 @@ serve(async (req) => {
     //    ⚠️ NO se marca premium aquí: vincular cuenta NO concede premium. El
     //    premium se concede únicamente con la compra verificada de Google Play
     //    (validate-google-play-receipt → public_players.account_type).
-    const { error: profileError } = await adminClient
-      .from("profiles")
-      .upsert({
-        id:         user.id,
-        name:       display_name,
-        avatar:     avatar ?? "avatar_1",
-        language:   language ?? "es",
-        updated_at: new Date().toISOString(),
-      });
+    //    Si solo se re-ató el jugador a un móvil nuevo (cuenta ya vinculada,
+    //    migración 050) el perfil ya existe y el cliente no manda identidad:
+    //    no lo pisamos con valores por defecto.
+    if (!linkResult.relinked) {
+      const { error: profileError } = await adminClient
+        .from("profiles")
+        .upsert({
+          id:         user.id,
+          name:       display_name,
+          avatar:     avatar ?? "avatar_1",
+          language:   language ?? "es",
+          updated_at: new Date().toISOString(),
+        });
 
-    if (profileError) {
-      console.error("profiles upsert error:", profileError);
-      // No es fatal — public_players ya está actualizado
+      if (profileError) {
+        console.error("profiles upsert error:", profileError);
+        // No es fatal — public_players ya está actualizado
+      }
     }
 
     return new Response(

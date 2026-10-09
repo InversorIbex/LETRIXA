@@ -67,11 +67,6 @@ class _PremiumScreenState extends State<PremiumScreen> {
       descKey: 'premBenefitCloudDesc',
     ),
     _Beneficio(
-      icono: Icons.block,
-      tituloKey: 'premBenefitNoAdsTitle',
-      descKey: 'premBenefitNoAdsDesc',
-    ),
-    _Beneficio(
       icono: Icons.devices,
       tituloKey: 'premBenefitRestoreTitle',
       descKey: 'premBenefitRestoreDesc',
@@ -259,12 +254,6 @@ class _PremiumScreenState extends State<PremiumScreen> {
                           title: l10n.translate('premBenefitNameTitle'),
                           desc: l10n.translate('premWelcomeNameDesc'),
                           highlight: true,
-                        ),
-                        const SizedBox(height: 10),
-                        _premiumPerk(
-                          icon: Icons.block,
-                          title: l10n.translate('premBenefitNoAdsTitle'),
-                          desc: l10n.translate('premWelcomeNoAdsDesc'),
                         ),
                         const SizedBox(height: 10),
                         _premiumPerk(
@@ -666,12 +655,15 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
   Widget _buildActiveView() {
     final l10n = AppLocalizations.of(context);
+    // Premium por la promoción (hasta el 31-dic) y no por compra: seguimos
+    // ofreciendo la compra para conservar las ventajas después.
+    final soloPromo = !context.watch<AuthProvider>().isPaidPremium;
     return Column(
       key: const ValueKey('active'),
       children: [
         _buildHero(true),
         const SizedBox(height: 32),
-        _buildActivoBadge(),
+        _buildActivoBadge(soloPromo: soloPromo),
         const SizedBox(height: 32),
         _buildBeneficios(),
         const SizedBox(height: 24),
@@ -687,8 +679,63 @@ class _PremiumScreenState extends State<PremiumScreen> {
           child: Text(l10n.translate('premPlayNow'),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         ),
+        if (soloPromo) ...[
+          const SizedBox(height: 32),
+          _buildMantenerPremium(),
+        ],
         const SizedBox(height: 24),
       ],
+    );
+  }
+
+  /// Bajo la promoción gratuita: invitación (sin presión) a comprar para
+  /// seguir siendo Premium después del 31-dic.
+  Widget _buildMantenerPremium() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Column(
+        children: [
+          Text(
+            l10n.translate('premPromoKeepTitle'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.translate('premPromoKeepDesc'),
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.75),
+              fontSize: 13,
+              height: 1.4,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          _buildBotonComprar(),
+          TextButton.icon(
+            onPressed: _isPurchasing ? null : _onRestorePressed,
+            icon: const Icon(Icons.restore, color: Colors.white70, size: 18),
+            label: Text(
+              l10n.translate('premRestore'),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: _isPurchasing ? 0.4 : 0.85),
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -830,7 +877,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     );
   }
 
-  Widget _buildActivoBadge() {
+  Widget _buildActivoBadge({bool soloPromo = false}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
@@ -844,13 +891,17 @@ class _PremiumScreenState extends State<PremiumScreen> {
         children: [
           const Icon(Icons.check_circle_rounded, color: AppColors.secondary, size: 28),
           const SizedBox(width: 12),
-          Text(
-            AppLocalizations.of(context).translate('premActiveBadge'),
+          Flexible(
+            child: Text(
+            AppLocalizations.of(context)
+                .translate(soloPromo ? 'premPromoBadge' : 'premActiveBadge'),
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
+          ),
           ),
         ],
       ),

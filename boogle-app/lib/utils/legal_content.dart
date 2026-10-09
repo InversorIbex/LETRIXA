@@ -63,7 +63,6 @@ class LegalContent {
 - Si vinculas cuenta premium: el correo de tu cuenta de Google (Google Sign-In) y el estado de la compra
 
 **Recopilada por servicios de Google (ver sección 5):**
-- Google AdMob: identificador de publicidad (AD_ID) y dirección IP, para mostrar y medir anuncios a usuarios no premium
 - Google Firebase: analítica de uso y reportes de fallos, sólo si aceptas la analítica
 
 **NO recopilamos:** número de teléfono, ubicación GPS, ni tu lista de contactos.'''],
@@ -73,10 +72,9 @@ class LegalContent {
 - Facilitar partidas multijugador, duelos, amigos y ligas
 - Calcular ranking, ELO, temporadas y ligas personalizadas
 - Validar la compra premium con Google Play Billing
-- Mostrar anuncios (Google AdMob) a usuarios no premium
 - Medir el uso y la estabilidad de la app (Firebase), si aceptas la analítica
 
-Mostramos anuncios **personalizados** sólo si lo aceptas en el mensaje de consentimiento de Google; en caso contrario, no personalizados. NO vendemos tus datos ni hacemos perfilado fuera del juego.'''],
+LETRIXA **no muestra publicidad**. NO vendemos tus datos ni hacemos perfilado fuera del juego.'''],
     ['3. Almacenamiento y conservación', '''**Local:** nombre, avatar, estadísticas, logros y preferencias se guardan en tu dispositivo. Si desinstalas la app, esos datos se eliminan.
 
 **Servidor (Supabase, UE/EEUU):**
@@ -96,8 +94,6 @@ Compartimos datos con los proveedores de la sección 5 (Google, Supabase) sólo 
 **Google Sign-In** (sólo para vincular cuenta premium) — https://policies.google.com/privacy
 
 **Google Play Billing** (compras premium) — https://policies.google.com/privacy
-
-**Google AdMob** (anuncios a usuarios no premium; puede usar el identificador de publicidad AD_ID y tu IP) — https://policies.google.com/privacy
 
 **Google Firebase** (analítica y reportes de fallos/Crashlytics, sólo con tu consentimiento; puede procesar un identificador de instalación y tu IP) — https://firebase.google.com/support/privacy
 
@@ -156,7 +152,6 @@ Ubicación: Ponferrada, España'''],
 - If you link a premium account: your Google account email (Google Sign-In) and purchase status
 
 **Collected by Google services (see section 5):**
-- Google AdMob: advertising identifier (AD_ID) and IP address, to serve and measure ads for non-premium users
 - Google Firebase: usage analytics and crash reports, only if you accept analytics
 
 **We do NOT collect:** phone number, GPS location, or your contact list.'''],
@@ -166,10 +161,9 @@ Ubicación: Ponferrada, España'''],
 - Enable multiplayer games, duels, friends and leagues
 - Calculate ranking, ELO, seasons and custom leagues
 - Validate the premium purchase with Google Play Billing
-- Show ads (Google AdMob) to non-premium users
 - Measure app usage and stability (Firebase), if you accept analytics
 
-We show **personalized** ads only if you accept in Google's consent message; otherwise non-personalized. We do NOT sell your data or profile you outside the game.'''],
+LETRIXA **shows no ads**. We do NOT sell your data or profile you outside the game.'''],
     ['3. Data storage and retention', '''**Local:** name, avatar, stats, achievements and preferences are stored on your device. If you uninstall the app, that data is deleted.
 
 **Server (Supabase, EU/US):**
@@ -189,8 +183,6 @@ We share data with the providers in section 5 (Google, Supabase) only to run the
 **Google Sign-In** (only to link a premium account) — https://policies.google.com/privacy
 
 **Google Play Billing** (premium purchases) — https://policies.google.com/privacy
-
-**Google AdMob** (ads for non-premium users; may use the AD_ID advertising identifier and your IP) — https://policies.google.com/privacy
 
 **Google Firebase** (analytics and crash reports/Crashlytics, only with your consent; may process an installation identifier and your IP) — https://firebase.google.com/support/privacy
 
@@ -259,7 +251,6 @@ Nous NE collectons PAS :
 - Permettre les parties multijoueur en temps réel
 - Calculer le classement, les saisons et les ligues personnalisées
 - Valider l'abonnement premium auprès de Google Play Billing
-- Afficher des publicités non personnalisées (Google AdMob) aux utilisateurs non premium
 
 Nous N'utilisons PAS tes informations pour :
 - La publicité personnalisée sans ton consentement explicite
@@ -290,9 +281,6 @@ Google Sign-In (uniquement pour lier un compte premium) :
 - https://policies.google.com/privacy
 
 Google Play Billing (achats premium) :
-- https://policies.google.com/privacy
-
-Google AdMob (publicités non personnalisées pour les utilisateurs non premium) :
 - https://policies.google.com/privacy
 
 Google Firebase (analyse d'utilisation et rapports de plantage/Crashlytics, uniquement si tu acceptes l'analyse ; peut traiter un identifiant d'installation et ton adresse IP) :
@@ -358,7 +346,6 @@ Wir erfassen NICHT:
 - Echtzeit-Mehrspielerpartien zu ermöglichen
 - Rangliste, Saisons und benutzerdefinierte Ligen zu berechnen
 - Das Premium-Abo gegen Google Play Billing zu prüfen
-- Nicht personalisierte Werbung (Google AdMob) für Nicht-Premium-Nutzer anzuzeigen
 
 Wir verwenden deine Informationen NICHT für:
 - Personalisierte Werbung ohne deine ausdrückliche Zustimmung
@@ -389,9 +376,6 @@ Google Sign-In (nur zum Verknüpfen eines Premium-Kontos):
 - https://policies.google.com/privacy
 
 Google Play Billing (Premium-Käufe):
-- https://policies.google.com/privacy
-
-Google AdMob (nicht personalisierte Werbung für Nicht-Premium-Nutzer):
 - https://policies.google.com/privacy
 
 Google Firebase (Nutzungsanalyse und Absturzberichte/Crashlytics, nur wenn du der Analyse zustimmst; kann eine Installations-ID und deine IP-Adresse verarbeiten):
@@ -457,7 +441,6 @@ NÃO coletamos:
 - Permitir partidas multijogador em tempo real
 - Calcular ranking, temporadas e ligas personalizadas
 - Validar a assinatura premium com o Google Play Billing
-- Mostrar anúncios não personalizados (Google AdMob) a usuários não premium
 
 NÃO usamos suas informações para:
 - Publicidade personalizada sem seu consentimento explícito
@@ -488,9 +471,6 @@ Google Sign-In (apenas para vincular conta premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (compras premium):
-- https://policies.google.com/privacy
-
-Google AdMob (anúncios não personalizados para usuários não premium):
 - https://policies.google.com/privacy
 
 Google Firebase (análise de uso e relatórios de falhas/Crashlytics, apenas se você aceitar a análise; pode processar um identificador de instalação e seu endereço IP):
@@ -556,7 +536,6 @@ NÃO coletamos:
 - Permitir partidas multijogador em tempo real
 - Calcular ranking, temporadas e ligas personalizadas
 - Validar a assinatura premium com o Google Play Billing
-- Mostrar anúncios não personalizados (Google AdMob) a usuários não premium
 
 NÃO usamos suas informações para:
 - Publicidade personalizada sem seu consentimento explícito
@@ -587,9 +566,6 @@ Google Sign-In (apenas para vincular conta premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (compras premium):
-- https://policies.google.com/privacy
-
-Google AdMob (anúncios não personalizados para usuários não premium):
 - https://policies.google.com/privacy
 
 Google Firebase (análise de uso e relatórios de falhas/Crashlytics, apenas se você aceitar a análise; pode processar um identificador de instalação e seu endereço IP):
@@ -655,7 +631,6 @@ NON raccogliamo:
 - Consentire partite multigiocatore in tempo reale
 - Calcolare classifica, stagioni e leghe personalizzate
 - Convalidare l'abbonamento premium tramite Google Play Billing
-- Mostrare annunci non personalizzati (Google AdMob) agli utenti non premium
 
 NON usiamo le tue informazioni per:
 - Pubblicità personalizzata senza il tuo consenso esplicito
@@ -686,9 +661,6 @@ Google Sign-In (solo per collegare un account premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (acquisti premium):
-- https://policies.google.com/privacy
-
-Google AdMob (annunci non personalizzati per utenti non premium):
 - https://policies.google.com/privacy
 
 Google Firebase (analisi d'uso e report di arresti anomali/Crashlytics, solo se accetti l'analisi; può trattare un identificatore di installazione e il tuo indirizzo IP):
@@ -754,7 +726,6 @@ We verzamelen NIET:
 - Realtime multiplayer-potjes mogelijk te maken
 - Ranglijst, seizoenen en aangepaste competities te berekenen
 - Het premiumabonnement te valideren via Google Play Billing
-- Niet-gepersonaliseerde advertenties (Google AdMob) aan niet-premiumgebruikers te tonen
 
 We gebruiken je informatie NIET voor:
 - Gepersonaliseerde advertenties zonder je uitdrukkelijke toestemming
@@ -785,9 +756,6 @@ Google Sign-In (alleen om een premiumaccount te koppelen):
 - https://policies.google.com/privacy
 
 Google Play Billing (premiumaankopen):
-- https://policies.google.com/privacy
-
-Google AdMob (niet-gepersonaliseerde advertenties voor niet-premiumgebruikers):
 - https://policies.google.com/privacy
 
 Google Firebase (gebruiksanalyse en crashrapporten/Crashlytics, alleen als je analyse accepteert; kan een installatie-identificatie en je IP-adres verwerken):
@@ -853,7 +821,6 @@ Kami TIDAK mengumpulkan:
 - Memungkinkan pertandingan multipemain waktu nyata
 - Menghitung peringkat, musim, dan liga khusus
 - Memvalidasi langganan premium melalui Google Play Billing
-- Menampilkan iklan non-personal (Google AdMob) kepada pengguna non-premium
 
 Kami TIDAK menggunakan informasimu untuk:
 - Iklan personal tanpa persetujuan eksplisitmu
@@ -884,9 +851,6 @@ Google Sign-In (hanya untuk menautkan akun premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (pembelian premium):
-- https://policies.google.com/privacy
-
-Google AdMob (iklan non-personal untuk pengguna non-premium):
 - https://policies.google.com/privacy
 
 Google Firebase (analitik penggunaan dan laporan kerusakan/Crashlytics, hanya jika kamu menerima analitik; dapat memproses pengenal instalasi dan alamat IP-mu):
@@ -952,7 +916,6 @@ Sunucuda (Supabase) işlenen bilgiler:
 - Gerçek zamanlı çok oyunculu maçları mümkün kılmak
 - Sıralama, sezon ve özel ligleri hesaplamak
 - Premium aboneliği Google Play Billing ile doğrulamak
-- Premium olmayan kullanıcılara kişiselleştirilmemiş reklam (Google AdMob) göstermek
 
 Bilgilerini şunlar için KULLANMAYIZ:
 - Açık rızan olmadan kişiselleştirilmiş reklam
@@ -983,9 +946,6 @@ Google Sign-In (yalnızca premium hesabı bağlamak için):
 - https://policies.google.com/privacy
 
 Google Play Billing (premium satın almalar):
-- https://policies.google.com/privacy
-
-Google AdMob (premium olmayan kullanıcılara kişiselleştirilmemiş reklamlar):
 - https://policies.google.com/privacy
 
 Google Firebase (kullanım analizi ve çökme raporları/Crashlytics, yalnızca analizi kabul edersen; bir kurulum tanımlayıcısını ve IP adresini işleyebilir):
@@ -1051,7 +1011,6 @@ NIE zbieramy:
 - Umożliwienia rozgrywek wieloosobowych w czasie rzeczywistym
 - Obliczania rankingu, sezonów i lig niestandardowych
 - Weryfikacji subskrypcji premium w Google Play Billing
-- Wyświetlania reklam niespersonalizowanych (Google AdMob) użytkownikom bez premium
 
 NIE wykorzystujemy twoich informacji do:
 - Reklam spersonalizowanych bez twojej wyraźnej zgody
@@ -1082,9 +1041,6 @@ Google Sign-In (tylko do powiązania konta premium):
 - https://policies.google.com/privacy
 
 Google Play Billing (zakupy premium):
-- https://policies.google.com/privacy
-
-Google AdMob (reklamy niespersonalizowane dla użytkowników bez premium):
 - https://policies.google.com/privacy
 
 Google Firebase (analiza użytkowania i raporty awarii/Crashlytics, tylko jeśli zaakceptujesz analitykę; może przetwarzać identyfikator instalacji i twój adres IP):

@@ -11,7 +11,7 @@ class DictionaryService {
   static GameLanguage? _currentLanguage;
 
   // Versión del diccionario - incrementar cuando se actualice
-  static const String _dictionaryVersion = '6.1'; // 6.1 = limpieza ES: dígrafos corruptos ll→lll / rr→rrr (grullla→grulla, etc.)
+  static const String _dictionaryVersion = '6.3'; // 6.3 = ES con plurales y conjugaciones (650k) + TR con İ/I bien distinguidas. 6.2 = FR rehecho
 
   static Future<void> initialize() async {
     // Inicializar idioma por defecto

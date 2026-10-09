@@ -5,6 +5,7 @@ import { useSite } from '../useSite'
 import { pathFor, type GuideId } from '../routes'
 import { GAME_LANGUAGES, LETRIXA_PLAY_URL } from '../config'
 import { Breadcrumbs } from '../components/Shell'
+import { PromoSpotlight } from '../components/Promo'
 import { LetrixaBoard, PlayBadge } from '../components/Visuals'
 import { FaqList } from './shared'
 import { GuideCards } from './HomePage'
@@ -60,6 +61,8 @@ export function LetrixaPage() {
           </ul>
         </div>
       </section>
+
+      <PromoSpotlight />
 
       <section className="section">
         <div className="wrap">

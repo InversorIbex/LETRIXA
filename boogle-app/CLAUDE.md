@@ -5,7 +5,7 @@
 **LETRIXA** es un juego multijugador de busqueda de palabras en tablero (estilo Boggle) para Android. Los jugadores forman palabras conectando letras adyacentes en un tablero de NxN. Soporta tres modos principales: **multijugador en tiempo real**, **practica en solitario** y **reto diario** (estilo Wordle para palabras de 7 letras).
 
 - **Nombre del paquete**: `com.letrixa.app`
-- **Version**: 1.6.1+26
+- **Version**: 1.7.0+27
 - **Plataforma**: Android (iOS desactivado intencionalmente)
 - **Publico objetivo**: Jugadores de palabras multijugador, 7 idiomas soportados
 
@@ -510,11 +510,9 @@ flutter doctor -v
 
 ## Release Checklist (Play Store)
 
-### AdMob
-- IDs por defecto en `lib/app_config.dart` y `gradle.properties` son los de **TEST** de Google.
-- Para release: pasar IDs reales con `--dart-define=ADMOB_BANNER_ID=...`, `--dart-define=ADMOB_INTERSTITIAL_ID=...` y `-PADMOB_APP_ID=ca-app-pub-XXXX~YYYY`.
-- `AdService.initialize()` loggea si está en TEST o PROD para verificar.
-- `boogle-web/public/app-ads.txt` (no `ads.txt` — Android/iOS usa la spec de IAB para apps móviles) ya tiene el Publisher ID. Tras desplegar la web, comprobar https://www.letrixa.app/app-ads.txt y registrar el host como "developer website" en Play Console; AdMob lo rastrea desde ahí.
+### Publicidad
+- **Sin anuncios desde 1.7.0** (2026-10-09): se eliminó el SDK `google_mobile_ads` (AdService, ConsentService/UMP, BannerAdWidget) y los IDs de AdMob del manifest, gradle y `build.ps1`. En Play Console: "Contiene anuncios" = No.
+- Promoción: Premium gratis para todos hasta el 31-dic-2026 (`lib/services/premium_promo.dart`, misma fecha en `supabase/functions/_shared/premium.ts` y `boogle-web/src/site/config.ts`).
 
 ### Iconos y splash
 - Icono fuente: `assets/images/icono_launch.png` (1024x1024).
