@@ -3,9 +3,9 @@ import type { SiteContent } from '../types'
 export const id: SiteContent = {
   promo: {
     badge: 'IKLAN DIHAPUS',
-    strip: 'Sampai 31 Desember, semua orang dapat Premium gratis sepenuhnya.',
-    title: 'Selamat tinggal, iklan. Dan Premium gratis untuk semua.',
-    desc: 'LETRIXA kini tanpa iklan: tanpa banner, tanpa iklan di antara pertandingan. Dan sampai 31 Desember semua pemain — lama maupun baru — mendapat Premium gratis sepenuhnya, tanpa bayar dan tanpa daftar.',
+    strip: 'Bergabunglah sebelum 31 Desember dan dapatkan Premium gratis selamanya.',
+    title: 'Selamat tinggal, iklan. Dan Premium gratis selamanya.',
+    desc: 'LETRIXA kini tanpa iklan: tanpa banner, tanpa iklan di antara pertandingan. Dan semua yang bergabung sebelum 31 Desember — pemain lama maupun baru — mendapat Premium gratis selamanya, tanpa bayar dan tanpa daftar. Yang datang setelahnya harus membelinya.',
     points: ['Liga pribadi', 'Ruang hingga 10 pemain', 'Multiplayer tanpa batas', 'Nama tanpa sufiks', 'Bot eksklusif', 'Cadangan cloud'],
     cta: 'Unduh gratis di Google Play',
   },
@@ -85,7 +85,7 @@ export const id: SiteContent = {
       { title: 'Independen, dibuat di Spanyol', desc: 'LETRIXA dan LexiBlitz dirancang dan dikembangkan oleh pengembang independen di Ponferrada, Spanyol, dan diperbarui secara rutin.' },
     ],
     faq: [
-      { q: 'Apakah LETRIXA dan LexiBlitz gratis?', a: 'Ya. LETRIXA gratis di Google Play dan kini tanpa iklan; sampai 31 Desember semua pemain juga mendapat Premium gratis. LexiBlitz juga gratis dimainkan sepenuhnya.' },
+      { q: 'Apakah LETRIXA dan LexiBlitz gratis?', a: 'Ya. LETRIXA gratis di Google Play dan kini tanpa iklan; selain itu, yang bergabung sebelum 31 Desember mendapat Premium gratis selamanya. LexiBlitz juga gratis dimainkan sepenuhnya.' },
       { q: 'Bisakah dimainkan di iPhone atau komputer?', a: 'Belum. Untuk saat ini kedua game adalah aplikasi Android dan belum ada versi iOS.' },
       { q: 'Sebaiknya mulai dari game yang mana?', a: 'Kalau kamu suka mencari kata tersembunyi di dalam kotak huruf, mulailah dengan [LETRIXA](page:letrixa). Kalau lebih suka refleks cepat dan ronde singkat, coba LexiBlitz. Keduanya bisa dipakai untuk menantang teman.' },
       { q: 'Tersedia dalam bahasa apa saja?', a: 'LETRIXA punya 12 versi bahasa: Spanyol, Inggris (AS dan Inggris Raya), Prancis, Jerman, Italia, Portugis (Brasil dan Portugal), Belanda, Indonesia, Turki, dan Polandia. LexiBlitz tersedia dalam bahasa Spanyol, Inggris, Jerman, Prancis, Italia, Portugis, dan Turki.' },
@@ -133,12 +133,12 @@ export const id: SiteContent = {
       { title: 'Ketuk atau geser', desc: 'Pilih cara memilih huruf yang kamu suka, lengkap dengan efek suara, getaran, dan tombol petunjuk saat buntu.' },
     ],
     premiumTitle: 'Premium: sekali bayar, tanpa langganan',
-    premiumDesc: 'LETRIXA gratis dan tanpa iklan. Kalau ingin lebih, Premium adalah pembayaran sekali yang berlaku lima tahun. Harga di negaramu tampil di Google Play. Sampai 31 Desember, Premium gratis untuk semua.',
+    premiumDesc: 'LETRIXA gratis dan tanpa iklan. Kalau ingin lebih, Premium adalah pembayaran sekali yang berlaku lima tahun. Harga di negaramu tampil di Google Play. Yang bergabung sebelum 31 Desember mendapatkannya gratis selamanya.',
     premiumPoints: ['Multiplayer tanpa batas (gratis: 15 pertandingan per hari)', 'Ruang hingga 10 pemain', 'Buat liga pribadi', 'Bot eksklusif', 'Progres tersimpan di cloud'],
     languagesTitle: 'Main dalam 12 versi bahasa',
     languagesDesc: 'Setiap versi punya kamus dan sebaran huruf sendiri, sehingga papan terasa alami di setiap bahasa. Peringkatnya juga dipisahkan per bahasa.',
     faq: [
-      { q: 'Apakah LETRIXA gratis?', a: 'Ya. LETRIXA gratis diunduh dan dimainkan, tanpa iklan. Premium adalah pembayaran sekali yang opsional untuk membuka fitur tambahan selama lima tahun, dan sampai 31 Desember gratis untuk semua.' },
+      { q: 'Apakah LETRIXA gratis?', a: 'Ya. LETRIXA gratis diunduh dan dimainkan, tanpa iklan. Premium adalah pembayaran sekali yang opsional untuk membuka fitur tambahan selama lima tahun, tetapi yang bergabung sebelum 31 Desember mendapatkannya gratis selamanya.' },
       { q: 'Apakah saya perlu membuat akun?', a: 'Tidak. Kamu bisa langsung bermain. Akun hanya diperlukan untuk membeli Premium dan menyimpan progres di beberapa perangkat.' },
       { q: 'Apakah LETRIXA bisa dimainkan tanpa internet?', a: 'Latihan, mode bot, dan tantangan harian bisa dimainkan offline. Pertandingan 1 lawan 1, ruang, duel, dan peringkat butuh internet. Selengkapnya ada di panduan [game kata offline](page:offline).' },
       { q: 'Apakah ada versi iPhone?', a: 'Belum. Untuk saat ini LETRIXA hanya tersedia untuk Android, lewat Google Play.' },

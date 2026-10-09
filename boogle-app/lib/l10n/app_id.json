@@ -1198,10 +1198,10 @@
   "noAdsPromoTag": "BARU",
   "noAdsPromoTitle": "Selamat tinggal, iklan!",
   "noAdsPromoSubtitle": "LETRIXA kini tanpa iklan. Tanpa banner, tanpa iklan layar penuh: hanya kamu dan huruf-huruf.",
-  "noAdsPromoPremiumTitle": "Dan bukan cuma itu… kamu sekarang PREMIUM!",
-  "noAdsPromoPremiumDesc": "Sampai 31 Desember semua pemain mendapat Premium gratis sepenuhnya. Tanpa bayar dan tanpa daftar.",
-  "noAdsPromoDaysLeft": "Tinggal {n} hari",
-  "noAdsPromoLastDay": "Hari terakhir!",
+  "noAdsPromoPremiumTitle": "Dan bukan cuma itu… kamu PREMIUM selamanya!",
+  "noAdsPromoPremiumDesc": "Semua yang bergabung dengan LETRIXA sebelum 31 Desember mendapat Premium gratis selamanya. Tanpa bayar dan tanpa daftar. Kabari temanmu sebelum berakhir!",
+  "noAdsPromoDaysLeft": "Tinggal {n} hari untuk bergabung",
+  "noAdsPromoLastDay": "Hari terakhir untuk bergabung!",
   "noAdsPromoPerkLeagues": "Liga pribadi",
   "noAdsPromoPerkRooms": "Ruang 10 pemain",
   "noAdsPromoPerkName": "Nama sesukamu",
@@ -1210,9 +1210,7 @@
   "noAdsPromoPerkCloud": "Cadangan cloud",
   "noAdsPromoShare": "Bagikan ke teman",
   "noAdsPromoPlay": "Ayo main!",
-  "noAdsPromoShareMessage": "LETRIXA kini tanpa iklan dan sampai 31 Desember semua orang dapat Premium gratis! Liga pribadi, ruang 10 pemain, bot eksklusif… Unduh dan main bareng aku:",
-  "noAdsPromoShareSubject": "LETRIXA: tanpa iklan dan Premium gratis",
-  "premPromoBadge": "Premium gratis sampai 31 Desember",
-  "premPromoKeepTitle": "Mau tetap Premium setelahnya?",
-  "premPromoKeepDesc": "Sampai 31 Desember kamu sudah dapat semuanya gratis. Agar keuntungannya tetap ada setelahnya, kamu bisa jadi Premium dengan sekali bayar."
+  "noAdsPromoShareMessage": "LETRIXA kini tanpa iklan dan kalau kamu mengunduhnya sebelum 31 Desember, kamu dapat Premium gratis SELAMANYA! Liga pribadi, ruang 10 pemain, bot eksklusif… Unduh dan main bareng aku:",
+  "noAdsPromoShareSubject": "LETRIXA: tanpa iklan dan Premium gratis selamanya",
+  "premPromoBadge": "Premium gratis selamanya"
 }

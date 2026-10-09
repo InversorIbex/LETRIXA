@@ -234,9 +234,9 @@ class ScoreSyncService {
   // -------------------------------------------------------------------------
   // Helper
   // -------------------------------------------------------------------------
-  /// Ventajas premium: compra verificada o promoción hasta el 31-dic.
+  /// Ventajas premium: compra verificada o promoción de por vida.
   static Future<bool> isPremium() async {
-    if (PremiumPromo.isActive) return true;
+    if (PremiumPromo.grantsPremium) return true;
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('is_premium') ?? false;
   }

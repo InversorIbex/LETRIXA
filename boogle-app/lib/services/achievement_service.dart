@@ -1117,7 +1117,7 @@ class AchievementService {
     // Si es premium y hay sesión, sincronizar en background (no bloquea el
     // juego). El backup va ligado a la cuenta autenticada; uploadToCloud se
     // omite solo si no hay sesión.
-    if (PremiumPromo.isActive || prefs.getBool('is_premium') == true) {
+    if (PremiumPromo.grantsPremium || prefs.getBool('is_premium') == true) {
       unawaited(SyncService.uploadToCloud());
     }
   }

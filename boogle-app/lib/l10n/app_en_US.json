@@ -1197,10 +1197,10 @@
   "noAdsPromoTag": "NEW",
   "noAdsPromoTitle": "Goodbye, ads!",
   "noAdsPromoSubtitle": "LETRIXA no longer has ads. No banners, no pop-ups: just you and the letters.",
-  "noAdsPromoPremiumTitle": "And that's not all… you're now PREMIUM!",
-  "noAdsPromoPremiumDesc": "Until December 31 every player gets Premium completely free. No payment and no sign-up.",
-  "noAdsPromoDaysLeft": "{n} days left",
-  "noAdsPromoLastDay": "Last day!",
+  "noAdsPromoPremiumTitle": "And that's not all… you're PREMIUM for life!",
+  "noAdsPromoPremiumDesc": "Everyone who joins LETRIXA before December 31 gets Premium free forever. No payment and no sign-up. Tell your friends before it ends!",
+  "noAdsPromoDaysLeft": "{n} days left to join",
+  "noAdsPromoLastDay": "Last day to join!",
   "noAdsPromoPerkLeagues": "Private leagues",
   "noAdsPromoPerkRooms": "Rooms of 10",
   "noAdsPromoPerkName": "Pick your name",
@@ -1209,9 +1209,7 @@
   "noAdsPromoPerkCloud": "Cloud backup",
   "noAdsPromoShare": "Share with friends",
   "noAdsPromoPlay": "Let's play!",
-  "noAdsPromoShareMessage": "LETRIXA has dropped ads and until December 31 everyone gets Premium for free! Private leagues, rooms of 10, exclusive bots… Download it and play with me:",
-  "noAdsPromoShareSubject": "LETRIXA: no ads and free Premium",
-  "premPromoBadge": "Free Premium until December 31",
-  "premPromoKeepTitle": "Want to stay Premium afterwards?",
-  "premPromoKeepDesc": "Until December 31 you already have everything for free. To keep the perks afterwards, you can go Premium with a one-time payment."
+  "noAdsPromoShareMessage": "LETRIXA has dropped ads, and if you download it before December 31 you get Premium free FOREVER! Private leagues, rooms of 10, exclusive bots… Download it and play with me:",
+  "noAdsPromoShareSubject": "LETRIXA: no ads and free Premium for life",
+  "premPromoBadge": "Free Premium for life"
 }

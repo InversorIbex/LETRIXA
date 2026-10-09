@@ -1198,10 +1198,10 @@
   "noAdsPromoTag": "NIEUW",
   "noAdsPromoTitle": "Dag, advertenties!",
   "noAdsPromoSubtitle": "LETRIXA heeft geen advertenties meer. Geen banners, geen schermvullende reclame: alleen jij en de letters.",
-  "noAdsPromoPremiumTitle": "En dat is niet alles… je bent nu PREMIUM!",
-  "noAdsPromoPremiumDesc": "Tot 31 december is iedere speler helemaal gratis Premium. Zonder te betalen en zonder account.",
-  "noAdsPromoDaysLeft": "Nog {n} dagen",
-  "noAdsPromoLastDay": "Laatste dag!",
+  "noAdsPromoPremiumTitle": "En dat is niet alles… je bent voor altijd PREMIUM!",
+  "noAdsPromoPremiumDesc": "Iedereen die vóór 31 december bij LETRIXA komt, is voor altijd gratis Premium. Zonder te betalen en zonder account. Vertel het je vrienden voordat het voorbij is!",
+  "noAdsPromoDaysLeft": "Nog {n} dagen om mee te doen",
+  "noAdsPromoLastDay": "Laatste dag om mee te doen!",
   "noAdsPromoPerkLeagues": "Privécompetities",
   "noAdsPromoPerkRooms": "Kamers van 10",
   "noAdsPromoPerkName": "Kies je naam",
@@ -1210,9 +1210,7 @@
   "noAdsPromoPerkCloud": "Cloudback-up",
   "noAdsPromoShare": "Delen met vrienden",
   "noAdsPromoPlay": "Spelen maar!",
-  "noAdsPromoShareMessage": "LETRIXA heeft geen advertenties meer en tot 31 december is iedereen gratis Premium! Privécompetities, kamers van 10, exclusieve bots… Download het en speel met me:",
-  "noAdsPromoShareSubject": "LETRIXA: geen advertenties en gratis Premium",
-  "premPromoBadge": "Gratis Premium tot 31 december",
-  "premPromoKeepTitle": "Wil je daarna Premium blijven?",
-  "premPromoKeepDesc": "Tot 31 december heb je alles al gratis. Wil je de voordelen daarna houden, dan word je Premium met een eenmalige betaling."
+  "noAdsPromoShareMessage": "LETRIXA heeft geen advertenties meer en als je het vóór 31 december downloadt, ben je VOOR ALTIJD gratis Premium! Privécompetities, kamers van 10, exclusieve bots… Download het en speel met me:",
+  "noAdsPromoShareSubject": "LETRIXA: geen advertenties en voor altijd gratis Premium",
+  "premPromoBadge": "Voor altijd gratis Premium"
 }

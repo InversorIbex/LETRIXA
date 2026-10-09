@@ -1198,10 +1198,10 @@
   "noAdsPromoTag": "NOWOŚĆ",
   "noAdsPromoTitle": "Żegnajcie, reklamy!",
   "noAdsPromoSubtitle": "LETRIXA nie ma już reklam. Żadnych banerów ani reklam pełnoekranowych: tylko ty i litery.",
-  "noAdsPromoPremiumTitle": "To nie wszystko… teraz masz PREMIUM!",
-  "noAdsPromoPremiumDesc": "Do 31 grudnia wszyscy gracze mają Premium całkowicie za darmo. Bez płacenia i bez rejestracji.",
-  "noAdsPromoDaysLeft": "Zostało dni: {n}",
-  "noAdsPromoLastDay": "Ostatni dzień!",
+  "noAdsPromoPremiumTitle": "To nie wszystko… masz PREMIUM na zawsze!",
+  "noAdsPromoPremiumDesc": "Każdy, kto dołączy do LETRIXA przed 31 grudnia, ma Premium za darmo na zawsze. Bez płacenia i bez rejestracji. Powiedz znajomym, zanim się skończy!",
+  "noAdsPromoDaysLeft": "Zostało dni na dołączenie: {n}",
+  "noAdsPromoLastDay": "Ostatni dzień, żeby dołączyć!",
   "noAdsPromoPerkLeagues": "Prywatne ligi",
   "noAdsPromoPerkRooms": "Pokoje na 10",
   "noAdsPromoPerkName": "Własna nazwa",
@@ -1210,9 +1210,7 @@
   "noAdsPromoPerkCloud": "Kopia w chmurze",
   "noAdsPromoShare": "Udostępnij znajomym",
   "noAdsPromoPlay": "Gramy!",
-  "noAdsPromoShareMessage": "LETRIXA nie ma już reklam, a do 31 grudnia wszyscy mają Premium za darmo! Prywatne ligi, pokoje na 10, ekskluzywne boty… Pobierz i zagraj ze mną:",
-  "noAdsPromoShareSubject": "LETRIXA: bez reklam i Premium za darmo",
-  "premPromoBadge": "Premium za darmo do 31 grudnia",
-  "premPromoKeepTitle": "Chcesz zostać z Premium na dłużej?",
-  "premPromoKeepDesc": "Do 31 grudnia masz wszystko za darmo. Jeśli chcesz zachować korzyści później, możesz kupić Premium jednorazową płatnością."
+  "noAdsPromoShareMessage": "LETRIXA nie ma już reklam, a jeśli pobierzesz ją przed 31 grudnia, będziesz mieć Premium za darmo NA ZAWSZE! Prywatne ligi, pokoje na 10, ekskluzywne boty… Pobierz i zagraj ze mną:",
+  "noAdsPromoShareSubject": "LETRIXA: bez reklam i Premium za darmo na zawsze",
+  "premPromoBadge": "Premium za darmo na zawsze"
 }

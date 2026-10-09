@@ -59,10 +59,10 @@ class UpgradeService {
       // Google Play ya verificada (is_premium local = true tras
       // validate-google-play-receipt). Sin compra, vincular cuenta solo sirve
       // para sincronizar datos, pero el usuario sigue siendo free.
-      // Durante la promoción gratuita (hasta el 31-dic) cualquiera puede
-      // vincular su cuenta para la copia en la nube.
+      // Con el Premium de la promoción también se puede vincular la cuenta
+      // para la copia en la nube.
       final alreadyPremium =
-          PremiumPromo.isActive || (prefs.getBool('is_premium') ?? false);
+          PremiumPromo.grantsPremium || (prefs.getBool('is_premium') ?? false);
       if (!alreadyPremium) {
         return const UpgradeResult(success: false, error: 'requires_purchase');
       }
@@ -146,9 +146,9 @@ class UpgradeService {
   // -------------------------------------------------------------------------
   // Verificar si el usuario actual es premium
   // -------------------------------------------------------------------------
-  /// Ventajas premium: compra verificada o promoción hasta el 31-dic.
+  /// Ventajas premium: compra verificada o promoción de por vida.
   static Future<bool> isPremium() async {
-    if (PremiumPromo.isActive) return true;
+    if (PremiumPromo.grantsPremium) return true;
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('is_premium') ?? false;
   }
@@ -167,7 +167,7 @@ class UpgradeService {
       // Buscar el public_player vinculado a este auth_user_id
       final player = await _supabase
           .from('public_players')
-          .select('id, display_name, language, global_score, season_score, current_league, account_type')
+          .select('id, display_name, language, global_score, season_score, current_league, account_type, created_at')
           .eq('auth_user_id', user.id)
           .maybeSingle();
 
@@ -177,6 +177,8 @@ class UpgradeService {
       // 'premium' (que únicamente concede la compra verificada de Google Play).
       // Una cuenta vinculada sin compra sigue siendo free.
       final isPremiumVerified = player['account_type'] == 'premium';
+      // Premium de por vida de la promoción: alta anterior al corte.
+      await PremiumPromo.markIfJoinedBefore(player['created_at'] as String?);
 
       // Restaurar player_id y datos básicos
       await prefs.setString('player_id', player['id'] as String);

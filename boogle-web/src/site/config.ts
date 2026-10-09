@@ -14,8 +14,8 @@ export const LEXIBLITZ_IS_LIVE = true
 export const LEXIBLITZ_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lexiblitz.app'
 
 /**
- * Promoción "Publicidad eliminada": LETRIXA quita los anuncios y, hasta el
- * 31-dic-2026 (fin del día en España), todos los jugadores son Premium gratis.
+ * Promoción "Publicidad eliminada": LETRIXA quita los anuncios y quien entre
+ * antes del 1-ene-2027 (00:00 en España) es Premium gratis PARA SIEMPRE.
  * Misma fecha que la app (lib/services/premium_promo.dart) y las Edge Functions
  * (supabase/functions/_shared/premium.ts).
  *

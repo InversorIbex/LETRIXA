@@ -7277,25 +7277,25 @@ abstract class AppLocalizations {
   /// No description provided for @noAdsPromoPremiumTitle.
   ///
   /// In en_GB, this message translates to:
-  /// **'And that\'s not all… you\'re now PREMIUM!'**
+  /// **'And that\'s not all… you\'re PREMIUM for life!'**
   String get noAdsPromoPremiumTitle;
 
   /// No description provided for @noAdsPromoPremiumDesc.
   ///
   /// In en_GB, this message translates to:
-  /// **'Until 31 December every player gets Premium completely free. No payment and no sign-up.'**
+  /// **'Everyone who joins LETRIXA before 31 December gets Premium free forever. No payment and no sign-up. Tell your friends before it ends!'**
   String get noAdsPromoPremiumDesc;
 
   /// No description provided for @noAdsPromoDaysLeft.
   ///
   /// In en_GB, this message translates to:
-  /// **'{n} days left'**
+  /// **'{n} days left to join'**
   String get noAdsPromoDaysLeft;
 
   /// No description provided for @noAdsPromoLastDay.
   ///
   /// In en_GB, this message translates to:
-  /// **'Last day!'**
+  /// **'Last day to join!'**
   String get noAdsPromoLastDay;
 
   /// No description provided for @noAdsPromoPerkLeagues.
@@ -7349,32 +7349,20 @@ abstract class AppLocalizations {
   /// No description provided for @noAdsPromoShareMessage.
   ///
   /// In en_GB, this message translates to:
-  /// **'LETRIXA has dropped ads and until 31 December everyone gets Premium for free! Private leagues, rooms of 10, exclusive bots… Download it and play with me:'**
+  /// **'LETRIXA has dropped ads, and if you download it before 31 December you get Premium free FOREVER! Private leagues, rooms of 10, exclusive bots… Download it and play with me:'**
   String get noAdsPromoShareMessage;
 
   /// No description provided for @noAdsPromoShareSubject.
   ///
   /// In en_GB, this message translates to:
-  /// **'LETRIXA: no ads and free Premium'**
+  /// **'LETRIXA: no ads and free Premium for life'**
   String get noAdsPromoShareSubject;
 
   /// No description provided for @premPromoBadge.
   ///
   /// In en_GB, this message translates to:
-  /// **'Free Premium until 31 December'**
+  /// **'Free Premium for life'**
   String get premPromoBadge;
-
-  /// No description provided for @premPromoKeepTitle.
-  ///
-  /// In en_GB, this message translates to:
-  /// **'Want to stay Premium afterwards?'**
-  String get premPromoKeepTitle;
-
-  /// No description provided for @premPromoKeepDesc.
-  ///
-  /// In en_GB, this message translates to:
-  /// **'Until 31 December you already have everything for free. To keep the perks afterwards, you can go Premium with a one-time payment.'**
-  String get premPromoKeepDesc;
 }
 
 class _AppLocalizationsDelegate

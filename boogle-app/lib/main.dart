@@ -37,6 +37,7 @@ import 'utils/constants.dart';
 import 'utils/app_localizations.dart';
 import 'app_config.dart';
 import 'services/analytics_consent_service.dart';
+import 'services/premium_promo.dart';
 import 'services/matchmaking_service.dart';
 import 'services/reconnection_service.dart';
 import 'screens/premium_screen.dart';
@@ -137,6 +138,10 @@ void main() async {
   // En la primera instalación todavía no hay idioma elegido: se arranca en
   // inglés, que es el idioma franco hasta que el jugador elige el suyo en la
   // pantalla de selección (lo primero que ve).
+  // Premium de por vida de la promoción: se marca si la app se abre antes del
+  // corte. Antes de runApp para que AuthProvider.isPremium ya lo vea.
+  await PremiumPromo.init();
+
   final prefs = await SharedPreferences.getInstance();
   final storedLanguage = prefs.getString('player_language');
   final initialLocale = (storedLanguage == null || storedLanguage.isEmpty)

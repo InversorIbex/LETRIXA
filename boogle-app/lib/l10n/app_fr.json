@@ -1197,10 +1197,10 @@
   "noAdsPromoTag": "NOUVEAU",
   "noAdsPromoTitle": "Adieu la pub !",
   "noAdsPromoSubtitle": "LETRIXA n'a plus de publicité. Ni bannières ni pubs plein écran : juste toi et les lettres.",
-  "noAdsPromoPremiumTitle": "Et ce n'est pas tout… tu es maintenant PREMIUM !",
-  "noAdsPromoPremiumDesc": "Jusqu'au 31 décembre, tous les joueurs sont Premium entièrement gratuitement. Sans payer et sans inscription.",
-  "noAdsPromoDaysLeft": "Plus que {n} jours",
-  "noAdsPromoLastDay": "Dernier jour !",
+  "noAdsPromoPremiumTitle": "Et ce n'est pas tout… tu es PREMIUM à vie !",
+  "noAdsPromoPremiumDesc": "Tous ceux qui rejoignent LETRIXA avant le 31 décembre sont Premium gratuitement à vie. Sans payer et sans inscription. Préviens tes amis avant la fin !",
+  "noAdsPromoDaysLeft": "Plus que {n} jours pour en profiter",
+  "noAdsPromoLastDay": "Dernier jour pour en profiter !",
   "noAdsPromoPerkLeagues": "Ligues privées",
   "noAdsPromoPerkRooms": "Salles de 10",
   "noAdsPromoPerkName": "Nom au choix",
@@ -1209,9 +1209,7 @@
   "noAdsPromoPerkCloud": "Sauvegarde cloud",
   "noAdsPromoShare": "Partager avec mes amis",
   "noAdsPromoPlay": "On joue !",
-  "noAdsPromoShareMessage": "LETRIXA n'a plus de pub et jusqu'au 31 décembre tout le monde est Premium gratuitement ! Ligues privées, salles de 10, bots exclusifs… Télécharge-le et joue avec moi :",
-  "noAdsPromoShareSubject": "LETRIXA : sans pub et Premium gratuit",
-  "premPromoBadge": "Premium gratuit jusqu'au 31 décembre",
-  "premPromoKeepTitle": "Envie de rester Premium ensuite ?",
-  "premPromoKeepDesc": "Jusqu'au 31 décembre, tu as déjà tout gratuitement. Pour garder les avantages ensuite, tu peux passer Premium avec un paiement unique."
+  "noAdsPromoShareMessage": "LETRIXA n'a plus de pub et si tu le télécharges avant le 31 décembre tu seras Premium gratuitement À VIE ! Ligues privées, salles de 10, bots exclusifs… Télécharge-le et joue avec moi :",
+  "noAdsPromoShareSubject": "LETRIXA : sans pub et Premium gratuit à vie",
+  "premPromoBadge": "Premium gratuit à vie"
 }

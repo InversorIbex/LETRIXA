@@ -5,7 +5,7 @@
 **LETRIXA** es un juego multijugador de busqueda de palabras en tablero (estilo Boggle) para Android. Los jugadores forman palabras conectando letras adyacentes en un tablero de NxN. Soporta tres modos principales: **multijugador en tiempo real**, **practica en solitario** y **reto diario** (estilo Wordle para palabras de 7 letras).
 
 - **Nombre del paquete**: `com.letrixa.app`
-- **Version**: 1.7.0+27
+- **Version**: 1.7.1+28
 - **Plataforma**: Android (iOS desactivado intencionalmente)
 - **Publico objetivo**: Jugadores de palabras multijugador, 7 idiomas soportados
 
@@ -512,7 +512,7 @@ flutter doctor -v
 
 ### Publicidad
 - **Sin anuncios desde 1.7.0** (2026-10-09): se eliminó el SDK `google_mobile_ads` (AdService, ConsentService/UMP, BannerAdWidget) y los IDs de AdMob del manifest, gradle y `build.ps1`. En Play Console: "Contiene anuncios" = No.
-- Promoción: Premium gratis para todos hasta el 31-dic-2026 (`lib/services/premium_promo.dart`, misma fecha en `supabase/functions/_shared/premium.ts` y `boogle-web/src/site/config.ts`).
+- Promoción: quien entra antes del 1-ene-2027 (00:00 España) es Premium gratis PARA SIEMPRE; después hay que comprarlo. Cliente: `lib/services/premium_promo.dart` (marca local + `created_at` del servidor). Servidor: `supabase/functions/_shared/premium.ts` (por `created_at`). Web: `boogle-web/src/site/config.ts` (la franja se decide al construir).
 
 ### Iconos y splash
 - Icono fuente: `assets/images/icono_launch.png` (1024x1024).
