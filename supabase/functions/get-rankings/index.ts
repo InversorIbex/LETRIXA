@@ -39,8 +39,14 @@ serve(async (req) => {
         today.setHours(0, 0, 0, 0);
 
         if (endsAt <= today) {
-          await supabase.rpc("close_season_manually");
-          console.log("Season auto-closed:", activeSeason.id);
+          // rpc() no lanza: devuelve { error }. Antes se ignoraba y el cierre
+          // fallaba en silencio durante semanas (ver migración 049).
+          const { data: msg, error: closeErr } = await supabase.rpc("close_season_manually");
+          if (closeErr) {
+            console.error("Season auto-close FAILED:", activeSeason.id, closeErr);
+          } else {
+            console.log("Season auto-close:", activeSeason.id, msg);
+          }
         }
       }
     } catch (seasonErr) {

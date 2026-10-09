@@ -31,3 +31,23 @@ jobs:
             exit 1
           fi
           echo "✅ Limpieza completada"
+
+      # Cierre de temporada: no depende de que alguien abra los rankings y, si
+      # la RPC falla, el workflow sale en rojo (antes fallaba en silencio
+      # semanas enteras, ver migración 049). Si no toca cerrar, devuelve
+      # "No hay temporada activa que haya terminado aún".
+      - name: Cerrar temporada vencida
+        run: |
+          response=$(curl -sS -w "\n%{http_code}" -X POST \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/close_season_manually" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          body=$(echo "$response" | head -n -1)
+          status=$(echo "$response" | tail -n 1)
+          echo "HTTP $status — $body"
+          if [ "${status:0:1}" != "2" ]; then
+            echo "❌ Error cerrando temporada"
+            exit 1
+          fi
