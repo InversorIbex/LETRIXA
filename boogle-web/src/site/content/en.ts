@@ -108,8 +108,8 @@ export const en: SiteContent = {
   },
 
   letrixa: {
-    title: 'LETRIXA: Free Multiplayer Word Game for Android',
-    description: 'Link letters to find words on a 4×4 to 6×6 board. Real-time 1v1 with ELO, rooms with friends, 17 bots and a daily word challenge. Free on Android.',
+    title: 'LETRIXA: Free Word Game – Make Words from Letters Online',
+    description: 'Make words from letters on 4×4 to 6×6 boards, like a word search against the clock. Real-time 1v1 with ELO, rooms with friends, 17 bots and a word of the day.',
     eyebrow: 'Free word game for Android',
     h1: 'LETRIXA: the Boggle-style word game you play with friends',
     lead: 'Connect neighboring letters to form words before the clock runs out. Train alone or against bots, climb the ELO ladder in real-time 1v1 matches and keep your streak alive with a new 7-letter word every day.',
@@ -364,12 +364,12 @@ export const en: SiteContent = {
     },
 
     daily: {
-      title: 'Daily Word Challenge: Guess the 7-Letter Word | LETRIXA',
-      description: 'A new 7-letter word every day, five attempts and the same puzzle for everyone in your language. Keep your streak and climb the season ranking.',
+      title: 'Word of the Day: a 7-Letter Wordle-Style Game | LETRIXA',
+      description: 'Guess the 7-letter word of the day in five tries, Wordle-style. The same word for everyone in your language, with daily streaks and a season ranking. Free.',
       crumb: 'Daily challenge',
       card: { title: 'The daily word challenge', desc: 'One 7-letter word a day, five attempts and a season ranking.' },
       eyebrow: 'One word a day',
-      h1: 'Daily word challenge: find the 7-letter word',
+      h1: 'Word of the day: guess the 7-letter word, Wordle-style',
       lead: 'Every day LETRIXA hides one 7-letter word. You get five attempts to find it, and the faster you do, the more points you earn. It takes a few minutes, and it’s the same word for every player in your language.',
       sections: [
         {
@@ -425,6 +425,7 @@ export const en: SiteContent = {
         { q: 'Can I play the daily challenge offline?', a: 'Yes. The word lists are built into the app, so the challenge works without a connection. See what else you can [play offline](page:offline).' },
         { q: 'Can I play the same challenge twice?', a: 'No. Each daily challenge can only be played once, so everyone competes on equal terms.' },
       ],
+      note: 'Wordle is a registered trademark of The New York Times Company. LETRIXA is an independent game and is not affiliated with or endorsed by it.',
     },
 
     offline: {
@@ -483,6 +484,77 @@ export const en: SiteContent = {
         { q: 'Is my progress saved when I play offline?', a: 'Yes. Your statistics and achievements are stored on your phone. With Premium they’re also backed up to the cloud.' },
         { q: 'Is offline play free?', a: 'Yes. Practice, bots and the daily challenge are free; only some exclusive bots require Premium.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Free Crossword, Word Wheel & Anagram Games for Android',
+      description: 'Crosswords with a letter wheel, anagrams, word search and a word of the day: which free word game to pick on Android, with no ads and no internet needed.',
+      crumb: 'Crosswords & word wheel',
+      card: { title: 'Crosswords, word wheel and anagrams', desc: 'Which game to pick if you love crosswords, word searches, anagrams or the word of the day.' },
+      eyebrow: 'Free word games',
+      h1: 'Crosswords, word wheel and other free word games',
+      lead: 'If you love crosswords, word searches or guessing the word of the day, here is which of our games fits each one. They are all free on Android, and Wexel and LETRIXA work offline.',
+      sections: [
+        {
+          id: 'crosswords',
+          h2: 'Free crosswords with a letter wheel',
+          body: [
+            'In [Wexel](wexel:crosswords) every level is a small crossword of five to eight interlocking words. There are no clues: the hint is a wheel of six or seven letters, and every word in the grid is built from them. Swipe from letter to letter and, if the word is in the grid, it fills in.',
+            'There are **450 crosswords** in English across 45 worlds (700 in Spanish), with no timer and no ads. Every tenth level is a golden one, and words the grid doesn’t ask for count as extras.',
+          ],
+        },
+        {
+          id: 'word-wheel',
+          h2: 'Word wheel games: more than crosswords',
+          body: [
+            'The wheel does more than that. Wexel also has **the growing wheel**, which starts with four letters and gains one each time you find all its words, and [the Forge](wexel:forge), a roguelike wheel where you choose which letters go in and every word scores by its letters.',
+            'And if you want to compete, Wexel’s duels put two players on the same crossword: each word belongs to whoever makes it first.',
+          ],
+        },
+        {
+          id: 'word-search',
+          h2: 'If you like word searches: hunt for words on a board',
+          body: [
+            'In a word search the words hide in straight lines. In [LETRIXA](page:letrixa) the board is 4×4 to 6×6 and words are made by linking neighboring letters in any direction, diagonals and turns included, so there are always more than you think. It is a [Boggle-style word game](page:howToPlay), against the clock and against other people.',
+          ],
+        },
+        {
+          id: 'anagrams',
+          h2: 'Anagrams: making words from letters',
+          body: [
+            'If you love squeezing every possible word out of a handful of letters, both games are for you. In Wexel every wheel hides several words at once: PAINTER gives you PINT, NEAT or RAIN. In LETRIXA long words are worth far more than short ones, so it pays to look for prefixes and endings.',
+          ],
+        },
+        {
+          id: 'word-of-the-day',
+          h2: 'The 7-letter word of the day, Wordle-style',
+          body: [
+            'Both have a daily challenge built on the same idea: one seven-letter word and five tries, with color hints that tell you which letters are in the right place. In [LETRIXA](page:daily) it is the same word for everyone playing in your language and it adds to a season ranking; in [Wexel](wexel:daily) you find it on a wheel of twelve letters.',
+          ],
+        },
+        {
+          id: 'which-one',
+          h2: 'Which game should I pick?',
+          table: {
+            head: ['If you like…', 'Try'],
+            rows: [
+              ['Crosswords', 'Wexel'],
+              ['Word wheels and anagrams', 'Wexel'],
+              ['Word searches and hunting for words', 'LETRIXA'],
+              ['Real-time 1v1 competition', 'LETRIXA'],
+              ['The word of the day', 'Wexel and LETRIXA'],
+              ['Fast games that test your reflexes', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Are these crosswords with clues?', a: 'No. In Wexel the only hint is the letter wheel: every word in the crossword is built from its letters. That is why each level takes a couple of minutes and you never need to know obscure synonyms.' },
+        { q: 'Are they free and ad-free?', a: 'Yes. Wexel has no ads and no purchases, and LETRIXA no longer has ads. Both are free to download on Google Play.' },
+        { q: 'Can I play offline?', a: 'Yes. Wexel’s crosswords and daily challenge, and LETRIXA’s solo mode, bots and daily challenge all work without a connection. See what else you can [play offline](page:offline).' },
+        { q: 'Which languages are they in?', a: 'Wexel is available in English (US and UK), Spanish, Portuguese, French and Italian. LETRIXA has 12 language versions, including German, Dutch, Indonesian, Turkish and Polish.' },
+      ],
+      note: 'Boggle is a registered trademark of Hasbro and Wordle of The New York Times Company. Wexel and LETRIXA are independent games, unrelated to either.',
     },
   },
 }

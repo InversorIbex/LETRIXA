@@ -108,8 +108,8 @@ export const tr: SiteContent = {
   },
 
   letrixa: {
-    title: 'LETRIXA: Android için ücretsiz çok oyunculu kelime oyunu',
-    description: '4×4’ten 6×6’ya tahtalarda harfleri birleştirip kelime bul. ELO’lu 1’e 1 maçlar, arkadaşlarla odalar, 17 bot ve günlük meydan okuma. Android’de ücretsiz.',
+    title: 'LETRIXA: harflerden kelime türetme oyunu, ücretsiz',
+    description: 'Harflerden kelime türet: 4×4’ten 6×6’ya tahtalarda, zamana karşı bir kelime avı. ELO’lu 1’e 1 maçlar, arkadaşlarla odalar, 17 bot ve günün kelimesi. Ücretsiz.',
     eyebrow: 'Android için ücretsiz kelime oyunu',
     h1: 'LETRIXA: arkadaşlarınla oynayacağın Boggle tarzı kelime oyunu',
     lead: 'Süre bitmeden yan yana duran harfleri birleştirip kelimeler oluştur. Tek başına ya da botlara karşı antrenman yap, gerçek zamanlı 1’e 1 maçlarla ELO sıralamasında yüksel ve her gün yeni bir 7 harfli kelimeyle serini sürdür.',
@@ -364,12 +364,12 @@ export const tr: SiteContent = {
     },
 
     daily: {
-      title: 'Günlük kelime bulmacası: 7 harfli kelimeyi bul | LETRIXA',
-      description: 'Her gün yeni bir 7 harfli kelime, beş deneme ve senin dilindeki herkes için aynı bulmaca. Serini koru ve sezon sıralamasında yüksel.',
+      title: 'Günün kelimesi: 7 harfli, Wordle tarzı bulmaca | LETRIXA',
+      description: 'Günün 7 harfli kelimesini beş denemede bul, Wordle tarzında. Senin dilindeki herkes için aynı kelime; günlük seri ve sezon sıralaması var. Ücretsiz.',
       crumb: 'Günlük bulmaca',
       card: { title: 'Günlük kelime bulmacası', desc: 'Günde bir 7 harfli kelime, beş deneme ve sezon sıralaması.' },
       eyebrow: 'Günde bir kelime',
-      h1: 'Günlük kelime bulmacası: 7 harfli kelimeyi bul',
+      h1: 'Günün kelimesi: 7 harfli kelimeyi Wordle tarzında bul',
       lead: 'LETRIXA her gün 7 harfli bir kelime saklar. Onu bulmak için beş denemen var ve ne kadar hızlı olursan o kadar çok puan kazanırsın. Birkaç dakikanı alır ve senin dilinde oynayan herkes için kelime aynıdır.',
       sections: [
         {
@@ -425,6 +425,7 @@ export const tr: SiteContent = {
         { q: 'Günlük bulmacayı internetsiz oynayabilir miyim?', a: 'Evet. Kelime listeleri uygulamanın içinde olduğu için bulmaca bağlantı olmadan da çalışır. [İnternetsiz oynayabileceğin](page:offline) diğer modlara da göz at.' },
         { q: 'Günün bulmacasını tekrar oynayabilir miyim?', a: 'Hayır. Her günlük bulmaca yalnızca bir kez oynanabilir; böylece herkes eşit şartlarda yarışır.' },
       ],
+      note: 'Wordle, The New York Times Company’nin tescilli markasıdır. LETRIXA bağımsız bir oyundur ve bu şirketle bağlantılı değildir.',
     },
 
     offline: {
@@ -483,6 +484,76 @@ export const tr: SiteContent = {
         { q: 'Çevrimdışı oynarken ilerlemem kaydedilir mi?', a: 'Evet. İstatistiklerin ve başarımların telefonuna kaydedilir. Premium ile ayrıca buluta yedeklenir.' },
         { q: 'Çevrimdışı oynamak ücretsiz mi?', a: 'Evet. Antrenman, botlar ve günlük bulmaca ücretsizdir; yalnızca bazı özel botlar Premium gerektirir.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Çengel bulmaca, harf çarkı ve anagram: ücretsiz oyunlar',
+      description: 'Harf çarkıyla çengel bulmaca, anagram, kelime avı ve günün kelimesi: Android için hangi ücretsiz kelime oyununu seçmeli? Reklamsız ve internetsiz.',
+      crumb: 'Çengel bulmaca ve harf çarkı',
+      card: { title: 'Çengel bulmaca, harf çarkı ve anagram', desc: 'Çengel bulmaca, kelime avı, anagram ya da günün kelimesini seviyorsan hangi oyunu seçmelisin.' },
+      eyebrow: 'Ücretsiz kelime oyunları',
+      h1: 'Çengel bulmaca, harf çarkı ve diğer ücretsiz kelime oyunları',
+      lead: 'Çengel bulmaca, kelime avı ya da günün kelimesini tahmin etmeyi seviyorsan, hangi oyunumuzun neye uygun olduğunu burada bulabilirsin. Hepsi Android’de ücretsiz; Wexel ve LETRIXA internetsiz de oynanır.',
+      sections: [
+        {
+          id: 'cengel-bulmaca',
+          h2: 'Harf çarkıyla ücretsiz çengel bulmaca',
+          body: [
+            '[Wexel](wexel:crosswords)’de her seviye, birbirini kesen beş ila sekiz kelimelik küçük bir çengel bulmaca. Soru yok: ipucu altı ya da yedi harflik bir çark ve bulmacadaki bütün kelimeler bu harflerle kuruluyor. Parmağını harften harfe kaydır; kelime tablodaysa kendiliğinden yerleşir.',
+            '**700’e kadar bulmaca** var (İngilizcede 450), süre ve reklam yok. Wexel İngilizce, İspanyolca, Portekizce, Fransızca ve İtalyanca oynanıyor; henüz Türkçe değil.',
+          ],
+        },
+        {
+          id: 'harf-carki',
+          h2: 'Harf çarkı oyunları: bulmacadan fazlası',
+          body: [
+            'Çark bununla bitmiyor. Wexel’de ayrıca dört harfle başlayıp tüm kelimelerini bulduğunda bir harf daha kazanan **büyüyen çark** ve harfleri kendin seçtiğin, her kelimenin harflerine göre puan aldığı roguelike bir çark olan [The Forge](wexel:forge) var.',
+          ],
+        },
+        {
+          id: 'kelime-avi',
+          h2: 'Kelime avını seviyorsan: tahtada kelime ara',
+          body: [
+            'Kelime avında kelimeler düz çizgiler halinde saklanır. [LETRIXA](page:letrixa)’da tahta 4×4’ten 6×6’ya kadar ve kelimeler komşu harfleri her yönde, çapraz ve köşe dönerek birleştirerek kurulur; yani her zaman sandığından fazla kelime vardır. Zamana ve başka oyunculara karşı oynanan, Türkçe sözlüklü [Boggle benzeri bir kelime oyunu](page:howToPlay).',
+          ],
+        },
+        {
+          id: 'anagram',
+          h2: 'Anagram: harflerden kelime türetmek',
+          body: [
+            'Bir avuç harften çıkabilecek tüm kelimeleri bulmayı seviyorsan iki oyun da sana göre. LETRIXA’da uzun kelimeler kısa olanlardan çok daha fazla puan getirir; bu yüzden ekleri ve kökleri aramak işe yarar. Wexel’de ise her çark aynı anda birkaç kelime saklar.',
+          ],
+        },
+        {
+          id: 'gunun-kelimesi',
+          h2: 'Wordle tarzında 7 harfli günün kelimesi',
+          body: [
+            'İkisinde de aynı fikre dayanan bir günlük meydan okuma var: yedi harfli bir kelime ve beş deneme; renkli ipuçları hangi harfin doğru yerde olduğunu gösterir. [LETRIXA](page:daily)’da kelime senin dilinde oynayan herkes için aynıdır ve sezon sıralamasına eklenir; [Wexel](wexel:daily)’de ise onu on iki harflik bir çarkta ararsın.',
+          ],
+        },
+        {
+          id: 'hangisi',
+          h2: 'Hangi oyunu seçmeliyim?',
+          table: {
+            head: ['Şunu seviyorsan…', 'Dene'],
+            rows: [
+              ['Çengel bulmaca', 'Wexel (İngilizce)'],
+              ['Harf çarkları ve anagramlar', 'Wexel'],
+              ['Kelime avı', 'LETRIXA'],
+              ['Gerçek zamanlı 1’e 1 maçlar', 'LETRIXA'],
+              ['Türkçe günün kelimesi', 'LETRIXA'],
+              ['Refleks isteyen hızlı turlar', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Bulmacalarda soru var mı?', a: 'Hayır. Wexel’de tek ipucu harf çarkı: bulmacadaki bütün kelimeler onun harfleriyle kuruluyor. Bu yüzden her seviye birkaç dakika sürüyor.' },
+        { q: 'Wexel Türkçe mi?', a: 'Henüz değil. Wexel İngilizce, İspanyolca, Portekizce, Fransızca ve İtalyanca. Türkçe oynamak istiyorsan Türkçe sözlüklü [LETRIXA](page:letrixa) doğru seçim.' },
+        { q: 'Ücretsiz ve reklamsız mı?', a: 'Evet. Wexel’de reklam da satın alma da yok; LETRIXA’da da artık reklam yok. İkisi de Google Play’de ücretsiz.' },
+        { q: 'İnternetsiz oynanır mı?', a: 'Evet. Wexel’in bulmacaları ve günlük meydan okuması, LETRIXA’nın tek kişilik modu, botları ve günlük meydan okuması bağlantı olmadan çalışır. Daha fazlası için: [internetsiz kelime oyunu](page:offline).' },
+      ],
+      note: 'Boggle, Hasbro’nun; Wordle ise The New York Times Company’nin tescilli markasıdır. Wexel ve LETRIXA bağımsız oyunlardır ve ikisiyle de bağlantılı değildir.',
     },
   },
 }

@@ -653,6 +653,8 @@ body.site::after { content: none; }
 .g-hero__visual { display: flex; align-items: center; justify-content: center; }
 .g-hero__visual--howToPlay,
 .g-hero__visual--daily { padding: clamp(28px, 4vw, 44px); border-radius: 28px; background: var(--night-bg); }
+.g-hero__visual--wordPuzzles { padding: clamp(24px, 4vw, 40px); border-radius: 28px; background: var(--wx-night-bg); }
+.cta-band--wx { background: var(--wx-night-bg); }
 @media (max-width: 860px) { .g-hero__grid { grid-template-columns: 1fr; } }
 
 .g-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; padding-block: clamp(40px, 6vw, 64px) clamp(56px, 8vw, 88px); }

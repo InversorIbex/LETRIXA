@@ -97,8 +97,9 @@ export function jsonLd(page: PageId, lang: Lang): object {
       ],
     }
   } else {
-    webPage.about = page === 'letrixa' || isGuide(page) ? { '@id': APP_ID } : undefined
-    const trail: PageId[] = page === 'letrixa' || !isGuide(page) ? ['home', page] : ['home', 'letrixa', page]
+    webPage.about = page === 'letrixa' || (isGuide(page) && page !== 'wordPuzzles') ? { '@id': APP_ID } : undefined
+    // La página de crucigramas cuelga de la home, no de LETRIXA: habla sobre todo de Wexel.
+    const trail: PageId[] = page === 'letrixa' || page === 'wordPuzzles' || !isGuide(page) ? ['home', page] : ['home', 'letrixa', page]
     graph.push({
       '@type': 'BreadcrumbList',
       '@id': `${url}#breadcrumb`,

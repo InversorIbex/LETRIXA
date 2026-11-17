@@ -125,6 +125,9 @@ export function auditContent(): string[] {
     for (const m of raw.matchAll(/\]\(page:([a-zA-Z]+)\)/g)) {
       if (!ALL_PAGES.includes(m[1] as PageId)) problems.push(`enlace a página inexistente "${m[1]}" en ${lang}`)
     }
+    for (const m of raw.matchAll(/\]\(wexel:([a-zA-Z]+)\)/g)) {
+      if (!['home', 'crosswords', 'daily', 'forge'].includes(m[1])) problems.push(`enlace a Wexel inexistente "${m[1]}" en ${lang}`)
+    }
   }
   return problems
 }

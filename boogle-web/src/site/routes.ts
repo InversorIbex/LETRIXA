@@ -31,8 +31,16 @@ export const LANG_META: Record<Lang, { name: string; htmlLang: string; ogLocale:
   pl: { name: 'Polski', htmlLang: 'pl', ogLocale: 'pl_PL' },
 }
 
-export const GUIDE_IDS = ['howToPlay', 'friends', 'competitive', 'daily', 'offline'] as const
+export const GUIDE_IDS = ['howToPlay', 'friends', 'competitive', 'daily', 'offline', 'wordPuzzles'] as const
 export type GuideId = (typeof GUIDE_IDS)[number]
+
+/**
+ * Guías de LETRIXA propiamente dichas. 'wordPuzzles' es otra cosa: una página
+ * para quien busca crucigramas, rueda de letras, sopa de letras o anagramas, que
+ * le dice qué juego de los nuestros encaja (sobre todo Wexel). Vive aquí porque
+ * letrixa.app es el dominio con autoridad, pero no sale en "Aprende LETRIXA".
+ */
+export const LETRIXA_GUIDE_IDS: GuideId[] = GUIDE_IDS.filter((g) => g !== 'wordPuzzles')
 
 export const LEGAL_IDS = ['privacy', 'terms', 'deleteAccount'] as const
 export type LegalId = (typeof LEGAL_IDS)[number]
@@ -92,6 +100,18 @@ const GUIDE_SLUGS: Record<GuideId, Record<Lang, string>> = {
     id: 'tantangan-kata-harian',
     tr: 'gunluk-kelime-bulmacasi',
     pl: 'codzienne-wyzwanie-slowne',
+  },
+  wordPuzzles: {
+    en: 'crossword-and-word-wheel-games',
+    es: 'crucigramas-y-rueda-de-letras',
+    fr: 'mots-croises-et-roue-de-lettres',
+    de: 'kreuzwortraetsel-und-buchstabenrad',
+    it: 'cruciverba-e-ruota-di-lettere',
+    pt: 'palavras-cruzadas-e-roda-de-letras',
+    nl: 'kruiswoordpuzzels-en-letterwiel',
+    id: 'teka-teki-silang-dan-roda-huruf',
+    tr: 'bulmaca-ve-harf-carki-oyunlari',
+    pl: 'krzyzowki-i-kolo-liter',
   },
   offline: {
     en: 'offline-word-game',

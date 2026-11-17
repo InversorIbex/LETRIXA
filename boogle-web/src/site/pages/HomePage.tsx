@@ -1,8 +1,8 @@
-import { ArrowRight, BookOpen, CalendarDays, CircleHelp, Grid3x3, Hammer, Layers, Sparkles, Swords, Users, WifiOff } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, CircleHelp, Grid3x3, Hammer, Layers, Puzzle, Sparkles, Swords, Users, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { RichText } from '../context'
 import { useSite } from '../useSite'
-import { GUIDE_IDS, WEXEL_GUIDES, lexiblitzPath, pathFor, wexelUrl, type GuideId, type WexelGuide } from '../routes'
+import { LETRIXA_GUIDE_IDS, WEXEL_GUIDES, lexiblitzPath, pathFor, wexelUrl, type GuideId, type WexelGuide } from '../routes'
 import { LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL, WEXEL_PLAY_URL } from '../config'
 import { LetrixaBoard, LexiDemo, PlayBadge, WexelArt } from '../components/Visuals'
 import { FaqList } from './shared'
@@ -14,10 +14,11 @@ const GUIDE_ICONS: Record<GuideId, ReactNode> = {
   competitive: <Swords size={22} />,
   daily: <CalendarDays size={22} />,
   offline: <WifiOff size={22} />,
+  wordPuzzles: <Puzzle size={22} />,
 }
 
 /** Tarjetas-enlace a las guías. El título es el texto del enlace: descriptivo, no "leer más". */
-export function GuideCards({ ids = [...GUIDE_IDS] }: { ids?: GuideId[] }) {
+export function GuideCards({ ids = [...LETRIXA_GUIDE_IDS] }: { ids?: GuideId[] }) {
   const { c, lang } = useSite()
   return (
     <ul className="cards">
@@ -67,11 +68,23 @@ const WEXEL_ICONS: Record<WexelGuide, ReactNode> = {
   forge: <Hammer size={22} />,
 }
 
-/** Tarjetas de Wexel: sus guías viven en su propia web (wexelwordgame.app). */
+/**
+ * Tarjetas de Wexel: sus guías viven en su propia web (wexelwordgame.app). La
+ * primera es la página de crucigramas y rueda de letras de letrixa.app.
+ */
 function WexelCards() {
   const { c, lang } = useSite()
+  const hub = c.guides.wordPuzzles.card
   return (
     <ul className="cards">
+      <li>
+        <a className="card-link card-link--wx" href={pathFor('wordPuzzles', lang)}>
+          <span className="card-link__icon"><Puzzle size={22} /></span>
+          <span className="card-link__title">{hub.title}</span>
+          <span className="card-link__desc">{hub.desc}</span>
+          <ArrowRight className="card-link__arrow" size={18} aria-hidden="true" />
+        </a>
+      </li>
       {WEXEL_GUIDES.map((id, i) => (
         <li key={id}>
           <a className="card-link card-link--wx" href={wexelUrl(lang, id)}>
