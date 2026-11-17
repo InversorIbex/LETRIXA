@@ -21,6 +21,7 @@ export const de: SiteContent = {
     joinWaitlist: 'Auf die Warteliste',
     statusFree: 'Kostenlos bei Google Play',
     statusBeta: 'Geschlossener Test',
+    statusNew: 'Neu',
     breadcrumbHome: 'Startseite',
     onThisPage: 'Auf dieser Seite',
     faqTitle: 'Häufige Fragen',
@@ -45,11 +46,17 @@ export const de: SiteContent = {
   },
 
   home: {
-    title: 'Kostenlose Wortspiele online | LETRIXA und LexiBlitz',
-    description: 'Zwei kostenlose Wortspiele für Android: LETRIXA, das Buchstabenbrett im Boggle-Stil mit Duellen und ELO, und LexiBlitz mit schnellen Runden und verbotenen Buchstaben.',
+    title: 'Kostenlose Kreuzworträtsel & Wortspiele | Wexel & LETRIXA',
+    description: 'Kostenlose Wortspiele für Android: Wexel, Kreuzworträtsel mit Buchstabenrad und Tagesrätsel; LETRIXA, Buchstabenbrett im Boggle-Stil mit Duellen; und LexiBlitz.',
     eyebrow: 'Wortspiele · Android',
-    h1: 'Kostenlose Wortspiele zum Online-Spielen',
-    lead: 'Zwei Spiele, zwei Arten, mit Wörtern zu spielen. LETRIXA ist ein Buchstabenbrett im Boggle-Stil mit 1-gegen-1-Partien in Echtzeit, Räumen mit Freunden und einer täglichen Herausforderung. Bei LexiBlitz zählt Tempo: Pflichtbuchstaben, verbotene Buchstaben und eine gnadenlose Uhr.',
+    h1: 'Kostenlose Kreuzworträtsel und Wortspiele',
+    lead: 'Drei Spiele, drei Arten, mit Wörtern zu spielen. Wexel ist unser Kreuzworträtsel-Spiel: Verbinde die Buchstaben eines Rads und fülle das Rätsel aus – ohne Werbung und ohne Internet. LETRIXA ist ein Buchstabenbrett im Boggle-Stil mit 1-gegen-1-Partien in Echtzeit. LexiBlitz ist pures Tempo: Pflichtbuchstaben, verbotene Buchstaben und eine Uhr, die nicht wartet.',
+    wexel: {
+      kind: 'Kreuzworträtsel',
+      tagline: 'Wisch über das Rad. Füll das Kreuzworträtsel.',
+      desc: 'Verbinde die Buchstaben eines Rads mit sechs oder sieben Buchstaben zu Wörtern und löse kleine Kreuzworträtsel. Keine Fragen, keine Uhr: Der Hinweis ist das Rad selbst. Kostenlos, ohne Werbung und ohne Internet.',
+      points: ['Bis zu 700 kostenlose Kreuzworträtsel', 'Tagesrätsel: ein Wort mit 7 Buchstaben in 5 Versuchen', 'The Forge (Roguelike), 1-gegen-1-Duelle mit ELO und Räume mit Freunden', 'Auf Englisch, Spanisch, Portugiesisch, Französisch und Italienisch'],
+    },
     letrixa: {
       tagline: 'Finde Wörter auf dem Brett. Schlag deine Freunde.',
       desc: 'Verbinde benachbarte Buchstaben zu Wörtern, bevor die Zeit abläuft – allein, gegen 17 Bots oder gegen echte Spieler, in 12 Sprachversionen.',
@@ -61,18 +68,23 @@ export const de: SiteContent = {
       points: ['300 Kampagnenlevel', 'Echtzeit-Arena und tägliche Turniere', '7 Sprachen, jede mit eigenem Wörterbuch'],
     },
     compareTitle: 'Welches Wortspiel passt zu dir?',
-    compareLead: 'Beide sind kostenlos. Der Unterschied liegt im Tempo und in der Art der Herausforderung.',
+    compareLead: 'Alle drei sind kostenlos. Der Unterschied liegt im Tempo und in der Art der Herausforderung.',
     compareRows: [
-      { label: 'Spielprinzip', letrixa: 'Benachbarte Buchstaben auf einem 4×4-, 5×5- oder 6×6-Brett verbinden', lexiblitz: 'Wörter tippen, die die Buchstabenregeln der Runde erfüllen' },
-      { label: 'Tempo', letrixa: '1 bis 2 Minuten pro Brett oder ganz ohne Uhr', lexiblitz: 'Runden von wenigen Sekunden; schnelle Wörter zählen doppelt' },
-      { label: 'Mit anderen', letrixa: 'Gewertetes 1 gegen 1, Räume mit Freunden und Duelle per Link', lexiblitz: 'Echtzeit-Arena, private Räume und rundenbasierte Duelle' },
-      { label: 'Tägliche Herausforderung', letrixa: 'Ein Wort mit 7 Buchstaben in 5 Versuchen finden', lexiblitz: 'Dasselbe Rätsel für alle, mit Serie' },
-      { label: 'Sprachen', letrixa: '12 Sprachversionen', lexiblitz: '7 Sprachen' },
+      { label: 'Spielprinzip', letrixa: 'Benachbarte Buchstaben auf einem 4×4-, 5×5- oder 6×6-Brett verbinden', lexiblitz: 'Wörter tippen, die die Buchstabenregeln der Runde erfüllen', wexel: 'Du wischst über ein Buchstabenrad und füllst ein Kreuzworträtsel' },
+      { label: 'Tempo', letrixa: '1 bis 2 Minuten pro Brett oder ganz ohne Uhr', lexiblitz: 'Runden von wenigen Sekunden; schnelle Wörter zählen doppelt', wexel: 'Keine Uhr: jedes Rätsel in deinem Tempo' },
+      { label: 'Mit anderen', letrixa: 'Gewertetes 1 gegen 1, Räume mit Freunden und Duelle per Link', lexiblitz: 'Echtzeit-Arena, private Räume und rundenbasierte Duelle', wexel: '1-gegen-1-Duelle mit ELO, Räume für bis zu 5 und The Forge live' },
+      { label: 'Tägliche Herausforderung', letrixa: 'Ein Wort mit 7 Buchstaben in 5 Versuchen finden', lexiblitz: 'Dasselbe Rätsel für alle, mit Serie', wexel: 'Ein Wort mit 7 Buchstaben in 5 Versuchen, mit Serie' },
+      { label: 'Sprachen', letrixa: '12 Sprachversionen', lexiblitz: '7 Sprachen', wexel: '5 Sprachen (kein Deutsch)' },
     ],
     compareAvailability: 'Verfügbarkeit',
     guidesTitle: 'LETRIXA lernen: Regeln, Modi und Tipps',
     learnTitle: 'Spielen lernen: Regeln, Modi und Tipps',
-    learnLead: 'Ratgeber für beide Spiele – von der Punktetabelle von LETRIXA bis zu den Buchstabenregeln von LexiBlitz.',
+    learnLead: 'Anleitungen für alle drei Spiele: die Kreuzworträtsel von Wexel, die Punktetabelle von LETRIXA und die Buchstabenregeln von LexiBlitz.',
+    wexelGuides: [
+      { title: 'Kostenlose Kreuzworträtsel mit Wexel', desc: 'Wie man ein Kreuzworträtsel ohne Fragen löst, nur mit dem Buchstabenrad, und was goldene Level sind.' },
+      { title: 'Das Tagesrätsel von Wexel', desc: 'Ein Wort mit sieben Buchstaben, fünf Versuche und jeden Tag dasselbe Rätsel für alle.' },
+      { title: 'The Forge, der Roguelike-Modus', desc: 'Runden mit begrenzten Zügen, Punkte pro Buchstabe und eine Verbesserung nach jeder Runde.' },
+    ],
     lexiGuides: [
       { title: 'So spielst du LexiBlitz', desc: 'Blaue Buchstaben der Reihe nach, rote verboten, der Vortex und der goldene Buchstabe.' },
       { title: 'Die Spielmodi von LexiBlitz', desc: 'Kampagne, Echtzeit-Arena, Turniere, tägliche Herausforderung, Räume und Powerkarten.' },
@@ -80,23 +92,24 @@ export const de: SiteContent = {
     ],
     whyTitle: 'Gemacht für alle, die Wörter lieben',
     why: [
-      { title: 'Echte Wörterbücher in jeder Sprache', desc: 'Jede Sprache hat ihre eigene Wortliste und Buchstabenverteilung. So spielst du immer in der Sprache, die du wirklich sprichst.' },
-      { title: 'Kostenlos und ohne Abo', desc: 'Beide Spiele sind gratis und LETRIXA hat keine Werbung mehr. Die Premium-Option ist ein Einmalkauf – nie eine monatliche Gebühr.' },
-      { title: 'Unabhängig und aus Spanien', desc: 'LETRIXA und LexiBlitz werden von einem unabhängigen Entwickler aus Ponferrada in Spanien gestaltet, programmiert und regelmäßig aktualisiert.' },
+      { title: 'Echte Wörterbücher in jeder Sprache', desc: 'Jede Sprache hat ihre eigene Wortliste und Buchstabenverteilung – du spielst also immer in der Sprache, die du wirklich sprichst.' },
+      { title: 'Kostenlos und ohne Abo', desc: 'Alle drei Spiele sind kostenlos. Wexel und LETRIXA haben keine Werbung, und Premium bei LETRIXA ist ein Einmalkauf – nie eine Monatsgebühr.' },
+      { title: 'Unabhängig und aus Spanien', desc: 'Wexel, LETRIXA und LexiBlitz werden von einem unabhängigen Entwickler aus Ponferrada (Spanien) entworfen und entwickelt und regelmäßig aktualisiert.' },
     ],
     faq: [
-      { q: 'Sind LETRIXA und LexiBlitz kostenlos?', a: 'Ja. LETRIXA ist bei Google Play kostenlos und hat keine Werbung mehr; außerdem ist für immer gratis Premium, wer vor dem 31. Dezember dabei ist. Auch LexiBlitz ist komplett kostenlos spielbar.' },
-      { q: 'Kann ich auf dem iPhone oder am Computer spielen?', a: 'Noch nicht. Beide Spiele sind derzeit Android-Apps, eine iOS-Version gibt es nicht.' },
-      { q: 'Mit welchem Spiel soll ich anfangen?', a: 'Wenn du gern versteckte Wörter in einem Raster suchst, fang mit [LETRIXA](page:letrixa) an. Magst du lieber schnelle Reflexe und kurze Runden, probier LexiBlitz. Mit beiden kannst du deine Freunde herausfordern.' },
-      { q: 'In welchen Sprachen kann ich spielen?', a: 'LETRIXA gibt es in 12 Sprachversionen: Spanisch, Englisch (USA und Großbritannien), Französisch, Deutsch, Italienisch, Portugiesisch (Brasilien und Portugal), Niederländisch, Indonesisch, Türkisch und Polnisch. LexiBlitz gibt es auf Spanisch, Englisch, Deutsch, Französisch, Italienisch, Portugiesisch und Türkisch.' },
+      { q: 'Was ist Wexel?', a: 'Ein Kreuzworträtsel-Spiel mit Buchstabenrad: Du wischst über sechs oder sieben Buchstaben und bildest die Wörter, die ein kleines Kreuzworträtsel füllen. Es gibt bis zu 700 Level, ein Tagesrätsel, The Forge und 1-gegen-1-Duelle, und es funktioniert offline. Wexel gibt es auf Englisch, Spanisch, Portugiesisch, Französisch und Italienisch, noch nicht auf Deutsch.' },
+      { q: 'Sind Wexel, LETRIXA und LexiBlitz kostenlos?', a: 'Ja. Wexel ist wirklich kostenlos: keine Werbung, keine Käufe, kein Abo. LETRIXA ist kostenlos bei Google Play und hat keine Werbung mehr; wer vor dem 31. Dezember einsteigt, bekommt Premium sogar für immer gratis. Auch LexiBlitz ist komplett kostenlos spielbar.' },
+      { q: 'Kann ich auf dem iPhone oder am PC spielen?', a: 'Noch nicht. Alle drei Spiele sind vorerst Android-Apps, eine iOS-Version gibt es nicht.' },
+      { q: 'Mit welchem Spiel soll ich anfangen?', a: 'Wenn du Kreuzworträtsel magst und es ruhig angehen willst, fang mit Wexel an. Wenn du gern versteckte Wörter in einem Raster suchst, probier [LETRIXA](page:letrixa). Wenn dir schnelle Reflexe und kurze Runden liegen, LexiBlitz. Mit allen dreien kannst du Freunde herausfordern.' },
+      { q: 'In welchen Sprachen kann ich spielen?', a: 'LETRIXA hat 12 Sprachversionen: Spanisch, Englisch (USA und UK), Französisch, Deutsch, Italienisch, Portugiesisch (Brasilien und Portugal), Niederländisch, Indonesisch, Türkisch und Polnisch. LexiBlitz gibt es auf Spanisch, Englisch, Deutsch, Französisch, Italienisch, Portugiesisch und Türkisch. Wexel gibt es auf Englisch (USA und UK), Spanisch, Portugiesisch (Brasilien und Portugal), Französisch und Italienisch.' },
     ],
     ctaTitle: 'Such dir ein Spiel aus und leg los',
-    ctaDesc: 'Bei LETRIXA musst du dich zum Spielen nicht registrieren. Lade es noch heute herunter oder schau, was LexiBlitz zu bieten hat.',
+    ctaDesc: 'Bei keinem musst du dich zum Spielen registrieren. Starte mit den Kreuzworträtseln von Wexel oder entdecke LETRIXA und LexiBlitz.',
   },
 
   letrixa: {
-    title: 'LETRIXA: kostenloses Multiplayer-Wortspiel für Android',
-    description: 'Verbinde Buchstaben zu Wörtern auf Brettern von 4×4 bis 6×6. 1 gegen 1 mit ELO, Räume mit Freunden, 17 Bots und eine tägliche Herausforderung. Gratis für Android.',
+    title: 'LETRIXA: Wörter aus Buchstaben bilden – gratis Wortspiel',
+    description: 'Bilde Wörter aus Buchstaben auf Brettern von 4×4 bis 6×6 – wie ein Buchstabensalat gegen die Uhr. 1 gegen 1 mit ELO, Räume mit Freunden, 17 Bots und Wort des Tages.',
     eyebrow: 'Kostenloses Wortspiel für Android',
     h1: 'LETRIXA: das Wortspiel im Boggle-Stil für dich und deine Freunde',
     lead: 'Verbinde benachbarte Buchstaben zu Wörtern, bevor die Uhr abläuft. Trainiere allein oder gegen Bots, steig in 1-gegen-1-Partien in Echtzeit in der ELO-Wertung auf und halte deine Serie mit einem neuen Wort aus 7 Buchstaben pro Tag.',
@@ -351,12 +364,12 @@ export const de: SiteContent = {
     },
 
     daily: {
-      title: 'Tägliches Worträtsel: Finde das Wort mit 7 Buchstaben | LETRIXA',
-      description: 'Jeden Tag ein neues Wort mit 7 Buchstaben, fünf Versuche und dasselbe Rätsel für alle in deiner Sprache. Halte deine Serie und steig in der Rangliste auf.',
+      title: 'Wort des Tages mit 7 Buchstaben – wie Wordle | LETRIXA',
+      description: 'Errate das Wort des Tages mit 7 Buchstaben in fünf Versuchen, wie bei Wordle. Dasselbe Wort für alle in deiner Sprache, mit Serie und Saisonrangliste. Gratis.',
       crumb: 'Tägliches Worträtsel',
       card: { title: 'Das tägliche Worträtsel', desc: 'Ein Wort mit 7 Buchstaben pro Tag, fünf Versuche und eine Saison-Rangliste.' },
       eyebrow: 'Ein Wort pro Tag',
-      h1: 'Tägliches Worträtsel: Finde das Wort mit 7 Buchstaben',
+      h1: 'Wort des Tages: Errate das Wort mit 7 Buchstaben, wie bei Wordle',
       lead: 'Jeden Tag versteckt LETRIXA ein Wort mit 7 Buchstaben. Du hast fünf Versuche, und je schneller du es findest, desto mehr Punkte bekommst du. Das dauert nur ein paar Minuten, und alle, die in deiner Sprache spielen, haben dasselbe Wort.',
       sections: [
         {
@@ -412,6 +425,7 @@ export const de: SiteContent = {
         { q: 'Kann ich das tägliche Worträtsel offline spielen?', a: 'Ja. Die Wortlisten sind in der App enthalten, deshalb funktioniert die Herausforderung ohne Verbindung. Sieh dir an, was du sonst noch [ohne Internet spielen](page:offline) kannst.' },
         { q: 'Kann ich das Rätsel des Tages wiederholen?', a: 'Nein. Jede tägliche Herausforderung kann nur einmal gespielt werden, damit alle die gleichen Chancen haben.' },
       ],
+      note: 'Wordle ist eine eingetragene Marke der The New York Times Company. LETRIXA ist ein unabhängiges Spiel und steht in keiner Verbindung zu ihr.',
     },
 
     offline: {
@@ -470,6 +484,76 @@ export const de: SiteContent = {
         { q: 'Wird mein Fortschritt offline gespeichert?', a: 'Ja. Deine Statistiken und Erfolge werden auf deinem Handy gespeichert. Mit Premium werden sie zusätzlich in der Cloud gesichert.' },
         { q: 'Ist das Offline-Spielen kostenlos?', a: 'Ja. Training, Bots und die tägliche Herausforderung sind kostenlos; nur einige exklusive Bots erfordern Premium.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Kreuzworträtsel, Buchstabenrad und Anagramme: gratis Spiele',
+      description: 'Kreuzworträtsel mit Buchstabenrad, Anagramme, Buchstabensalat und Wort des Tages: welches kostenlose Wortspiel für Android passt – ohne Werbung und Internet.',
+      crumb: 'Kreuzworträtsel und Buchstabenrad',
+      card: { title: 'Kreuzworträtsel, Buchstabenrad und Anagramme', desc: 'Welches Spiel passt, wenn du Kreuzworträtsel, Buchstabensalat, Anagramme oder das Wort des Tages magst.' },
+      eyebrow: 'Kostenlose Wortspiele',
+      h1: 'Kreuzworträtsel, Buchstabenrad und andere kostenlose Wortspiele',
+      lead: 'Du magst Kreuzworträtsel, Buchstabensalat oder das Wort des Tages? Hier steht, welches unserer Spiele wozu passt. Alle sind kostenlos für Android, und Wexel und LETRIXA laufen ohne Internet.',
+      sections: [
+        {
+          id: 'kreuzwortraetsel',
+          h2: 'Kostenlose Kreuzworträtsel mit Buchstabenrad',
+          body: [
+            'In [Wexel](wexel:crosswords) ist jedes Level ein kleines Kreuzworträtsel aus fünf bis acht Wörtern. Es gibt keine Fragen: Der Hinweis ist ein Rad mit sechs oder sieben Buchstaben, und alle Wörter des Rätsels werden daraus gebildet. Du wischst von Buchstabe zu Buchstabe, und steht das Wort im Gitter, wird es eingetragen.',
+            'Es gibt **bis zu 700 Kreuzworträtsel** (450 auf Englisch), ohne Uhr und ohne Werbung. Wexel gibt es auf Englisch, Spanisch, Portugiesisch, Französisch und Italienisch – noch nicht auf Deutsch.',
+          ],
+        },
+        {
+          id: 'buchstabenrad',
+          h2: 'Spiele mit Buchstabenrad: mehr als Kreuzworträtsel',
+          body: [
+            'Das Rad kann noch mehr. Wexel hat auch **das wachsende Rad**, das mit vier Buchstaben beginnt und jedes Mal einen dazubekommt, wenn du alle Wörter gefunden hast, und [The Forge](wexel:forge), ein Roguelike-Rad, bei dem du die Buchstaben selbst auswählst und jedes Wort nach seinen Buchstaben punktet.',
+          ],
+        },
+        {
+          id: 'buchstabensalat',
+          h2: 'Wenn du Buchstabensalat magst: Wörter auf einem Brett suchen',
+          body: [
+            'Beim Buchstabensalat verstecken sich die Wörter in geraden Linien. In [LETRIXA](page:letrixa) ist das Brett 4×4 bis 6×6 groß, und Wörter entstehen, indem du benachbarte Buchstaben in jede Richtung verbindest, auch diagonal und um die Ecke – es gibt immer mehr, als man denkt. Es ist eine [Boggle-Alternative](page:howToPlay), gegen die Uhr und gegen andere Menschen, und zwar auf Deutsch.',
+          ],
+        },
+        {
+          id: 'anagramme',
+          h2: 'Anagramme: Wörter aus Buchstaben bilden',
+          body: [
+            'Wenn du gern alle möglichen Wörter aus ein paar Buchstaben herausholst, passen beide Spiele. In LETRIXA zählen lange Wörter viel mehr als kurze, also lohnt es sich, nach Vorsilben und Endungen zu suchen. In Wexel versteckt jedes Rad mehrere Wörter auf einmal.',
+          ],
+        },
+        {
+          id: 'wort-des-tages',
+          h2: 'Das Wort des Tages mit 7 Buchstaben, wie bei Wordle',
+          body: [
+            'Beide haben ein Tagesrätsel nach derselben Idee: ein Wort mit sieben Buchstaben und fünf Versuche, mit Farbhinweisen, welche Buchstaben richtig stehen. In [LETRIXA](page:daily) ist es für alle, die auf Deutsch spielen, dasselbe Wort und zählt für eine Saisonrangliste; in [Wexel](wexel:daily) suchst du es auf einem Rad mit zwölf Buchstaben.',
+          ],
+        },
+        {
+          id: 'welches-spiel',
+          h2: 'Welches Spiel passt zu mir?',
+          table: {
+            head: ['Wenn du magst …', 'Probier'],
+            rows: [
+              ['Kreuzworträtsel', 'Wexel (auf Englisch)'],
+              ['Buchstabenräder und Anagramme', 'Wexel'],
+              ['Buchstabensalat und Wörter suchen', 'LETRIXA'],
+              ['1 gegen 1 in Echtzeit', 'LETRIXA'],
+              ['Das Wort des Tages auf Deutsch', 'LETRIXA'],
+              ['Schnelle Runden mit Reflexen', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Sind das Kreuzworträtsel mit Fragen?', a: 'Nein. In Wexel ist der einzige Hinweis das Buchstabenrad: Alle Wörter des Rätsels werden aus seinen Buchstaben gebildet. Deshalb dauert ein Level nur ein paar Minuten.' },
+        { q: 'Gibt es Wexel auf Deutsch?', a: 'Noch nicht. Wexel gibt es auf Englisch, Spanisch, Portugiesisch, Französisch und Italienisch. Wenn du auf Deutsch spielen willst, ist [LETRIXA](page:letrixa) mit deutschem Wörterbuch die richtige Wahl.' },
+        { q: 'Sind die Spiele kostenlos und werbefrei?', a: 'Ja. Wexel hat weder Werbung noch Käufe, und LETRIXA hat keine Werbung mehr. Beide gibt es kostenlos bei Google Play.' },
+        { q: 'Kann ich offline spielen?', a: 'Ja. Die Kreuzworträtsel und das Tagesrätsel von Wexel sowie Solomodus, Bots und Tagesrätsel von LETRIXA funktionieren ohne Verbindung. Mehr dazu: [Wortspiel ohne Internet](page:offline).' },
+      ],
+      note: 'Boggle ist eine eingetragene Marke von Hasbro, Wordle eine der The New York Times Company. Wexel und LETRIXA sind unabhängige Spiele ohne Verbindung zu beiden.',
     },
   },
 }

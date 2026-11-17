@@ -21,6 +21,7 @@ export const id: SiteContent = {
     joinWaitlist: 'Gabung daftar tunggu',
     statusFree: 'Gratis di Google Play',
     statusBeta: 'Uji coba tertutup',
+    statusNew: 'Baru',
     breadcrumbHome: 'Beranda',
     onThisPage: 'Di halaman ini',
     faqTitle: 'Pertanyaan umum',
@@ -45,11 +46,17 @@ export const id: SiteContent = {
   },
 
   home: {
-    title: 'Permainan kata gratis online | LETRIXA dan LexiBlitz',
-    description: 'Dua game kata gratis untuk Android: LETRIXA, papan huruf ala Boggle dengan duel 1 lawan 1 dan ELO, serta LexiBlitz, ronde cepat dengan huruf terlarang.',
+    title: 'Game teka-teki silang & kata gratis | Wexel dan LETRIXA',
+    description: 'Game kata gratis untuk Android: Wexel, teka-teki silang dengan roda huruf dan tantangan harian; LETRIXA, papan huruf ala Boggle dengan duel ELO; dan LexiBlitz.',
     eyebrow: 'Permainan kata · Android',
-    h1: 'Permainan kata gratis untuk dimainkan online',
-    lead: 'Dua game, dua cara bermain dengan kata. LETRIXA adalah papan huruf ala Boggle dengan pertandingan 1 lawan 1 secara real-time, ruang bermain bersama teman, dan tantangan harian. LexiBlitz mengandalkan kecepatan: huruf wajib, huruf terlarang, dan waktu yang terus berjalan.',
+    h1: 'Game teka-teki silang dan kata gratis',
+    lead: 'Tiga game, tiga cara bermain dengan kata. Wexel adalah game teka-teki silang kami: hubungkan huruf-huruf di sebuah roda untuk mengisi teka-teki silang, tanpa iklan dan tanpa internet. LETRIXA adalah papan huruf ala Boggle dengan pertandingan 1 lawan 1 secara real-time. LexiBlitz soal kecepatan: huruf wajib, huruf terlarang, dan waktu yang terus berjalan.',
+    wexel: {
+      kind: 'Teka-teki silang',
+      tagline: 'Geser jari di atas roda. Isi teka-teki silangnya.',
+      desc: 'Hubungkan huruf-huruf di roda berisi enam atau tujuh huruf untuk membentuk kata dan menyelesaikan teka-teki silang kecil. Tanpa petunjuk tertulis dan tanpa timer: petunjuknya adalah roda itu sendiri. Gratis, tanpa iklan, dan tanpa internet.',
+      points: ['Hingga 700 teka-teki silang gratis', 'Tantangan harian: satu kata 7 huruf dalam 5 percobaan', 'Mode roguelike The Forge, duel 1 lawan 1 dengan ELO, dan room bersama teman', 'Dalam bahasa Inggris, Spanyol, Portugis, Prancis, dan Italia'],
+    },
     letrixa: {
       tagline: 'Temukan kata di papan. Kalahkan temanmu.',
       desc: 'Hubungkan huruf yang bersebelahan untuk membentuk kata sebelum waktu habis: sendirian, melawan 17 bot, atau melawan pemain sungguhan, dalam 12 versi bahasa.',
@@ -61,18 +68,23 @@ export const id: SiteContent = {
       points: ['300 level kampanye', 'Arena real-time dan turnamen harian', '7 bahasa, masing-masing dengan kamusnya sendiri'],
     },
     compareTitle: 'Game kata mana yang cocok untukmu?',
-    compareLead: 'Keduanya gratis dimainkan. Bedanya ada di tempo dan jenis tantangannya.',
+    compareLead: 'Ketiganya gratis dimainkan. Bedanya ada di tempo dan jenis tantangannya.',
     compareRows: [
-      { label: 'Cara bermain', letrixa: 'Menghubungkan huruf yang bersebelahan di papan 4×4, 5×5, atau 6×6', lexiblitz: 'Mengetik kata yang mengikuti aturan huruf di setiap ronde' },
-      { label: 'Tempo', letrixa: '1 sampai 2 menit per papan, atau tanpa batas waktu', lexiblitz: 'Ronde beberapa detik; kata yang cepat bernilai ganda' },
-      { label: 'Bersama orang lain', letrixa: '1 lawan 1 berperingkat, ruang bersama teman, dan duel lewat tautan', lexiblitz: 'Arena real-time, ruang pribadi, dan duel bergiliran' },
-      { label: 'Tantangan harian', letrixa: 'Tebak kata 7 huruf dalam 5 percobaan', lexiblitz: 'Teka-teki yang sama untuk semua, dengan runtunan' },
-      { label: 'Bahasa', letrixa: '12 versi bahasa', lexiblitz: '7 bahasa' },
+      { label: 'Cara bermain', letrixa: 'Menghubungkan huruf yang bersebelahan di papan 4×4, 5×5, atau 6×6', lexiblitz: 'Mengetik kata yang mengikuti aturan huruf di setiap ronde', wexel: 'Geser jari di atas roda huruf untuk mengisi teka-teki silang' },
+      { label: 'Tempo', letrixa: '1 sampai 2 menit per papan, atau tanpa batas waktu', lexiblitz: 'Ronde beberapa detik; kata yang cepat bernilai ganda', wexel: 'Tanpa timer: setiap teka-teki sesuai ritmemu' },
+      { label: 'Bersama orang lain', letrixa: '1 lawan 1 berperingkat, ruang bersama teman, dan duel lewat tautan', lexiblitz: 'Arena real-time, ruang pribadi, dan duel bergiliran', wexel: 'Duel 1 lawan 1 dengan ELO, room hingga 5 orang, dan The Forge live' },
+      { label: 'Tantangan harian', letrixa: 'Tebak kata 7 huruf dalam 5 percobaan', lexiblitz: 'Teka-teki yang sama untuk semua, dengan runtunan', wexel: 'Satu kata 7 huruf dalam 5 percobaan, dengan streak' },
+      { label: 'Bahasa', letrixa: '12 versi bahasa', lexiblitz: '7 bahasa', wexel: '5 bahasa (belum ada bahasa Indonesia)' },
     ],
     compareAvailability: 'Ketersediaan',
     guidesTitle: 'Pelajari LETRIXA: aturan, mode, dan tips',
     learnTitle: 'Belajar bermain: aturan, mode, dan tips',
-    learnLead: 'Panduan untuk kedua game, dari tabel poin LETRIXA sampai aturan huruf LexiBlitz.',
+    learnLead: 'Panduan untuk ketiga game: teka-teki silang Wexel, tabel poin LETRIXA, dan aturan huruf LexiBlitz.',
+    wexelGuides: [
+      { title: 'Teka-teki silang gratis di Wexel', desc: 'Cara menyelesaikan teka-teki silang tanpa petunjuk, hanya dengan roda huruf, dan apa itu level emas.' },
+      { title: 'Tantangan harian Wexel', desc: 'Satu kata tujuh huruf, lima percobaan, dan teka-teki yang sama untuk semua orang setiap hari.' },
+      { title: 'The Forge, mode roguelike', desc: 'Ronde dengan jumlah langkah terbatas, poin per huruf, dan peningkatan yang bisa dipilih di antara ronde.' },
+    ],
     lexiGuides: [
       { title: 'Cara bermain LexiBlitz', desc: 'Huruf biru berurutan, huruf merah terlarang, Vortex, dan huruf emas.' },
       { title: 'Mode permainan LexiBlitz', desc: 'Kampanye, Arena real-time, turnamen, tantangan harian, ruang, dan kartu kekuatan.' },
@@ -80,23 +92,24 @@ export const id: SiteContent = {
     ],
     whyTitle: 'Dibuat untuk pencinta kata',
     why: [
-      { title: 'Kamus asli di setiap bahasa', desc: 'Setiap bahasa punya daftar kata dan sebaran huruf sendiri, jadi kamu selalu bermain dalam bahasa yang benar-benar kamu gunakan.' },
-      { title: 'Gratis, tanpa langganan', desc: 'Kedua game gratis dimainkan dan LETRIXA kini tanpa iklan. Opsi Premium-nya berupa pembelian sekali bayar, bukan biaya bulanan.' },
-      { title: 'Independen, dibuat di Spanyol', desc: 'LETRIXA dan LexiBlitz dirancang dan dikembangkan oleh pengembang independen di Ponferrada, Spanyol, dan diperbarui secara rutin.' },
+      { title: 'Kamus asli di setiap bahasa', desc: 'Setiap bahasa punya daftar kata dan distribusi hurufnya sendiri, jadi kamu selalu bermain dalam bahasa yang benar-benar kamu gunakan.' },
+      { title: 'Gratis, tanpa langganan', desc: 'Ketiga game gratis dimainkan. Wexel dan LETRIXA tanpa iklan, dan Premium LETRIXA adalah pembelian sekali bayar — bukan biaya bulanan.' },
+      { title: 'Independen, buatan Spanyol', desc: 'Wexel, LETRIXA, dan LexiBlitz dirancang dan dikembangkan oleh pengembang independen dari Ponferrada, Spanyol, dan rutin diperbarui.' },
     ],
     faq: [
-      { q: 'Apakah LETRIXA dan LexiBlitz gratis?', a: 'Ya. LETRIXA gratis di Google Play dan kini tanpa iklan; selain itu, yang bergabung sebelum 31 Desember mendapat Premium gratis selamanya. LexiBlitz juga gratis dimainkan sepenuhnya.' },
-      { q: 'Bisakah dimainkan di iPhone atau komputer?', a: 'Belum. Untuk saat ini kedua game adalah aplikasi Android dan belum ada versi iOS.' },
-      { q: 'Sebaiknya mulai dari game yang mana?', a: 'Kalau kamu suka mencari kata tersembunyi di dalam kotak huruf, mulailah dengan [LETRIXA](page:letrixa). Kalau lebih suka refleks cepat dan ronde singkat, coba LexiBlitz. Keduanya bisa dipakai untuk menantang teman.' },
-      { q: 'Tersedia dalam bahasa apa saja?', a: 'LETRIXA punya 12 versi bahasa: Spanyol, Inggris (AS dan Inggris Raya), Prancis, Jerman, Italia, Portugis (Brasil dan Portugal), Belanda, Indonesia, Turki, dan Polandia. LexiBlitz tersedia dalam bahasa Spanyol, Inggris, Jerman, Prancis, Italia, Portugis, dan Turki.' },
+      { q: 'Apa itu Wexel?', a: 'Game teka-teki silang dengan roda huruf: kamu menggeser jari di atas enam atau tujuh huruf untuk membentuk kata-kata yang mengisi teka-teki silang kecil. Ada hingga 700 level, tantangan harian, mode The Forge, dan duel 1 lawan 1, dan bisa dimainkan offline. Wexel tersedia dalam bahasa Inggris, Spanyol, Portugis, Prancis, dan Italia, belum dalam bahasa Indonesia.' },
+      { q: 'Apakah Wexel, LETRIXA, dan LexiBlitz gratis?', a: 'Ya. Wexel benar-benar gratis: tanpa iklan, tanpa pembelian, dan tanpa langganan. LETRIXA gratis di Google Play dan sudah tidak ada iklannya; selain itu, siapa pun yang bergabung sebelum 31 Desember mendapat Premium gratis selamanya. LexiBlitz juga bisa dimainkan sepenuhnya gratis.' },
+      { q: 'Bisakah dimainkan di iPhone atau komputer?', a: 'Belum. Untuk saat ini ketiga game adalah aplikasi Android dan belum ada versi iOS.' },
+      { q: 'Sebaiknya mulai dari game yang mana?', a: 'Kalau kamu suka teka-teki silang dan bermain santai, mulailah dengan Wexel. Kalau kamu suka mencari kata tersembunyi di papan, coba [LETRIXA](page:letrixa). Kalau lebih suka refleks cepat dan ronde singkat, pilih LexiBlitz. Dengan ketiganya kamu bisa menantang teman.' },
+      { q: 'Dalam bahasa apa saja saya bisa bermain?', a: 'LETRIXA punya 12 versi bahasa: Spanyol, Inggris (AS dan Inggris Raya), Prancis, Jerman, Italia, Portugis (Brasil dan Portugal), Belanda, Indonesia, Turki, dan Polandia. LexiBlitz tersedia dalam bahasa Spanyol, Inggris, Jerman, Prancis, Italia, Portugis, dan Turki. Wexel tersedia dalam bahasa Inggris (AS dan Inggris Raya), Spanyol, Portugis (Brasil dan Portugal), Prancis, dan Italia.' },
     ],
     ctaTitle: 'Pilih game dan mulai bermain',
-    ctaDesc: 'LETRIXA tidak mewajibkan pendaftaran untuk bermain. Unduh hari ini, atau lihat apa yang ditawarkan LexiBlitz.',
+    ctaDesc: 'Tidak ada yang mewajibkanmu mendaftar untuk bermain. Mulailah dengan teka-teki silang Wexel, atau kenali LETRIXA dan LexiBlitz.',
   },
 
   letrixa: {
-    title: 'LETRIXA: game kata multiplayer gratis untuk Android',
-    description: 'Hubungkan huruf untuk membentuk kata di papan 4×4 sampai 6×6. Main 1 lawan 1 dengan ELO, ruang bersama teman, 17 bot, dan tantangan harian. Gratis di Android.',
+    title: 'LETRIXA: game menyusun kata dari huruf, gratis dan online',
+    description: 'Susun kata dari huruf di papan 4×4 sampai 6×6, seperti cari kata melawan waktu. Main 1 lawan 1 dengan ELO, ruang bersama teman, 17 bot, dan kata hari ini.',
     eyebrow: 'Game kata gratis untuk Android',
     h1: 'LETRIXA: permainan kata ala Boggle untuk dimainkan bersama teman',
     lead: 'Hubungkan huruf yang bersebelahan untuk membentuk kata sebelum waktu habis. Berlatih sendiri atau melawan bot, naikkan ELO di pertandingan 1 lawan 1 real-time, dan jaga runtunanmu dengan kata 7 huruf yang baru setiap hari.',
@@ -351,12 +364,12 @@ export const id: SiteContent = {
     },
 
     daily: {
-      title: 'Tantangan kata harian: tebak kata 7 huruf | LETRIXA',
-      description: 'Kata 7 huruf baru setiap hari, lima percobaan, dan tantangan yang sama untuk semua pemain dalam bahasamu. Jaga runtunanmu dan naik di peringkat musim.',
+      title: 'Kata hari ini 7 huruf, tantangan ala Wordle | LETRIXA',
+      description: 'Tebak kata hari ini yang terdiri dari 7 huruf dalam lima percobaan, ala Wordle. Kata yang sama untuk semua pemain bahasamu, dengan runtunan dan peringkat musim.',
       crumb: 'Tantangan harian',
       card: { title: 'Tantangan kata harian', desc: 'Satu kata 7 huruf sehari, lima percobaan, dan peringkat musim.' },
       eyebrow: 'Satu kata sehari',
-      h1: 'Tantangan kata harian: temukan kata 7 huruf',
+      h1: 'Kata hari ini: tebak kata 7 huruf ala Wordle',
       lead: 'Setiap hari LETRIXA menyembunyikan satu kata 7 huruf. Kamu punya lima percobaan untuk menemukannya, dan makin cepat, makin banyak poin yang kamu dapat. Hanya butuh beberapa menit, dan katanya sama untuk semua pemain dalam bahasamu.',
       sections: [
         {
@@ -412,6 +425,7 @@ export const id: SiteContent = {
         { q: 'Bisakah tantangan harian dimainkan offline?', a: 'Bisa. Daftar katanya sudah ada di dalam aplikasi, jadi tantangan tetap berjalan tanpa koneksi. Lihat apa lagi yang bisa kamu [mainkan tanpa internet](page:offline).' },
         { q: 'Bisakah saya mengulang tantangan hari ini?', a: 'Tidak. Setiap tantangan harian hanya bisa dimainkan sekali, agar semua pemain bersaing secara adil.' },
       ],
+      note: 'Wordle adalah merek dagang terdaftar milik The New York Times Company. LETRIXA adalah game independen dan tidak berafiliasi dengannya.',
     },
 
     offline: {
@@ -470,6 +484,76 @@ export const id: SiteContent = {
         { q: 'Apakah progres tersimpan saat main offline?', a: 'Ya. Statistik dan pencapaianmu tersimpan di ponsel. Dengan Premium, semuanya juga dicadangkan ke cloud.' },
         { q: 'Apakah main offline gratis?', a: 'Ya. Latihan, bot, dan tantangan harian gratis; hanya beberapa bot eksklusif yang membutuhkan Premium.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Teka-teki silang, roda huruf, dan anagram: game gratis',
+      description: 'Teka-teki silang dengan roda huruf, anagram, cari kata, dan kata hari ini: game kata gratis mana yang cocok di Android, tanpa iklan dan tanpa internet.',
+      crumb: 'Teka-teki silang dan roda huruf',
+      card: { title: 'Teka-teki silang, roda huruf, dan anagram', desc: 'Game mana yang dipilih kalau kamu suka teka-teki silang, cari kata, anagram, atau kata hari ini.' },
+      eyebrow: 'Game kata gratis',
+      h1: 'Teka-teki silang, roda huruf, dan game kata gratis lainnya',
+      lead: 'Suka teka-teki silang, cari kata, atau menebak kata hari ini? Di sini kamu bisa lihat game kami yang paling cocok untuk masing-masing. Semuanya gratis di Android, dan Wexel serta LETRIXA bisa dimainkan tanpa internet.',
+      sections: [
+        {
+          id: 'teka-teki-silang',
+          h2: 'Teka-teki silang gratis dengan roda huruf',
+          body: [
+            'Di [Wexel](wexel:crosswords) setiap level adalah teka-teki silang kecil berisi lima sampai delapan kata yang saling bersilangan. Tidak ada pertanyaan: petunjuknya adalah roda berisi enam atau tujuh huruf, dan semua kata di teka-teki dibentuk dari huruf-huruf itu. Geser jari dari huruf ke huruf, dan jika katanya ada di kotak, kata itu langsung terisi.',
+            'Ada **hingga 700 teka-teki silang** (450 dalam bahasa Inggris), tanpa timer dan tanpa iklan. Wexel tersedia dalam bahasa Inggris, Spanyol, Portugis, Prancis, dan Italia — belum dalam bahasa Indonesia.',
+          ],
+        },
+        {
+          id: 'roda-huruf',
+          h2: 'Game roda huruf: lebih dari teka-teki silang',
+          body: [
+            'Rodanya bisa lebih dari itu. Wexel juga punya **roda yang tumbuh**, yang dimulai dengan empat huruf dan bertambah satu setiap kali kamu menemukan semua katanya, serta [The Forge](wexel:forge), roda roguelike tempat kamu memilih huruf sendiri dan setiap kata mendapat poin dari hurufnya.',
+          ],
+        },
+        {
+          id: 'cari-kata',
+          h2: 'Suka cari kata? Temukan kata di papan huruf',
+          body: [
+            'Di permainan cari kata, kata-katanya tersembunyi dalam garis lurus. Di [LETRIXA](page:letrixa) papannya 4×4 sampai 6×6 dan kata dibentuk dengan menghubungkan huruf yang bersebelahan ke segala arah, termasuk diagonal dan berbelok, jadi selalu ada lebih banyak kata dari yang kamu kira. Ini [game kata mirip Boggle](page:howToPlay), melawan waktu dan melawan pemain lain, dan bisa dimainkan dalam bahasa Indonesia.',
+          ],
+        },
+        {
+          id: 'anagram',
+          h2: 'Anagram: menyusun kata dari huruf',
+          body: [
+            'Kalau kamu suka mencari semua kata yang mungkin dari beberapa huruf, kedua game cocok untukmu. Di LETRIXA kata panjang bernilai jauh lebih tinggi daripada kata pendek, jadi carilah awalan dan akhiran. Di Wexel setiap roda menyembunyikan beberapa kata sekaligus.',
+          ],
+        },
+        {
+          id: 'kata-hari-ini',
+          h2: 'Kata hari ini 7 huruf, ala Wordle',
+          body: [
+            'Keduanya punya tantangan harian dengan ide yang sama: satu kata tujuh huruf dan lima percobaan, dengan petunjuk warna yang menunjukkan huruf mana yang sudah di tempatnya. Di [LETRIXA](page:daily) katanya sama untuk semua pemain dalam bahasamu dan dihitung untuk peringkat musim; di [Wexel](wexel:daily) kamu mencarinya di roda berisi dua belas huruf.',
+          ],
+        },
+        {
+          id: 'pilih-yang-mana',
+          h2: 'Game mana yang cocok untukku?',
+          table: {
+            head: ['Kalau kamu suka…', 'Coba'],
+            rows: [
+              ['Teka-teki silang', 'Wexel (bahasa Inggris)'],
+              ['Roda huruf dan anagram', 'Wexel'],
+              ['Cari kata', 'LETRIXA'],
+              ['Duel 1 lawan 1 real-time', 'LETRIXA'],
+              ['Kata hari ini dalam bahasa Indonesia', 'LETRIXA'],
+              ['Ronde cepat yang menguji refleks', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Apakah teka-teki silangnya pakai pertanyaan?', a: 'Tidak. Di Wexel satu-satunya petunjuk adalah roda huruf: semua kata di teka-teki dibentuk dari hurufnya. Karena itu setiap level hanya butuh beberapa menit.' },
+        { q: 'Apakah Wexel ada dalam bahasa Indonesia?', a: 'Belum. Wexel tersedia dalam bahasa Inggris, Spanyol, Portugis, Prancis, dan Italia. Kalau ingin bermain dalam bahasa Indonesia, pilih [LETRIXA](page:letrixa) yang punya kamus bahasa Indonesia.' },
+        { q: 'Apakah gratis dan tanpa iklan?', a: 'Ya. Wexel tanpa iklan dan tanpa pembelian, dan LETRIXA sudah tidak ada iklannya. Keduanya gratis diunduh di Google Play.' },
+        { q: 'Bisakah dimainkan offline?', a: 'Bisa. Teka-teki silang dan tantangan harian Wexel, serta mode solo, bot, dan tantangan harian LETRIXA berjalan tanpa koneksi. Lihat apa lagi yang bisa kamu [mainkan offline](page:offline).' },
+      ],
+      note: 'Boggle adalah merek dagang terdaftar milik Hasbro dan Wordle milik The New York Times Company. Wexel dan LETRIXA adalah game independen yang tidak terkait dengan keduanya.',
     },
   },
 }

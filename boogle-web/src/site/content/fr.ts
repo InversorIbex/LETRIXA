@@ -21,6 +21,7 @@ export const fr: SiteContent = {
     joinWaitlist: 'Rejoindre la liste d’attente',
     statusFree: 'Gratuit sur Google Play',
     statusBeta: 'En test fermé',
+    statusNew: 'Nouveau',
     breadcrumbHome: 'Accueil',
     onThisPage: 'Sur cette page',
     faqTitle: 'Questions fréquentes',
@@ -45,11 +46,17 @@ export const fr: SiteContent = {
   },
 
   home: {
-    title: 'Jeux de mots gratuits en ligne | LETRIXA et LexiBlitz',
-    description: 'Deux jeux de mots gratuits sur Android : LETRIXA, une grille type Boggle avec duels et classement ELO, et LexiBlitz, des manches rapides aux lettres interdites.',
+    title: 'Mots croisés et jeux de mots gratuits | Wexel et LETRIXA',
+    description: 'Jeux de mots gratuits pour Android : Wexel, des mots croisés avec une roue de lettres et un défi du jour ; LETRIXA, grille type Boggle avec duels classés ; et LexiBlitz.',
     eyebrow: 'Jeux de mots · Android',
-    h1: 'Des jeux de mots gratuits pour jouer en ligne',
-    lead: 'Deux jeux, deux façons de jouer avec les mots. LETRIXA est une grille de lettres type Boggle avec des duels 1 contre 1 en temps réel, des salons entre amis et un défi quotidien. LexiBlitz mise sur la vitesse : lettres obligatoires, lettres interdites et un chrono qui ne pardonne pas.',
+    h1: 'Mots croisés et jeux de mots gratuits',
+    lead: 'Trois jeux, trois façons de jouer avec les mots. Wexel est notre jeu de mots croisés : relie les lettres d’une roue pour remplir la grille, sans publicité et sans internet. LETRIXA est une grille de lettres type Boggle avec des parties 1 contre 1 en temps réel. LexiBlitz, c’est la vitesse pure : lettres obligatoires, lettres interdites et un chrono qui ne pardonne pas.',
+    wexel: {
+      kind: 'Mots croisés',
+      tagline: 'Glisse le doigt sur la roue. Remplis la grille.',
+      desc: 'Relie les lettres d’une roue de six ou sept pour former des mots et compléter de petites grilles de mots croisés. Ni définitions ni chrono : l’indice, c’est la roue. Gratuit, sans publicité et sans internet.',
+      points: ['450 grilles de mots croisés gratuites en 45 mondes', 'Défi du jour : un mot de 7 lettres en 5 essais', 'La Forge roguelike, duels 1 contre 1 classés et salons entre amis', 'Sans publicité, sans achats et sans compte'],
+    },
     letrixa: {
       tagline: 'Trouve des mots sur la grille. Bats tes amis.',
       desc: 'Relie des lettres voisines pour former des mots avant la fin du temps : en solo, contre 17 bots ou contre de vrais joueurs, dans 12 versions linguistiques.',
@@ -61,18 +68,23 @@ export const fr: SiteContent = {
       points: ['300 niveaux de campagne', 'Arène en temps réel et tournois quotidiens', '7 langues, chacune avec son dictionnaire'],
     },
     compareTitle: 'Quel jeu de mots est fait pour toi ?',
-    compareLead: 'Les deux sont gratuits. Ce qui change, c’est le rythme et le type de défi.',
+    compareLead: 'Les trois sont gratuits. Ce qui change, c’est le rythme et le type de défi.',
     compareRows: [
-      { label: 'Principe', letrixa: 'Relier des lettres voisines sur une grille 4×4, 5×5 ou 6×6', lexiblitz: 'Écrire des mots qui respectent les règles de lettres de chaque manche' },
-      { label: 'Rythme', letrixa: '1 à 2 minutes par grille, ou sans chrono', lexiblitz: 'Des manches de quelques secondes ; les mots rapides comptent double' },
-      { label: 'Avec d’autres joueurs', letrixa: '1 contre 1 classé, salons entre amis et duels par lien', lexiblitz: 'Arène en temps réel, salons privés et duels au tour par tour' },
-      { label: 'Défi quotidien', letrixa: 'Trouver un mot de 7 lettres en 5 essais', lexiblitz: 'Le même puzzle pour tout le monde, avec série' },
-      { label: 'Langues', letrixa: '12 versions linguistiques', lexiblitz: '7 langues' },
+      { label: 'Principe', letrixa: 'Relier des lettres voisines sur une grille 4×4, 5×5 ou 6×6', lexiblitz: 'Écrire des mots qui respectent les règles de lettres de chaque manche', wexel: 'Tu glisses le doigt sur une roue de lettres pour remplir une grille de mots croisés' },
+      { label: 'Rythme', letrixa: '1 à 2 minutes par grille, ou sans chrono', lexiblitz: 'Des manches de quelques secondes ; les mots rapides comptent double', wexel: 'Pas de chrono : chaque grille à ton rythme' },
+      { label: 'Avec d’autres joueurs', letrixa: '1 contre 1 classé, salons entre amis et duels par lien', lexiblitz: 'Arène en temps réel, salons privés et duels au tour par tour', wexel: 'Duels 1 contre 1 classés (ELO), salons jusqu’à 5 et la Forge en direct' },
+      { label: 'Défi quotidien', letrixa: 'Trouver un mot de 7 lettres en 5 essais', lexiblitz: 'Le même puzzle pour tout le monde, avec série', wexel: 'Un mot de 7 lettres en 5 essais, avec série' },
+      { label: 'Langues', letrixa: '12 versions linguistiques', lexiblitz: '7 langues', wexel: '5 langues' },
     ],
     compareAvailability: 'Disponibilité',
     guidesTitle: 'Apprendre LETRIXA : règles, modes et astuces',
     learnTitle: 'Apprendre à jouer : règles, modes et astuces',
-    learnLead: 'Des guides pour les deux jeux, du barème de LETRIXA aux règles de lettres de LexiBlitz.',
+    learnLead: 'Des guides pour les trois jeux : les mots croisés de Wexel, le barème de LETRIXA et les règles de lettres de LexiBlitz.',
+    wexelGuides: [
+      { title: 'Mots croisés gratuits avec Wexel', desc: 'Comment résoudre une grille sans définitions, avec la seule roue de lettres, et ce que sont les niveaux dorés.' },
+      { title: 'Le défi du jour de Wexel', desc: 'Un mot de sept lettres, cinq essais, et le même pour tout le monde chaque jour.' },
+      { title: 'La Forge, le mode roguelike', desc: 'Des manches aux coups comptés, des points par lettre et une amélioration à choisir entre chaque manche.' },
+    ],
     lexiGuides: [
       { title: 'Comment jouer à LexiBlitz', desc: 'Lettres bleues dans l’ordre, lettres rouges interdites, le Vortex et la lettre dorée.' },
       { title: 'Les modes de jeu de LexiBlitz', desc: 'Campagne, Arène en temps réel, tournois, défi quotidien, salons et cartes de pouvoir.' },
@@ -80,23 +92,24 @@ export const fr: SiteContent = {
     ],
     whyTitle: 'Pensés pour ceux qui aiment les mots',
     why: [
-      { title: 'De vrais dictionnaires dans chaque langue', desc: 'Chaque langue a sa propre liste de mots et sa distribution de lettres : tu joues toujours dans la langue que tu parles vraiment.' },
-      { title: 'Gratuits et sans abonnement', desc: 'Les deux jeux sont gratuits et LETRIXA n’a plus de publicité. Son option Premium est un achat unique, jamais un abonnement mensuel.' },
-      { title: 'Indépendants et créés en Espagne', desc: 'LETRIXA et LexiBlitz sont conçus et développés par un développeur indépendant installé à Ponferrada, en Espagne, et mis à jour régulièrement.' },
+      { title: 'De vrais dictionnaires dans chaque langue', desc: 'Chaque langue a sa propre liste de mots et sa répartition des lettres : tu joues toujours dans la langue que tu parles vraiment.' },
+      { title: 'Gratuits et sans abonnement', desc: 'Les trois jeux sont gratuits. Wexel et LETRIXA n’ont pas de publicité, et le Premium de LETRIXA est un achat unique, jamais un abonnement mensuel.' },
+      { title: 'Indépendants et faits en Espagne', desc: 'Wexel, LETRIXA et LexiBlitz sont conçus et développés par un développeur indépendant de Ponferrada (Espagne) et mis à jour régulièrement.' },
     ],
     faq: [
-      { q: 'LETRIXA et LexiBlitz sont-ils gratuits ?', a: 'Oui. LETRIXA est gratuit sur Google Play et n’a plus de publicité ; en plus, ceux qui le rejoignent avant le 31 décembre sont Premium gratuitement à vie. LexiBlitz se joue aussi entièrement gratuitement.' },
-      { q: 'Peut-on jouer sur iPhone ou sur ordinateur ?', a: 'Pas encore. Pour l’instant, les deux jeux sont des applis Android et il n’existe pas de version iOS.' },
-      { q: 'Par quel jeu commencer ?', a: 'Si tu aimes chercher des mots cachés dans une grille, commence par [LETRIXA](page:letrixa). Si tu préfères les réflexes et les manches courtes, essaie LexiBlitz. Les deux permettent de défier tes amis.' },
-      { q: 'Dans quelles langues peut-on jouer ?', a: 'LETRIXA existe en 12 versions : espagnol, anglais (États-Unis et Royaume-Uni), français, allemand, italien, portugais (Brésil et Portugal), néerlandais, indonésien, turc et polonais. LexiBlitz est disponible en espagnol, anglais, allemand, français, italien, portugais et turc.' },
+      { q: 'Qu’est-ce que Wexel ?', a: 'Un jeu de mots croisés avec une roue de lettres : tu glisses le doigt sur six ou sept lettres pour former les mots qui remplissent une petite grille. Il propose 450 niveaux en français, un défi du jour, la Forge et des duels 1 contre 1, et il se joue hors ligne.' },
+      { q: 'Wexel, LETRIXA et LexiBlitz sont-ils gratuits ?', a: 'Oui. Wexel est vraiment gratuit : ni publicité, ni achats, ni abonnement. LETRIXA est gratuit sur Google Play et n’a plus de publicité ; en plus, tous ceux qui s’inscrivent avant le 31 décembre ont le Premium gratuit pour toujours. LexiBlitz se joue aussi entièrement gratuitement.' },
+      { q: 'Peut-on jouer sur iPhone ou sur ordinateur ?', a: 'Pas encore. Pour l’instant, les trois jeux sont des applis Android et il n’existe pas de version iOS.' },
+      { q: 'Par quel jeu commencer ?', a: 'Si tu aimes les mots croisés et jouer tranquillement, commence par Wexel. Si tu aimes chercher des mots cachés dans une grille, essaie [LETRIXA](page:letrixa). Si tu préfères les réflexes et les manches courtes, LexiBlitz. Avec les trois, tu peux défier tes amis.' },
+      { q: 'Dans quelles langues peut-on jouer ?', a: 'Wexel est disponible en français, anglais (États-Unis et Royaume-Uni), espagnol, portugais (Brésil et Portugal) et italien. LETRIXA propose 12 versions linguistiques : espagnol, anglais (États-Unis et Royaume-Uni), français, allemand, italien, portugais (Brésil et Portugal), néerlandais, indonésien, turc et polonais. LexiBlitz existe en espagnol, anglais, allemand, français, italien, portugais et turc.' },
     ],
     ctaTitle: 'Choisis un jeu et commence à jouer',
-    ctaDesc: 'LETRIXA ne t’oblige pas à créer un compte pour jouer. Télécharge-le aujourd’hui ou découvre ce que prépare LexiBlitz.',
+    ctaDesc: 'Aucun ne t’oblige à créer un compte pour jouer. Commence par les mots croisés de Wexel, ou découvre LETRIXA et LexiBlitz.',
   },
 
   letrixa: {
-    title: 'LETRIXA : jeu de mots multijoueur gratuit sur Android',
-    description: 'Relie des lettres pour former des mots sur des grilles de 4×4 à 6×6. Duels 1 contre 1 avec ELO, salons entre amis, 17 bots et défi quotidien. Gratuit sur Android.',
+    title: 'LETRIXA : jeu pour former des mots avec des lettres, gratuit',
+    description: 'Forme des mots avec des lettres sur des grilles de 4×4 à 6×6, comme des mots mêlés contre la montre. Duels 1 contre 1 avec ELO, salons entre amis, 17 bots et mot du jour.',
     eyebrow: 'Jeu de mots gratuit sur Android',
     h1: 'LETRIXA : le jeu de mots type Boggle auquel on joue entre amis',
     lead: 'Relie des lettres voisines pour former des mots avant la fin du chrono. Entraîne-toi en solo ou contre des bots, grimpe au classement ELO en duel 1 contre 1 en temps réel et entretiens ta série avec un nouveau mot de 7 lettres chaque jour.',
@@ -351,12 +364,12 @@ export const fr: SiteContent = {
     },
 
     daily: {
-      title: 'Défi du mot du jour : trouve le mot de 7 lettres | LETRIXA',
-      description: 'Un nouveau mot de 7 lettres chaque jour, cinq essais et le même défi pour tous les joueurs de ta langue. Garde ta série et grimpe au classement de saison.',
+      title: 'Mot du jour en 7 lettres, un défi façon Wordle | LETRIXA',
+      description: 'Devine le mot du jour de 7 lettres en cinq essais, façon Wordle. Le même pour tous dans ta langue, avec série quotidienne et classement de saison. Gratuit.',
       crumb: 'Défi quotidien',
       card: { title: 'Le défi du mot du jour', desc: 'Un mot de 7 lettres par jour, cinq essais et un classement de saison.' },
       eyebrow: 'Un mot par jour',
-      h1: 'Le défi du mot du jour : trouve le mot de 7 lettres',
+      h1: 'Mot du jour : devine le mot de 7 lettres, façon Wordle',
       lead: 'Chaque jour, LETRIXA cache un mot de 7 lettres. Tu as cinq essais pour le trouver, et plus tu es rapide, plus tu gagnes de points. Ça prend quelques minutes, et c’est le même mot pour tous les joueurs de ta langue.',
       sections: [
         {
@@ -412,6 +425,7 @@ export const fr: SiteContent = {
         { q: 'Peut-on jouer au défi quotidien sans internet ?', a: 'Oui. Les listes de mots sont intégrées à l’appli, donc le défi fonctionne hors connexion. Découvre à quoi d’autre tu peux [jouer sans internet](page:offline).' },
         { q: 'Peut-on rejouer le défi du jour ?', a: 'Non. Chaque défi quotidien ne se joue qu’une fois, pour que tout le monde soit à égalité.' },
       ],
+      note: 'Wordle est une marque déposée de The New York Times Company. LETRIXA est un jeu indépendant, sans lien avec elle et non approuvé par elle.',
     },
 
     offline: {
@@ -470,6 +484,77 @@ export const fr: SiteContent = {
         { q: 'Ma progression est-elle sauvegardée hors connexion ?', a: 'Oui. Tes statistiques et tes succès sont enregistrés sur ton téléphone. Avec Premium, ils sont aussi sauvegardés dans le cloud.' },
         { q: 'Le jeu hors connexion est-il gratuit ?', a: 'Oui. L’entraînement, les bots et le défi quotidien sont gratuits ; seuls certains bots exclusifs demandent Premium.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Mots croisés, roue de lettres et anagrammes : jeux gratuits',
+      description: 'Mots croisés avec une roue de lettres, anagrammes, mots mêlés et mot du jour : quel jeu de mots gratuit choisir sur Android, sans publicité et sans internet.',
+      crumb: 'Mots croisés et roue de lettres',
+      card: { title: 'Mots croisés, roue de lettres et anagrammes', desc: 'Quel jeu choisir si tu aimes les mots croisés, les mots mêlés, les anagrammes ou le mot du jour.' },
+      eyebrow: 'Jeux de mots gratuits',
+      h1: 'Mots croisés, roue de lettres et autres jeux de mots gratuits',
+      lead: 'Si tu aimes les mots croisés, les mots mêlés ou deviner le mot du jour, voici quel jeu correspond à chaque envie. Tous sont gratuits sur Android, et Wexel et LETRIXA se jouent sans internet.',
+      sections: [
+        {
+          id: 'mots-croises',
+          h2: 'Des mots croisés gratuits avec une roue de lettres',
+          body: [
+            'Dans [Wexel](wexel:crosswords), chaque niveau est une petite grille de cinq à huit mots qui se croisent. Pas de définitions : l’indice, c’est une roue de six ou sept lettres, et tous les mots de la grille se forment avec elles. Glisse le doigt de lettre en lettre et, si le mot est dans la grille, il se remplit.',
+            'Il y a **450 grilles** en français réparties dans 45 mondes, sans chrono et sans publicité. Un niveau sur dix est doré, et les mots que la grille ne demande pas comptent en bonus.',
+          ],
+        },
+        {
+          id: 'roue-de-lettres',
+          h2: 'Les jeux de roue de lettres : plus que des mots croisés',
+          body: [
+            'La roue ne s’arrête pas là. Wexel propose aussi **la roue qui grandit**, qui commence avec quatre lettres et en gagne une chaque fois que tu trouves tous ses mots, et [la Forge](wexel:forge), une roue roguelike où tu choisis les lettres à ajouter et où chaque mot rapporte des points selon ses lettres.',
+            'Et pour te mesurer aux autres, les duels de Wexel mettent deux joueurs sur la même grille : chaque mot appartient à celui qui le forme en premier.',
+          ],
+        },
+        {
+          id: 'mots-meles',
+          h2: 'Si tu aimes les mots mêlés : cherche des mots dans une grille',
+          body: [
+            'Dans des mots mêlés, les mots se cachent en ligne droite. Dans [LETRIXA](page:letrixa), la grille va de 4×4 à 6×6 et les mots se forment en reliant des lettres voisines dans toutes les directions, diagonales et virages compris : il y en a toujours plus qu’on ne croit. C’est un [jeu type Boggle](page:howToPlay), contre la montre et contre d’autres joueurs.',
+          ],
+        },
+        {
+          id: 'anagrammes',
+          h2: 'Anagrammes : former des mots avec des lettres',
+          body: [
+            'Si tu aimes tirer tous les mots possibles d’une poignée de lettres, les deux jeux sont faits pour toi. Dans Wexel, chaque roue cache plusieurs mots à la fois : TROUVER donne RUE, VERT ou ROUTE. Dans LETRIXA, les mots longs valent bien plus que les courts, alors cherche les préfixes et les terminaisons.',
+          ],
+        },
+        {
+          id: 'mot-du-jour',
+          h2: 'Le mot du jour en 7 lettres, façon Wordle',
+          body: [
+            'Les deux ont un défi quotidien sur la même idée : un mot de sept lettres et cinq essais, avec des indices de couleur qui te disent quelles lettres sont bien placées. Dans [LETRIXA](page:daily), c’est le même mot pour tous les joueurs de ta langue et il compte pour un classement de saison ; dans [Wexel](wexel:daily), tu le cherches sur une roue de douze lettres.',
+          ],
+        },
+        {
+          id: 'lequel-choisir',
+          h2: 'Quel jeu choisir ?',
+          table: {
+            head: ['Si tu aimes…', 'Essaie'],
+            rows: [
+              ['Les mots croisés', 'Wexel'],
+              ['Les roues de lettres et les anagrammes', 'Wexel'],
+              ['Les mots mêlés et chercher des mots', 'LETRIXA'],
+              ['Les duels 1 contre 1 en temps réel', 'LETRIXA'],
+              ['Le mot du jour', 'Wexel et LETRIXA'],
+              ['Les parties rapides, au réflexe', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Ce sont des mots croisés avec définitions ?', a: 'Non. Dans Wexel, le seul indice est la roue de lettres : tous les mots de la grille se forment avec elles. C’est pour ça qu’un niveau se joue en deux minutes et qu’il n’y a pas besoin de connaître des synonymes obscurs.' },
+        { q: 'Sont-ils gratuits et sans publicité ?', a: 'Oui. Wexel n’a ni publicité ni achats, et LETRIXA n’a plus de publicité. Les deux se téléchargent gratuitement sur Google Play.' },
+        { q: 'Peut-on jouer sans internet ?', a: 'Oui. Les mots croisés et le défi du jour de Wexel, ainsi que le mode solo, les bots et le défi du jour de LETRIXA, fonctionnent hors ligne. Découvre ce que tu peux [jouer sans internet](page:offline).' },
+        { q: 'Dans quelles langues sont-ils disponibles ?', a: 'Wexel existe en français, anglais, espagnol, portugais et italien. LETRIXA propose 12 versions linguistiques, dont l’allemand, le néerlandais, l’indonésien, le turc et le polonais.' },
+      ],
+      note: 'Boggle est une marque déposée de Hasbro et Wordle, de The New York Times Company. Wexel et LETRIXA sont des jeux indépendants, sans lien avec elles.',
     },
   },
 }

@@ -10,7 +10,7 @@ import { LetrixaBoard, PlayBadge } from '../components/Visuals'
 import { FaqList } from './shared'
 import { GuideCards } from './HomePage'
 
-const MODE_ICONS: Record<GuideId, ReactNode> = {
+const MODE_ICONS: Partial<Record<GuideId, ReactNode>> = {
   competitive: <Swords size={24} />,
   friends: <Users size={24} />,
   daily: <CalendarDays size={24} />,

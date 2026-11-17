@@ -21,6 +21,7 @@ export const nl: SiteContent = {
     joinWaitlist: 'Op de wachtlijst',
     statusFree: 'Gratis op Google Play',
     statusBeta: 'Gesloten test',
+    statusNew: 'Nieuw',
     breadcrumbHome: 'Home',
     onThisPage: 'Op deze pagina',
     faqTitle: 'Veelgestelde vragen',
@@ -45,11 +46,17 @@ export const nl: SiteContent = {
   },
 
   home: {
-    title: 'Gratis woordspelletjes online | LETRIXA en LexiBlitz',
-    description: 'Twee gratis woordspellen voor Android: LETRIXA, een letterbord in Boggle-stijl met 1-tegen-1-duels en ELO, en LexiBlitz, snelle rondes met verboden letters.',
+    title: 'Gratis kruiswoordpuzzels en woordspellen | Wexel & LETRIXA',
+    description: 'Gratis woordspellen voor Android: Wexel, kruiswoordpuzzels met een letterwiel en dagelijkse uitdaging; LETRIXA, letterbord in Boggle-stijl met duels; en LexiBlitz.',
     eyebrow: 'Woordspellen · Android',
-    h1: 'Gratis woordspelletjes om online te spelen',
-    lead: 'Twee spellen, twee manieren om met woorden te spelen. LETRIXA is een letterbord in Boggle-stijl met 1-tegen-1-potjes in realtime, kamers met vrienden en een dagelijkse uitdaging. Bij LexiBlitz draait alles om snelheid: verplichte letters, verboden letters en een klok die niet wacht.',
+    h1: 'Gratis kruiswoordpuzzels en woordspellen',
+    lead: 'Drie spellen, drie manieren om met woorden te spelen. Wexel is ons kruiswoordpuzzelspel: verbind de letters van een wiel en vul de puzzel in, zonder advertenties en zonder internet. LETRIXA is een letterbord in Boggle-stijl met 1-tegen-1-potjes in realtime. LexiBlitz draait om snelheid: verplichte letters, verboden letters en een klok die niet wacht.',
+    wexel: {
+      kind: 'Kruiswoordpuzzels',
+      tagline: 'Veeg over het wiel. Vul de kruiswoordpuzzel.',
+      desc: 'Verbind de letters van een wiel van zes of zeven letters tot woorden en maak kleine kruiswoordpuzzels af. Geen omschrijvingen en geen klok: de hint is het wiel zelf. Gratis, zonder advertenties en zonder internet.',
+      points: ['Tot 700 gratis kruiswoordpuzzels', 'Dagelijkse uitdaging: één woord van 7 letters in 5 pogingen', 'The Forge (roguelike), 1-tegen-1-duels met ELO en kamers met vrienden', 'In het Engels, Spaans, Portugees, Frans en Italiaans'],
+    },
     letrixa: {
       tagline: 'Vind woorden op het bord. Versla je vrienden.',
       desc: 'Verbind aangrenzende letters tot woorden voordat de tijd om is: alleen, tegen 17 bots of tegen echte spelers, in 12 taalversies.',
@@ -61,18 +68,23 @@ export const nl: SiteContent = {
       points: ['300 campagnelevels', 'Realtime Arena en dagelijkse toernooien', '7 talen, elk met een eigen woordenboek'],
     },
     compareTitle: 'Welk woordspel past bij jou?',
-    compareLead: 'Allebei zijn ze gratis. Het verschil zit in het tempo en het soort uitdaging.',
+    compareLead: 'Alle drie zijn gratis. Het verschil zit in het tempo en het soort uitdaging.',
     compareRows: [
-      { label: 'Zo speel je', letrixa: 'Aangrenzende letters verbinden op een bord van 4×4, 5×5 of 6×6', lexiblitz: 'Woorden typen die voldoen aan de letterregels van de ronde' },
-      { label: 'Tempo', letrixa: '1 tot 2 minuten per bord, of helemaal zonder klok', lexiblitz: 'Rondes van een paar seconden; snelle woorden tellen dubbel' },
-      { label: 'Met anderen', letrixa: 'Gerankt 1 tegen 1, kamers met vrienden en duels via een link', lexiblitz: 'Realtime Arena, privékamers en duels om de beurt' },
-      { label: 'Dagelijkse uitdaging', letrixa: 'Een woord van 7 letters raden in 5 pogingen', lexiblitz: 'Dezelfde puzzel voor iedereen, met reeks' },
-      { label: 'Talen', letrixa: '12 taalversies', lexiblitz: '7 talen' },
+      { label: 'Zo speel je', letrixa: 'Aangrenzende letters verbinden op een bord van 4×4, 5×5 of 6×6', lexiblitz: 'Woorden typen die voldoen aan de letterregels van de ronde', wexel: 'Je veegt over een letterwiel om een kruiswoordpuzzel in te vullen' },
+      { label: 'Tempo', letrixa: '1 tot 2 minuten per bord, of helemaal zonder klok', lexiblitz: 'Rondes van een paar seconden; snelle woorden tellen dubbel', wexel: 'Geen klok: elke puzzel in je eigen tempo' },
+      { label: 'Met anderen', letrixa: 'Gerankt 1 tegen 1, kamers met vrienden en duels via een link', lexiblitz: 'Realtime Arena, privékamers en duels om de beurt', wexel: '1-tegen-1-duels met ELO, kamers tot 5 spelers en The Forge live' },
+      { label: 'Dagelijkse uitdaging', letrixa: 'Een woord van 7 letters raden in 5 pogingen', lexiblitz: 'Dezelfde puzzel voor iedereen, met reeks', wexel: 'Eén woord van 7 letters in 5 pogingen, met reeks' },
+      { label: 'Talen', letrixa: '12 taalversies', lexiblitz: '7 talen', wexel: '5 talen (nog geen Nederlands)' },
     ],
     compareAvailability: 'Beschikbaarheid',
     guidesTitle: 'LETRIXA leren: regels, modi en tips',
     learnTitle: 'Leren spelen: regels, modi en tips',
-    learnLead: 'Handleidingen voor beide spellen, van de puntentabel van LETRIXA tot de letterregels van LexiBlitz.',
+    learnLead: 'Gidsen voor alle drie de spellen: de kruiswoordpuzzels van Wexel, de puntentabel van LETRIXA en de letterregels van LexiBlitz.',
+    wexelGuides: [
+      { title: 'Gratis kruiswoordpuzzels met Wexel', desc: 'Hoe je een kruiswoordpuzzel zonder omschrijvingen oplost, alleen met het letterwiel, en wat gouden levels zijn.' },
+      { title: 'De dagelijkse uitdaging van Wexel', desc: 'Eén woord van zeven letters, vijf pogingen en elke dag dezelfde puzzel voor iedereen.' },
+      { title: 'The Forge, de roguelike-modus', desc: 'Rondes met beperkte zetten, punten per letter en een upgrade om te kiezen tussen de rondes.' },
+    ],
     lexiGuides: [
       { title: 'Zo speel je LexiBlitz', desc: 'Blauwe letters op volgorde, rode verboden, de Vortex en de gouden letter.' },
       { title: 'De spelmodi van LexiBlitz', desc: 'Campagne, realtime Arena, toernooien, dagelijkse uitdaging, kamers en krachtkaarten.' },
@@ -81,22 +93,23 @@ export const nl: SiteContent = {
     whyTitle: 'Gemaakt voor iedereen die van woorden houdt',
     why: [
       { title: 'Echte woordenboeken in elke taal', desc: 'Elke taal heeft een eigen woordenlijst en letterverdeling, dus je speelt altijd in de taal die je echt spreekt.' },
-      { title: 'Gratis en zonder abonnement', desc: 'Beide spellen zijn gratis en LETRIXA heeft geen advertenties meer. De Premium-optie is een eenmalige aankoop, nooit een maandbedrag.' },
-      { title: 'Onafhankelijk en gemaakt in Spanje', desc: 'LETRIXA en LexiBlitz worden ontworpen en gebouwd door een onafhankelijke ontwikkelaar uit Ponferrada, Spanje, en regelmatig bijgewerkt.' },
+      { title: 'Gratis en zonder abonnement', desc: 'Alle drie de spellen zijn gratis. Wexel en LETRIXA hebben geen advertenties, en Premium van LETRIXA is een eenmalige aankoop – nooit een maandbedrag.' },
+      { title: 'Onafhankelijk en gemaakt in Spanje', desc: 'Wexel, LETRIXA en LexiBlitz worden ontworpen en gebouwd door een onafhankelijke ontwikkelaar uit Ponferrada (Spanje) en regelmatig bijgewerkt.' },
     ],
     faq: [
-      { q: 'Zijn LETRIXA en LexiBlitz gratis?', a: 'Ja. LETRIXA is gratis op Google Play en heeft geen advertenties meer; bovendien is iedereen die vóór 31 december meedoet voor altijd gratis Premium. Ook LexiBlitz is helemaal gratis te spelen.' },
-      { q: 'Kan ik op een iPhone of computer spelen?', a: 'Nog niet. Beide spellen zijn voorlopig Android-apps en er is geen iOS-versie.' },
-      { q: 'Met welk spel begin ik?', a: 'Zoek je graag verborgen woorden in een raster, begin dan met [LETRIXA](page:letrixa). Hou je meer van snelle reflexen en korte rondes, probeer dan LexiBlitz. Met allebei kun je je vrienden uitdagen.' },
-      { q: 'In welke talen kan ik spelen?', a: 'LETRIXA heeft 12 taalversies: Spaans, Engels (VS en VK), Frans, Duits, Italiaans, Portugees (Brazilië en Portugal), Nederlands, Indonesisch, Turks en Pools. LexiBlitz is er in het Spaans, Engels, Duits, Frans, Italiaans, Portugees en Turks.' },
+      { q: 'Wat is Wexel?', a: 'Een kruiswoordpuzzelspel met een letterwiel: je veegt over zes of zeven letters om de woorden te vormen die een kleine kruiswoordpuzzel vullen. Er zijn tot 700 levels, een dagelijkse uitdaging, The Forge en 1-tegen-1-duels, en het werkt offline. Wexel is er in het Engels, Spaans, Portugees, Frans en Italiaans, nog niet in het Nederlands.' },
+      { q: 'Zijn Wexel, LETRIXA en LexiBlitz gratis?', a: 'Ja. Wexel is echt gratis: geen advertenties, geen aankopen en geen abonnement. LETRIXA is gratis op Google Play en heeft geen advertenties meer; wie vóór 31 december instapt, krijgt Premium zelfs voor altijd gratis. Ook LexiBlitz is helemaal gratis te spelen.' },
+      { q: 'Kan ik spelen op iPhone of op de computer?', a: 'Nog niet. Alle drie de spellen zijn voorlopig Android-apps; een iOS-versie is er niet.' },
+      { q: 'Met welk spel begin ik?', a: 'Hou je van kruiswoordpuzzels en speel je graag rustig, begin dan met Wexel. Zoek je graag verborgen woorden in een raster, probeer dan [LETRIXA](page:letrixa). Hou je van snelle reflexen en korte rondes, dan LexiBlitz. Met alle drie kun je je vrienden uitdagen.' },
+      { q: 'In welke talen kan ik spelen?', a: 'LETRIXA heeft 12 taalversies: Spaans, Engels (VS en VK), Frans, Duits, Italiaans, Portugees (Brazilië en Portugal), Nederlands, Indonesisch, Turks en Pools. LexiBlitz is er in het Spaans, Engels, Duits, Frans, Italiaans, Portugees en Turks. Wexel is er in het Engels (VS en VK), Spaans, Portugees (Brazilië en Portugal), Frans en Italiaans.' },
     ],
     ctaTitle: 'Kies een spel en begin met spelen',
-    ctaDesc: 'Voor LETRIXA hoef je je niet te registreren om te spelen. Download het vandaag nog of ontdek wat LexiBlitz te bieden heeft.',
+    ctaDesc: 'Bij geen van de drie moet je je registreren om te spelen. Begin met de kruiswoordpuzzels van Wexel of ontdek LETRIXA en LexiBlitz.',
   },
 
   letrixa: {
-    title: 'LETRIXA: gratis multiplayer woordspel voor Android',
-    description: 'Verbind letters tot woorden op borden van 4×4 tot 6×6. Speel 1 tegen 1 met ELO, in kamers met vrienden, tegen 17 bots en de dagelijkse uitdaging. Gratis voor Android.',
+    title: 'LETRIXA: gratis spel om woorden te maken met letters',
+    description: 'Maak woorden met letters op borden van 4×4 tot 6×6, als een woordzoeker tegen de klok. 1 tegen 1 met ELO, kamers met vrienden, 17 bots en het woord van de dag.',
     eyebrow: 'Gratis woordspel voor Android',
     h1: 'LETRIXA: het woordspel in Boggle-stijl dat je met vrienden speelt',
     lead: 'Verbind aangrenzende letters tot woorden voordat de klok afloopt. Train alleen of tegen bots, klim in de ELO-ranglijst met 1-tegen-1-potjes in realtime en houd je reeks vol met elke dag een nieuw woord van 7 letters.',
@@ -351,12 +364,12 @@ export const nl: SiteContent = {
     },
 
     daily: {
-      title: 'Dagelijkse woorduitdaging: raad het woord van 7 letters | LETRIXA',
-      description: 'Elke dag een nieuw woord van 7 letters, vijf pogingen en dezelfde puzzel voor iedereen in jouw taal. Houd je reeks vol en klim op de seizoensranglijst.',
+      title: 'Woord van de dag met 7 letters, zoals Wordle | LETRIXA',
+      description: 'Raad het woord van de dag met 7 letters in vijf pogingen, zoals bij Wordle. Hetzelfde woord voor iedereen in jouw taal, met reeks en seizoensranglijst. Gratis.',
       crumb: 'Dagelijkse uitdaging',
       card: { title: 'De dagelijkse woorduitdaging', desc: 'Eén woord van 7 letters per dag, vijf pogingen en een seizoensranglijst.' },
       eyebrow: 'Eén woord per dag',
-      h1: 'Dagelijkse woorduitdaging: vind het woord van 7 letters',
+      h1: 'Woord van de dag: raad het woord van 7 letters, zoals bij Wordle',
       lead: 'Elke dag verstopt LETRIXA een woord van 7 letters. Je hebt vijf pogingen om het te vinden, en hoe sneller je bent, hoe meer punten je krijgt. Het kost een paar minuten, en iedereen die in jouw taal speelt, krijgt hetzelfde woord.',
       sections: [
         {
@@ -412,6 +425,7 @@ export const nl: SiteContent = {
         { q: 'Kan ik de dagelijkse uitdaging offline spelen?', a: 'Ja. De woordenlijsten zitten in de app, dus de uitdaging werkt zonder verbinding. Bekijk wat je nog meer [zonder internet kunt spelen](page:offline).' },
         { q: 'Kan ik de uitdaging van vandaag opnieuw spelen?', a: 'Nee. Elke dagelijkse uitdaging kun je maar één keer spelen, zodat iedereen gelijke kansen heeft.' },
       ],
+      note: 'Wordle is een geregistreerd handelsmerk van The New York Times Company. LETRIXA is een onafhankelijk spel en is daar niet aan verbonden.',
     },
 
     offline: {
@@ -470,6 +484,76 @@ export const nl: SiteContent = {
         { q: 'Wordt mijn voortgang offline opgeslagen?', a: 'Ja. Je statistieken en prestaties worden op je telefoon bewaard. Met Premium worden ze ook in de cloud opgeslagen.' },
         { q: 'Is offline spelen gratis?', a: 'Ja. Oefenen, bots en de dagelijkse uitdaging zijn gratis; alleen sommige exclusieve bots vereisen Premium.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Kruiswoordpuzzels, letterwiel en anagrammen: gratis spellen',
+      description: 'Kruiswoordpuzzels met een letterwiel, anagrammen, woordzoekers en het woord van de dag: welk gratis woordspel je kiest op Android, zonder advertenties of internet.',
+      crumb: 'Kruiswoordpuzzels en letterwiel',
+      card: { title: 'Kruiswoordpuzzels, letterwiel en anagrammen', desc: 'Welk spel je kiest als je houdt van kruiswoordpuzzels, woordzoekers, anagrammen of het woord van de dag.' },
+      eyebrow: 'Gratis woordspellen',
+      h1: 'Kruiswoordpuzzels, letterwiel en andere gratis woordspellen',
+      lead: 'Hou je van kruiswoordpuzzels, woordzoekers of het woord van de dag raden? Hier lees je welk van onze spellen bij wat past. Ze zijn allemaal gratis voor Android, en Wexel en LETRIXA werken zonder internet.',
+      sections: [
+        {
+          id: 'kruiswoordpuzzels',
+          h2: 'Gratis kruiswoordpuzzels met een letterwiel',
+          body: [
+            'In [Wexel](wexel:crosswords) is elk level een kleine kruiswoordpuzzel van vijf tot acht woorden. Er zijn geen omschrijvingen: de hint is een wiel van zes of zeven letters, en alle woorden in de puzzel maak je daarmee. Je veegt van letter naar letter en als het woord in het rooster staat, wordt het ingevuld.',
+            'Er zijn **tot 700 kruiswoordpuzzels** (450 in het Engels), zonder klok en zonder advertenties. Wexel is er in het Engels, Spaans, Portugees, Frans en Italiaans – nog niet in het Nederlands.',
+          ],
+        },
+        {
+          id: 'letterwiel',
+          h2: 'Spellen met een letterwiel: meer dan kruiswoordpuzzels',
+          body: [
+            'Het wiel kan meer. Wexel heeft ook **het groeiende wiel**, dat begint met vier letters en er telkens één bij krijgt als je alle woorden hebt gevonden, en [The Forge](wexel:forge), een roguelike-wiel waarin je zelf de letters kiest en elk woord punten scoort op zijn letters.',
+          ],
+        },
+        {
+          id: 'woordzoeker',
+          h2: 'Hou je van woordzoekers? Zoek woorden op een bord',
+          body: [
+            'In een woordzoeker staan de woorden verstopt in rechte lijnen. In [LETRIXA](page:letrixa) is het bord 4×4 tot 6×6 en maak je woorden door aangrenzende letters in elke richting te verbinden, ook diagonaal en om de hoek – er zijn er altijd meer dan je denkt. Het is een [Boggle-alternatief](page:howToPlay), tegen de klok en tegen andere mensen, gewoon in het Nederlands.',
+          ],
+        },
+        {
+          id: 'anagrammen',
+          h2: 'Anagrammen: woorden maken met letters',
+          body: [
+            'Haal je graag alle mogelijke woorden uit een handvol letters, dan passen beide spellen. In LETRIXA zijn lange woorden veel meer waard dan korte, dus het loont om op voorvoegsels en uitgangen te letten. In Wexel verbergt elk wiel meerdere woorden tegelijk.',
+          ],
+        },
+        {
+          id: 'woord-van-de-dag',
+          h2: 'Het woord van de dag met 7 letters, zoals Wordle',
+          body: [
+            'Beide hebben een dagelijkse uitdaging met hetzelfde idee: één woord van zeven letters en vijf pogingen, met kleurhints die laten zien welke letters op de juiste plek staan. In [LETRIXA](page:daily) is het hetzelfde woord voor iedereen die in het Nederlands speelt en telt het mee voor een seizoensranglijst; in [Wexel](wexel:daily) zoek je het op een wiel van twaalf letters.',
+          ],
+        },
+        {
+          id: 'welk-spel',
+          h2: 'Welk spel kies ik?',
+          table: {
+            head: ['Als je houdt van…', 'Probeer'],
+            rows: [
+              ['Kruiswoordpuzzels', 'Wexel (in het Engels)'],
+              ['Letterwielen en anagrammen', 'Wexel'],
+              ['Woordzoekers en woorden zoeken', 'LETRIXA'],
+              ['1 tegen 1 in realtime', 'LETRIXA'],
+              ['Het woord van de dag in het Nederlands', 'LETRIXA'],
+              ['Snelle rondes op reflexen', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Zijn het kruiswoordpuzzels met omschrijvingen?', a: 'Nee. In Wexel is de enige hint het letterwiel: alle woorden van de puzzel maak je met die letters. Daarom duurt een level maar een paar minuten.' },
+        { q: 'Is Wexel er in het Nederlands?', a: 'Nog niet. Wexel is er in het Engels, Spaans, Portugees, Frans en Italiaans. Wil je in het Nederlands spelen, kies dan [LETRIXA](page:letrixa), met een Nederlands woordenboek.' },
+        { q: 'Zijn ze gratis en zonder advertenties?', a: 'Ja. Wexel heeft geen advertenties en geen aankopen, en LETRIXA heeft geen advertenties meer. Beide zijn gratis te downloaden op Google Play.' },
+        { q: 'Kan ik offline spelen?', a: 'Ja. De kruiswoordpuzzels en de dagelijkse uitdaging van Wexel, en de solomodus, bots en dagelijkse uitdaging van LETRIXA werken zonder verbinding. Lees meer over [spelen zonder internet](page:offline).' },
+      ],
+      note: 'Boggle is een geregistreerd handelsmerk van Hasbro en Wordle van The New York Times Company. Wexel en LETRIXA zijn onafhankelijke spellen, niet verbonden aan een van beide.',
     },
   },
 }

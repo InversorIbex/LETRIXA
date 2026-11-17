@@ -3,6 +3,7 @@
 // Los textos admiten dos marcas mínimas, que resuelve <RichText>:
 //   **negrita**             → <strong>
 //   [texto](page:friends)   → enlace interno a esa página EN EL MISMO IDIOMA
+//   [texto](wexel:daily)    → enlace a la web de Wexel (home, crosswords, daily, forge)
 // Así el enlazado interno lo decide quien escribe el texto, con un ancla natural,
 // y la URL localizada la pone el código (routes.ts).
 
@@ -82,6 +83,8 @@ export interface SiteContent {
     joinWaitlist: string
     statusFree: string
     statusBeta: string
+    /** Chip "Nuevo" de Wexel, el lanzamiento destacado de la home. */
+    statusNew: string
     breadcrumbHome: string
     onThisPage: string
     faqTitle: string
@@ -104,18 +107,26 @@ export interface SiteContent {
     eyebrow: string
     h1: string
     lead: string
+    /** Wexel va destacado: tarjeta ancha encima de las otras dos. */
+    wexel: Omit<PortalCopy, 'points'> & {
+      /** Lo que es, junto al nombre: "Crucigramas". */
+      kind: string
+      points: string[]
+    }
     letrixa: PortalCopy
     lexiblitz: PortalCopy
     compareTitle: string
     compareLead: string
-    compareRows: { label: string; letrixa: string; lexiblitz: string }[]
+    compareRows: { label: string; letrixa: string; lexiblitz: string; wexel: string }[]
     /** Etiqueta de la última fila; sus celdas salen de LEXIBLITZ_IS_LIVE (config.ts). */
     compareAvailability: string
     /** Título de la sección de guías en la ficha de LETRIXA. */
     guidesTitle: string
-    /** Sección "Aprende a jugar" de la home: guías de LETRIXA + secciones de la web de LexiBlitz. */
+    /** Sección "Aprende a jugar" de la home: guías de Wexel (en su web), de LETRIXA y secciones de la web de LexiBlitz. */
     learnTitle: string
     learnLead: string
+    /** Tarjetas a tres guías de la web de Wexel: crucigramas, reto diario y La Forja (WEXEL_GUIDES en routes.ts). */
+    wexelGuides: [TitledText, TitledText, TitledText]
     lexiGuides: [TitledText, TitledText, TitledText]
     whyTitle: string
     why: [TitledText, TitledText, TitledText]

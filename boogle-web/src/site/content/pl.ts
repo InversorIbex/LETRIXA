@@ -21,6 +21,7 @@ export const pl: SiteContent = {
     joinWaitlist: 'Dołącz do listy oczekujących',
     statusFree: 'Za darmo w Google Play',
     statusBeta: 'Zamknięte testy',
+    statusNew: 'Nowość',
     breadcrumbHome: 'Strona główna',
     onThisPage: 'Na tej stronie',
     faqTitle: 'Najczęstsze pytania',
@@ -45,11 +46,17 @@ export const pl: SiteContent = {
   },
 
   home: {
-    title: 'Darmowe gry słowne online | LETRIXA i LexiBlitz',
-    description: 'Dwie darmowe gry słowne na Androida: LETRIXA, plansza z literami w stylu Boggle z pojedynkami 1 na 1 i ELO, oraz LexiBlitz – szybkie rundy z zakazanymi literami.',
+    title: 'Darmowe krzyżówki i gry słowne | Wexel i LETRIXA',
+    description: 'Darmowe gry słowne na Androida: Wexel, krzyżówki z kołem liter i codziennym wyzwaniem; LETRIXA, plansza w stylu Boggle z pojedynkami ELO; oraz LexiBlitz.',
     eyebrow: 'Gry słowne · Android',
-    h1: 'Darmowe gry słowne do grania online',
-    lead: 'Dwie gry, dwa sposoby na zabawę słowami. LETRIXA to plansza z literami w stylu Boggle z pojedynkami 1 na 1 w czasie rzeczywistym, pokojami dla znajomych i codziennym wyzwaniem. LexiBlitz stawia na szybkość: litery obowiązkowe, litery zakazane i zegar, który nie czeka.',
+    h1: 'Darmowe krzyżówki i gry słowne',
+    lead: 'Trzy gry i trzy sposoby na zabawę słowami. Wexel to nasza gra w krzyżówki: łącz litery na kole, żeby wypełnić krzyżówkę – bez reklam i bez internetu. LETRIXA to plansza liter w stylu Boggle z pojedynkami 1 na 1 w czasie rzeczywistym. LexiBlitz to czysta szybkość: litery obowiązkowe, litery zakazane i zegar, który nie wybacza.',
+    wexel: {
+      kind: 'Krzyżówki',
+      tagline: 'Przesuń palcem po kole. Wypełnij krzyżówkę.',
+      desc: 'Łącz litery z koła sześciu lub siedmiu liter w słowa i rozwiązuj małe krzyżówki. Bez haseł i bez zegara: podpowiedzią jest samo koło. Za darmo, bez reklam i bez internetu.',
+      points: ['Do 700 darmowych krzyżówek', 'Codzienne wyzwanie: jedno słowo z 7 liter w 5 próbach', 'The Forge (roguelike), pojedynki 1 na 1 z ELO i pokoje ze znajomymi', 'Po angielsku, hiszpańsku, portugalsku, francusku i włosku'],
+    },
     letrixa: {
       tagline: 'Szukaj słów na planszy. Pokonaj znajomych.',
       desc: 'Łącz sąsiednie litery w słowa, zanim skończy się czas – samodzielnie, przeciwko 17 botom albo prawdziwym graczom, w 12 wersjach językowych.',
@@ -61,18 +68,23 @@ export const pl: SiteContent = {
       points: ['300 poziomów kampanii', 'Arena w czasie rzeczywistym i codzienne turnieje', '7 języków, każdy z własnym słownikiem'],
     },
     compareTitle: 'Która gra słowna jest dla Ciebie?',
-    compareLead: 'Obie są darmowe. Różni je tempo i rodzaj wyzwania.',
+    compareLead: 'Wszystkie trzy są darmowe. Różni je tempo i rodzaj wyzwania.',
     compareRows: [
-      { label: 'Jak się gra', letrixa: 'Łączysz sąsiednie litery na planszy 4×4, 5×5 lub 6×6', lexiblitz: 'Wpisujesz słowa zgodne z zasadami liter danej rundy' },
-      { label: 'Tempo', letrixa: 'Od 1 do 2 minut na planszę albo bez limitu czasu', lexiblitz: 'Rundy trwają kilka sekund; szybkie słowa liczą się podwójnie' },
-      { label: 'Z innymi', letrixa: 'Rankingowe 1 na 1, pokoje ze znajomymi i pojedynki przez link', lexiblitz: 'Arena na żywo, prywatne pokoje i pojedynki turowe' },
-      { label: 'Codzienne wyzwanie', letrixa: 'Odgadnij słowo z 7 liter w 5 próbach', lexiblitz: 'Ta sama łamigłówka dla wszystkich, z serią' },
-      { label: 'Języki', letrixa: '12 wersji językowych', lexiblitz: '7 języków' },
+      { label: 'Jak się gra', letrixa: 'Łączysz sąsiednie litery na planszy 4×4, 5×5 lub 6×6', lexiblitz: 'Wpisujesz słowa zgodne z zasadami liter danej rundy', wexel: 'Przesuwasz palcem po kole liter, żeby wypełnić krzyżówkę' },
+      { label: 'Tempo', letrixa: 'Od 1 do 2 minut na planszę albo bez limitu czasu', lexiblitz: 'Rundy trwają kilka sekund; szybkie słowa liczą się podwójnie', wexel: 'Bez zegara: każda krzyżówka w Twoim tempie' },
+      { label: 'Z innymi', letrixa: 'Rankingowe 1 na 1, pokoje ze znajomymi i pojedynki przez link', lexiblitz: 'Arena na żywo, prywatne pokoje i pojedynki turowe', wexel: 'Pojedynki 1 na 1 z ELO, pokoje do 5 osób i The Forge na żywo' },
+      { label: 'Codzienne wyzwanie', letrixa: 'Odgadnij słowo z 7 liter w 5 próbach', lexiblitz: 'Ta sama łamigłówka dla wszystkich, z serią', wexel: 'Jedno słowo z 7 liter w 5 próbach, z serią' },
+      { label: 'Języki', letrixa: '12 wersji językowych', lexiblitz: '7 języków', wexel: '5 języków (jeszcze bez polskiego)' },
     ],
     compareAvailability: 'Dostępność',
     guidesTitle: 'Poznaj LETRIXA: zasady, tryby i porady',
     learnTitle: 'Naucz się grać: zasady, tryby i porady',
-    learnLead: 'Poradniki do obu gier – od tabeli punktów LETRIXA po zasady liter w LexiBlitz.',
+    learnLead: 'Poradniki do wszystkich trzech gier: krzyżówki Wexel, tabela punktów LETRIXA i zasady liter w LexiBlitz.',
+    wexelGuides: [
+      { title: 'Darmowe krzyżówki w Wexel', desc: 'Jak rozwiązać krzyżówkę bez haseł, tylko za pomocą koła liter, i czym są złote poziomy.' },
+      { title: 'Codzienne wyzwanie Wexel', desc: 'Jedno słowo z siedmiu liter, pięć prób i każdego dnia ta sama zagadka dla wszystkich.' },
+      { title: 'The Forge, tryb roguelike', desc: 'Rundy z ograniczoną liczbą ruchów, punkty za litery i ulepszenie do wyboru między rundami.' },
+    ],
     lexiGuides: [
       { title: 'Jak grać w LexiBlitz', desc: 'Niebieskie litery po kolei, czerwone zakazane, Wir i złota litera.' },
       { title: 'Tryby gry w LexiBlitz', desc: 'Kampania, Arena na żywo, turnieje, codzienne wyzwanie, pokoje i karty mocy.' },
@@ -81,22 +93,23 @@ export const pl: SiteContent = {
     whyTitle: 'Stworzone dla miłośników słów',
     why: [
       { title: 'Prawdziwe słowniki w każdym języku', desc: 'Każdy język ma własną listę słów i rozkład liter, więc zawsze grasz w języku, którym naprawdę mówisz.' },
-      { title: 'Za darmo i bez subskrypcji', desc: 'Obie gry są darmowe, a LETRIXA nie ma już reklam. Opcja Premium to jednorazowy zakup – nigdy miesięczna opłata.' },
-      { title: 'Niezależne i tworzone w Hiszpanii', desc: 'LETRIXA i LexiBlitz projektuje i rozwija niezależny twórca z Ponferrady w Hiszpanii, a obie gry są regularnie aktualizowane.' },
+      { title: 'Za darmo i bez subskrypcji', desc: 'Wszystkie trzy gry są darmowe. Wexel i LETRIXA nie mają reklam, a Premium w LETRIXA to jednorazowy zakup – nigdy miesięczna opłata.' },
+      { title: 'Niezależne, tworzone w Hiszpanii', desc: 'Wexel, LETRIXA i LexiBlitz projektuje i rozwija niezależny twórca z Ponferrady (Hiszpania), a gry są regularnie aktualizowane.' },
     ],
     faq: [
-      { q: 'Czy LETRIXA i LexiBlitz są darmowe?', a: 'Tak. LETRIXA jest darmowa w Google Play i nie ma już reklam; do tego każdy, kto dołączy przed 31 grudnia, ma Premium za darmo na zawsze. W LexiBlitz również zagrasz całkowicie za darmo.' },
-      { q: 'Czy mogę grać na iPhonie albo na komputerze?', a: 'Jeszcze nie. Na razie obie gry są aplikacjami na Androida i nie ma wersji na iOS.' },
-      { q: 'Od której gry zacząć?', a: 'Jeśli lubisz szukać ukrytych słów w siatce liter, zacznij od [LETRIXA](page:letrixa). Jeśli wolisz szybki refleks i krótkie rundy, spróbuj LexiBlitz. W obu możesz rzucać wyzwania znajomym.' },
-      { q: 'W jakich językach mogę grać?', a: 'LETRIXA ma 12 wersji językowych: hiszpańską, angielską (USA i Wielka Brytania), francuską, niemiecką, włoską, portugalską (Brazylia i Portugalia), niderlandzką, indonezyjską, turecką i polską. LexiBlitz jest dostępny po hiszpańsku, angielsku, niemiecku, francusku, włosku, portugalsku i turecku.' },
+      { q: 'Czym jest Wexel?', a: 'To gra w krzyżówki z kołem liter: przesuwasz palcem po sześciu lub siedmiu literach i układasz słowa, które wypełniają małą krzyżówkę. Ma do 700 poziomów, codzienne wyzwanie, The Forge i pojedynki 1 na 1, a do gry nie potrzeba internetu. Wexel jest po angielsku, hiszpańsku, portugalsku, francusku i włosku – jeszcze nie po polsku.' },
+      { q: 'Czy Wexel, LETRIXA i LexiBlitz są darmowe?', a: 'Tak. Wexel jest naprawdę darmowy: bez reklam, zakupów i subskrypcji. LETRIXA jest darmowa w Google Play i nie ma już reklam; co więcej, każdy, kto dołączy przed 31 grudnia, dostaje Premium za darmo na zawsze. W LexiBlitz również zagrasz w pełni za darmo.' },
+      { q: 'Czy mogę grać na iPhonie lub komputerze?', a: 'Jeszcze nie. Na razie wszystkie trzy gry to aplikacje na Androida i nie ma wersji na iOS.' },
+      { q: 'Od której gry zacząć?', a: 'Jeśli lubisz krzyżówki i spokojne tempo, zacznij od Wexel. Jeśli lubisz szukać ukrytych słów na planszy, wypróbuj [LETRIXA](page:letrixa). Jeśli wolisz refleks i krótkie rundy, wybierz LexiBlitz. We wszystkich trzech możesz rzucić wyzwanie znajomym.' },
+      { q: 'W jakich językach mogę grać?', a: 'LETRIXA ma 12 wersji językowych: hiszpańską, angielską (USA i Wielka Brytania), francuską, niemiecką, włoską, portugalską (Brazylia i Portugalia), niderlandzką, indonezyjską, turecką i polską. LexiBlitz jest dostępny po hiszpańsku, angielsku, niemiecku, francusku, włosku, portugalsku i turecku. Wexel jest dostępny po angielsku (USA i Wielka Brytania), hiszpańsku, portugalsku (Brazylia i Portugalia), francusku i włosku.' },
     ],
     ctaTitle: 'Wybierz grę i zacznij grać',
-    ctaDesc: 'LETRIXA nie wymaga rejestracji, żeby grać. Pobierz ją już dziś albo zobacz, co szykuje LexiBlitz.',
+    ctaDesc: 'Żadna z nich nie wymaga rejestracji, żeby zagrać. Zacznij od krzyżówek Wexel albo poznaj LETRIXA i LexiBlitz.',
   },
 
   letrixa: {
-    title: 'LETRIXA: darmowa wieloosobowa gra słowna na Androida',
-    description: 'Łącz litery w słowa na planszach od 4×4 do 6×6. Pojedynki 1 na 1 z ELO, pokoje ze znajomymi, 17 botów i codzienne wyzwanie. Za darmo na Androida.',
+    title: 'LETRIXA: gra w układanie słów z liter, za darmo',
+    description: 'Układaj słowa z liter na planszach od 4×4 do 6×6, jak wykreślanka na czas. Pojedynki 1 na 1 z ELO, pokoje ze znajomymi, 17 botów i słowo dnia. Za darmo na Androida.',
     eyebrow: 'Darmowa gra słowna na Androida',
     h1: 'LETRIXA: gra słowna w stylu Boggle do grania ze znajomymi',
     lead: 'Łącz sąsiednie litery w słowa, zanim skończy się czas. Trenuj sam lub z botami, wspinaj się w rankingu ELO w pojedynkach 1 na 1 na żywo i utrzymuj serię dzięki nowemu słowu z 7 liter każdego dnia.',
@@ -351,12 +364,12 @@ export const pl: SiteContent = {
     },
 
     daily: {
-      title: 'Codzienne wyzwanie słowne: słowo z 7 liter | LETRIXA',
-      description: 'Codziennie nowe słowo z 7 liter, pięć prób i ta sama łamigłówka dla wszystkich w Twoim języku. Utrzymaj serię i wspinaj się w rankingu sezonu.',
+      title: 'Słowo dnia z 7 liter, wyzwanie w stylu Wordle | LETRIXA',
+      description: 'Odgadnij słowo dnia z 7 liter w pięciu próbach, w stylu Wordle. To samo słowo dla wszystkich w Twoim języku, z serią i rankingiem sezonu. Za darmo.',
       crumb: 'Codzienne wyzwanie',
       card: { title: 'Codzienne wyzwanie słowne', desc: 'Jedno słowo z 7 liter dziennie, pięć prób i ranking sezonowy.' },
       eyebrow: 'Jedno słowo dziennie',
-      h1: 'Codzienne wyzwanie słowne: znajdź słowo z 7 liter',
+      h1: 'Słowo dnia: odgadnij słowo z 7 liter w stylu Wordle',
       lead: 'Każdego dnia LETRIXA ukrywa jedno słowo z 7 liter. Masz pięć prób, żeby je znaleźć, a im szybciej to zrobisz, tym więcej punktów zdobędziesz. Zajmuje to kilka minut i wszyscy grający w Twoim języku mają to samo słowo.',
       sections: [
         {
@@ -412,6 +425,7 @@ export const pl: SiteContent = {
         { q: 'Czy mogę rozwiązać codzienne wyzwanie bez internetu?', a: 'Tak. Listy słów są w aplikacji, więc wyzwanie działa bez połączenia. Sprawdź, w co jeszcze możesz [grać bez internetu](page:offline).' },
         { q: 'Czy mogę powtórzyć dzisiejsze wyzwanie?', a: 'Nie. Każde codzienne wyzwanie można rozegrać tylko raz, żeby wszyscy rywalizowali na równych zasadach.' },
       ],
+      note: 'Wordle jest zastrzeżonym znakiem towarowym The New York Times Company. LETRIXA to niezależna gra, niepowiązana z tą firmą.',
     },
 
     offline: {
@@ -470,6 +484,76 @@ export const pl: SiteContent = {
         { q: 'Czy postępy zapisują się podczas gry offline?', a: 'Tak. Statystyki i osiągnięcia zapisują się w telefonie. Z Premium są też kopiowane do chmury.' },
         { q: 'Czy gra offline jest darmowa?', a: 'Tak. Trening, boty i codzienne wyzwanie są darmowe; tylko niektóre ekskluzywne boty wymagają Premium.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Krzyżówki, koło liter i anagramy: darmowe gry słowne',
+      description: 'Krzyżówki z kołem liter, anagramy, wykreślanki i słowo dnia: którą darmową grę słowną wybrać na Androida – bez reklam i bez internetu.',
+      crumb: 'Krzyżówki i koło liter',
+      card: { title: 'Krzyżówki, koło liter i anagramy', desc: 'Którą grę wybrać, jeśli lubisz krzyżówki, wykreślanki, anagramy albo słowo dnia.' },
+      eyebrow: 'Darmowe gry słowne',
+      h1: 'Krzyżówki, koło liter i inne darmowe gry słowne',
+      lead: 'Lubisz krzyżówki, wykreślanki albo zgadywanie słowa dnia? Tutaj sprawdzisz, która z naszych gier do czego pasuje. Wszystkie są darmowe na Androida, a w Wexel i LETRIXA zagrasz bez internetu.',
+      sections: [
+        {
+          id: 'krzyzowki',
+          h2: 'Darmowe krzyżówki z kołem liter',
+          body: [
+            'W [Wexel](wexel:crosswords) każdy poziom to mała krzyżówka z pięciu do ośmiu krzyżujących się słów. Nie ma haseł: podpowiedzią jest koło sześciu lub siedmiu liter, a wszystkie słowa krzyżówki układa się właśnie z nich. Przesuwasz palcem od litery do litery i jeśli słowo jest w diagramie, samo się wpisuje.',
+            'Jest **do 700 krzyżówek** (450 po angielsku), bez zegara i bez reklam. Wexel jest po angielsku, hiszpańsku, portugalsku, francusku i włosku – jeszcze nie po polsku.',
+          ],
+        },
+        {
+          id: 'kolo-liter',
+          h2: 'Gry z kołem liter: nie tylko krzyżówki',
+          body: [
+            'Koło potrafi więcej. W Wexel jest też **rosnące koło**, które zaczyna się od czterech liter i zyskuje jedną za każdym razem, gdy znajdziesz wszystkie słowa, oraz [The Forge](wexel:forge) – koło w stylu roguelike, w którym sam wybierasz litery, a każde słowo punktuje za swoje litery.',
+          ],
+        },
+        {
+          id: 'wykreslanka',
+          h2: 'Lubisz wykreślanki? Szukaj słów na planszy',
+          body: [
+            'W wykreślance słowa ukrywają się w prostych liniach. W [LETRIXA](page:letrixa) plansza ma od 4×4 do 6×6 pól, a słowa układa się, łącząc sąsiednie litery w dowolnym kierunku, także po skosie i z zakrętami – zawsze jest ich więcej, niż się wydaje. To [gra typu Boggle](page:howToPlay), na czas i z innymi ludźmi, z polskim słownikiem.',
+          ],
+        },
+        {
+          id: 'anagramy',
+          h2: 'Anagramy: układanie słów z liter',
+          body: [
+            'Jeśli lubisz wyciągać wszystkie możliwe słowa z garści liter, obie gry są dla Ciebie. W LETRIXA długie słowa są warte dużo więcej niż krótkie, więc opłaca się szukać przedrostków i końcówek. W Wexel każde koło kryje kilka słów naraz.',
+          ],
+        },
+        {
+          id: 'slowo-dnia',
+          h2: 'Słowo dnia z 7 liter, w stylu Wordle',
+          body: [
+            'Obie gry mają codzienne wyzwanie oparte na tym samym pomyśle: jedno słowo z siedmiu liter i pięć prób, z kolorowymi podpowiedziami, które litery są na swoim miejscu. W [LETRIXA](page:daily) to samo słowo dostają wszyscy grający w Twoim języku i liczy się ono do rankingu sezonu; w [Wexel](wexel:daily) szukasz go na kole dwunastu liter.',
+          ],
+        },
+        {
+          id: 'ktora-gra',
+          h2: 'Którą grę wybrać?',
+          table: {
+            head: ['Jeśli lubisz…', 'Wypróbuj'],
+            rows: [
+              ['Krzyżówki', 'Wexel (po angielsku)'],
+              ['Koła liter i anagramy', 'Wexel'],
+              ['Wykreślanki i szukanie słów', 'LETRIXA'],
+              ['Pojedynki 1 na 1 w czasie rzeczywistym', 'LETRIXA'],
+              ['Słowo dnia po polsku', 'LETRIXA'],
+              ['Szybkie rundy na refleks', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Czy to krzyżówki z hasłami?', a: 'Nie. W Wexel jedyną podpowiedzią jest koło liter: wszystkie słowa krzyżówki układa się z jego liter. Dlatego poziom zajmuje tylko kilka minut.' },
+        { q: 'Czy Wexel jest po polsku?', a: 'Jeszcze nie. Wexel jest po angielsku, hiszpańsku, portugalsku, francusku i włosku. Jeśli chcesz grać po polsku, wybierz [LETRIXA](page:letrixa) z polskim słownikiem.' },
+        { q: 'Czy są darmowe i bez reklam?', a: 'Tak. Wexel nie ma reklam ani zakupów, a LETRIXA nie ma już reklam. Obie gry pobierzesz za darmo z Google Play.' },
+        { q: 'Czy można grać bez internetu?', a: 'Tak. Krzyżówki i codzienne wyzwanie w Wexel oraz tryb solo, boty i codzienne wyzwanie w LETRIXA działają bez połączenia. Zobacz, w co jeszcze możesz [grać bez internetu](page:offline).' },
+      ],
+      note: 'Boggle jest zastrzeżonym znakiem towarowym firmy Hasbro, a Wordle – The New York Times Company. Wexel i LETRIXA to niezależne gry, niepowiązane z żadną z nich.',
     },
   },
 }

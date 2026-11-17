@@ -3,6 +3,7 @@
 // salvo letras de tablero neutras.
 
 import { Check, TrendingUp, WifiOff } from 'lucide-react'
+import { useSite } from '../useSite'
 
 export function PlayBadge({ top, href, tone = 'dark' }: { top: string; href: string; tone?: 'dark' | 'light' }) {
   return (
@@ -127,6 +128,74 @@ export function OfflineVisual() {
     <div className="offline-visual" aria-hidden="true">
       <img src="/img/letri-thinking-400.webp" alt="" width="400" height="600" loading="lazy" />
       <span className="offline-visual__badge"><WifiOff size={26} /></span>
+    </div>
+  )
+}
+
+// ── Wexel ────────────────────────────────────────────────────────────────────
+// La misma ilustración que la portada de su web (wexel/web, HeroWheel): un
+// crucigrama pequeño con la palabra larga en dorado y la rueda que la traza.
+// Cada idioma de Wexel tiene su palabra; los que Wexel no tiene ven la inglesa,
+// que es la versión que jugarían.
+const WEXEL_ART: Record<string, { word: string; down: [number, string][] }> = {
+  es: { word: 'ESCOLAR', down: [[1, 'SOL'], [4, 'LOSA'], [6, 'ROSA']] },
+  en: { word: 'PAINTER', down: [[0, 'PINT'], [3, 'NEAT'], [6, 'RAIN']] },
+  pt: { word: 'ESCOLAR', down: [[0, 'ECO'], [4, 'LAR'], [6, 'RASO']] },
+  fr: { word: 'TROUVER', down: [[1, 'RUE'], [4, 'VERT'], [6, 'ROUTE']] },
+  it: { word: 'FORTUNA', down: [[1, 'ORA'], [4, 'UNO'], [6, 'AUTO']] },
+}
+
+/** Cada letra, tres asientos después de la anterior: el trazo dibuja una estrella. */
+function wheelSeats(word: string): string[] {
+  const seats = Array<string>(word.length)
+  word.split('').forEach((l, k) => { seats[(k * 3) % word.length] = l })
+  return seats
+}
+
+function seatXY(i: number, n: number): [number, number] {
+  const a = -Math.PI / 2 + (2 * Math.PI * i) / n
+  return [160 + 112 * Math.cos(a), 160 + 112 * Math.sin(a)]
+}
+
+export function WexelArt() {
+  const { lang } = useSite()
+  const art = WEXEL_ART[lang] ?? WEXEL_ART.en
+  const ring = wheelSeats(art.word)
+  const used: number[] = []
+  const points = art.word.split('').map((letter) => {
+    const at = ring.findIndex((l, k) => l === letter && !used.includes(k))
+    used.push(at)
+    const [x, y] = seatXY(at, ring.length)
+    return `${x.toFixed(1)},${y.toFixed(1)}`
+  }).join(' ')
+
+  return (
+    <div className="wx-art" aria-hidden="true">
+      <div className="wx-xw">
+        {art.word.split('').map((l, c) => (
+          <span key={`a${c}`} className="wx-xw__c wx-xw__c--gold" style={{ ['--r' as string]: 1, ['--c' as string]: c + 1, ['--i' as string]: c }}>{l}</span>
+        ))}
+        {art.down.flatMap(([col, word]) =>
+          word.split('').slice(1).map((l, r) => (
+            <span key={`${col}-${r}`} className="wx-xw__c" style={{ ['--r' as string]: r + 2, ['--c' as string]: col + 1, ['--i' as string]: 8 + r }}>{l}</span>
+          )),
+        )}
+        <span className="wx-xw__crown">★</span>
+      </div>
+      <svg className="wx-wheel" viewBox="0 0 320 320">
+        <circle className="wx-wheel__ring" cx="160" cy="160" r="156" />
+        <circle className="wx-wheel__disc" cx="160" cy="160" r="150" />
+        <polyline className="wx-wheel__trace" points={points} pathLength={1} />
+        {ring.map((l, i) => {
+          const [x, y] = seatXY(i, ring.length)
+          return (
+            <g key={i} className="wx-wheel__tile" style={{ ['--i' as string]: art.word.indexOf(l) }}>
+              <circle cx={x} cy={y} r={34} />
+              <text x={x} y={y + 10} textAnchor="middle">{l}</text>
+            </g>
+          )
+        })}
+      </svg>
     </div>
   )
 }

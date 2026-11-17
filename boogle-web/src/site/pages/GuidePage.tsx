@@ -2,10 +2,10 @@ import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { RichText } from '../context'
 import { useSite } from '../useSite'
-import { GUIDE_IDS, pathFor, type GuideId } from '../routes'
-import { LETRIXA_PLAY_URL } from '../config'
+import { LETRIXA_GUIDE_IDS, pathFor, wexelUrl, type GuideId } from '../routes'
+import { LETRIXA_PLAY_URL, WEXEL_PLAY_URL } from '../config'
 import { Breadcrumbs } from '../components/Shell'
-import { DailyGrid, EloCard, LetrixaBoard, OfflineVisual, PlayBadge, RoomCard } from '../components/Visuals'
+import { DailyGrid, EloCard, LetrixaBoard, OfflineVisual, PlayBadge, RoomCard, WexelArt } from '../components/Visuals'
 import { FaqList } from './shared'
 import { GuideCards } from './HomePage'
 
@@ -15,35 +15,56 @@ const VISUALS: Record<GuideId, ReactNode> = {
   competitive: <EloCard />,
   daily: <DailyGrid />,
   offline: <OfflineVisual />,
+  wordPuzzles: <WexelArt />,
 }
 
 export function GuidePage({ id }: { id: GuideId }) {
   const { c, lang } = useSite()
   const g = c.guides[id]
+  // La página de crucigramas y rueda de letras es para quien aún no conoce
+  // nuestros juegos: cuelga de la home y empuja sobre todo a Wexel.
+  const hub = id === 'wordPuzzles'
   // Tres guías relacionadas: las siguientes en el orden del sitio, dando la vuelta.
-  const at = GUIDE_IDS.indexOf(id)
-  const related = [1, 2, 3].map((k) => GUIDE_IDS[(at + k) % GUIDE_IDS.length])
+  // En las de LETRIXA, la de crucigramas ocupa el último hueco para que todas la enlacen.
+  const at = LETRIXA_GUIDE_IDS.indexOf(id)
+  const related: GuideId[] = hub
+    ? ['howToPlay', 'daily', 'offline']
+    : [LETRIXA_GUIDE_IDS[(at + 1) % LETRIXA_GUIDE_IDS.length], LETRIXA_GUIDE_IDS[(at + 2) % LETRIXA_GUIDE_IDS.length], 'wordPuzzles']
 
   return (
     <>
       <section className="g-hero">
         <div className="wrap">
-          <Breadcrumbs trail={[
-            { page: 'home', label: c.ui.breadcrumbHome },
-            { page: 'letrixa', label: 'LETRIXA' },
-            { page: id, label: g.crumb },
-          ]} />
+          <Breadcrumbs trail={hub
+            ? [{ page: 'home', label: c.ui.breadcrumbHome }, { page: id, label: g.crumb }]
+            : [
+                { page: 'home', label: c.ui.breadcrumbHome },
+                { page: 'letrixa', label: 'LETRIXA' },
+                { page: id, label: g.crumb },
+              ]} />
           <div className="g-hero__grid">
             <div>
               <p className="kicker">{g.eyebrow}</p>
               <h1>{g.h1}</h1>
               <p className="lead"><RichText text={g.lead} /></p>
-              <div className="actions">
-                <PlayBadge top={c.ui.playBadgeTop} href={LETRIXA_PLAY_URL} />
-                <a className="btn btn--ghost" href={pathFor('letrixa', lang)}>
-                  {c.ui.discoverTpl.replace('{app}', 'LETRIXA')} <ArrowRight size={18} aria-hidden="true" />
-                </a>
-              </div>
+              {hub ? (
+                <div className="actions">
+                  <a className="btn btn--wx" href={wexelUrl(lang)}>
+                    {c.ui.discoverTpl.replace('{app}', 'Wexel')} <ArrowRight size={18} aria-hidden="true" />
+                  </a>
+                  <PlayBadge top={c.ui.playBadgeTop} href={WEXEL_PLAY_URL} />
+                  <a className="btn btn--ghost" href={pathFor('letrixa', lang)}>
+                    {c.ui.discoverTpl.replace('{app}', 'LETRIXA')}
+                  </a>
+                </div>
+              ) : (
+                <div className="actions">
+                  <PlayBadge top={c.ui.playBadgeTop} href={LETRIXA_PLAY_URL} />
+                  <a className="btn btn--ghost" href={pathFor('letrixa', lang)}>
+                    {c.ui.discoverTpl.replace('{app}', 'LETRIXA')} <ArrowRight size={18} aria-hidden="true" />
+                  </a>
+                </div>
+              )}
             </div>
             <div className={`g-hero__visual g-hero__visual--${id}`}>{VISUALS[id]}</div>
           </div>
@@ -99,15 +120,30 @@ export function GuidePage({ id }: { id: GuideId }) {
         </div>
       </section>
 
-      <section className="cta-band cta-band--lx">
-        <div className="wrap cta-band__in">
-          <div>
-            <h2>{c.letrixa.ctaTitle}</h2>
-            <p>{c.letrixa.ctaDesc}</p>
+      {hub ? (
+        <section className="cta-band cta-band--wx">
+          <div className="wrap cta-band__in">
+            <div>
+              <h2>{c.home.ctaTitle}</h2>
+              <p>{c.home.ctaDesc}</p>
+            </div>
+            <div className="cta-band__actions">
+              <a className="btn btn--wx" href={wexelUrl(lang)}>{c.ui.discoverTpl.replace('{app}', 'Wexel')}</a>
+              <a className="btn btn--lx" href={pathFor('letrixa', lang)}>{c.ui.discoverTpl.replace('{app}', 'LETRIXA')}</a>
+            </div>
           </div>
-          <PlayBadge top={c.ui.playBadgeTop} href={LETRIXA_PLAY_URL} />
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section className="cta-band cta-band--lx">
+          <div className="wrap cta-band__in">
+            <div>
+              <h2>{c.letrixa.ctaTitle}</h2>
+              <p>{c.letrixa.ctaDesc}</p>
+            </div>
+            <PlayBadge top={c.ui.playBadgeTop} href={LETRIXA_PLAY_URL} />
+          </div>
+        </section>
+      )}
     </>
   )
 }

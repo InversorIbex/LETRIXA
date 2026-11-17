@@ -21,6 +21,7 @@ export const tr: SiteContent = {
     joinWaitlist: 'Bekleme listesine katıl',
     statusFree: 'Google Play’de ücretsiz',
     statusBeta: 'Kapalı test',
+    statusNew: 'Yeni',
     breadcrumbHome: 'Ana sayfa',
     onThisPage: 'Bu sayfada',
     faqTitle: 'Sık sorulan sorular',
@@ -45,11 +46,17 @@ export const tr: SiteContent = {
   },
 
   home: {
-    title: 'Ücretsiz online kelime oyunları | LETRIXA ve LexiBlitz',
-    description: 'Android için iki ücretsiz kelime oyunu: Boggle tarzı harf tahtası, 1’e 1 düello ve ELO sunan LETRIXA ile yasaklı harflerle hızlı turlar sunan LexiBlitz.',
+    title: 'Ücretsiz bulmaca ve kelime oyunları | Wexel ve LETRIXA',
+    description: 'Android için ücretsiz kelime oyunları: harf çarkıyla çözülen bulmacalar ve günlük meydan okumasıyla Wexel; Boggle tarzı, ELO düellolu LETRIXA; ve LexiBlitz.',
     eyebrow: 'Kelime oyunları · Android',
-    h1: 'Online oynayabileceğin ücretsiz kelime oyunları',
-    lead: 'İki oyun, kelimelerle oynamanın iki farklı yolu. LETRIXA; gerçek zamanlı 1’e 1 maçlar, arkadaşlarla odalar ve günlük meydan okuma sunan Boggle tarzı bir harf tahtası. LexiBlitz ise tamamen hız üzerine: zorunlu harfler, yasaklı harfler ve affetmeyen bir süre.',
+    h1: 'Ücretsiz bulmaca ve kelime oyunları',
+    lead: 'Üç oyun, kelimelerle oynamanın üç yolu. Wexel bizim çengel bulmaca oyunumuz: bir çarkın harflerini birleştirip bulmacayı doldur, reklam yok, internet gerekmez. LETRIXA, gerçek zamanlı 1’e 1 maçlarıyla Boggle tarzı bir harf tahtası. LexiBlitz ise saf hız: zorunlu harfler, yasak harfler ve affetmeyen bir saat.',
+    wexel: {
+      kind: 'Bulmaca',
+      tagline: 'Parmağını çarkta gezdir. Bulmacayı doldur.',
+      desc: 'Altı ya da yedi harflik bir çarkın harflerini birleştirerek kelimeler oluştur ve küçük çengel bulmacaları tamamla. Soru yok, süre yok: ipucu çarkın kendisi. Ücretsiz, reklamsız ve internetsiz.',
+      points: ['700’e kadar ücretsiz bulmaca', 'Günlük meydan okuma: 5 denemede 7 harfli bir kelime', 'Roguelike The Forge, ELO’lu 1’e 1 düellolar ve arkadaşlarla odalar', 'İngilizce, İspanyolca, Portekizce, Fransızca ve İtalyanca'],
+    },
     letrixa: {
       tagline: 'Tahtada kelimeleri bul. Arkadaşlarını yen.',
       desc: 'Süre bitmeden yan yana duran harfleri birleştirip kelime oluştur: tek başına, 17 bota karşı ya da gerçek oyunculara karşı, 12 dil sürümünde.',
@@ -61,18 +68,23 @@ export const tr: SiteContent = {
       points: ['300 kampanya seviyesi', 'Gerçek zamanlı Arena ve günlük turnuvalar', 'Her birinin kendi sözlüğü olan 7 dil'],
     },
     compareTitle: 'Hangi kelime oyunu sana göre?',
-    compareLead: 'İkisi de ücretsiz. Fark, oyunun temposunda ve meydan okumanın türünde.',
+    compareLead: 'Üçü de ücretsiz. Fark, oyunun temposunda ve meydan okumanın türünde.',
     compareRows: [
-      { label: 'Nasıl oynanır', letrixa: '4×4, 5×5 veya 6×6 tahtada yan yana harfleri birleştir', lexiblitz: 'Her turun harf kurallarına uyan kelimeler yaz' },
-      { label: 'Tempo', letrixa: 'Tahta başına 1–2 dakika ya da süresiz', lexiblitz: 'Birkaç saniyelik turlar; hızlı kelimeler çift puan' },
-      { label: 'Başkalarıyla', letrixa: 'Dereceli 1’e 1, arkadaşlarla odalar ve bağlantıyla düellolar', lexiblitz: 'Gerçek zamanlı Arena, özel odalar ve sıra tabanlı düellolar' },
-      { label: 'Günlük meydan okuma', letrixa: '7 harfli kelimeyi 5 denemede bul', lexiblitz: 'Herkes için aynı bulmaca, seriyle birlikte' },
-      { label: 'Diller', letrixa: '12 dil sürümü', lexiblitz: '7 dil' },
+      { label: 'Nasıl oynanır', letrixa: '4×4, 5×5 veya 6×6 tahtada yan yana harfleri birleştir', lexiblitz: 'Her turun harf kurallarına uyan kelimeler yaz', wexel: 'Bir harf çarkında parmağını kaydırarak çengel bulmacayı doldurursun' },
+      { label: 'Tempo', letrixa: 'Tahta başına 1–2 dakika ya da süresiz', lexiblitz: 'Birkaç saniyelik turlar; hızlı kelimeler çift puan', wexel: 'Süre yok: her bulmaca kendi hızında' },
+      { label: 'Başkalarıyla', letrixa: 'Dereceli 1’e 1, arkadaşlarla odalar ve bağlantıyla düellolar', lexiblitz: 'Gerçek zamanlı Arena, özel odalar ve sıra tabanlı düellolar', wexel: 'ELO’lu 1’e 1 düellolar, 5 kişiye kadar odalar ve canlı The Forge' },
+      { label: 'Günlük meydan okuma', letrixa: '7 harfli kelimeyi 5 denemede bul', lexiblitz: 'Herkes için aynı bulmaca, seriyle birlikte', wexel: '5 denemede 7 harfli bir kelime, seriyle' },
+      { label: 'Diller', letrixa: '12 dil sürümü', lexiblitz: '7 dil', wexel: '5 dil (henüz Türkçe yok)' },
     ],
     compareAvailability: 'Durum',
     guidesTitle: 'LETRIXA’yı öğren: kurallar, modlar ve ipuçları',
     learnTitle: 'Oynamayı öğren: kurallar, modlar ve ipuçları',
-    learnLead: 'İki oyun için rehberler: LETRIXA’nın puan tablosundan LexiBlitz’in harf kurallarına.',
+    learnLead: 'Üç oyunun rehberleri: Wexel’in bulmacaları, LETRIXA’nın puan tablosu ve LexiBlitz’in harf kuralları.',
+    wexelGuides: [
+      { title: 'Wexel ile ücretsiz bulmacalar', desc: 'Soru olmadan, yalnızca harf çarkıyla bir bulmaca nasıl çözülür ve altın seviyeler nedir.' },
+      { title: 'Wexel’in günlük meydan okuması', desc: 'Yedi harfli bir kelime, beş deneme ve her gün herkes için aynı bulmaca.' },
+      { title: 'The Forge: roguelike mod', desc: 'Sınırlı hamleli turlar, harf başına puan ve turlar arasında seçilecek bir geliştirme.' },
+    ],
     lexiGuides: [
       { title: 'LexiBlitz nasıl oynanır', desc: 'Sırayla kullanılacak mavi harfler, yasaklı kırmızı harfler, Girdap ve altın harf.' },
       { title: 'LexiBlitz oyun modları', desc: 'Kampanya, gerçek zamanlı Arena, turnuvalar, günlük meydan okuma, odalar ve güç kartları.' },
@@ -81,22 +93,23 @@ export const tr: SiteContent = {
     whyTitle: 'Kelimeleri sevenler için tasarlandı',
     why: [
       { title: 'Her dilde gerçek sözlükler', desc: 'Her dilin kendi kelime listesi ve harf dağılımı var; böylece her zaman gerçekten konuştuğun dilde oynarsın.' },
-      { title: 'Ücretsiz ve abonelik yok', desc: 'İki oyun da ücretsiz ve LETRIXA’da artık reklam yok. Premium seçeneği tek seferlik bir satın alma; asla aylık ücret değil.' },
-      { title: 'Bağımsız ve İspanya’da geliştirildi', desc: 'LETRIXA ve LexiBlitz, İspanya’nın Ponferrada şehrinde bağımsız bir geliştirici tarafından tasarlanıp geliştiriliyor ve düzenli olarak güncelleniyor.' },
+      { title: 'Ücretsiz ve aboneliksiz', desc: 'Üç oyun da ücretsiz. Wexel ve LETRIXA’da reklam yok; LETRIXA’nın Premium’u ise tek seferlik bir satın alma, asla aylık ücret değil.' },
+      { title: 'Bağımsız, İspanya’da yapıldı', desc: 'Wexel, LETRIXA ve LexiBlitz, Ponferrada’dan (İspanya) bağımsız bir geliştirici tarafından tasarlanıp geliştiriliyor ve sık sık güncelleniyor.' },
     ],
     faq: [
-      { q: 'LETRIXA ve LexiBlitz ücretsiz mi?', a: 'Evet. LETRIXA Google Play’de ücretsiz ve artık reklamsız; ayrıca 31 Aralık’tan önce katılan herkes ömür boyu ücretsiz Premium. LexiBlitz de tamamen ücretsiz oynanır.' },
-      { q: 'iPhone’da veya bilgisayarda oynanabilir mi?', a: 'Henüz değil. Şimdilik iki oyun da Android uygulaması ve iOS sürümü yok.' },
-      { q: 'Hangi oyunla başlamalıyım?', a: 'Harf tablosunda gizli kelimeler aramayı seviyorsan [LETRIXA](page:letrixa) ile başla. Hızlı refleksleri ve kısa turları tercih ediyorsan LexiBlitz’i dene. İkisinde de arkadaşlarına meydan okuyabilirsin.' },
-      { q: 'Hangi dillerde oynayabilirim?', a: 'LETRIXA’nın 12 dil sürümü var: İspanyolca, İngilizce (ABD ve Birleşik Krallık), Fransızca, Almanca, İtalyanca, Portekizce (Brezilya ve Portekiz), Felemenkçe, Endonezce, Türkçe ve Lehçe. LexiBlitz ise İspanyolca, İngilizce, Almanca, Fransızca, İtalyanca, Portekizce ve Türkçe olarak sunuluyor.' },
+      { q: 'Wexel nedir?', a: 'Harf çarkıyla oynanan bir çengel bulmaca oyunu: küçük bir bulmacayı dolduran kelimeleri oluşturmak için altı ya da yedi harfin üzerinde parmağını kaydırırsın. 700’e kadar seviye, günlük meydan okuma, The Forge ve 1’e 1 düellolar var ve internetsiz oynanır. Wexel İngilizce, İspanyolca, Portekizce, Fransızca ve İtalyanca; henüz Türkçe değil.' },
+      { q: 'Wexel, LETRIXA ve LexiBlitz ücretsiz mi?', a: 'Evet. Wexel gerçekten ücretsiz: reklam yok, satın alma yok, abonelik yok. LETRIXA Google Play’de ücretsiz ve artık reklam içermiyor; üstelik 31 Aralık’tan önce katılan herkes Premium’u sonsuza kadar ücretsiz alıyor. LexiBlitz de tamamen ücretsiz oynanıyor.' },
+      { q: 'iPhone’da veya bilgisayarda oynayabilir miyim?', a: 'Henüz değil. Şimdilik üç oyun da Android uygulaması ve iOS sürümü yok.' },
+      { q: 'Hangi oyunla başlamalıyım?', a: 'Bulmacaları ve sakin oynamayı seviyorsan Wexel ile başla. Bir tahtada gizli kelimeler aramayı seviyorsan [LETRIXA](page:letrixa)’yı dene. Hızlı refleksleri ve kısa turları tercih ediyorsan LexiBlitz. Üçünde de arkadaşlarına meydan okuyabilirsin.' },
+      { q: 'Hangi dillerde oynayabilirim?', a: 'LETRIXA’nın 12 dil sürümü var: İspanyolca, İngilizce (ABD ve Birleşik Krallık), Fransızca, Almanca, İtalyanca, Portekizce (Brezilya ve Portekiz), Felemenkçe, Endonezce, Türkçe ve Lehçe. LexiBlitz İspanyolca, İngilizce, Almanca, Fransızca, İtalyanca, Portekizce ve Türkçe oynanabiliyor. Wexel ise İngilizce (ABD ve Birleşik Krallık), İspanyolca, Portekizce (Brezilya ve Portekiz), Fransızca ve İtalyanca.' },
     ],
     ctaTitle: 'Bir oyun seç ve oynamaya başla',
-    ctaDesc: 'LETRIXA oynamak için kayıt olmanı istemez. Hemen indir ya da LexiBlitz’in neler sunduğuna göz at.',
+    ctaDesc: 'Hiçbiri oynamak için kayıt olmanı istemiyor. Wexel’in bulmacalarıyla başla ya da LETRIXA ve LexiBlitz’i keşfet.',
   },
 
   letrixa: {
-    title: 'LETRIXA: Android için ücretsiz çok oyunculu kelime oyunu',
-    description: '4×4’ten 6×6’ya tahtalarda harfleri birleştirip kelime bul. ELO’lu 1’e 1 maçlar, arkadaşlarla odalar, 17 bot ve günlük meydan okuma. Android’de ücretsiz.',
+    title: 'LETRIXA: harflerden kelime türetme oyunu, ücretsiz',
+    description: 'Harflerden kelime türet: 4×4’ten 6×6’ya tahtalarda, zamana karşı bir kelime avı. ELO’lu 1’e 1 maçlar, arkadaşlarla odalar, 17 bot ve günün kelimesi. Ücretsiz.',
     eyebrow: 'Android için ücretsiz kelime oyunu',
     h1: 'LETRIXA: arkadaşlarınla oynayacağın Boggle tarzı kelime oyunu',
     lead: 'Süre bitmeden yan yana duran harfleri birleştirip kelimeler oluştur. Tek başına ya da botlara karşı antrenman yap, gerçek zamanlı 1’e 1 maçlarla ELO sıralamasında yüksel ve her gün yeni bir 7 harfli kelimeyle serini sürdür.',
@@ -351,12 +364,12 @@ export const tr: SiteContent = {
     },
 
     daily: {
-      title: 'Günlük kelime bulmacası: 7 harfli kelimeyi bul | LETRIXA',
-      description: 'Her gün yeni bir 7 harfli kelime, beş deneme ve senin dilindeki herkes için aynı bulmaca. Serini koru ve sezon sıralamasında yüksel.',
+      title: 'Günün kelimesi: 7 harfli, Wordle tarzı bulmaca | LETRIXA',
+      description: 'Günün 7 harfli kelimesini beş denemede bul, Wordle tarzında. Senin dilindeki herkes için aynı kelime; günlük seri ve sezon sıralaması var. Ücretsiz.',
       crumb: 'Günlük bulmaca',
       card: { title: 'Günlük kelime bulmacası', desc: 'Günde bir 7 harfli kelime, beş deneme ve sezon sıralaması.' },
       eyebrow: 'Günde bir kelime',
-      h1: 'Günlük kelime bulmacası: 7 harfli kelimeyi bul',
+      h1: 'Günün kelimesi: 7 harfli kelimeyi Wordle tarzında bul',
       lead: 'LETRIXA her gün 7 harfli bir kelime saklar. Onu bulmak için beş denemen var ve ne kadar hızlı olursan o kadar çok puan kazanırsın. Birkaç dakikanı alır ve senin dilinde oynayan herkes için kelime aynıdır.',
       sections: [
         {
@@ -412,6 +425,7 @@ export const tr: SiteContent = {
         { q: 'Günlük bulmacayı internetsiz oynayabilir miyim?', a: 'Evet. Kelime listeleri uygulamanın içinde olduğu için bulmaca bağlantı olmadan da çalışır. [İnternetsiz oynayabileceğin](page:offline) diğer modlara da göz at.' },
         { q: 'Günün bulmacasını tekrar oynayabilir miyim?', a: 'Hayır. Her günlük bulmaca yalnızca bir kez oynanabilir; böylece herkes eşit şartlarda yarışır.' },
       ],
+      note: 'Wordle, The New York Times Company’nin tescilli markasıdır. LETRIXA bağımsız bir oyundur ve bu şirketle bağlantılı değildir.',
     },
 
     offline: {
@@ -470,6 +484,76 @@ export const tr: SiteContent = {
         { q: 'Çevrimdışı oynarken ilerlemem kaydedilir mi?', a: 'Evet. İstatistiklerin ve başarımların telefonuna kaydedilir. Premium ile ayrıca buluta yedeklenir.' },
         { q: 'Çevrimdışı oynamak ücretsiz mi?', a: 'Evet. Antrenman, botlar ve günlük bulmaca ücretsizdir; yalnızca bazı özel botlar Premium gerektirir.' },
       ],
+    },
+
+    wordPuzzles: {
+      title: 'Çengel bulmaca, harf çarkı ve anagram: ücretsiz oyunlar',
+      description: 'Harf çarkıyla çengel bulmaca, anagram, kelime avı ve günün kelimesi: Android için hangi ücretsiz kelime oyununu seçmeli? Reklamsız ve internetsiz.',
+      crumb: 'Çengel bulmaca ve harf çarkı',
+      card: { title: 'Çengel bulmaca, harf çarkı ve anagram', desc: 'Çengel bulmaca, kelime avı, anagram ya da günün kelimesini seviyorsan hangi oyunu seçmelisin.' },
+      eyebrow: 'Ücretsiz kelime oyunları',
+      h1: 'Çengel bulmaca, harf çarkı ve diğer ücretsiz kelime oyunları',
+      lead: 'Çengel bulmaca, kelime avı ya da günün kelimesini tahmin etmeyi seviyorsan, hangi oyunumuzun neye uygun olduğunu burada bulabilirsin. Hepsi Android’de ücretsiz; Wexel ve LETRIXA internetsiz de oynanır.',
+      sections: [
+        {
+          id: 'cengel-bulmaca',
+          h2: 'Harf çarkıyla ücretsiz çengel bulmaca',
+          body: [
+            '[Wexel](wexel:crosswords)’de her seviye, birbirini kesen beş ila sekiz kelimelik küçük bir çengel bulmaca. Soru yok: ipucu altı ya da yedi harflik bir çark ve bulmacadaki bütün kelimeler bu harflerle kuruluyor. Parmağını harften harfe kaydır; kelime tablodaysa kendiliğinden yerleşir.',
+            '**700’e kadar bulmaca** var (İngilizcede 450), süre ve reklam yok. Wexel İngilizce, İspanyolca, Portekizce, Fransızca ve İtalyanca oynanıyor; henüz Türkçe değil.',
+          ],
+        },
+        {
+          id: 'harf-carki',
+          h2: 'Harf çarkı oyunları: bulmacadan fazlası',
+          body: [
+            'Çark bununla bitmiyor. Wexel’de ayrıca dört harfle başlayıp tüm kelimelerini bulduğunda bir harf daha kazanan **büyüyen çark** ve harfleri kendin seçtiğin, her kelimenin harflerine göre puan aldığı roguelike bir çark olan [The Forge](wexel:forge) var.',
+          ],
+        },
+        {
+          id: 'kelime-avi',
+          h2: 'Kelime avını seviyorsan: tahtada kelime ara',
+          body: [
+            'Kelime avında kelimeler düz çizgiler halinde saklanır. [LETRIXA](page:letrixa)’da tahta 4×4’ten 6×6’ya kadar ve kelimeler komşu harfleri her yönde, çapraz ve köşe dönerek birleştirerek kurulur; yani her zaman sandığından fazla kelime vardır. Zamana ve başka oyunculara karşı oynanan, Türkçe sözlüklü [Boggle benzeri bir kelime oyunu](page:howToPlay).',
+          ],
+        },
+        {
+          id: 'anagram',
+          h2: 'Anagram: harflerden kelime türetmek',
+          body: [
+            'Bir avuç harften çıkabilecek tüm kelimeleri bulmayı seviyorsan iki oyun da sana göre. LETRIXA’da uzun kelimeler kısa olanlardan çok daha fazla puan getirir; bu yüzden ekleri ve kökleri aramak işe yarar. Wexel’de ise her çark aynı anda birkaç kelime saklar.',
+          ],
+        },
+        {
+          id: 'gunun-kelimesi',
+          h2: 'Wordle tarzında 7 harfli günün kelimesi',
+          body: [
+            'İkisinde de aynı fikre dayanan bir günlük meydan okuma var: yedi harfli bir kelime ve beş deneme; renkli ipuçları hangi harfin doğru yerde olduğunu gösterir. [LETRIXA](page:daily)’da kelime senin dilinde oynayan herkes için aynıdır ve sezon sıralamasına eklenir; [Wexel](wexel:daily)’de ise onu on iki harflik bir çarkta ararsın.',
+          ],
+        },
+        {
+          id: 'hangisi',
+          h2: 'Hangi oyunu seçmeliyim?',
+          table: {
+            head: ['Şunu seviyorsan…', 'Dene'],
+            rows: [
+              ['Çengel bulmaca', 'Wexel (İngilizce)'],
+              ['Harf çarkları ve anagramlar', 'Wexel'],
+              ['Kelime avı', 'LETRIXA'],
+              ['Gerçek zamanlı 1’e 1 maçlar', 'LETRIXA'],
+              ['Türkçe günün kelimesi', 'LETRIXA'],
+              ['Refleks isteyen hızlı turlar', 'LexiBlitz'],
+            ],
+          },
+        },
+      ],
+      faq: [
+        { q: 'Bulmacalarda soru var mı?', a: 'Hayır. Wexel’de tek ipucu harf çarkı: bulmacadaki bütün kelimeler onun harfleriyle kuruluyor. Bu yüzden her seviye birkaç dakika sürüyor.' },
+        { q: 'Wexel Türkçe mi?', a: 'Henüz değil. Wexel İngilizce, İspanyolca, Portekizce, Fransızca ve İtalyanca. Türkçe oynamak istiyorsan Türkçe sözlüklü [LETRIXA](page:letrixa) doğru seçim.' },
+        { q: 'Ücretsiz ve reklamsız mı?', a: 'Evet. Wexel’de reklam da satın alma da yok; LETRIXA’da da artık reklam yok. İkisi de Google Play’de ücretsiz.' },
+        { q: 'İnternetsiz oynanır mı?', a: 'Evet. Wexel’in bulmacaları ve günlük meydan okuması, LETRIXA’nın tek kişilik modu, botları ve günlük meydan okuması bağlantı olmadan çalışır. Daha fazlası için: [internetsiz kelime oyunu](page:offline).' },
+      ],
+      note: 'Boggle, Hasbro’nun; Wordle ise The New York Times Company’nin tescilli markasıdır. Wexel ve LETRIXA bağımsız oyunlardır ve ikisiyle de bağlantılı değildir.',
     },
   },
 }

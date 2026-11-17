@@ -1,5 +1,8 @@
-/** Marcas de texto del contenido: **negrita** y [texto](page:id). Ver types.ts. */
-export const TOKEN = /\*\*(.+?)\*\*|\[([^\]]+)\]\(page:([a-zA-Z]+)\)/g
+/**
+ * Marcas de texto del contenido: **negrita**, [texto](page:id) a una página del
+ * sitio y [texto](wexel:home|crosswords|daily|forge) a la web de Wexel. Ver types.ts.
+ */
+export const TOKEN = /\*\*(.+?)\*\*|\[([^\]]+)\]\((page|wexel):([a-zA-Z]+)\)/g
 
 /** El mismo texto sin marcas: para JSON-LD y atributos. */
 export function plainText(text: string): string {

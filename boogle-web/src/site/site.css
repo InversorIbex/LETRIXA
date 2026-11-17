@@ -86,6 +86,21 @@
   --lx-pink: #EC4899;
   --lx-ink: #0E7C86;
 
+  /* Wexel (su web: wexel/web/src/site/site.css) */
+  --wx-primary: #5A62E0;
+  --wx-ink: #4148B8;
+  --wx-violet: #9B51E0;
+  --wx-soft: #DCE3FF;
+  --wx-gold: #FFC93C;
+  --wx-gold-bg: #FFE58A;
+  --wx-gold-ink: #6B4E00;
+  --grad-wx: linear-gradient(135deg, #5A62E0 0%, #9B51E0 55%, #FF5C7A 100%);
+  --wx-night-bg:
+    radial-gradient(circle at 12% 15%, rgba(155, 81, 224, 0.5), transparent 48%),
+    radial-gradient(circle at 85% 80%, rgba(255, 201, 60, 0.24), transparent 50%),
+    radial-gradient(circle at 70% 10%, rgba(90, 98, 224, 0.45), transparent 45%),
+    linear-gradient(160deg, #1E1B4B 0%, #14122B 65%, #1A1538 100%);
+
   --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-lx: 'Righteous', 'Fredoka', system-ui, sans-serif;
@@ -219,6 +234,12 @@ body.site::after { content: none; }
   letter-spacing: 0;
   background-image: var(--grad-lexi);
 }
+.brand__name--wx {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: 0;
+  background-image: var(--grad-wx);
+}
 .hdr__actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
 .lang { position: relative; }
@@ -266,7 +287,10 @@ body.site::after { content: none; }
   .brands { gap: 12px; }
   .hdr .brand img { width: 30px; height: 30px; }
   .hdr .brand__name { font-size: 17px; letter-spacing: 2px; }
-  .hdr .brand__name--lexi { letter-spacing: 0; }
+  .hdr .brand__name--lexi,
+  .hdr .brand__name--wx { letter-spacing: 0; }
+  /* Tres nombres no caben en un móvil: Wexel y LexiBlitz quedan como icono (el nombre sigue ahí para lectores de pantalla). */
+  .hdr .brand--sub .brand__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hdr__actions .lang { display: none; }
   .menu__langs { display: block; }
 }
@@ -282,6 +306,7 @@ body.site::after { content: none; }
   text-transform: uppercase;
 }
 .site .menu__panel .menu__dl { font-weight: 800; }
+.site .menu__panel .menu__dl--wx { color: var(--wx-ink); }
 .site .menu__panel .menu__dl--lx { color: var(--lx-ink); }
 .site .menu__panel .menu__dl--lexi { color: var(--coral-ink); }
 .menu__dl .beta-tag { background: rgba(255, 92, 122, 0.14); }
@@ -336,12 +361,10 @@ body.site::after { content: none; }
 @media (max-width: 1100px) { .hub-hero__tiles { display: none; } }
 
 .portals { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 32px); }
-/* Apiladas (móvil) LexiBlitz va primero: es el lanzamiento nuevo y es lo que
-   queremos que se vea al abrir la web en el teléfono. En dos columnas el orden
-   del HTML manda: LETRIXA a la izquierda, LexiBlitz a la derecha. */
+/* Wexel (el lanzamiento destacado) va en su propia tarjeta ancha, encima. Debajo,
+   LETRIXA a la izquierda y LexiBlitz a la derecha; apiladas en móvil. */
 @media (max-width: 860px) {
   .portals { grid-template-columns: 1fr; }
-  .portal--lexi { order: -1; }
 }
 
 .portal {
@@ -384,6 +407,72 @@ body.site::after { content: none; }
 .portal__points li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 10px; height: 10px; border-radius: 50%; }
 .portal--lx .portal__points li::before { background: var(--lx-lime); box-shadow: 0 0 10px var(--lx-lime); }
 .portal--lexi .portal__points li::before { background: var(--coral); box-shadow: 0 0 10px rgba(255, 92, 122, 0.6); }
+/* ── Tarjeta destacada de Wexel ───────────────────────────────────────────── */
+.site .portal--wx {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: center; gap: clamp(20px, 4vw, 48px);
+  margin-bottom: clamp(18px, 3vw, 32px);
+  background: var(--wx-night-bg); color: #E4E0F5;
+  border: 1px solid rgba(255, 201, 60, 0.35);
+  box-shadow: 0 30px 80px rgba(90, 98, 224, 0.35), 0 0 0 6px rgba(255, 201, 60, 0.08);
+}
+.portal--wx__body { display: flex; flex-direction: column; gap: 14px; }
+.site .portal__name--wx { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 800 clamp(44px, 5.6vw, 68px)/1.05 var(--font-body); letter-spacing: -0.01em; color: #fff; }
+.portal__kind { font: 600 clamp(22px, 2.6vw, 30px)/1.1 var(--font-display); color: var(--wx-gold); }
+.portal--wx .portal__tagline { color: #fff; font-size: clamp(21px, 2.2vw, 25px); }
+.portal--wx .portal__desc { color: #C9C3E0; font-size: 18px; }
+.portal--wx .portal__points li::before { background: var(--wx-gold); box-shadow: 0 0 10px rgba(255, 201, 60, 0.7); }
+.portal--wx__visual { min-height: 0; }
+.chip--wx { background: var(--wx-gold); color: #2A2540; box-shadow: 0 0 18px rgba(255, 201, 60, 0.55); }
+.site .btn--wx { background: var(--wx-gold); color: #2A2540; box-shadow: 0 10px 26px rgba(255, 201, 60, 0.4); }
+@media (max-width: 860px) {
+  .site .portal--wx { grid-template-columns: 1fr; }
+  .portal--wx__visual { order: -1; }
+}
+
+/* Rueda y crucigrama de Wexel (los de su portada, con prefijo wx-). */
+.wx-art { position: relative; display: grid; justify-items: center; gap: 16px; }
+.wx-xw {
+  position: relative;
+  display: grid; grid-template-columns: repeat(7, 36px); grid-template-rows: repeat(4, 36px); gap: 5px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+}
+.wx-xw__c {
+  grid-row: var(--r); grid-column: var(--c);
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: #fff; color: #2A2540;
+  font: 800 17px/1 var(--font-body);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+  animation: wx-pop 0.45s cubic-bezier(.3, 1.5, .5, 1) backwards;
+  animation-delay: calc(0.9s + var(--i) * 0.07s);
+}
+.wx-xw__c--gold { background: var(--wx-gold-bg); color: var(--wx-gold-ink); box-shadow: 0 3px 0 #D4A93A, 0 0 22px rgba(255, 201, 60, 0.45); }
+.wx-xw__crown { position: absolute; top: -14px; right: -10px; font-size: 28px; color: var(--wx-gold); filter: drop-shadow(0 0 10px rgba(255, 201, 60, 0.8)); }
+.wx-wheel { width: min(270px, 70vw); height: auto; overflow: visible; }
+.wx-wheel__ring { fill: none; stroke: var(--wx-gold); stroke-width: 5; filter: drop-shadow(0 0 14px rgba(255, 201, 60, 0.6)); }
+.wx-wheel__disc { fill: #F3EFFB; }
+.wx-wheel__trace {
+  fill: none;
+  stroke: var(--wx-primary); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  opacity: 0.9;
+  animation: draw 2.4s 0.4s ease-in-out forwards;
+}
+.wx-wheel__tile circle { fill: var(--wx-soft); }
+.wx-wheel__tile text { font: 800 30px var(--font-body); fill: #2A2540; }
+.wx-wheel__tile { animation: wx-lit 0.3s ease forwards; animation-delay: calc(0.45s + var(--i) * 0.32s); }
+@keyframes wx-lit { to { filter: drop-shadow(0 0 10px rgba(90, 98, 224, 0.9)); } }
+@keyframes wx-pop { from { transform: scale(0.3); opacity: 0; } }
+@media (max-width: 560px) {
+  .wx-xw { grid-template-columns: repeat(7, 30px); grid-template-rows: repeat(4, 30px); gap: 4px; padding: 12px; border-radius: 16px; }
+  .wx-xw__c { font-size: 15px; border-radius: 6px; }
+  .wx-wheel { width: min(220px, 64vw); }
+}
+
 .portal__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 10px; }
 
 /* ── Tablero LETRIXA ──────────────────────────────────────────────────────── */
@@ -428,12 +517,16 @@ body.site::after { content: none; }
 
 /* ── Comparativa ──────────────────────────────────────────────────────────── */
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.cmp { width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
+.cmp { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
 .cmp th,
 .cmp td { padding: 16px 20px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
 .cmp tbody tr:last-child th,
 .cmp tbody tr:last-child td { border-bottom: 0; }
 .cmp thead th { font-size: 22px; }
+.cmp__wx { font-family: var(--font-body); font-weight: 800; color: var(--wx-ink); }
+.cmp thead .cmp__wx,
+.cmp__wx-cell { background: rgba(90, 98, 224, 0.07); }
+.cmp__wx-cell { font-weight: 600; }
 .cmp__lx { font-family: var(--font-lx); font-weight: 400; letter-spacing: 2px; color: var(--lx-ink); }
 .cmp__lexi { font-family: var(--font-display); font-weight: 700; color: var(--coral-ink); }
 .cmp tbody th { width: 22%; font-weight: 800; font-size: 15px; color: var(--text-2); }
@@ -459,6 +552,9 @@ body.site::after { content: none; }
 /* Home: "Aprende a jugar", un grupo de tarjetas por juego. */
 .learn-group + .learn-group { margin-top: clamp(32px, 5vw, 48px); }
 .learn-group__title { margin-bottom: 16px; font-size: 24px; }
+.site .learn-group__title--wx { font-family: var(--font-body); font-weight: 800; color: var(--wx-ink); }
+.card-link--wx .card-link__icon { background: rgba(90, 98, 224, 0.14); color: var(--wx-ink); }
+.site .card-link--wx:hover .card-link__arrow { color: var(--wx-ink); }
 .site .learn-group__title--lx { font-family: var(--font-lx); font-weight: 400; letter-spacing: 3px; color: var(--lx-ink); }
 .site .learn-group__title--lexi { font-weight: 700; color: var(--coral-ink); }
 .card-link--lexi .card-link__icon { background: rgba(255, 92, 122, 0.12); color: var(--coral-ink); }
@@ -557,6 +653,8 @@ body.site::after { content: none; }
 .g-hero__visual { display: flex; align-items: center; justify-content: center; }
 .g-hero__visual--howToPlay,
 .g-hero__visual--daily { padding: clamp(28px, 4vw, 44px); border-radius: 28px; background: var(--night-bg); }
+.g-hero__visual--wordPuzzles { padding: clamp(24px, 4vw, 40px); border-radius: 28px; background: var(--wx-night-bg); }
+.cta-band--wx { background: var(--wx-night-bg); }
 @media (max-width: 860px) { .g-hero__grid { grid-template-columns: 1fr; } }
 
 .g-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; padding-block: clamp(40px, 6vw, 64px) clamp(56px, 8vw, 88px); }
@@ -662,7 +760,8 @@ body.site::after { content: none; }
   .site *,
   .site *::before,
   .site *::after { animation: none !important; transition: none !important; }
-  .board__path polyline { stroke-dashoffset: 0; }
+  .board__path polyline,
+  .wx-wheel__trace { stroke-dashoffset: 0; }
 }
 
 /* ── Promo "Publicidad eliminada + Premium gratis" (components/Promo.tsx) ── */
