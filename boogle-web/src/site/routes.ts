@@ -10,6 +10,8 @@
 // El inglés vive en la raíz (/, /letrixa, ...) y hace de x-default; el resto
 // lleva prefijo (/es, /es/letrixa, ...).
 
+import { WEXEL_SITE_URL } from './config'
+
 export const SITE_URL = 'https://www.letrixa.app'
 
 export const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'id', 'tr', 'pl'] as const
@@ -152,4 +154,28 @@ const LEXIBLITZ_LOCALES: Partial<Record<Lang, string>> = {
 
 export function lexiblitzPath(lang: Lang): string {
   return `/lexiblitz/${LEXIBLITZ_LOCALES[lang] ?? 'en'}`
+}
+
+// ── Wexel ────────────────────────────────────────────────────────────────────
+// Su web vive en su propio dominio (config.ts) con cinco idiomas: el español en
+// la raíz y el resto con prefijo. Para los idiomas que Wexel no tiene se enlaza
+// su versión inglesa, que es la que esa persona jugaría.
+type WexelLang = 'es' | 'en' | 'pt' | 'fr' | 'it'
+const WEXEL_LOCALES: Partial<Record<Lang, WexelLang>> = { es: 'es', en: 'en', pt: 'pt', fr: 'fr', it: 'it' }
+
+/** Las tres guías de su web a las que enlaza la home (wexel/web/src/site/routes.ts). */
+export const WEXEL_GUIDES = ['crosswords', 'daily', 'forge'] as const
+export type WexelGuide = (typeof WEXEL_GUIDES)[number]
+const WEXEL_SLUGS: Record<WexelGuide, Record<WexelLang, string>> = {
+  crosswords: { es: 'crucigramas-gratis', en: 'free-crossword-puzzles', pt: 'palavras-cruzadas-gratis', fr: 'mots-croises-gratuits', it: 'cruciverba-gratis' },
+  daily: { es: 'reto-diario-de-palabras', en: 'daily-word-challenge', pt: 'desafio-diario-de-palavras', fr: 'defi-de-mots-du-jour', it: 'sfida-di-parole-del-giorno' },
+  forge: { es: 'juego-de-palabras-roguelike', en: 'roguelike-word-game', pt: 'jogo-de-palavras-roguelike', fr: 'jeu-de-mots-roguelike', it: 'gioco-di-parole-roguelike' },
+}
+
+/** URL absoluta de la web de Wexel (portada o una guía) en el idioma más cercano. */
+export function wexelUrl(lang: Lang, guide?: WexelGuide): string {
+  const wl = WEXEL_LOCALES[lang] ?? 'en'
+  const prefix = wl === 'es' ? '' : `/${wl}`
+  if (!guide) return `${WEXEL_SITE_URL}${prefix || '/'}`
+  return `${WEXEL_SITE_URL}${prefix}/${WEXEL_SLUGS[guide][wl]}`
 }

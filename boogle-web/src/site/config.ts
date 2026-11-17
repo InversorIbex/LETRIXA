@@ -14,6 +14,15 @@ export const LEXIBLITZ_IS_LIVE = true
 export const LEXIBLITZ_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lexiblitz.app'
 
 /**
+ * Wexel (crucigramas con rueda de letras) es el lanzamiento destacado de la
+ * home. A diferencia de LexiBlitz no se sirve bajo letrixa.app: tiene su propio
+ * dominio y su web (proyecto wexel/web), así que se enlaza fuera (routes.ts,
+ * wexelUrl). Si su dominio cambia, cambia en wexel/web/src/site/config.ts y aquí.
+ */
+export const WEXEL_SITE_URL = 'https://www.wexelwordgame.app'
+export const WEXEL_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.wexel.app'
+
+/**
  * Promoción "Publicidad eliminada": LETRIXA quita los anuncios y quien entre
  * antes del 1-ene-2027 (00:00 en España) es Premium gratis PARA SIEMPRE.
  * Misma fecha que la app (lib/services/premium_promo.dart) y las Edge Functions

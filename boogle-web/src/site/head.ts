@@ -7,7 +7,7 @@ import { content } from './content'
 import { LETRIXA_PLAY_URL, SOCIAL } from './config'
 import { translations } from '../i18n/translations'
 import {
-  GUIDE_IDS, LANGS, LANG_META, SITE_URL, lexiblitzPath, urlFor,
+  GUIDE_IDS, LANGS, LANG_META, SITE_URL, lexiblitzPath, urlFor, wexelUrl,
   type GuideId, type Lang, type LegalId, type PageId,
 } from './routes'
 import type { Faq } from './types'
@@ -86,13 +86,14 @@ export function jsonLd(page: PageId, lang: Lang): object {
   }
 
   if (page === 'home') {
-    // La home presenta los dos juegos: una lista con los dos, sin inventar datos
-    // de LexiBlitz (su ficha estructurada vive en su propia web).
+    // La home presenta los tres juegos: una lista con los tres, sin inventar datos
+    // de Wexel ni de LexiBlitz (su ficha estructurada vive en su propia web).
     webPage.mainEntity = {
       '@type': 'ItemList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'LETRIXA', url: urlFor('letrixa', lang) },
-        { '@type': 'ListItem', position: 2, name: 'LexiBlitz', url: `${SITE_URL}${lexiblitzPath(lang)}` },
+        { '@type': 'ListItem', position: 1, name: 'Wexel', url: wexelUrl(lang) },
+        { '@type': 'ListItem', position: 2, name: 'LETRIXA', url: urlFor('letrixa', lang) },
+        { '@type': 'ListItem', position: 3, name: 'LexiBlitz', url: `${SITE_URL}${lexiblitzPath(lang)}` },
       ],
     }
   } else {
@@ -161,7 +162,7 @@ export function renderHead(page: PageId, lang: Lang, opts: HeadOptions): string 
   const { title, description } = opts.meta ?? pageMeta(page, lang)
   const canonical = opts.canonicalOverride ?? urlFor(page, lang)
   const ogImage = `${SITE_URL}/og/${page === 'home' ? 'home' : 'letrixa'}.png`
-  const altImage = page === 'home' ? 'LETRIXA & LexiBlitz' : 'LETRIXA — word game'
+  const altImage = page === 'home' ? 'LETRIXA & LexiBlitz' : 'LETRIXA — word game' // la imagen OG de la home aún no incluye Wexel
 
   const tags: string[] = [
     `<meta charset="UTF-8" />`,
