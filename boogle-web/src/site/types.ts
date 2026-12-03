@@ -3,7 +3,7 @@
 // Los textos admiten dos marcas mínimas, que resuelve <RichText>:
 //   **negrita**             → <strong>
 //   [texto](page:friends)   → enlace interno a esa página EN EL MISMO IDIOMA
-//   [texto](wexel:daily)    → enlace a la web de Wexel (home, crosswords, daily, forge)
+//   [texto](wexel:daily)    → enlace a la web de Wexel (home o una de WEXEL_PAGES en routes.ts)
 // Así el enlazado interno lo decide quien escribe el texto, con un ancla natural,
 // y la URL localizada la pone el código (routes.ts).
 

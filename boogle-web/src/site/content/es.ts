@@ -487,7 +487,7 @@ export const es: SiteContent = {
     },
 
     wordPuzzles: {
-      title: 'Crucigramas, rueda de letras y anagramas: juegos gratis',
+      title: 'Crucigramas gratis, rueda de letras y anagramas | Wexel',
       description: 'Crucigramas con rueda de letras, anagramas, sopa de letras y palabra del día: qué juego de palabras gratis elegir para Android, sin anuncios y sin internet.',
       crumb: 'Crucigramas y rueda de letras',
       card: { title: 'Crucigramas, rueda de letras y anagramas', desc: 'Qué juego elegir si te gustan los crucigramas, la sopa de letras, los anagramas o la palabra del día.' },
@@ -507,7 +507,7 @@ export const es: SiteContent = {
           id: 'rueda-de-letras',
           h2: 'Juegos de rueda de letras: más que crucigramas',
           body: [
-            'La rueda da para más. En Wexel también está **la rueda que crece**, que empieza con cuatro letras y gana una cada vez que encuentras todas sus palabras, y [La Forja](wexel:forge), una rueda roguelike en la que eliges qué letras meter y cada palabra puntúa por sus letras.',
+            'La [rueda de letras](wexel:wheel) da para más. En Wexel también está **la rueda que crece**, que empieza con cuatro letras y gana una cada vez que encuentras todas sus palabras, y [La Forja](wexel:forge), una rueda roguelike en la que eliges qué letras meter y cada palabra puntúa por sus letras.',
             'Y si quieres competir, los duelos de Wexel ponen a dos jugadores sobre el mismo crucigrama: cada palabra es de quien la forma primero.',
           ],
         },
@@ -523,6 +523,7 @@ export const es: SiteContent = {
           h2: 'Anagramas: formar palabras con letras',
           body: [
             'Si lo tuyo es sacar todas las palabras posibles de un puñado de letras, los dos juegos te sirven. En Wexel cada rueda esconde varias palabras a la vez: de ESCOLAR salen SOL, COLA o CLASE. En LETRIXA las palabras largas valen mucho más que las cortas, así que compensa buscar prefijos y terminaciones.',
+            'Y si te atascas con unas letras concretas, el [buscador de palabras con estas letras](wexel:finder) de Wexel te dice todas las que se forman con ellas, de 3 a 7 letras, también con comodines.',
           ],
         },
         {
@@ -530,6 +531,7 @@ export const es: SiteContent = {
           h2: 'La palabra del día de 7 letras, estilo Wordle',
           body: [
             'Los dos tienen un reto diario con la misma idea: una palabra de siete letras y cinco intentos, con pistas de color que te dicen qué letras están en su sitio. En [LETRIXA](page:daily) es la misma palabra para todos los que juegan en tu idioma y suma a un ranking de temporada; en [Wexel](wexel:daily) la buscas en una rueda de doce letras.',
+            '¿Te quedaste sin acertarla? Cada mañana Wexel publica la solución del reto de ayer en su [palabra del día](wexel:blog), con su significado y frases de ejemplo.',
           ],
         },
         {

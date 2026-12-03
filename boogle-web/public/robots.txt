@@ -9,8 +9,3 @@ Disallow: /join/
 Disallow: /friend/
 
 Sitemap: https://www.letrixa.app/sitemap.xml
-
-# LexiBlitz se sirve bajo /lexiblitz vía rewrite (ver vercel.json). Su sitemap
-# lo genera aquel proyecto; los rastreadores solo leen el robots.txt de la raíz
-# del host, así que la referencia tiene que vivir en este fichero.
-Sitemap: https://www.letrixa.app/lexiblitz/sitemap.xml

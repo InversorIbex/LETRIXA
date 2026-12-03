@@ -4,10 +4,10 @@
 
 import { plainText } from './text'
 import { content } from './content'
-import { LETRIXA_PLAY_URL, SOCIAL } from './config'
+import { LETRIXA_PLAY_URL, SOCIAL, WEXEL_PLAY_URL } from './config'
 import { translations } from '../i18n/translations'
 import {
-  GUIDE_IDS, LANGS, LANG_META, SITE_URL, lexiblitzPath, urlFor, wexelUrl,
+  GUIDE_IDS, LANGS, LANG_META, SITE_URL, WEXEL_PAGES, lexiblitzUrl, urlFor, wexelLangOf, wexelUrl,
   type GuideId, type Lang, type LegalId, type PageId,
 } from './routes'
 import type { Faq } from './types'
@@ -93,7 +93,7 @@ export function jsonLd(page: PageId, lang: Lang): object {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Wexel', url: wexelUrl(lang) },
         { '@type': 'ListItem', position: 2, name: 'LETRIXA', url: urlFor('letrixa', lang) },
-        { '@type': 'ListItem', position: 3, name: 'LexiBlitz', url: `${SITE_URL}${lexiblitzPath(lang)}` },
+        { '@type': 'ListItem', position: 3, name: 'LexiBlitz', url: lexiblitzUrl(lang) },
       ],
     }
   } else {
@@ -108,6 +108,22 @@ export function jsonLd(page: PageId, lang: Lang): object {
       })),
     })
     webPage.breadcrumb = { '@id': `${url}#breadcrumb` }
+  }
+  if (page === 'wordPuzzles') {
+    // La página de crucigramas trata de Wexel: se declara como su tema, con lo
+    // mínimo que se ve en la propia página (nombre, web, ficha de Play), y sus
+    // enlaces a la web de Wexel como enlaces destacados.
+    webPage.about = {
+      '@type': 'MobileApplication',
+      name: 'Wexel',
+      url: wexelUrl(lang),
+      sameAs: [WEXEL_PLAY_URL],
+      operatingSystem: 'Android',
+      applicationCategory: 'GameApplication',
+      applicationSubCategory: 'Crossword',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    }
+    if (wexelLangOf(lang)) webPage.significantLink = WEXEL_PAGES.map((p) => wexelUrl(lang, p))
   }
   graph.push(webPage)
 

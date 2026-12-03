@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { pathFor, wexelUrl, WEXEL_GUIDES, type PageId, type WexelGuide } from './routes'
+import { isWexelPage, pathFor, wexelUrl, type PageId } from './routes'
 import { TOKEN } from './text'
 import { SiteContext, useSite, type SiteCtx } from './useSite'
 
@@ -22,7 +22,7 @@ export function RichText({ text }: { text: string }) {
       out.push(<strong key={at}>{m[1]}</strong>)
     } else {
       const href = m[3] === 'wexel'
-        ? wexelUrl(lang, (WEXEL_GUIDES as readonly string[]).includes(m[4]) ? (m[4] as WexelGuide) : undefined)
+        ? wexelUrl(lang, isWexelPage(m[4]) ? m[4] : undefined)
         : pathFor(m[4] as PageId, lang)
       out.push(<a key={at} href={href}>{m[2]}</a>)
     }

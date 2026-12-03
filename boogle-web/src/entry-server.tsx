@@ -9,7 +9,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NotFoundPage, SitePage } from './site/SitePage'
 import { pageMeta, renderHead, type HeadOptions } from './site/head'
-import { ALL_PAGES, LANGS, LANG_META, pathFor, urlFor, type Lang, type PageId } from './site/routes'
+import { ALL_PAGES, LANGS, LANG_META, isWexelPage, pathFor, urlFor, type Lang, type PageId } from './site/routes'
 import { content } from './site/content'
 
 // Único script de las páginas estáticas (≈400 bytes):
@@ -126,7 +126,7 @@ export function auditContent(): string[] {
       if (!ALL_PAGES.includes(m[1] as PageId)) problems.push(`enlace a página inexistente "${m[1]}" en ${lang}`)
     }
     for (const m of raw.matchAll(/\]\(wexel:([a-zA-Z]+)\)/g)) {
-      if (!['home', 'crosswords', 'daily', 'forge'].includes(m[1])) problems.push(`enlace a Wexel inexistente "${m[1]}" en ${lang}`)
+      if (m[1] !== 'home' && !isWexelPage(m[1])) problems.push(`enlace a Wexel inexistente "${m[1]}" en ${lang}`)
     }
   }
   return problems

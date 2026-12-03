@@ -487,7 +487,7 @@ export const pt: SiteContent = {
     },
 
     wordPuzzles: {
-      title: 'Palavras cruzadas, roda de letras e anagramas: jogos grátis',
+      title: 'Palavras cruzadas grátis, roda de letras e anagramas | Wexel',
       description: 'Palavras cruzadas com roda de letras, anagramas, caça-palavras e palavra do dia: qual jogo de palavras grátis escolher no Android, sem anúncios e sem internet.',
       crumb: 'Palavras cruzadas e roda de letras',
       card: { title: 'Palavras cruzadas, roda de letras e anagramas', desc: 'Qual jogo escolher se você gosta de palavras cruzadas, caça-palavras, anagramas ou da palavra do dia.' },
@@ -507,7 +507,7 @@ export const pt: SiteContent = {
           id: 'roda-de-letras',
           h2: 'Jogos de roda de letras: mais que palavras cruzadas',
           body: [
-            'A roda vai além. No Wexel também tem **a roda que cresce**, que começa com quatro letras e ganha uma a cada vez que você encontra todas as palavras, e [a Forja](wexel:forge), uma roda roguelike em que você escolhe quais letras colocar e cada palavra pontua pelas suas letras.',
+            'A [roda de letras](wexel:wheel) vai além. No Wexel também tem **a roda que cresce**, que começa com quatro letras e ganha uma a cada vez que você encontra todas as palavras, e [a Forja](wexel:forge), uma roda roguelike em que você escolhe quais letras colocar e cada palavra pontua pelas suas letras.',
             'E para competir, os duelos do Wexel colocam dois jogadores na mesma cruzadinha: cada palavra é de quem a forma primeiro.',
           ],
         },
@@ -523,6 +523,7 @@ export const pt: SiteContent = {
           h2: 'Anagramas: formar palavras com letras',
           body: [
             'Se você gosta de tirar todas as palavras possíveis de um punhado de letras, os dois jogos servem. No Wexel cada roda esconde várias palavras ao mesmo tempo: de ESCOLAR saem ECO, LAR ou RASO. No LETRIXA as palavras longas valem muito mais que as curtas, então vale a pena procurar prefixos e terminações.',
+            'E se você travar com algumas letras, o [buscador de palavras com estas letras](wexel:finder) do Wexel mostra todas as que se formam com elas, de 3 a 7 letras, também com curingas.',
           ],
         },
         {
@@ -530,6 +531,7 @@ export const pt: SiteContent = {
           h2: 'A palavra do dia de 7 letras, estilo Wordle',
           body: [
             'Os dois têm um desafio diário com a mesma ideia: uma palavra de sete letras e cinco tentativas, com dicas de cor que mostram quais letras estão no lugar certo. No [LETRIXA](page:daily) é a mesma palavra para todos que jogam no seu idioma e soma para um ranking da temporada; no [Wexel](wexel:daily) você a procura numa roda de doze letras.',
+            'Não acertou? Toda manhã o Wexel publica a resposta do desafio de ontem na sua [palavra do dia](wexel:blog), com o significado e frases de exemplo.',
           ],
         },
         {

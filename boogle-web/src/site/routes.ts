@@ -10,7 +10,7 @@
 // El inglés vive en la raíz (/, /letrixa, ...) y hace de x-default; el resto
 // lleva prefijo (/es, /es/letrixa, ...).
 
-import { WEXEL_SITE_URL } from './config'
+import { LEXIBLITZ_SITE_URL, WEXEL_SITE_URL } from './config'
 
 export const SITE_URL = 'https://www.letrixa.app'
 
@@ -166,36 +166,58 @@ export function resolvePath(pathname: string): { page: PageId; lang: Lang } | nu
 }
 
 // ── LexiBlitz ────────────────────────────────────────────────────────────────
-// Es otro proyecto (servido bajo /lexiblitz por rewrite). Solo tiene siete
-// idiomas; para el resto se enlaza su versión inglesa.
+// Otro proyecto, con su propia web (config.ts, LEXIBLITZ_SITE_URL). Antes se
+// servía bajo letrixa.app/lexiblitz por un rewrite de Vercel; ahora se enlaza
+// fuera, y /lexiblitz/* redirige allí (vercel.json) para no perder los enlaces
+// viejos. Solo tiene siete idiomas; para el resto se enlaza su versión inglesa.
 const LEXIBLITZ_LOCALES: Partial<Record<Lang, string>> = {
   en: 'en', es: 'es', fr: 'fr', de: 'de', it: 'it', pt: 'pt', tr: 'tr',
 }
 
-export function lexiblitzPath(lang: Lang): string {
-  return `/lexiblitz/${LEXIBLITZ_LOCALES[lang] ?? 'en'}`
+/** URL absoluta de la web de LexiBlitz en el idioma más cercano. */
+export function lexiblitzUrl(lang: Lang): string {
+  return `${LEXIBLITZ_SITE_URL}/${LEXIBLITZ_LOCALES[lang] ?? 'en'}`
 }
 
 // ── Wexel ────────────────────────────────────────────────────────────────────
 // Su web vive en su propio dominio (config.ts) con cinco idiomas: el español en
 // la raíz y el resto con prefijo. Para los idiomas que Wexel no tiene se enlaza
 // su versión inglesa, que es la que esa persona jugaría.
-type WexelLang = 'es' | 'en' | 'pt' | 'fr' | 'it'
+export type WexelLang = 'es' | 'en' | 'pt' | 'fr' | 'it'
 const WEXEL_LOCALES: Partial<Record<Lang, WexelLang>> = { es: 'es', en: 'en', pt: 'pt', fr: 'fr', it: 'it' }
 
-/** Las tres guías de su web a las que enlaza la home (wexel/web/src/site/routes.ts). */
-export const WEXEL_GUIDES = ['crosswords', 'daily', 'forge'] as const
-export type WexelGuide = (typeof WEXEL_GUIDES)[number]
-const WEXEL_SLUGS: Record<WexelGuide, Record<WexelLang, string>> = {
-  crosswords: { es: 'crucigramas-gratis', en: 'free-crossword-puzzles', pt: 'palavras-cruzadas-gratis', fr: 'mots-croises-gratuits', it: 'cruciverba-gratis' },
-  daily: { es: 'reto-diario-de-palabras', en: 'daily-word-challenge', pt: 'desafio-diario-de-palavras', fr: 'defi-de-mots-du-jour', it: 'sfida-di-parole-del-giorno' },
-  forge: { es: 'juego-de-palabras-roguelike', en: 'roguelike-word-game', pt: 'jogo-de-palavras-roguelike', fr: 'jeu-de-mots-roguelike', it: 'gioco-di-parole-roguelike' },
+/** ¿Tiene Wexel este idioma? Solo en esos se le da el enlazado fuerte (pie, guías, tarjetas extra). */
+export function wexelLangOf(lang: Lang): WexelLang | undefined {
+  return WEXEL_LOCALES[lang]
 }
 
-/** URL absoluta de la web de Wexel (portada o una guía) en el idioma más cercano. */
-export function wexelUrl(lang: Lang, guide?: WexelGuide): string {
+/**
+ * Páginas de la web de Wexel a las que enlazamos (wexel/web/src/site/routes.ts,
+ * SLUGS). Si allí cambia un slug, cambia aquí: el build no lo comprueba.
+ */
+export const WEXEL_PAGES = ['crosswords', 'wheel', 'finder', 'blog', 'daily', 'wordgames', 'forge', 'friends', 'offline'] as const
+export type WexelPage = (typeof WEXEL_PAGES)[number]
+/** Las tres que la home presenta en tarjeta con texto propio (c.home.wexelGuides). */
+export const WEXEL_GUIDES = ['crosswords', 'daily', 'forge'] as const satisfies readonly WexelPage[]
+export type WexelGuide = (typeof WEXEL_GUIDES)[number]
+const WEXEL_SLUGS: Record<WexelPage, Record<WexelLang, string>> = {
+  crosswords: { es: 'crucigramas-gratis', en: 'free-crossword-puzzles', pt: 'palavras-cruzadas-gratis', fr: 'mots-croises-gratuits', it: 'cruciverba-gratis' },
+  wheel: { es: 'juego-de-rueda-de-letras', en: 'word-wheel-game', pt: 'jogo-de-roda-de-letras', fr: 'jeu-de-roue-de-lettres', it: 'gioco-della-ruota-di-lettere' },
+  finder: { es: 'palabras-con-letras', en: 'word-unscrambler', pt: 'palavras-com-letras', fr: 'trouver-des-mots-avec-des-lettres', it: 'trova-parole-con-lettere' },
+  blog: { es: 'palabra-del-dia', en: 'word-of-the-day', pt: 'palavra-do-dia', fr: 'mot-du-jour', it: 'parola-del-giorno' },
+  daily: { es: 'reto-diario-de-palabras', en: 'daily-word-challenge', pt: 'desafio-diario-de-palavras', fr: 'defi-de-mots-du-jour', it: 'sfida-di-parole-del-giorno' },
+  wordgames: { es: 'juegos-de-palabras', en: 'word-games', pt: 'jogos-de-palavras', fr: 'jeux-de-mots', it: 'giochi-di-parole' },
+  forge: { es: 'juego-de-palabras-roguelike', en: 'roguelike-word-game', pt: 'jogo-de-palavras-roguelike', fr: 'jeu-de-mots-roguelike', it: 'gioco-di-parole-roguelike' },
+  friends: { es: 'juego-de-palabras-con-amigos', en: 'word-game-with-friends', pt: 'jogo-de-palavras-com-amigos', fr: 'jeu-de-mots-entre-amis', it: 'gioco-di-parole-con-gli-amici' },
+  offline: { es: 'juego-de-palabras-sin-internet', en: 'offline-word-game', pt: 'jogo-de-palavras-sem-internet', fr: 'jeu-de-mots-sans-internet', it: 'gioco-di-parole-senza-internet' },
+}
+
+export const isWexelPage = (p: string): p is WexelPage => (WEXEL_PAGES as readonly string[]).includes(p)
+
+/** URL absoluta de la web de Wexel (portada o una de sus páginas) en el idioma más cercano. */
+export function wexelUrl(lang: Lang, page?: WexelPage): string {
   const wl = WEXEL_LOCALES[lang] ?? 'en'
   const prefix = wl === 'es' ? '' : `/${wl}`
-  if (!guide) return `${WEXEL_SITE_URL}${prefix || '/'}`
-  return `${WEXEL_SITE_URL}${prefix}/${WEXEL_SLUGS[guide][wl]}`
+  if (!page) return `${WEXEL_SITE_URL}${prefix || '/'}`
+  return `${WEXEL_SITE_URL}${prefix}/${WEXEL_SLUGS[page][wl]}`
 }

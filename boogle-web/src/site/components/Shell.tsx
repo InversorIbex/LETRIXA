@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronDown, Globe, Menu } from 'lucide-react'
 import { useSite } from '../useSite'
-import { GUIDE_IDS, LANGS, LANG_META, lexiblitzPath, pathFor, wexelUrl, type PageId } from '../routes'
+import { GUIDE_IDS, LANGS, LANG_META, lexiblitzUrl, pathFor, wexelUrl, type PageId } from '../routes'
 import { CONTACT_EMAIL, LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL, SOCIAL, WEXEL_PLAY_URL } from '../config'
 import { PlayBadge } from './Visuals'
 import { PromoStrip } from './Promo'
@@ -9,14 +9,16 @@ import { PromoStrip } from './Promo'
 /**
  * Las tres marcas, cada una con su icono y su logotipo en color: LETRIXA lleva a
  * la home de letrixa.app, Wexel a su dominio (wexelwordgame.app) y LexiBlitz a
- * su web. La web de LexiBlitz pinta una cabecera gemela con dos marcas
- * (web/src/sections/site_header.ts, proyecto LexiBlitz): Wexel aún no está allí.
+ * su web (lexiblitz.onrender.com). La web de LexiBlitz pinta una cabecera gemela
+ * con dos marcas (web/src/sections/site_header.ts, proyecto LexiBlitz): Wexel
+ * aún no está allí.
  */
 function Brands() {
   const { c, lang, page } = useSite()
   return (
     <nav className="brands" aria-label={c.ui.navGames}>
-      <a className="brand" href={pathFor('home', lang)} aria-current={page === 'home' ? 'page' : undefined}>
+      {/* LETRIXA baja a su tarjeta en la home (#letrixa); desde otra página va a la home y salta allí. */}
+      <a className="brand" href={page === 'home' ? '#letrixa' : `${pathFor('home', lang)}#letrixa`} aria-current={page === 'home' ? 'page' : undefined}>
         <img src="/img/letrixa-icon-96.webp" alt="" width="36" height="36" />
         <span className="brand__name">LETRIXA</span>
       </a>
@@ -24,7 +26,7 @@ function Brands() {
         <img src="/img/wexel-icon-96.png" alt="" width="36" height="36" />
         <span className="brand__name brand__name--wx">Wexel</span>
       </a>
-      <a className="brand brand--sub" href={lexiblitzPath(lang)}>
+      <a className="brand brand--sub" href={lexiblitzUrl(lang)}>
         <img src="/img/lexiblitz-icon-96.webp" alt="" width="36" height="36" />
         <span className="brand__name brand__name--lexi">LexiBlitz</span>
       </a>
@@ -47,7 +49,7 @@ function useDownloads() {
     { key: 'lx', href: LETRIXA_PLAY_URL, label: label('LETRIXA'), beta: false, inBar: true },
     {
       key: 'lexi',
-      href: LEXIBLITZ_IS_LIVE ? LEXIBLITZ_PLAY_URL : `${lexiblitzPath(lang)}#pruebas`,
+      href: LEXIBLITZ_IS_LIVE ? LEXIBLITZ_PLAY_URL : `${lexiblitzUrl(lang)}#pruebas`,
       label: label('LexiBlitz'),
       beta: !LEXIBLITZ_IS_LIVE,
       inBar: false,
@@ -158,7 +160,7 @@ export function Footer() {
             <ul>
               <li><a href={wexelUrl(lang)}>Wexel</a></li>
               <li><a href={pathFor('letrixa', lang)}>LETRIXA</a></li>
-              <li><a href={lexiblitzPath(lang)}>LexiBlitz</a></li>
+              <li><a href={lexiblitzUrl(lang)}>LexiBlitz</a></li>
               <li><a href={demoPath}>{c.ui.browserDemo}</a></li>
             </ul>
           </nav>
@@ -169,7 +171,7 @@ export function Footer() {
               {GUIDE_IDS.map((id) => (
                 <li key={id}><a href={pathFor(id, lang)}>{c.guides[id].crumb}</a></li>
               ))}
-              <li><a href={`${lexiblitzPath(lang)}#como-se-juega`}>{c.home.lexiGuides[0].title}</a></li>
+              <li><a href={`${lexiblitzUrl(lang)}#como-se-juega`}>{c.home.lexiGuides[0].title}</a></li>
             </ul>
           </nav>
           <nav className="ftr__col" aria-label={c.ui.footerLegal}>
