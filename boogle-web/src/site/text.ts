@@ -1,6 +1,6 @@
 /**
  * Marcas de texto del contenido: **negrita**, [texto](page:id) a una página del
- * sitio y [texto](wexel:home|crosswords|daily|forge) a la web de Wexel. Ver types.ts.
+ * sitio y [texto](wexel:home|<WEXEL_PAGES>) a la web de Wexel. Ver types.ts.
  */
 export const TOKEN = /\*\*(.+?)\*\*|\[([^\]]+)\]\((page|wexel):([a-zA-Z]+)\)/g
 

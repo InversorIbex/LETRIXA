@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, CalendarDays, CircleHelp, Grid3x3, Hammer, Layers
 import type { ReactNode } from 'react'
 import { RichText } from '../context'
 import { useSite } from '../useSite'
-import { LETRIXA_GUIDE_IDS, WEXEL_GUIDES, lexiblitzPath, pathFor, wexelUrl, type GuideId, type WexelGuide } from '../routes'
+import { LETRIXA_GUIDE_IDS, WEXEL_GUIDES, lexiblitzUrl, pathFor, wexelUrl, type GuideId, type WexelGuide } from '../routes'
 import { LETRIXA_PLAY_URL, LEXIBLITZ_IS_LIVE, LEXIBLITZ_PLAY_URL, WEXEL_PLAY_URL } from '../config'
 import { LetrixaBoard, LexiDemo, PlayBadge, WexelArt } from '../components/Visuals'
 import { FaqList } from './shared'
@@ -43,14 +43,14 @@ const LEXI_SECTIONS = [
   { anchor: 'faq', icon: <CircleHelp size={22} /> },
 ]
 
-/** Tarjetas de LexiBlitz: sus guías viven en su propia web, bajo /lexiblitz. */
+/** Tarjetas de LexiBlitz: sus guías viven en su propia web (lexiblitz.onrender.com). */
 function LexiCards() {
   const { c, lang } = useSite()
   return (
     <ul className="cards">
       {c.home.lexiGuides.map((g, i) => (
         <li key={LEXI_SECTIONS[i].anchor}>
-          <a className="card-link card-link--lexi" href={`${lexiblitzPath(lang)}#${LEXI_SECTIONS[i].anchor}`}>
+          <a className="card-link card-link--lexi" href={`${lexiblitzUrl(lang)}#${LEXI_SECTIONS[i].anchor}`}>
             <span className="card-link__icon">{LEXI_SECTIONS[i].icon}</span>
             <span className="card-link__title">{g.title}</span>
             <span className="card-link__desc">{g.desc}</span>
@@ -137,7 +137,7 @@ export function HomePage() {
   const { c, lang } = useSite()
   const h = c.home
   const discover = (app: string) => c.ui.discoverTpl.replace('{app}', app)
-  const lexiHref = lexiblitzPath(lang)
+  const lexiHref = lexiblitzUrl(lang)
 
   return (
     <>
@@ -155,7 +155,7 @@ export function HomePage() {
           <WexelPortal />
 
           <div className="portals">
-            <article className="portal portal--lx">
+            <article className="portal portal--lx" id="letrixa">
               <div className="portal__top">
                 <img className="portal__logo" src="/img/letrixa-icon-96.webp" alt="" width="56" height="56" />
                 <span className="chip chip--free">{c.ui.statusFree}</span>

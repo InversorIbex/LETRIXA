@@ -487,7 +487,7 @@ export const fr: SiteContent = {
     },
 
     wordPuzzles: {
-      title: 'Mots croisés, roue de lettres et anagrammes : jeux gratuits',
+      title: 'Mots croisés gratuits, roue de lettres, anagrammes | Wexel',
       description: 'Mots croisés avec une roue de lettres, anagrammes, mots mêlés et mot du jour : quel jeu de mots gratuit choisir sur Android, sans publicité et sans internet.',
       crumb: 'Mots croisés et roue de lettres',
       card: { title: 'Mots croisés, roue de lettres et anagrammes', desc: 'Quel jeu choisir si tu aimes les mots croisés, les mots mêlés, les anagrammes ou le mot du jour.' },
@@ -507,7 +507,7 @@ export const fr: SiteContent = {
           id: 'roue-de-lettres',
           h2: 'Les jeux de roue de lettres : plus que des mots croisés',
           body: [
-            'La roue ne s’arrête pas là. Wexel propose aussi **la roue qui grandit**, qui commence avec quatre lettres et en gagne une chaque fois que tu trouves tous ses mots, et [la Forge](wexel:forge), une roue roguelike où tu choisis les lettres à ajouter et où chaque mot rapporte des points selon ses lettres.',
+            'La [roue de lettres](wexel:wheel) ne s’arrête pas là. Wexel propose aussi **la roue qui grandit**, qui commence avec quatre lettres et en gagne une chaque fois que tu trouves tous ses mots, et [la Forge](wexel:forge), une roue roguelike où tu choisis les lettres à ajouter et où chaque mot rapporte des points selon ses lettres.',
             'Et pour te mesurer aux autres, les duels de Wexel mettent deux joueurs sur la même grille : chaque mot appartient à celui qui le forme en premier.',
           ],
         },
@@ -523,6 +523,7 @@ export const fr: SiteContent = {
           h2: 'Anagrammes : former des mots avec des lettres',
           body: [
             'Si tu aimes tirer tous les mots possibles d’une poignée de lettres, les deux jeux sont faits pour toi. Dans Wexel, chaque roue cache plusieurs mots à la fois : TROUVER donne RUE, VERT ou ROUTE. Dans LETRIXA, les mots longs valent bien plus que les courts, alors cherche les préfixes et les terminaisons.',
+            'Et si tu sèches sur quelques lettres, l’outil de Wexel pour [trouver des mots avec des lettres](wexel:finder) te donne tous ceux qu’elles forment, de 3 à 7 lettres, jokers compris.',
           ],
         },
         {
@@ -530,6 +531,7 @@ export const fr: SiteContent = {
           h2: 'Le mot du jour en 7 lettres, façon Wordle',
           body: [
             'Les deux ont un défi quotidien sur la même idée : un mot de sept lettres et cinq essais, avec des indices de couleur qui te disent quelles lettres sont bien placées. Dans [LETRIXA](page:daily), c’est le même mot pour tous les joueurs de ta langue et il compte pour un classement de saison ; dans [Wexel](wexel:daily), tu le cherches sur une roue de douze lettres.',
+            'Tu ne l’as pas trouvé ? Chaque matin, Wexel publie la réponse du défi d’hier dans son [mot du jour](wexel:blog), avec sa définition et des phrases d’exemple.',
           ],
         },
         {

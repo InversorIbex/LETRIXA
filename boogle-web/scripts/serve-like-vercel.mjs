@@ -6,8 +6,8 @@
 //   4) rewrites de la SPA        → /duel/..., /join/..., /friend/..., /reto → app.html
 //   5) nada de lo anterior       → 404.html con estado 404
 //
-// No emula la redirección por Accept-Language de la raíz ni el proxy de
-// /lexiblitz (otro proyecto). Uso: node scripts/serve-like-vercel.mjs [puerto]
+// No emula la redirección por Accept-Language de la raíz ni la de
+// /lexiblitz a su web en Render. Uso: node scripts/serve-like-vercel.mjs [puerto]
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { join, extname, normalize } from 'node:path'

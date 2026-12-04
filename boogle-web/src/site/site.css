@@ -670,6 +670,7 @@ body.site::after { content: none; }
 
 .prose { max-width: 74ch; }
 .prose section { scroll-margin-top: 90px; }
+#letrixa { scroll-margin-top: 90px; }
 .prose section + section { margin-top: 44px; }
 .prose h1 { font-size: clamp(32px, 4vw, 44px); }
 .prose h2 { font-size: clamp(24px, 2.6vw, 32px); margin-bottom: 14px; }

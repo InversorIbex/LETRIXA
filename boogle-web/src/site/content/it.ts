@@ -487,7 +487,7 @@ export const it: SiteContent = {
     },
 
     wordPuzzles: {
-      title: 'Cruciverba, ruota di lettere e anagrammi: giochi gratis',
+      title: 'Cruciverba gratis, ruota di lettere e anagrammi | Wexel',
       description: 'Cruciverba con la ruota di lettere, anagrammi, crucipuzzle e parola del giorno: quale gioco di parole gratis scegliere su Android, senza pubblicità né internet.',
       crumb: 'Cruciverba e ruota di lettere',
       card: { title: 'Cruciverba, ruota di lettere e anagrammi', desc: 'Quale gioco scegliere se ti piacciono i cruciverba, i crucipuzzle, gli anagrammi o la parola del giorno.' },
@@ -507,7 +507,7 @@ export const it: SiteContent = {
           id: 'ruota-di-lettere',
           h2: 'Giochi con la ruota di lettere: non solo cruciverba',
           body: [
-            'La ruota non finisce qui. In Wexel c’è anche **la ruota che cresce**, che parte da quattro lettere e ne guadagna una ogni volta che trovi tutte le sue parole, e [la Forgia](wexel:forge), una ruota roguelike in cui scegli quali lettere aggiungere e ogni parola fa punti in base alle sue lettere.',
+            'La [ruota di lettere](wexel:wheel) non finisce qui. In Wexel c’è anche **la ruota che cresce**, che parte da quattro lettere e ne guadagna una ogni volta che trovi tutte le sue parole, e [la Forgia](wexel:forge), una ruota roguelike in cui scegli quali lettere aggiungere e ogni parola fa punti in base alle sue lettere.',
             'E per sfidare qualcuno, i duelli di Wexel mettono due giocatori sullo stesso cruciverba: ogni parola è di chi la forma per primo.',
           ],
         },
@@ -523,6 +523,7 @@ export const it: SiteContent = {
           h2: 'Anagrammi: formare parole con le lettere',
           body: [
             'Se ti piace tirare fuori tutte le parole possibili da una manciata di lettere, vanno bene tutti e due. In Wexel ogni ruota nasconde più parole insieme: da FORTUNA escono ORA, UNO o AUTO. In LETRIXA le parole lunghe valgono molto più delle corte, quindi conviene cercare prefissi e desinenze.',
+            'E se ti blocchi su qualche lettera, lo strumento di Wexel per [trovare parole con queste lettere](wexel:finder) ti dà tutte quelle che si formano, da 3 a 7 lettere, anche con i jolly.',
           ],
         },
         {
@@ -530,6 +531,7 @@ export const it: SiteContent = {
           h2: 'La parola del giorno di 7 lettere, stile Wordle',
           body: [
             'Tutti e due hanno una sfida quotidiana con la stessa idea: una parola di sette lettere e cinque tentativi, con indizi colorati che ti dicono quali lettere sono al posto giusto. In [LETRIXA](page:daily) è la stessa parola per tutti quelli che giocano nella tua lingua e conta per una classifica stagionale; in [Wexel](wexel:daily) la cerchi su una ruota di dodici lettere.',
+            'Non l’hai indovinata? Ogni mattina Wexel pubblica la soluzione della sfida di ieri nella sua [parola del giorno](wexel:blog), con il significato e frasi d’esempio.',
           ],
         },
         {

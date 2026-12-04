@@ -12,6 +12,12 @@ export const LETRIXA_PLAY_URL = 'https://play.google.com/store/apps/details?id=c
  */
 export const LEXIBLITZ_IS_LIVE = true
 export const LEXIBLITZ_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lexiblitz.app'
+/**
+ * Web de LexiBlitz (Render). Ya no se sirve bajo letrixa.app/lexiblitz: el
+ * proyecto lexi-blitz.vercel.app dejó de responder y la web se mudó aquí.
+ * Si le ponen dominio propio, cámbialo aquí y en el redirect de vercel.json.
+ */
+export const LEXIBLITZ_SITE_URL = 'https://lexiblitz.onrender.com'
 
 /**
  * Wexel (crucigramas con rueda de letras) es el lanzamiento destacado de la

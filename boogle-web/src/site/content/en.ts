@@ -487,7 +487,7 @@ export const en: SiteContent = {
     },
 
     wordPuzzles: {
-      title: 'Free Crossword, Word Wheel & Anagram Games for Android',
+      title: 'Free Crosswords, Word Wheel & Anagram Games | Wexel',
       description: 'Crosswords with a letter wheel, anagrams, word search and a word of the day: which free word game to pick on Android, with no ads and no internet needed.',
       crumb: 'Crosswords & word wheel',
       card: { title: 'Crosswords, word wheel and anagrams', desc: 'Which game to pick if you love crosswords, word searches, anagrams or the word of the day.' },
@@ -507,7 +507,7 @@ export const en: SiteContent = {
           id: 'word-wheel',
           h2: 'Word wheel games: more than crosswords',
           body: [
-            'The wheel does more than that. Wexel also has **the growing wheel**, which starts with four letters and gains one each time you find all its words, and [the Forge](wexel:forge), a roguelike wheel where you choose which letters go in and every word scores by its letters.',
+            'The [word wheel](wexel:wheel) does more than that. Wexel also has **the growing wheel**, which starts with four letters and gains one each time you find all its words, and [the Forge](wexel:forge), a roguelike wheel where you choose which letters go in and every word scores by its letters.',
             'And if you want to compete, Wexel’s duels put two players on the same crossword: each word belongs to whoever makes it first.',
           ],
         },
@@ -523,6 +523,7 @@ export const en: SiteContent = {
           h2: 'Anagrams: making words from letters',
           body: [
             'If you love squeezing every possible word out of a handful of letters, both games are for you. In Wexel every wheel hides several words at once: PAINTER gives you PINT, NEAT or RAIN. In LETRIXA long words are worth far more than short ones, so it pays to look for prefixes and endings.',
+            'And if you get stuck on a set of letters, Wexel’s [word unscrambler](wexel:finder) lists every word you can make with them, 3 to 7 letters long, blanks included.',
           ],
         },
         {
@@ -530,6 +531,7 @@ export const en: SiteContent = {
           h2: 'The 7-letter word of the day, Wordle-style',
           body: [
             'Both have a daily challenge built on the same idea: one seven-letter word and five tries, with color hints that tell you which letters are in the right place. In [LETRIXA](page:daily) it is the same word for everyone playing in your language and it adds to a season ranking; in [Wexel](wexel:daily) you find it on a wheel of twelve letters.',
+            'Missed it? Every morning Wexel posts yesterday’s answer as its [word of the day](wexel:blog), with the meaning and example sentences.',
           ],
         },
         {
